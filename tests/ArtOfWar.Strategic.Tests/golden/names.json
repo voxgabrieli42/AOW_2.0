@@ -1,0 +1,679 @@
+{
+ "source": "strategic-server/src/names.js",
+ "terrains": [
+  "desert",
+  "plains",
+  "forest",
+  "hills",
+  "swamp",
+  "mountain",
+  null,
+  "unknown"
+ ],
+ "archetypes": [
+  "warmonger",
+  "builder",
+  "opportunist",
+  null
+ ],
+ "factionCalls": [
+  {
+   "archetype": "warmonger",
+   "terrain": "desert"
+  },
+  {
+   "archetype": "builder",
+   "terrain": "forest"
+  },
+  {
+   "archetype": "opportunist",
+   "terrain": "hills"
+  },
+  {
+   "archetype": "warmonger"
+  },
+  {
+   "origin": "secession",
+   "parentName": "Iron Hounds",
+   "terrain": "swamp"
+  },
+  {
+   "origin": "successor",
+   "parentName": "Iron Hounds",
+   "direction": "Northern"
+  },
+  {
+   "origin": "successor",
+   "parentName": "Iron Hounds"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band",
+   "leader": "Ghast Redhand"
+  },
+  {
+   "origin": "band"
+  },
+  {
+   "origin": "band"
+  },
+  {
+   "origin": "band"
+  },
+  {
+   "origin": "secession",
+   "parentName": "",
+   "archetype": "builder"
+  }
+ ],
+ "cases": [
+  {
+   "seed": 1,
+   "places": [
+    "Karek",
+    "Draeka",
+    "Quelara",
+    "Holosh",
+    "Rotmoor",
+    "Cragspire",
+    "Grassmere",
+    "Ashmere",
+    "Ashum",
+    "Grassmarch",
+    "Malenn",
+    "Ridgerise",
+    "Bogmoor",
+    "Cragspire",
+    "Grassmarch",
+    "Goldfield",
+    "Skareka",
+    "Quelara",
+    "Hollowbrake",
+    "Norak",
+    "Beliri",
+    "Frostgate",
+    "Renibel",
+    "Malor"
+   ],
+   "leaders": [
+    "Blade-Mother Vael Thornwick",
+    "Steward Jorund Dustborn",
+    "Factor Tamsin Ashgrave",
+    "Factor Maro Redhand"
+   ],
+   "people": [
+    "Hesk Hollowbone",
+    "Sirek Dustborn",
+    "Sirek Hollowbone",
+    "Sirek Dustborn",
+    "Draven Marrow"
+   ],
+   "factions": [
+    "Crimson Legion",
+    "The Torek Compact",
+    "Silent Hand of Ridgedown",
+    "Iron Reavers",
+    "Free Bogreed",
+    "The Fallen Iron Hounds",
+    "Iron Hounds Remnant",
+    "Redhand's Wanderers",
+    "The Redhand Band",
+    "Redhand's Crew",
+    "Redhand's Remnant",
+    "Broken Vanguard the Reborn",
+    "Bleak Marauders the Reborn",
+    "Bleak Vanguard the Reborn",
+    "Howling Legion the Reborn",
+    "Scarred Cinders the Reborn",
+    "Rusted Talons the Reborn",
+    "Broken Legion the Reborn",
+    "Rusted Hounds the Reborn",
+    "Hungry Vanguard the Reborn",
+    "Howling Reavers the Reborn",
+    "Vael's Remnant",
+    "The Sirek Band",
+    "Corvane's Wanderers",
+    "Karosh Assembly"
+   ],
+   "used": [
+    "Free Dustwell",
+    "Crimson Legion",
+    "The Torek Compact",
+    "Silent Hand of Ridgedown",
+    "Iron Reavers",
+    "Free Bogreed",
+    "The Fallen Iron Hounds",
+    "Iron Hounds Remnant",
+    "Redhand's Wanderers",
+    "The Redhand Band",
+    "Redhand's Crew",
+    "Redhand's Remnant",
+    "Broken Vanguard the Reborn",
+    "Bleak Marauders the Reborn",
+    "Bleak Vanguard the Reborn",
+    "Howling Legion the Reborn",
+    "Scarred Cinders the Reborn",
+    "Rusted Talons the Reborn",
+    "Broken Legion the Reborn",
+    "Rusted Hounds the Reborn",
+    "Hungry Vanguard the Reborn",
+    "Howling Reavers the Reborn",
+    "Vael's Remnant",
+    "The Sirek Band",
+    "Corvane's Wanderers",
+    "Karosh Assembly"
+   ],
+   "state": 874863950
+  },
+  {
+   "seed": 2,
+   "places": [
+    "Brekeka",
+    "Skaria",
+    "Thornbrake",
+    "Ridgehold",
+    "Gnatwallow",
+    "Anvilgate",
+    "Karak",
+    "Ashfield",
+    "Sunwash",
+    "Draeka",
+    "Thornwood",
+    "Veshath",
+    "Merath",
+    "Veshibel",
+    "Malor",
+    "Grassford",
+    "Zanibel",
+    "Grassford",
+    "Ithek",
+    "Barrowrise",
+    "Brekak",
+    "Zanum",
+    "Longmere",
+    "Grassford"
+   ],
+   "leaders": [
+    "Blade-Mother Jorund Ironwell",
+    "Archon Ysolde Sunscar",
+    "Ledger-Master Brannoch Ironwell",
+    "Factor Maro Redhand"
+   ],
+   "people": [
+    "Sirek Hollowbone",
+    "Vael Sunscar",
+    "Jorund Blackglass",
+    "Jorund Hollowbone",
+    "Keth Thornwick"
+   ],
+   "factions": [
+    "Crimson Marauders",
+    "Stonewrights of Sarum",
+    "Silent Hand of Stonecrest",
+    "Broken Reavers",
+    "The Quelul Revolt",
+    "Iron Hounds Remnant",
+    "Windmere Heirs",
+    "Redhand's Remnant",
+    "Redhand's Crew",
+    "Redhand's Wanderers",
+    "The Redhand Band",
+    "Rusted Hounds the Reborn",
+    "Black Hounds the Reborn",
+    "Rusted Marauders the Reborn",
+    "Scarred Marauders the Reborn",
+    "Black Cinders the Reborn",
+    "Crimson Vanguard the Reborn",
+    "Howling Talons the Reborn",
+    "Hungry Marauders the Reborn",
+    "Iron Legion the Reborn",
+    "Hungry Cinders the Reborn",
+    "Orren's Remnant",
+    "Sirek's Wanderers",
+    "Jorund's Crew",
+    "Ashmere Assembly"
+   ],
+   "used": [
+    "Free Dustwell",
+    "Crimson Marauders",
+    "Stonewrights of Sarum",
+    "Silent Hand of Stonecrest",
+    "Broken Reavers",
+    "The Quelul Revolt",
+    "Iron Hounds Remnant",
+    "Windmere Heirs",
+    "Redhand's Remnant",
+    "Redhand's Crew",
+    "Redhand's Wanderers",
+    "The Redhand Band",
+    "Rusted Hounds the Reborn",
+    "Black Hounds the Reborn",
+    "Rusted Marauders the Reborn",
+    "Scarred Marauders the Reborn",
+    "Black Cinders the Reborn",
+    "Crimson Vanguard the Reborn",
+    "Howling Talons the Reborn",
+    "Hungry Marauders the Reborn",
+    "Iron Legion the Reborn",
+    "Hungry Cinders the Reborn",
+    "Orren's Remnant",
+    "Sirek's Wanderers",
+    "Jorund's Crew",
+    "Ashmere Assembly"
+   ],
+   "state": 619099163
+  },
+  {
+   "seed": 3,
+   "places": [
+    "Karosh",
+    "Grassmere",
+    "Briarglade",
+    "Maliri",
+    "Holul",
+    "Brekor",
+    "Grassmarch",
+    "Renath",
+    "Brekibel",
+    "Zanenn",
+    "Thornholt",
+    "Stonedown",
+    "Ithor",
+    "Garia",
+    "Goldmarch",
+    "Zanosh",
+    "Glassflats",
+    "Norara",
+    "Norosh",
+    "Skaror",
+    "Draenn",
+    "Ironpass",
+    "Brekek",
+    "Windmarch"
+   ],
+   "leaders": [
+    "Reaver-King Jorund Sunscar",
+    "Steward Nissa Ashgrave",
+    "Ledger-Master Hesk Redhand",
+    "Factor Vael Ashgrave"
+   ],
+   "people": [
+    "Hesk Ashgrave",
+    "Nissa Thornwick",
+    "Nissa Marrow",
+    "Corvane Thornwick",
+    "Ulwen Saltcrow"
+   ],
+   "factions": [
+    "Pale Hounds",
+    "Sarak Concord",
+    "Silent Hand of Veshara",
+    "Hungry Talons",
+    "Iron Hounds Dissidents",
+    "The Fallen Iron Hounds",
+    "Ashfield Heirs",
+    "Redhand's Wanderers",
+    "Redhand's Crew",
+    "The Redhand Band",
+    "Redhand's Remnant",
+    "Howling Marauders the Reborn",
+    "Crimson Talons the Reborn",
+    "Rusted Banner the Reborn",
+    "Howling Vanguard the Reborn",
+    "Hungry Talons the Reborn",
+    "Broken Hounds the Reborn",
+    "Hungry Hounds the Reborn",
+    "Scarred Marauders the Reborn",
+    "Howling Legion the Reborn",
+    "Broken Vanguard the Reborn",
+    "Orren's Remnant",
+    "Vael's Crew",
+    "Vael's Wanderers",
+    "Stonewrights of Olond"
+   ],
+   "used": [
+    "Free Dustwell",
+    "Pale Hounds",
+    "Sarak Concord",
+    "Silent Hand of Veshara",
+    "Hungry Talons",
+    "Iron Hounds Dissidents",
+    "The Fallen Iron Hounds",
+    "Ashfield Heirs",
+    "Redhand's Wanderers",
+    "Redhand's Crew",
+    "The Redhand Band",
+    "Redhand's Remnant",
+    "Howling Marauders the Reborn",
+    "Crimson Talons the Reborn",
+    "Rusted Banner the Reborn",
+    "Howling Vanguard the Reborn",
+    "Hungry Talons the Reborn",
+    "Broken Hounds the Reborn",
+    "Hungry Hounds the Reborn",
+    "Scarred Marauders the Reborn",
+    "Howling Legion the Reborn",
+    "Broken Vanguard the Reborn",
+    "Orren's Remnant",
+    "Vael's Crew",
+    "Vael's Wanderers",
+    "Stonewrights of Olond"
+   ],
+   "state": -1652478728
+  },
+  {
+   "seed": 17,
+   "places": [
+    "Malek",
+    "Ashford",
+    "Mossglade",
+    "Ashum",
+    "Fenwallow",
+    "Sarosh",
+    "Norek",
+    "Garara",
+    "Dustflats",
+    "Windmarch",
+    "Kareka",
+    "Toribel",
+    "Fenwallow",
+    "Peakpass",
+    "Grassfield",
+    "Belum",
+    "Sandflats",
+    "Queliri",
+    "Gloomholt",
+    "Veshenn",
+    "Sariri",
+    "Torum",
+    "Norek",
+    "Merenn"
+   ],
+   "leaders": [
+    "Reaver-King Ghast Ashgrave",
+    "Archon Draven Redhand",
+    "Ledger-Master Ghast Marrow",
+    "Broker Tamsin Blackglass"
+   ],
+   "people": [
+    "Maro Dustborn",
+    "Keth Sunscar",
+    "Ghast Sunscar",
+    "Corvane Blackglass",
+    "Corvane Saltcrow"
+   ],
+   "factions": [
+    "Iron Blades",
+    "Stonewrights of Mossholt",
+    "Silent Hand of Barrowdown",
+    "Hungry Cinders of Garor",
+    "Free Miremoor",
+    "Grassfield Heirs",
+    "Goldfield Heirs",
+    "Redhand's Crew",
+    "Redhand's Remnant",
+    "Redhand's Wanderers",
+    "The Redhand Band",
+    "Scarred Talons the Reborn",
+    "Broken Cinders the Reborn",
+    "Scarred Talons Ascendant",
+    "Bleak Vanguard the Reborn",
+    "Howling Talons the Reborn",
+    "Black Cinders the Reborn",
+    "Hungry Banner the Reborn",
+    "Iron Vanguard the Reborn",
+    "Rusted Talons the Reborn",
+    "Howling Talons Ascendant",
+    "Jorund's Crew",
+    "Jorund's Remnant",
+    "The Sirek Band",
+    "Stonewrights of Renosh"
+   ],
+   "used": [
+    "Free Dustwell",
+    "Iron Blades",
+    "Stonewrights of Mossholt",
+    "Silent Hand of Barrowdown",
+    "Hungry Cinders of Garor",
+    "Free Miremoor",
+    "Grassfield Heirs",
+    "Goldfield Heirs",
+    "Redhand's Crew",
+    "Redhand's Remnant",
+    "Redhand's Wanderers",
+    "The Redhand Band",
+    "Scarred Talons the Reborn",
+    "Broken Cinders the Reborn",
+    "Scarred Talons Ascendant",
+    "Bleak Vanguard the Reborn",
+    "Howling Talons the Reborn",
+    "Black Cinders the Reborn",
+    "Hungry Banner the Reborn",
+    "Iron Vanguard the Reborn",
+    "Rusted Talons the Reborn",
+    "Howling Talons Ascendant",
+    "Jorund's Crew",
+    "Jorund's Remnant",
+    "The Sirek Band",
+    "Stonewrights of Renosh"
+   ],
+   "state": 115145902
+  },
+  {
+   "seed": 4242,
+   "places": [
+    "Saribel",
+    "Norum",
+    "Mossglade",
+    "Quelenn",
+    "Draum",
+    "Skarond",
+    "Torond",
+    "Ashfield",
+    "Dustwash",
+    "Windmere",
+    "Oliri",
+    "Veshor",
+    "Brekul",
+    "Frostspire",
+    "Grassford",
+    "Grassmarch",
+    "Dunak",
+    "Veshara",
+    "Malibel",
+    "Ithond",
+    "Skarenn",
+    "Torenn",
+    "Zanak",
+    "Malul"
+   ],
+   "leaders": [
+    "Blade-Mother Draven Sunscar",
+    "Archon Jorund Hollowbone",
+    "Broker Tamsin Ashgrave",
+    "Ledger-Master Vael Blackglass"
+   ],
+   "people": [
+    "Draven Blackglass",
+    "Vael Ashgrave",
+    "Ysolde Redhand",
+    "Draven Thornwick",
+    "Sirek Marrow"
+   ],
+   "factions": [
+    "Rusted Legion",
+    "Hollowbrake Assembly",
+    "Silent Hand of Renath",
+    "Scarred Talons of Grassford",
+    "New Rotsink",
+    "Northern Iron Hounds",
+    "Iron Hounds Remnant",
+    "Redhand's Crew",
+    "Redhand's Remnant",
+    "The Redhand Band",
+    "Redhand's Wanderers",
+    "Pale Legion the Reborn",
+    "Rusted Legion the Reborn",
+    "Hungry Talons the Reborn",
+    "Scarred Reavers the Reborn",
+    "Pale Banner the Reborn",
+    "Rusted Marauders the Reborn",
+    "Bleak Hounds the Reborn",
+    "Howling Hounds the Reborn",
+    "Rusted Marauders Ascendant",
+    "Broken Legion the Reborn",
+    "Nissa's Crew",
+    "The Sirek Band",
+    "The Ysolde Band",
+    "The Windford Compact"
+   ],
+   "used": [
+    "Free Dustwell",
+    "Rusted Legion",
+    "Hollowbrake Assembly",
+    "Silent Hand of Renath",
+    "Scarred Talons of Grassford",
+    "New Rotsink",
+    "Northern Iron Hounds",
+    "Iron Hounds Remnant",
+    "Redhand's Crew",
+    "Redhand's Remnant",
+    "The Redhand Band",
+    "Redhand's Wanderers",
+    "Pale Legion the Reborn",
+    "Rusted Legion the Reborn",
+    "Hungry Talons the Reborn",
+    "Scarred Reavers the Reborn",
+    "Pale Banner the Reborn",
+    "Rusted Marauders the Reborn",
+    "Bleak Hounds the Reborn",
+    "Howling Hounds the Reborn",
+    "Rusted Marauders Ascendant",
+    "Broken Legion the Reborn",
+    "Nissa's Crew",
+    "The Sirek Band",
+    "The Ysolde Band",
+    "The Windford Compact"
+   ],
+   "state": 115150127
+  }
+ ],
+ "points": [
+  [
+   0,
+   0,
+   10,
+   0
+  ],
+  [
+   0,
+   0,
+   -10,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   10
+  ],
+  [
+   0,
+   0,
+   0,
+   -10
+  ],
+  [
+   0,
+   0,
+   10,
+   10
+  ],
+  [
+   0,
+   0,
+   -10,
+   -3
+  ],
+  [
+   5,
+   5,
+   5,
+   5
+  ],
+  [
+   0,
+   0,
+   10,
+   4.9
+  ],
+  [
+   0,
+   0,
+   10,
+   5.1
+  ]
+ ],
+ "compasses": [
+  "Eastern",
+  "Western",
+  "Southern",
+  "Northern",
+  "Southern Eastern",
+  "Western",
+  "Outer",
+  "Eastern",
+  "Southern Eastern"
+ ]
+}

@@ -55,6 +55,18 @@ public static class JsMath
         return Math.Sqrt(sum) * max;
     }
 
+    /// <summary>
+    /// V8's <c>Math.round</c> (CodeStubAssembler::Float64Round): <c>ceil(x)</c>, minus one when that is more than half above x. Ties go up
+    /// (-2.5 gives -2, unlike .NET's rounding), 0.49999999999999994 gives 0, and -0.4 gives -0.
+    /// </summary>
+    public static double Round(double x)
+    {
+        if (double.IsNaN(x)) return NaN;
+
+        double up = Math.Ceiling(x);
+        return up - 0.5 <= x ? up : up - 1;
+    }
+
     static void Add(double n, ref double sum, ref double compensation)
     {
         double summand = n * n - compensation;
