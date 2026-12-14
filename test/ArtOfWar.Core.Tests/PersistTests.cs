@@ -58,6 +58,43 @@ public class PersistTests
     }
 
     [Fact]
+    public void A_world_with_a_market_is_kept_whole_but_not_stepped()
+    {
+        var root = System.Text.Json.Nodes.JsonNode.Parse(NodeSave())!;
+        root["world"]!["trade"] = System.Text.Json.Nodes.JsonNode.Parse(
+            "{\"next\":3,\"purses\":{\"__map\":[[\"kmp:Ana\",{\"cats\":120,\"goods\":[]}]]},\"trades\":{\"__map\":[]},\"company\":40}");
+        string text = root.ToJsonString();
+        var w = Persist.Deserialize(text);
+        Assert.NotNull(w.Trade);
+        Assert.Equal(WorldJson.CanonicalOfJson(text), WorldJson.Canonical(WorldJson.Save(w)));
+        Assert.Throws<NotSupportedException>(() => Sim.Step(w));
+    }
+
+    [Fact]
+    public void Accounts_keep_what_players_js_wrote_and_take_what_the_simulation_set()
+    {
+        var w = Sim.CreateWorld(new WorldOptions(Seed: 5));
+        Sim.Run(w, 30);
+        var f = w.Factions.Values.First();
+        var data = (System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse(
+            "{\"uid\":\"kmp:Ana\",\"name\":\"Ana\",\"key\":\"k1\",\"faction\":null,\"member\":null,\"online\":true,\"session\":\"secret\"," +
+            "\"characters\":[{\"id\":1,\"name\":\"Ana\",\"faction\":null,\"member\":null}],\"character\":1}")!;
+        var account = new Account(data);
+        w.Accounts.Set("kmp:Ana", account);
+        account.Faction = f.Id;
+        account.Member = f.Members[0].Id;
+        account.Characters.First().Faction = f.Id;
+
+        var back = Persist.Deserialize(Persist.Serialize(w)).Accounts.Get("kmp:Ana")!;
+        Assert.Equal(f.Id, back.Faction);
+        Assert.Equal(f.Members[0].Id, back.Member);
+        Assert.Equal(f.Id, back.Characters.Single().Faction);
+        Assert.Equal("k1", back.Data["key"]!.GetValue<string>());
+        Assert.Equal(1, back.Data["character"]!.GetValue<double>());
+        Assert.Null(back.Data["session"]); // never saved, as in persist.js
+    }
+
+    [Fact]
     public void Saves_from_another_program_are_refused()
     {
         Assert.Throws<InvalidDataException>(() => Persist.Deserialize("{\"version\":2,\"world\":{\"sites\":[]}}"));

@@ -150,6 +150,7 @@ public static class WorldJson
             .Add("botQueue", w.BotQueue is { } q ? Ints(q) : null)
             .Add("battles", w.Battles is { } b ? MapOf(b, IntKey, Battle) : null)
             .Add("nextBattleId", w.NextBattleId);
+        if (w.Trade is not null) o.Add("trade", FromJson(w.Trade, "trade"));
         return WithExtra(o, w.Extra);
     }
 
@@ -260,12 +261,11 @@ public static class WorldJson
             }
             case System.Text.Json.Nodes.JsonArray a:
                 return new JArr([.. a.Select(x => FromJson(x, "") ?? JNull.Instance)]);
-            default:
-                var e = n.GetValue<System.Text.Json.JsonElement>();
-                return e.ValueKind switch
+            default: // read from a save, or set by the simulation (an account's faction): either way by its kind, not by what holds it
+                return n.GetValueKind() switch
                 {
-                    System.Text.Json.JsonValueKind.Number => new JNum(e.GetDouble()),
-                    System.Text.Json.JsonValueKind.String => new JStr(e.GetString()!),
+                    System.Text.Json.JsonValueKind.Number => new JNum(Persist.NumberOrNull(n)!.Value),
+                    System.Text.Json.JsonValueKind.String => new JStr(n.GetValue<string>()),
                     System.Text.Json.JsonValueKind.True => new JBool(true),
                     System.Text.Json.JsonValueKind.False => new JBool(false),
                     _ => null,

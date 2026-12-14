@@ -111,7 +111,8 @@ public static class Persist
     /// </summary>
     static double Number(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.Number ? v.GetValue<double>() : JsMath.NaN;
 
-    public static double? NumberOrNull(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.Number ? v.GetValue<double>() : null;
+    public static double? NumberOrNull(JsonNode? n) =>
+        n is JsonValue v && v.GetValueKind() == JsonValueKind.Number ? v.TryGetValue(out double d) ? d : v.Deserialize<double>() : null;
 
     static int Int(JsonNode? n) => NumberOrNull(n) is double d && !double.IsNaN(d) ? (int)d : 0;
 
@@ -216,6 +217,7 @@ public static class Persist
         w.BotQueue = r["botQueue"] is JsonArray q ? Ints(q) : null;
         w.Battles = r.Has("battles") ? Map(r["battles"], Int, n => ReadBattle(Obj(n))) : null;
         w.NextBattleId = IntOrNull(r["nextBattleId"]);
+        w.Trade = r["trade"] is JsonObject trade ? (JsonObject)trade.DeepClone() : null;
         w.Extra = r.Rest();
         return w;
     }

@@ -163,9 +163,10 @@ public sealed class World
     public List<int> Bots { get; set; } = [];
 
     /// <summary>
-    /// The players' market (trade.js <c>tradeOf</c>), made by the first trade between people; null in a world without players.
+    /// The players' market (trade.js's <c>w.trade</c>), kept as the save had it: it exists only once a person has traded, and the C# port does
+    /// not run it yet (<see cref="ArtOfWar.Core.Trade.StepCaravans"/> refuses to step such a world).
     /// </summary>
-    public object? Trade { get; set; }
+    public System.Text.Json.Nodes.JsonObject? Trade { get; set; }
 
     /// <summary>
     /// Battles, made with the first one (battle.js <c>open</c>), or null before it.
