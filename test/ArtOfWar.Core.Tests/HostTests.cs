@@ -102,6 +102,29 @@ public class HostTests
     }
 
     [Fact]
+    public void Every_world_hosted_publishes_an_epoch_of_its_own()
+    {
+        // A game makes a new host for each new game and each load, and the notices that read the views live on: two worlds must never look
+        // like one, or the loaded world's past would be announced as news.
+        var played = new StrategicHost(Fast);
+        played.Advance(0, 1);
+        played.Advance(3, 1);
+        using var saved = new MemoryStream();
+        played.Write(saved);
+        var other = new StrategicHost(Fast);
+        other.Advance(0, 1);
+        var loaded = new StrategicHost(Fast);
+        saved.Position = 0;
+        loaded.Read(saved);
+        int[] epochs = [played.View()!.Epoch, other.View()!.Epoch, loaded.View()!.Epoch];
+        Assert.Equal(3, epochs.Distinct().Count());
+        int before = loaded.View()!.Epoch;
+        saved.Position = 0;
+        loaded.Read(saved); // loading the same save again is another world too
+        Assert.NotEqual(before, loaded.View()!.Epoch);
+    }
+
+    [Fact]
     public void A_game_saved_before_its_first_tick_loads_without_a_world()
     {
         using var saved = new MemoryStream();

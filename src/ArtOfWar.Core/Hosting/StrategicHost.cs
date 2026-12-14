@@ -15,6 +15,12 @@ public sealed class StrategicHost(HostSettings settings)
     /// </summary>
     const int Magic = 0x31576F41, Format = 1;
 
+    /// <summary>
+    /// Worlds hosted so far in this process: each world a host makes or loads takes the next number as its epoch, so views of two worlds never
+    /// share one, even across hosts (a game makes a new host for every new game and every load, while what reads the views lives on).
+    /// </summary>
+    static int s_epochs;
+
     StrategicView? _view;
     int _epoch;
 
@@ -58,7 +64,7 @@ public sealed class StrategicHost(HostSettings settings)
             World = Sim.CreateWorld(new WorldOptions(Seed: SeedFor(Settings, gameSeed), Sites: Settings.Sites, StartFactions: Settings.StartFactions));
             StartHours = gameHours;
             _view = null;
-            _epoch++;
+            _epoch = Interlocked.Increment(ref s_epochs);
         }
         int ran = 0;
         while (ran < Settings.MaxDaysPerTick && World.Tick < DaysDue(gameHours))
@@ -108,7 +114,7 @@ public sealed class StrategicHost(HostSettings settings)
             {
                 World = null;
                 _view = null;
-                _epoch++;
+                _epoch = Interlocked.Increment(ref s_epochs);
                 return;
             }
             double start = reader.ReadDouble();
@@ -119,7 +125,7 @@ public sealed class StrategicHost(HostSettings settings)
             var world = Persist.Deserialize(Unpack(packed));
             if (world.Trade is not null) throw new InvalidDataException("the world has a players' market (trade.js), which the C# port does not run yet");
             (World, StartHours, _view) = (world, start, null);
-            _epoch++;
+            _epoch = Interlocked.Increment(ref s_epochs);
         }
         catch (EndOfStreamException e)
         {

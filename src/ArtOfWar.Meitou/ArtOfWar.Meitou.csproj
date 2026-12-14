@@ -4,7 +4,6 @@
     <RootNamespace>ArtOfWar.MeitouMod</RootNamespace>
     <AssemblyName>ArtOfWar.Meitou</AssemblyName>
     <Description>Art of War's strategic layer as a MeitouClient code mod</Description>
-    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <!-- The game release's reference set (docs/modding.md "Reference package"): compile-only, the game supplies the assemblies. -->

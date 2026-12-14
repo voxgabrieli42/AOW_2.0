@@ -17,7 +17,12 @@ characters; their places, armies and battles are on the world map, and the news 
 
 The view the map and the notices read is made on the tick's thread once a strategic day and published with each snapshot
 (`WorldSnapshot.Extra<StrategicView>()`); making it only reads the world, so a game that shows it runs the same strategic world as one that does
-not.
+not. Each world hosted takes an epoch of its own (a process-wide counter), so after a load the notices take the loaded world as it is instead of
+announcing its past.
+
+Cost, measured on worlds of 1,500 to 1,800 days (release build, one core): a strategic day takes about 1 ms (median 0.9 to 1.5 ms, 95% under
+2.6 ms, the slowest of 600 days 37 ms), a view 0.05 to 0.2 ms, and writing the world into a save about 0.1 s (2 MB of JSON before gzip). At the
+default pace a day runs every 109 seconds of play.
 
 ## Install
 
@@ -27,7 +32,8 @@ tools/meitou/pack.sh     # builds build/ArtOfWar/
 
 Copy `build/ArtOfWar/` into the game's `mods` folder and enable it in the launcher. The folder holds `meitou.json`, `ArtOfWar.Core.dll`,
 `ArtOfWar.Meitou.dll`, `artofwar.json` (the settings) and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
-against `Meitou.References` 0.27.0 (code-mod API 6); `gameVersion` in `meitou.json` names that release.
+against `Meitou.References` 0.27.0 (code-mod API 6) and uses no internals; `gameVersion` in `meitou.json` is `>=0.27.0` (a bare `0.27.0` would
+be refused by every later release, nightlies included).
 
 ## Settings (`artofwar.json`)
 
@@ -69,7 +75,11 @@ have not been seen on screen.
 - Multiplayer: a shared strategic world between players goes through Steamworks, waiting on the App ID and the transport decisions. The
   Node server, its map API and its bridge stay as they are until then.
 - The players' market (`trade.js`): a save holding one is refused with a log line.
+- Real places: the strategic map is laid over the game's world map as a square (less the inset), so a strategic town is drawn where its
+  abstract position falls, not on one of Kenshi's towns. The Node server knows real positions (a nation's `home`, where its founder stood, and
+  the bridge's map); tying the two maps together is still to do.
 
 ## Licence
 
-The mod links MeitouClient's assemblies, which are GPL-3.0-or-later; the mod is distributed under the same terms.
+The repository has no licence file yet: choosing one is the owner's decision. Note that the mod links MeitouClient's assemblies, which are
+GPL-3.0-or-later, so the mod folder as distributed (`ArtOfWar.Core.dll` included) would have to be offered under GPL-compatible terms.
