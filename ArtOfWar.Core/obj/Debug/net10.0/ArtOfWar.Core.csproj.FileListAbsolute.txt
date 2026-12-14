@@ -1,0 +1,12 @@
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/bin/Debug/net10.0/ArtOfWar.Core.deps.json
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/bin/Debug/net10.0/ArtOfWar.Core.dll
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/bin/Debug/net10.0/ArtOfWar.Core.pdb
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/obj/Debug/net10.0/ArtOfWar.Core.GeneratedMSBuildEditorConfig.editorconfig
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/obj/Debug/net10.0/ArtOfWar.Core.AssemblyInfoInputs.cache
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/obj/Debug/net10.0/ArtOfWar.Core.AssemblyInfo.cs
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/obj/Debug/net10.0/ArtOfWar.Core.csproj.CoreCompileInputs.cache
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/obj/Debug/net10.0/ArtOfWar.Core.sourcelink.json
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/obj/Debug/net10.0/ArtOfWar.Core.dll
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/obj/Debug/net10.0/refint/ArtOfWar.Core.dll
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/obj/Debug/net10.0/ArtOfWar.Core.pdb
+/home/gabriel/.claude/projects/art-of-war-kenshi/clever-williamson-97bf55/dotnet/src/ArtOfWar.Core/obj/Debug/net10.0/ref/ArtOfWar.Core.dll
