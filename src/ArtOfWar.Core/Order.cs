@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace ArtOfWar.Core;
@@ -100,6 +101,28 @@ public sealed class Order
     public double? Cities { get; init; }
 
     public double? Politics { get; init; }
+
+    /// <summary>
+    /// An order as a player sends it to the Node server: a JSON object with the fields the server reads (<c>order</c> is a unit's order).
+    /// A field of the wrong kind reads as absent.
+    /// </summary>
+    public static Order FromJson(JsonObject o)
+    {
+        static double? Num(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.Number ? v.GetValue<double>() : null;
+        static int? Int(JsonNode? n) => Num(n) is double d ? (int)d : null;
+        static string? Str(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : null;
+        static bool? Bool(JsonNode? n) => n is JsonValue v && v.GetValueKind() is JsonValueKind.True or JsonValueKind.False ? v.GetValueKind() == JsonValueKind.True : null;
+        return new Order
+        {
+            Type = Str(o["type"]) ?? "", Actor = Int(o["actor"]), Member = Int(o["member"]), Job = Str(o["job"]), Days = Num(o["days"]), Offence = Str(o["offence"]),
+            Rank = Str(o["rank"]), Site = Int(o["site"]), Punishment = Str(o["punishment"]), Kind = Str(o["kind"]), Name = Str(o["name"]),
+            Building = Str(o["building"]), From = Int(o["from"]), To = Int(o["to"]), Amount = Num(o["amount"]), Army = Int(o["army"]), General = Int(o["general"]),
+            On = Bool(o["on"]), Kit = o["kit"]?.DeepClone(), Levy = Bool(o["levy"]), Office = Str(o["office"]), Faction = Int(o["faction"]), Means = Str(o["means"]),
+            Band = Int(o["band"]), Id = Int(o["id"]), Proposal = Str(o["proposal"]), Movement = Str(o["movement"]), Method = Str(o["method"]),
+            Edict = Str(o["edict"]), Text = Str(o["text"]), Target = Int(o["target"]), Force = Bool(o["force"]), With = Int(o["with"]), Unit = Int(o["unit"]),
+            UnitOrder = Str(o["order"]), As = Str(o["as"]), Role = Str(o["role"]), War = Num(o["war"]), Cities = Num(o["cities"]), Politics = Num(o["politics"]),
+        };
+    }
 }
 
 /// <summary>
@@ -120,6 +143,33 @@ public sealed class OrderResult
 
     public static OrderResult Success(params (string Key, object? Value)[] data) =>
         new() { Ok = true, Data = [.. data.Select(d => new KeyValuePair<string, object?>(d.Key, d.Value))] };
+
+    /// <summary>
+    /// The answer as JSON.stringify writes the server's: <c>{"ok":true,...}</c> or <c>{"ok":false,"reason":"..."}</c>.
+    /// </summary>
+    public string ToJson()
+    {
+        var o = new JObj();
+        o.Add("ok", Ok);
+        if (!Ok)
+        {
+            o.Add("reason", Reason);
+            return WorldJson.Json(o);
+        }
+        foreach (var (k, v) in Data)
+        {
+            o.Fields.Add(new(k, v switch
+            {
+                null => JNull.Instance,
+                bool b => new JBool(b),
+                string s => new JStr(s),
+                int i => new JNum(i),
+                double d => new JNum(d),
+                _ => new JStr(v.ToString() ?? ""),
+            }));
+        }
+        return WorldJson.Json(o);
+    }
 }
 
 /// <summary>
