@@ -38,4 +38,23 @@ public class OrdersTests
         }
         Assert.True(n > 90, $"only {n} orders in the trace");
     }
+
+    /// <summary>
+    /// The trace must carry the orders out, not only be refused: the orders below change the world when accepted, and a trace in which Node
+    /// refused them would check little of them.
+    /// </summary>
+    [Fact]
+    public void The_trace_runs_the_orders_that_change_the_world()
+    {
+        string[] accepted = [.. Trace.GetProperty("accepted").EnumerateArray().Select(x => x.GetString()!)];
+        string[] mustRun =
+        [
+            "assign_job", "jail", "promote", "set_law", "build", "reinforce", "expel", "raise_army", "split_unit", "special_unit", "serve_unit",
+            "lead_unit", "detach_unit", "join_armies", "name_unit", "march_army", "retreat_army", "disband_army", "duel",
+            "appoint_office", "set_budget", "issue_edict", "send_edict", "send_envoy", "enfeoff", "adopt", "name_heir", "call_banners",
+            "declare_war", "send_spies", "bribe", "agitate", "threaten", "conspire", "join_plot", "found_colony", "appoint_colony", "give_livestock",
+        ];
+        string[] missing = [.. mustRun.Where(t => !accepted.Contains(t))];
+        Assert.True(missing.Length == 0, $"Node refused every {string.Join(", ", missing)} of the trace");
+    }
 }
