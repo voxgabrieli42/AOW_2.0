@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ArtOfWar.Core/ArtOfWar.Core.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/ArtOfWar.Core.Tests/ArtOfWar.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -13,3 +13,10 @@ loadtest/build/
 loadtest/bin/
 loadtest/run/
 client/battlemap/build/
+# .NET (the uploaded bin/ and obj/ folders were build output only)
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+/build/

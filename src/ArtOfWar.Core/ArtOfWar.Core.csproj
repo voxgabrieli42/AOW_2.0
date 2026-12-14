@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ArtOfWar.Core</RootNamespace>
+    <Description>The Art of War strategic layer, ported from strategic-server (Node) bit for bit. No engine or network dependencies.</Description>
+  </PropertyGroup>
+</Project>
