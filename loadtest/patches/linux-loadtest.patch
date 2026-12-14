@@ -1,0 +1,495 @@
+diff -ru ../research/NerChyS_Kenshi_mp/KenshiMP.Common/include/kmp/compression.h src/KenshiMP.Common/include/kmp/compression.h
+--- ../research/NerChyS_Kenshi_mp/KenshiMP.Common/include/kmp/compression.h	2026-12-08 04:58:21.849073982 +0000
++++ src/KenshiMP.Common/include/kmp/compression.h	2026-12-08 05:06:40.455292074 +0000
+@@ -1,4 +1,5 @@
+ #pragma once
++#include <cstring>
+ #include "types.h"
+ #include <cstdint>
+ #include <cmath>
+diff -ru ../research/NerChyS_Kenshi_mp/KenshiMP.Common/include/kmp/constants.h src/KenshiMP.Common/include/kmp/constants.h
+--- ../research/NerChyS_Kenshi_mp/KenshiMP.Common/include/kmp/constants.h	2026-12-08 04:58:21.850073998 +0000
++++ src/KenshiMP.Common/include/kmp/constants.h	2026-12-08 05:06:40.455292074 +0000
+@@ -6,7 +6,10 @@
+ // Protocol
+ constexpr uint32_t KMP_PROTOCOL_VERSION = 1;
+ constexpr uint16_t KMP_DEFAULT_PORT     = 27800;
+-constexpr int      KMP_MAX_PLAYERS      = 16;
++#ifndef KMP_MAX_PLAYERS_VALUE
++#define KMP_MAX_PLAYERS_VALUE 16   // upstream default; the load-test build raises it with -DKMP_MAX_PLAYERS_VALUE=N
++#endif
++constexpr int      KMP_MAX_PLAYERS      = KMP_MAX_PLAYERS_VALUE;
+ constexpr int      KMP_MAX_NAME_LENGTH  = 31;
+ 
+ // Tick rates
+@@ -34,7 +37,10 @@
+ constexpr int   KMP_CHANNEL_UNRELIABLE_SEQ     = 2;
+ 
+ // Bandwidth limits (sized for 16 players × 20 Hz position updates)
+-constexpr uint32_t KMP_UPSTREAM_LIMIT   = 2 * 1024 * 1024; // 2 MB/s (server→client fan-out)
++#ifndef KMP_UPSTREAM_LIMIT_VALUE
++#define KMP_UPSTREAM_LIMIT_VALUE (2 * 1024 * 1024)  // upstream default; 0 = unlimited in ENet
++#endif
++constexpr uint32_t KMP_UPSTREAM_LIMIT   = KMP_UPSTREAM_LIMIT_VALUE; // 2 MB/s (server→client fan-out)
+ constexpr uint32_t KMP_DOWNSTREAM_LIMIT = 2 * 1024 * 1024; // 2 MB/s (client→server headroom)
+ 
+ // Timeouts
+diff -ru ../research/NerChyS_Kenshi_mp/KenshiMP.Common/src/config.cpp src/KenshiMP.Common/src/config.cpp
+--- ../research/NerChyS_Kenshi_mp/KenshiMP.Common/src/config.cpp	2026-12-08 04:58:21.851074014 +0000
++++ src/KenshiMP.Common/src/config.cpp	2026-12-08 05:06:40.456292078 +0000
+@@ -2,7 +2,9 @@
+ #include "kmp/constants.h"
+ #include <nlohmann/json.hpp>
+ #include <fstream>
++#ifdef _WIN32
+ #include <shlobj.h>
++#endif
+ #include <algorithm>
+ 
+ namespace kmp {
+@@ -18,6 +20,7 @@
+ 
+ // ── ClientConfig ──
+ 
++#ifdef _WIN32
+ std::string ClientConfig::GetDefaultPath() {
+     char path[MAX_PATH];
+     if (SUCCEEDED(SHGetFolderPathA(nullptr, CSIDL_APPDATA, nullptr, 0, path))) {
+@@ -41,6 +44,12 @@
+     return "client.json";
+ }
+ 
++#else
++// Linux port: the game client is Windows-only; fall back to the working directory.
++std::string ClientConfig::GetDefaultPath() { return "client.json"; }
++std::string ClientConfig::GetInstancePath() { return "client.json"; }
++#endif
++
+ bool ClientConfig::Load(const std::string& path) {
+     std::ifstream file(path);
+     if (!file.is_open()) return false;
+diff -ru ../research/NerChyS_Kenshi_mp/KenshiMP.Server/main.cpp src/KenshiMP.Server/main.cpp
+--- ../research/NerChyS_Kenshi_mp/KenshiMP.Server/main.cpp	2026-12-08 04:58:21.879074459 +0000
++++ src/KenshiMP.Server/main.cpp	2026-12-08 05:06:40.457292081 +0000
+@@ -14,8 +14,9 @@
+ 
+ static std::atomic<bool> g_running{true};
+ 
+-void SignalHandler(int signal) {
+-    spdlog::info("Received signal {}, shutting down...", signal);
++// Only an atomic store is safe here. The stock handler logged through spdlog, which takes a lock: if the signal
++// arrived while the main thread was logging (e.g. as many players disconnected at once) the process deadlocked.
++void SignalHandler(int) {
+     g_running = false;
+ }
+ 
+diff -ru ../research/NerChyS_Kenshi_mp/KenshiMP.Server/server.cpp src/KenshiMP.Server/server.cpp
+--- ../research/NerChyS_Kenshi_mp/KenshiMP.Server/server.cpp	2026-12-08 04:58:21.880074475 +0000
++++ src/KenshiMP.Server/server.cpp	2026-12-10 19:52:47.986811024 +0000
+@@ -1,4 +1,5 @@
+ #include "server.h"
++#include "interest_policy.h"
+ #include "authority_validator.h"
+ #include <spdlog/spdlog.h>
+ #include <algorithm>
+@@ -62,6 +63,7 @@
+             spdlog::info("GameServer: UPnP mapped port {} successfully", config.port);
+         }
+     } else {
++#ifdef _WIN32
+         spdlog::info("GameServer: UPnP unavailable — adding Windows Firewall rule instead...");
+ 
+         std::string deleteCmd = "netsh advfirewall firewall delete rule name=\"KenshiMP Server\" >nul 2>&1";
+@@ -76,6 +78,9 @@
+             spdlog::warn("GameServer: Failed to add firewall rule (need admin?). "
+                          "Port {} may need manual forwarding.", config.port);
+         }
++#else
++        spdlog::info("GameServer: UPnP/firewall setup skipped on Linux (load-test build)");
++#endif
+     }
+ 
+     // ── Now start listening — port is mapped (or we tried our best) ──
+@@ -102,11 +107,17 @@
+ 
+     // Connect to master server for server browser registration
+     ConnectToMaster();
++#ifdef AOW_BRIDGE
++    AowStart(config);
++#endif
+ 
+     return true;
+ }
+ 
+ void GameServer::Stop() {
++#ifdef AOW_BRIDGE
++    m_aow.reset(); // stops the bridge thread before anything it points at goes away
++#endif
+     // Deregister from master server
+     SendMasterDeregister();
+     if (m_masterPeer) {
+@@ -151,6 +162,9 @@
+     std::lock_guard lock(m_mutex);
+     m_serverTick++;
+     m_uptime += deltaTime;
++#ifdef AOW_BRIDGE
++    AowTick(deltaTime);
++#endif
+ 
+     // Pump ENet events
+     ENetEvent event;
+@@ -266,6 +280,24 @@
+     ConnectedPlayer* player = GetPlayer(peer);
+     if (player) {
+         spdlog::info("GameServer: Player '{}' (ID: {}) disconnected", player->name, player->id);
++#ifdef AOW_BRIDGE
++        AowLeave(*player);
++#endif
++
++#ifdef AOW_BRIDGE
++        // AOW: every client brings its characters back from its own saved game and registers them again on joining. Keeping the
++        // old ones here would add a motionless copy of the whole squad at every visit, so they leave with their player.
++        {
++            std::vector<EntityID> gone;
++            for (auto& [eid, entity] : m_entities) if (entity.owner == player->id) gone.push_back(eid);
++            for (EntityID eid : gone) {
++                m_entities.erase(eid);
++                PacketWriter w; w.WriteHeader(MessageType::S2C_EntityDespawn); w.WriteU32(eid); w.WriteU8(0);
++                BroadcastExcept(player->id, w.Data(), w.Size(), KMP_CHANNEL_RELIABLE_ORDERED, ENET_PACKET_FLAG_RELIABLE);
++            }
++            if (!gone.empty()) spdlog::info("GameServer: {} entities left with player '{}'", gone.size(), player->name);
++        }
++#endif
+ 
+         // Preserve entities for reconnection — mark them as unowned and record
+         // the player→entity mapping so the player can reclaim them later.
+@@ -619,6 +651,9 @@
+ 
+     peer->data = reinterpret_cast<void*>(static_cast<uintptr_t>(id));
+     m_players[id] = player;
++#ifdef AOW_BRIDGE
++    AowJoin(player);
++#endif
+ 
+     // Reconnect: if this player name matches a saved record, reclaim their entities
+     auto savedIt = m_savedPlayers.find(sanitizedName);
+@@ -707,6 +742,9 @@
+         spdlog::info("GameServer: Sent world options (mask 0x{:X}) to '{}'", wo.presentMask, player.name);
+     }
+ 
++#ifdef AOW_BRIDGE
++    hostChanged = true; // AOW: every client needs the message, see BroadcastHostAssignment
++#endif
+     if (hostChanged) {
+         BroadcastHostAssignment();
+     }
+@@ -727,6 +765,9 @@
+ 
+         int slot = (id - 1) % numFactions;
+         if (slot < 0) slot = 0;
++#ifdef AOW_BRIDGE
++        slot = 0; // AOW: always the same one, or a saved game would belong to another faction the next time; see NextPlayerId
++#endif
+         const char* factionStr = factionStrings[slot];
+         size_t factionLen = strlen(factionStr);
+ 
+@@ -862,6 +903,9 @@
+                 player.position = Vec3(pos.posX, pos.posY, pos.posZ);
+                 player.zone = ZoneCoord::FromWorldPos(player.position);
+                 playerPosUpdated = true;
++#ifdef AOW_BRIDGE
++                if (m_aow) m_aow->position(AowUid(player.name), pos.posX, pos.posZ); // x and z are the ground plane; y is height
++#endif
+             }
+         }
+     }
+@@ -969,6 +1013,11 @@
+     std::string message;
+     if (!reader.ReadString(message)) return;
+     if (message.empty()) return;
++#ifdef AOW_BRIDGE
++    if (AowChat(player, message)) return; // /aow commands go to the strategic server, not to other players
++    if (message[0] != '\x01') for (char& c : message) if (static_cast<unsigned char>(c) < 32 || c == 127) c = ' '; // clients write chat to the log their plugin reads: one message, one line
++    if (m_aow && message[0] != '\x01' && message.size() <= 600) m_aow->chat(AowUid(player.name), message); // the F1 screen shows the game's chat too
++#endif
+ 
+     if (message[0] != '\x01')  // \x01-prefixed = hidden data (appearance sync)
+     spdlog::info("[Chat] {}: {}", player.name, message);
+@@ -1041,6 +1090,57 @@
+ }
+ 
+ void GameServer::BroadcastPositions() {
++#ifdef KMP_CHUNK_POSITIONS
++    // EXPERIMENT: split each client's update into packets that fit one UDP datagram (44 x 28 B + 13 B header
++    // < 1400 B MTU), so ENet never has to fragment, and the 255-entities-per-packet cap disappears.
++    constexpr size_t kChunk = 44;
++    for (auto& [playerId, player] : m_players) {
++        std::vector<const ServerEntity*> nearby;
++#if defined(KMP_INTEREST_LOD)
++        int lodInView = 0;   // this client's crowd: how many entities lie within the scan radius
++        for (auto& [eid, e] : m_entities) {
++            if (e.owner == playerId) continue;
++            if (std::max(std::abs(player.zone.x - e.zone.x), std::abs(player.zone.y - e.zone.y)) <= kLodScanRadius) lodInView++;
++        }
++#endif
++        for (auto& [entityId, entity] : m_entities) {
++            if (entity.owner == playerId) continue;
++#if defined(KMP_INTEREST_LOD)
++            // Interest management with level of detail: how often a client hears about an entity depends on how many
++            // zones away it is (see interest_policy.h). Entities are staggered by id so one tick is not a spike.
++            {
++                const int zd = std::max(std::abs(player.zone.x - entity.zone.x), std::abs(player.zone.y - entity.zone.y));
++                const int period = zd > kLodScanRadius ? 0 : UpdatePeriodTicks(zd, entity.moveSpeed > 0, lodInView);
++                if (period <= 0 || (m_serverTick + entity.id) % static_cast<uint32_t>(period) != 0) continue;
++            }
++#elif defined(KMP_INTEREST)
++            // Interest management (the upstream design, disabled there): a client only hears about entities in its own
++            // zone and the eight around it.
++            if (!player.zone.IsAdjacent(entity.zone)) continue;
++#endif
++            nearby.push_back(&entity);
++        }
++        for (size_t off = 0; off < nearby.size(); off += kChunk) {
++            size_t n = std::min(kChunk, nearby.size() - off);
++            PacketWriter writer;
++            writer.WriteHeader(MessageType::S2C_PositionUpdate);
++            writer.WriteU32(0);
++            writer.WriteU8(static_cast<uint8_t>(n));
++            for (size_t i = 0; i < n; i++) {
++                const ServerEntity* entity = nearby[off + i];
++                CharacterPosition pos;
++                pos.entityId = entity->id; pos.generation = entity->generation;
++                pos.posX = entity->position.x; pos.posY = entity->position.y; pos.posZ = entity->position.z;
++                pos.compressedQuat = entity->rotation.Compress();
++                pos.animStateId = entity->animState; pos.moveSpeed = entity->moveSpeed; pos.flags = entity->flags;
++                writer.WriteRaw(&pos, sizeof(pos));
++            }
++            ENetPacket* pkt = enet_packet_create(writer.Data(), writer.Size(), 0);
++            if (pkt) enet_peer_send(player.peer, KMP_CHANNEL_UNRELIABLE_SEQ, pkt);
++        }
++    }
++    return;
++#endif
+     // Collect all entity positions and broadcast to relevant players
+     // (zone-based interest management)
+     for (auto& [playerId, player] : m_players) {
+@@ -1077,7 +1177,13 @@
+             writer.WriteRaw(&pos, sizeof(pos));
+         }
+ 
+-        ENetPacket* pkt = enet_packet_create(writer.Data(), writer.Size(), 0);
++        #ifdef KMP_UNRELIABLE_FRAGMENTS
++        // EXPERIMENT: flags 0 makes ENet send position packets larger than the MTU as RELIABLE fragments.
++        const uint32_t posFlags = ENET_PACKET_FLAG_UNRELIABLE_FRAGMENT;
++#else
++        const uint32_t posFlags = 0;
++#endif
++        ENetPacket* pkt = enet_packet_create(writer.Data(), writer.Size(), posFlags);
+         if (!pkt) {
+             spdlog::error("Failed to create packet ({} bytes)", writer.Size());
+             continue;
+@@ -1099,6 +1205,16 @@
+ }
+ 
+ void GameServer::BroadcastHostAssignment() {
++#ifdef AOW_BRIDGE
++    // AOW: a client that is not the host teleports to the first other player it hears of, losing the place where it saved.
++    // So each client is told that it is the host itself. The server checks admin rights against m_hostPlayerId, not this.
++    for (auto& [pid, p] : m_players) {
++        PacketWriter w; w.WriteHeader(MessageType::S2C_HostAssignment);
++        MsgHostAssignment m{}; m.newHostPlayerId = pid; w.WriteRaw(&m, sizeof(m));
++        SendTo(pid, w.Data(), w.Size(), KMP_CHANNEL_RELIABLE_ORDERED, ENET_PACKET_FLAG_RELIABLE);
++    }
++    return;
++#endif
+     PacketWriter writer;
+     writer.WriteHeader(MessageType::S2C_HostAssignment);
+     MsgHostAssignment msg{};
+@@ -1205,6 +1321,7 @@
+     entity.id = serverId;
+     entity.type = static_cast<EntityType>(type);
+     entity.owner = player.id;
++    entity.authority = AuthorityType::Player; // LOADTEST PATCH: upstream never sets this, so every client position update is rejected
+     entity.position = Vec3(px, py, pz);
+     entity.rotation = Quat::Decompress(compQuat);
+     entity.templateId = templateId;
+@@ -1497,6 +1614,11 @@
+ }
+ 
+ PlayerID GameServer::NextPlayerId() {
++#ifdef AOW_BRIDGE
++    // AOW: kenshi-online.mod has two player factions. Everybody plays as the first; a client draws other players with template
++    // (id - 1) % 2, so even ids make them all members of the second and never of the player's own squad.
++    if (m_nextPlayerId % 2 == 1) m_nextPlayerId++;
++#endif
+     return m_nextPlayerId++;
+ }
+ 
+@@ -1538,6 +1660,10 @@
+         m_timeOfDay = loadedTime;
+         m_weatherState = loadedWeather;
+         m_nextEntityId = loadedNextId;
++#ifdef AOW_BRIDGE
++        if (!m_entities.empty()) spdlog::info("GameServer: dropped {} characters of players who are not here", m_entities.size());
++        m_entities.clear(); m_savedPlayers.clear(); // AOW: clients register their own again, see HandleDisconnect
++#endif
+         spdlog::info("GameServer: Loaded world from '{}' ({} entities, {} saved players, time={:.2f})",
+                      savePath, m_entities.size(), m_savedPlayers.size(), m_timeOfDay);
+     } else {
+@@ -1976,6 +2102,12 @@
+ 
+     // Mark entity as dead on the server so future attacks are rejected
+     it->second.alive = false;
++#ifdef AOW_BRIDGE
++    if (m_aow) {
++        auto uidOf = [&](EntityID e) -> std::string { auto x = m_entities.find(e); if (x == m_entities.end()) return ""; auto p = m_players.find(x->second.owner); return p == m_players.end() ? "" : AowUid(p->second.name); };
++        m_aow->kill(uidOf(msg.killerId), uidOf(msg.entityId));
++    }
++#endif
+ 
+     spdlog::info("GameServer: Player '{}' reports entity {} death (killer={}, reporter={})",
+                  player.name, msg.entityId, msg.killerId,
+@@ -2503,4 +2635,80 @@
+     return count;
+ }
+ 
++#ifdef AOW_BRIDGE
++// ── Art Of War bridge (strategic server) ──
++void GameServer::AowStart(const ServerConfig& config) {
++    const char* keyFile = std::getenv("AOW_BRIDGE_KEYFILE");
++    if (!keyFile || !*keyFile) { spdlog::info("AOW bridge: disabled (set AOW_BRIDGE_KEYFILE to the strategic server's data/bridge.key to enable)"); return; }
++    std::ifstream f(keyFile); std::string key;
++    if (!(f >> key) || key.size() != 64) { spdlog::error("AOW bridge: '{}' must hold the 64-character hex key; bridge disabled", keyFile); return; }
++    aow::GameBridgeConfig c; c.keyHex = key;
++    if (const char* h = std::getenv("AOW_BRIDGE_HOST")) c.host = h;
++    if (const char* p = std::getenv("AOW_BRIDGE_PORT")) c.port = std::atoi(p);
++    c.gameId = std::getenv("AOW_GAME_ID") ? std::getenv("AOW_GAME_ID") : "kenshimp-" + std::to_string(config.port);
++    m_aow = std::make_unique<aow::GameBridge>(c); m_aow->start();
++    spdlog::info("AOW bridge: connecting to {}:{} as '{}'", c.host, c.port, c.gameId);
++}
++
++void GameServer::AowJoin(const ConnectedPlayer& p) {
++    if (!m_aow) return;
++    const std::string uid = AowUid(p.name); m_aowPlayers[uid] = p.id;
++    m_aow->playerJoin(uid, p.name, p.position.x, p.position.z);
++}
++
++void GameServer::AowLeave(const ConnectedPlayer& p) {
++    if (!m_aow) return;
++    const std::string uid = AowUid(p.name); m_aow->playerLeave(uid); m_aowPlayers.erase(uid);
++}
++
++void GameServer::AowSystemTo(PlayerID id, const std::string& text) {
++    PacketWriter w; w.WriteHeader(MessageType::S2C_SystemMessage); w.WriteU32(0); w.WriteString(text);
++    SendTo(id, w.Data(), w.Size(), KMP_CHANNEL_RELIABLE_ORDERED, ENET_PACKET_FLAG_RELIABLE);
++}
++
++bool GameServer::AowChat(ConnectedPlayer& player, const std::string& text) {
++    aow::ChatCommand cmd = aow::parseChat(text, AowUid(player.name), player.position.x, player.position.z);
++    if (!cmd.isCommand) return false;
++    if (!m_aow) { AowSystemTo(player.id, "The war layer is not connected to this server."); return true; }
++    if (!cmd.reply.empty()) { size_t s = 0; while (s <= cmd.reply.size()) { size_t e = cmd.reply.find('\n', s); if (e == std::string::npos) e = cmd.reply.size(); if (e > s) AowSystemTo(player.id, cmd.reply.substr(s, e - s)); s = e + 1; } }
++    if (!cmd.request.is_null()) { const PlayerID pid = player.id; m_aow->request(cmd.request, [this, pid](const aow::json& m) { AowSystemTo(pid, aow::describeReply(m)); }); }
++    return true;
++}
++
++void GameServer::AowTick(float dt) {
++    if (!m_aow) return;
++    m_aowChatBudget = std::min(3.f, m_aowChatBudget + dt);   // about one world-event line per second, in bursts of up to three
++    m_aow->drain([&](const aow::json& m) {
++        const std::string t = m.value("t", "");
++        auto playerOf = [&](const aow::json& msg) -> PlayerID { auto it = m_aowPlayers.find(msg.value("uid", "")); return it == m_aowPlayers.end() ? 0 : it->second; };
++        if (t == "_connected") spdlog::info("AOW bridge: connected (day {}{})", m.value("day", 0), m.value("gap", false) ? ", resynchronised from a fresh snapshot" : "");
++        else if (t == "_disconnected") spdlog::warn("AOW bridge: connection lost; retrying");
++        else if (t == "_error") spdlog::warn("AOW bridge: {}", m.value("message", "error"));
++        else if (t == "snapshot") spdlog::info("AOW bridge: world snapshot: {} places, {} nations", m["sites"].size(), m["factions"].size());
++        else if (t == "relations") {
++            // The strategic nation ids are sent as the faction ids; mapping them to Kenshi's own factions is up to the game-side plugin.
++            const std::string st = m.value("status", "neutral");
++            MsgFactionRelation fr{}; fr.factionIdA = m.value("a", 0); fr.factionIdB = m.value("b", 0);
++            fr.relation = st == "war" ? -100.f : st == "allied" ? 100.f : st == "vassal" ? 50.f : 0.f; fr.causerEntityId = 0;
++            PacketWriter w; w.WriteHeader(MessageType::S2C_FactionRelation); w.WriteRaw(&fr, sizeof(fr));
++            Broadcast(w.Data(), w.Size(), KMP_CHANNEL_RELIABLE_ORDERED, ENET_PACKET_FLAG_RELIABLE);
++        }
++        else if (t == "territory_enter") { if (PlayerID id = playerOf(m)) AowSystemTo(id, aow::describeTerritory(m)); }
++        else if (t == "jail") { if (PlayerID id = playerOf(m)) AowSystemTo(id, "You have been jailed for " + m.value("offence", "an offence") + " until day " + std::to_string(m.value("until", 0)) + "."); }
++        else if (t == "release") { if (PlayerID id = playerOf(m)) AowSystemTo(id, "You have been released from jail."); }
++        else if (t == "chat") { // said on the F1 screen of a player's plugin: everybody's game chat shows it, from that player
++            std::string text = m.value("text", ""); for (char& c : text) if (static_cast<unsigned char>(c) < 32 || c == 127) c = ' ';
++            if (PlayerID id = playerOf(m); id && !text.empty() && text[0] != '\x01' && text.size() <= 600) {
++                PacketWriter w; w.WriteHeader(MessageType::S2C_ChatMessage); w.WriteU32(id); w.WriteString(text);
++                Broadcast(w.Data(), w.Size(), KMP_CHANNEL_RELIABLE_ORDERED, ENET_PACKET_FLAG_RELIABLE); spdlog::info("[Chat] {}: {} (F1)", m.value("name", "?"), text);
++            }
++        }
++        else if (t == "world_event") {
++            const std::string cat = m.value("category", "");
++            if ((cat == "war" || cat == "conquest" || cat == "upheaval" || cat == "diplomacy") && m_aowChatBudget >= 1.f) { m_aowChatBudget -= 1.f; BroadcastSystemMessage("[World] " + m.value("text", "")); }
++        }
++    });
++}
++#endif
++
+ } // namespace kmp
+diff -ru ../research/NerChyS_Kenshi_mp/KenshiMP.Server/server.h src/KenshiMP.Server/server.h
+--- ../research/NerChyS_Kenshi_mp/KenshiMP.Server/server.h	2026-12-08 04:58:21.881074491 +0000
++++ src/KenshiMP.Server/server.h	2026-12-08 05:06:40.458292085 +0000
+@@ -11,6 +11,14 @@
+ #include <mutex>
+ #include <vector>
+ #include <atomic>
++#ifdef AOW_BRIDGE
++#include "aow_game_bridge.hpp"
++#include "aow_chat.hpp"
++#include <cctype>
++#include <cstdlib>
++#include <fstream>
++#include <memory>
++#endif
+ 
+ namespace kmp {
+ 
+@@ -140,6 +148,20 @@
+     // Query handler (responds without handshake for server browser)
+     void HandleServerQuery(ENetPeer* peer, PacketReader& reader);
+ 
++#ifdef AOW_BRIDGE
++    // Art Of War bridge: reports players to the strategic server and applies what it says back. See docs/BRIDGE.md.
++    std::unique_ptr<aow::GameBridge> m_aow;
++    std::unordered_map<std::string, PlayerID> m_aowPlayers;   // bridge uid -> player id
++    float m_aowChatBudget = 0.f;                              // limits world-event chatter in the chat window
++    // The bridge id of a player. NOTE: derived from the display name, which anyone can choose: a placeholder until real account ids (e.g. Steam) are available.
++    static std::string AowUid(const std::string& name) { std::string u = "kmp:"; for (char c : name) u += (std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '.' || c == ':' || c == '-') ? c : '_'; return u.substr(0, 64); }
++    void AowStart(const ServerConfig& config);
++    void AowTick(float dt);
++    void AowJoin(const ConnectedPlayer& p);
++    void AowLeave(const ConnectedPlayer& p);
++    bool AowChat(ConnectedPlayer& player, const std::string& text);
++    void AowSystemTo(PlayerID id, const std::string& text);
++#endif
+     ENetHost* m_host = nullptr;
+     ServerConfig m_config;
+     std::unordered_map<PlayerID, ConnectedPlayer> m_players;
+diff -ru ../research/NerChyS_Kenshi_mp/KenshiMP.Server/world_persistence.cpp src/KenshiMP.Server/world_persistence.cpp
+--- ../research/NerChyS_Kenshi_mp/KenshiMP.Server/world_persistence.cpp	2026-12-08 04:58:21.881074491 +0000
++++ src/KenshiMP.Server/world_persistence.cpp	2026-12-08 05:06:40.458292085 +0000
+@@ -6,10 +6,20 @@
+ #include <cmath>
+ #include <spdlog/spdlog.h>
+ 
++#ifdef _WIN32
+ #ifndef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN
+ #endif
+ #include <windows.h>
++#else
++// Linux port: rename() replaces the destination atomically on POSIX filesystems.
++#include <cerrno>
++typedef unsigned long DWORD;
++#define MOVEFILE_REPLACE_EXISTING 0
++#define MOVEFILE_WRITE_THROUGH 0
++static inline bool MoveFileExA(const char* from, const char* to, int) { return std::rename(from, to) == 0; }
++static inline DWORD GetLastError() { return static_cast<DWORD>(errno); }
++#endif
+ 
+ namespace kmp {
+ 
