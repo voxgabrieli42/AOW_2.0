@@ -8,6 +8,7 @@ import { memberOf } from './hierarchy.js';
 import { retreatArmy } from './armies.js';
 import { unitsOf, TRAINING, trainOf, TRAIN_LADDER } from './units.js';
 import { personName } from './names.js';
+import { GROUND, groundOf } from './ground.js';
 
 const fail = (reason) => ({ ok: false, reason });
 const R1 = (v) => Math.round(v * 10) / 10;
@@ -37,9 +38,9 @@ export function cleanKit(raw, troops) {
   return { kit: Object.keys(kit).length ? kit : null, cost: Math.ceil(cost) };
 }
 // What the equipment does. Without any it changes nothing, so battles without it are the same as before.
-export function kitEffect(army) {
+export function kitEffect(army, ground = GROUND.plains) { // beasts charge best on open ground
   const k = army.kit, out = { attack: 1, works: 0, toll: 1, fear: 1, wounded: 0.4, heal: 1 }; if (!k) return out;
-  const n = Math.max(1, army.troops), beasts = BEASTS.reduce((a, b) => a + (k[b] || 0) * KIT[b].power, 0);
+  const n = Math.max(1, army.troops), beasts = ground.beasts * BEASTS.reduce((a, b) => a + (k[b] || 0) * KIT[b].power, 0);
   out.attack = (k.fire_arrows ? 1.12 : 1) * (1 + Math.min(0.4, beasts / n));
   const ladders = Math.min(1, ((k.ladders || 0) * 4) / n); out.works = Math.min(0.5, 0.12 * (k.trebuchets || 0) + 0.25 * ladders); out.toll = 1 - 0.5 * ladders;
   out.fear = 1 + Math.min(0.6, (beasts / n) * 2); // beasts frighten the other side
@@ -59,7 +60,7 @@ export const panicLawOf = (f) => f.panicLaw ?? PANIC_LAW[f.archetype] ?? 'fine';
 const HONOUR = { builder: 0.95, warmonger: 0.85, opportunist: 0.4 }; // the chance that a beaten side keeps a duel's terms
 const legendOf = (m) => (m ? clamp((m.skill - 0.8) / 0.2, 0, 1) : 0); // 0 to 1: how fierce and famous a fighter is
 const HORSES = ['Red Hare', 'Shadow Runner', 'Dilu', 'Jueying', 'Ash Wind', 'Iron Hoof', 'Night Lantern', 'Swift Cloud', 'Dust Dragon', 'White Dew'];
-export const CAUSES = ['cut', 'blunt', 'arrow', 'fire', 'fall', 'fright', 'executed', 'wounds'];
+export const CAUSES = ['cut', 'blunt', 'arrow', 'fire', 'fall', 'fright', 'executed', 'wounds', 'drowned'];
 
 // ── the battle ──
 const open = (w) => { w.battles ||= new Map(); w.nextBattleId ||= 1; return w.battles; };
@@ -146,14 +147,19 @@ function cry(w, b, i, m, ordered = false) {
 
 // ── the wounded and the dead ──
 const MIX = { field: { cut: 0.45, blunt: 0.2, arrow: 0.3, fall: 0.05 }, siege: { cut: 0.25, blunt: 0.2, arrow: 0.35, fall: 0.2 } };
-function causesFor(b, enemy, siege) { const m = { ...MIX[siege ? 'siege' : 'field'] }; if (enemy?.kit?.fire_arrows) { m.fire = 0.15; m.arrow -= 0.1; } if (enemy?.kit?.trebuchets && !siege) m.blunt += 0.05; return m; }
+function causesFor(w, b, enemy, siege, stranger = false) {
+  const g = groundOf(w.sites[b.site]), m = { ...MIX[siege ? 'siege' : 'field'] };
+  if (enemy?.kit?.fire_arrows) { m.fire = 0.15 * g.fire; m.arrow -= 0.1; } if (enemy?.kit?.trebuchets && !siege) m.blunt += 0.05;
+  for (const [c, v] of [...Object.entries(g.mix), ...(stranger ? Object.entries(g.lost) : [])]) m[c] = Math.max(0, (m[c] ?? 0) + v);
+  return m;
+}
 const pick = (w, mix) => { let r = w.rng.range(0, Object.values(mix).reduce((a, b) => a + b, 0)); for (const [k, v] of Object.entries(mix)) if ((r -= v) <= 0) return k; return 'cut'; };
 
 // Men lost in a day: some wounded, the rest dead by cause. Named people serving there may be hurt, and fall after enough wounds.
 export function casualties(w, b, army, lost, enemy, siege = false) {
-  if (!b || !(lost > 0)) return; const i = sideOf(b, army.faction); if (i < 0) return; const s = b.sides[i], k = kitEffect(army), mix = causesFor(b, enemy, siege), sum = Object.values(mix).reduce((a, x) => a + x, 0);
+  if (!b || !(lost > 0)) return; const i = sideOf(b, army.faction); if (i < 0) return; const s = b.sides[i], k = kitEffect(army), mix = causesFor(w, b, enemy, siege, army.faction !== w.sites[b.site].owner), sum = Object.values(mix).reduce((a, x) => a + x, 0);
   const hurt = lost * k.wounded; army.wounded = (army.wounded || 0) + hurt; s.wounded += hurt;
-  for (const [c, v] of Object.entries(mix)) s.dead[c] += ((lost - hurt) * v) / sum;
+  for (const [c, v] of Object.entries(mix)) s.dead[c] = (s.dead[c] || 0) + ((lost - hurt) * v) / sum; // || 0: battles saved before a cause existed
   const f = w.factions.get(army.faction), share = lost / Math.max(1, army.troops + lost); if (!f) return;
   for (const m of peopleIn(f, army)) if (w.rng.chance(Math.min(0.5, share * 1.5))) {
     const r = record(w, b, i, m); r.wounds.push({ day: w.tick, type: pick(w, mix) });
@@ -164,8 +170,8 @@ export function casualties(w, b, army, lost, enemy, siege = false) {
   }
 }
 export function garrisonLoss(w, b, lost, enemy) {
-  if (!b || !(lost > 0)) return; const s = b.sides[1], mix = causesFor(b, enemy, true), sum = Object.values(mix).reduce((a, x) => a + x, 0), hurt = lost * 0.3; s.wounded += hurt;
-  for (const [c, v] of Object.entries(mix)) s.dead[c] += ((lost - hurt) * v) / sum;
+  if (!b || !(lost > 0)) return; const s = b.sides[1], mix = causesFor(w, b, enemy, true), sum = Object.values(mix).reduce((a, x) => a + x, 0), hurt = lost * 0.3; s.wounded += hurt;
+  for (const [c, v] of Object.entries(mix)) s.dead[c] = (s.dead[c] || 0) + ((lost - hurt) * v) / sum; // || 0: battles saved before a cause existed
 }
 const peopleIn = (f, army) => { const ids = new Set([army.general, ...(army.units ?? []).flatMap((u) => [u.leader?.member, ...(u.men ?? [])])].filter((x) => x != null)); return [...ids].map((id) => memberOf(f, id)).filter(Boolean); };
 function record(w, b, i, m) { let r = b.fallen.find((x) => x.id === m.id && x.faction === b.sides[i].faction); if (!r) { r = { id: m.id, name: m.name, faction: b.sides[i].faction, player: m.kind === 'player', rank: m.rank, wounds: [], first: w.tick, state: 'wounded' }; b.fallen.push(r); } return r; }
@@ -179,7 +185,7 @@ function removeMember(w, f, m) {
 // What happens to them is the nation's law. Rarely a recruit in a hopeless place dies of fright.
 function fear(w, b, i) {
   const s = b.sides[i], f = w.factions.get(s.faction); if (!f) return;
-  const enemy = armiesIn(w, b, 1 - i), scare = Math.max(1, ...enemy.map((a) => kitEffect(a).fear)) * (b.sides[1 - i].criedOn === w.tick ? 1.6 : 1), law = panicLawOf(f);
+  const g = groundOf(w.sites[b.site]), enemy = armiesIn(w, b, 1 - i), scare = g.fear * Math.max(1, ...enemy.map((a) => kitEffect(a, g).fear)) * (b.sides[1 - i].criedOn === w.tick ? 1.6 : 1), law = panicLawOf(f);
   for (const a of armiesIn(w, b, i)) {
     const calm = a.discipline > w.tick ? 0.6 : 1;
     for (const u of unitsOf(a)) {
@@ -214,13 +220,15 @@ export function stepBattles(w) {
       b.stage = 'fight'; note(w, b, 'The fight began'); opening(w, b);
       continue;
     }
+    const heat = groundOf(site).heat; // strangers to the desert wilt in its heat
+    if (heat) for (const i of [0, 1]) for (const a of here[i]) if (a.faction !== site.owner) a.morale = clamp(a.morale - heat, 0, 100);
     for (const i of [0, 1]) fear(w, b, i);
   }
   // The wounded: they slowly come back to the ranks at home, and some die of their wounds on the road.
   for (const a of w.armies.values()) {
     if (!a.wounded) continue; const f = w.factions.get(a.faction), s = w.sites[a.site];
     if (s.owner === a.faction) { const back = a.wounded * 0.12 * kitEffect(a).heal; a.wounded -= back; a.troops += back; }
-    else { const lost = a.wounded * (a.kit?.medicine ? 0.01 : 0.025); a.wounded -= lost; const b = battleAt(w, a.site); const i = b ? sideOf(b, a.faction) : -1; if (i >= 0) b.sides[i].dead.wounds += lost; }
+    else { const lost = a.wounded * (a.kit?.medicine ? 0.01 : 0.025) * groundOf(s).wounds; a.wounded -= lost; const b = battleAt(w, a.site); const i = b ? sideOf(b, a.faction) : -1; if (i >= 0) b.sides[i].dead.wounds += lost; }
     if (a.wounded < 0.05) a.wounded = 0; if (!f) a.wounded = 0;
   }
 }
@@ -264,7 +272,7 @@ export function setPanicLaw(f, m, law) { if (m.rank !== 'ruler') return fail('on
 export function showBattle(w, b) {
   const site = w.sites[b.site];
   return {
-    id: b.id, site: b.site, name: `Battle of ${site.name}`, start: b.start, days: (b.result?.day ?? w.tick) - b.start, stage: b.stage, until: b.stage === 'fight' || b.result ? null : b.until,
+    id: b.id, site: b.site, ground: site.terrain ?? 'plains', name: `Battle of ${site.name}`, start: b.start, days: (b.result?.day ?? w.tick) - b.start, stage: b.stage, until: b.stage === 'fight' || b.result ? null : b.until,
     sides: b.sides.map((s, i) => ({ faction: s.faction, name: w.factions.get(s.faction)?.name ?? null, attacker: i === 0, leader: s.leader ?? null, armies: armiesIn(w, b, i).length, troops: Math.round(armiesIn(w, b, i).reduce((a, x) => a + x.troops, 0)),
       dead: Object.fromEntries(Object.entries(s.dead).map(([k, v]) => [k, Math.round(v)])), wounded: Math.round(s.wounded), panics: s.panics, punished: Math.round(s.punished), cried: s.cried })),
     duel: b.duel ? { by: b.sides[b.duel.by].faction, from: b.duel.from, to: b.duel.to, answer: b.duel.answer, winner: b.duel.winner ?? null, fate: b.duel.fate ?? null, kept: b.duel.kept ?? null } : null,

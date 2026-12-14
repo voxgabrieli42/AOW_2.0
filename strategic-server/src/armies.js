@@ -7,6 +7,7 @@ import { available, spend, minor } from './empire.js';
 import { militia } from './colonies.js';
 import { tactics, settleUnits, eliteFactor, commandBonus, marchFactor, aiCommanders, inPerson } from './units.js';
 import { joinBattle, ready, fighting, casualties, garrisonLoss, kitEffect, wearKit, cleanKit, stepBattles } from './battle.js';
+import { groundOf } from './ground.js';
 
 const TERRAIN_MOVE = { plains: 1, forest: 1.3, desert: 1.2, hills: 1.5, swamp: 1.8, mountain: 2.2 };
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
@@ -131,7 +132,7 @@ function rout(w, army, f) {
 
 function fieldBattle(w, A, B, b = null) {
   const fa = w.factions.get(A.faction), fb = w.factions.get(B.faction), site = w.sites[A.site];
-  const pow = (x, f) => x.troops * (0.5 + x.morale / 200) * generalFactor(w, f, x) * kitEffect(x).attack * (site.owner === x.faction ? 1.2 * site.defense : 1);
+  const pow = (x, f) => x.troops * (0.5 + x.morale / 200) * generalFactor(w, f, x) * kitEffect(x, groundOf(site)).attack * (site.owner === x.faction ? 1.2 * site.defense : 1);
   const ta = tactics(fa, A), tb = tactics(fb, B), pa = pow(A, fa) * (ta.attack + ta.defence) / 2, pb = pow(B, fb) * (tb.attack + tb.defence) / 2;
   const la = (pow(B, fb) * tb.attack * 0.15 * ta.loss / ta.defence) * w.rng.range(0.8, 1.2), lb = (pow(A, fa) * ta.attack * 0.15 * tb.loss / tb.defence) * w.rng.range(0.8, 1.2);
   const [a0, b0] = [A.troops, B.troops]; A.troops = Math.max(0, A.troops - la); B.troops = Math.max(0, B.troops - lb);
@@ -144,7 +145,7 @@ function fieldBattle(w, A, B, b = null) {
 }
 
 function siegeRound(w, army, f, here, b = null) {
-  const def = w.factions.get(here.owner), tac = tactics(f, army), kit = kitEffect(army);
+  const def = w.factions.get(here.owner), tac = tactics(f, army), kit = kitEffect(army, groundOf(here));
   const A = tac.attack * army.troops * (0.5 + army.morale / 200) * generalFactor(w, f, army) * (army.supply > 0 ? 1 : 0.6) * kit.attack;
   const works = 1 + (0.35 * here.buildings.wall + 0.6 * here.buildings.fort) * Math.max(0, 1 - tac.works - kit.works); // ladders and trebuchets
   const D = (here.garrison + here.pop * 0.02 + militia(here)) * here.defense * works * getMods(def).defense;
