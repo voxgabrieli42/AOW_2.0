@@ -6,7 +6,9 @@ reimplementation of the Kenshi engine:
 
 - **The Node strategic server** (`strategic-server/`), still the reference implementation: every C# module is tested against values produced
   by running the server's own JavaScript, so both sides give the same results, to the last bit, from the same seed.
-- **The C# port of the strategic layer** (`src/ArtOfWar.Core`), module by module, with no engine or network dependencies.
+- **The C# port of the strategic layer** (`src/ArtOfWar.Core`): the whole simulation and its saves, with no engine or network dependencies.
+- **The Meitou mod** (`src/ArtOfWar.Meitou`): the strategic world running inside MeitouClient, on the game's clock
+  ([docs/MEITOU.md](docs/MEITOU.md)).
 - **The current Kenshi client** (`client/`): the RE_Kenshi plugin `KenshiAoW.dll` (C++), its installers and the Discord presence helper.
 - The Discord bot (`discord-bot/`), the KenshiMP load test (`loadtest/`), the design documents (`docs/`) and research (`reports/`,
   `research_notes/`).
@@ -16,9 +18,12 @@ reimplementation of the Kenshi engine:
 | Path | What it is |
 | --- | --- |
 | `ArtOfWar.slnx` | Solution for the C# projects |
-| `src/ArtOfWar.Core` | The ported strategic modules (`Js/` holds the JavaScript semantics they rely on) |
+| `src/ArtOfWar.Core` | The ported strategic modules (`Js/` holds the JavaScript semantics they rely on; `Hosting/` runs a world inside a game) |
+| `src/ArtOfWar.Meitou` | The MeitouClient code mod (`mod/` holds its manifest and settings) |
 | `test/ArtOfWar.Core.Tests` | xUnit tests; `golden/` holds the values the Node server produced (`golden/COMMIT` says from which commit) |
 | `tools/fixtures.sh`, `tools/trace/` | Regenerate the goldens by running the Node server's modules |
+| `tools/parity/` | Find where C# and Node part ways: day hashes and whole-world dumps of both, and a diff of the two |
+| `tools/meitou/` | `pack.sh` builds the mod folder; `Smoke/` runs the mod's system in a real Meitou world |
 | `strategic-server/` | The Node strategic server (reference implementation, still the one that runs) |
 | `client/` | The RE_Kenshi client plugin (C++), Linux and Windows installers |
 
@@ -29,7 +34,10 @@ You need the .NET 11 SDK (`net11.0`, the runtime Meitou's standard builds use) a
 ```bash
 tools/fixtures.sh              # or: tools/fixtures.sh /path/to/strategic-server
 dotnet test ArtOfWar.slnx
+tools/meitou/pack.sh           # the Meitou mod folder, in build/ArtOfWar
 ```
+
+`src/ArtOfWar.Meitou` restores `Meitou.References` (the game release's reference assemblies) from nuget.org.
 
 Run `tools/fixtures.sh` again whenever a ported JavaScript module changes. If the tests fail after that, the two implementations no longer
 agree. `TRACES="sim world" tools/fixtures.sh` regenerates only the named traces.
@@ -49,6 +57,14 @@ The Node server keeps its own tests: `cd strategic-server && npm test`.
 | `ground.js` | `Ground` | the table and `groundOf` |
 | `banners.js` | `Banners`, `Banner` | presets, own banners, broken and hostile input (where JavaScript throws, C# throws `JsTypeError`) |
 | `talk.js` | `Talk` | 672 replies: three trade documents, every topic in both languages, odd input |
+| `**` (V8's `pow`, fdlibm) | `JsMath.Pow` | 21,730 cases bit for bit; .NET's `Math.Pow` differs in the last bit on 1,567 of them |
+| `sim.js`, `hierarchy.js`, `armies.js`, `battle.js`, `units.js`, `colonies.js`, `intrigue.js`, `empire.js` | `Sim`, `Hierarchy`, `Armies`, `Battles`, `Units`, `Colonies`, `Intrigue`, `Empires` | four worlds of 1,200 to 1,500 days with and without bots, every day's whole state hashed; 102 player orders of every command table answered as Node answers them, and the 74 days after them |
+| `persist.js` | `Persist`, `WorldJson` | a Node save of a 500-day world read, written back without losing a field, and continued 150 days as Node continues it |
+
+Not ported, still Node only: the server and its network (`server.js`, `mapapi.js`, `bridge.js`, `bridge-tcp.js`, `botdoor.js`, `cli.js`,
+`render.js`, `minimap.js`), the players' accounts and views (`players.js`, `realm.js`) and the players' market (`trade.js`, `caravan.js`).
+The simulation never needs them until a person plays: a save holding a market (`w.trade`, made the first time a player trades) is read and
+written back whole, but C# refuses to step it rather than run it without its caravans.
 
 ## Porting rules
 

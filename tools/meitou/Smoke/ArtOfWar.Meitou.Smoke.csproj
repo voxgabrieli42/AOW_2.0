@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Runs the mod's system inside a real Meitou world (no window, no game data): the mod as built against the release's reference set, bound to
+    the game's own assemblies at run time, as the game binds it. Needs a local MeitouClient build: MeitouLib is the folder holding its
+    MeitouClient.dll (dotnet run -p:MeitouLib=/path/to/MeitouClient/src/Meitou.Game/bin/Debug/net11.0). Not part of ArtOfWar.slnx.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <MeitouLib Condition="'$(MeitouLib)' == ''">$(HOME)/meitou/MeitouClient/src/Meitou.Game/bin/Debug/net11.0</MeitouLib>
+    <ModBin>$(MSBuildThisFileDirectory)../../../build/meitou-bin</ModBin>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Meitou.Simulation" HintPath="$(MeitouLib)/Meitou.Simulation.dll" />
+    <Reference Include="Meitou.Core" HintPath="$(MeitouLib)/Meitou.Core.dll" />
+    <Reference Include="Meitou.Data" HintPath="$(MeitouLib)/Meitou.Data.dll" />
+    <Reference Include="MeitouClient" HintPath="$(MeitouLib)/MeitouClient.dll" />
+    <Reference Include="ArtOfWar.Core" HintPath="$(ModBin)/ArtOfWar.Core.dll" />
+    <Reference Include="ArtOfWar.Meitou" HintPath="$(ModBin)/ArtOfWar.Meitou.dll" />
+  </ItemGroup>
+</Project>

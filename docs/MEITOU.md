@@ -1,0 +1,75 @@
+# Art of War in MeitouClient
+
+`src/ArtOfWar.Meitou` is Art of War as a [MeitouClient](https://github.com/VlcekM/MeitouClient) code mod: the strategic world of the C# port
+(`src/ArtOfWar.Core`) runs inside the game, on the game's clock, with no server. Nations rise, wage war and fall around the player's
+characters; their places, armies and battles are on the world map, and the news of the nations comes on the notice line.
+
+## What it does
+
+| Part | Where | What it does |
+|---|---|---|
+| The strategic world | `StrategicSystem`, a system of the game's tick (after every standard system) | Runs the strategic days the game's clock makes due (`daysPerGameHour`), at most `maxDaysPerTick` a tick when it catches up. The first tick of a new game makes the world, from the game world's seed unless the settings name one. |
+| Saves | the same system (`IModSaveData`) | The strategic world goes into the mod's part of each game save: persist.js's format, gzipped, with the game hour of its day 0, so a world keeps its pace across saves. A damaged one is logged and a new world starts. |
+| The state hash | the same system (`IStateHashed`) | The strategic day, the generator's state and a few counts enter the game's state hash, so the game's determinism checks see the strategic world. |
+| The map | `WarMap` (`AddMapMarkers`) | Every place in its nation's colour (towns, villages, outposts, camps), the armies (marching or camped, from the first zoom level) and the battles being fought, with names and tooltips. |
+| The news | `Notices` (`AddFrame`) | The notable events (wars, peace, empires, collapses, captures, battles won...: `notices`) on the notice line as they happen, at most three a frame. A new game or a load does not announce the past. |
+| The report | key action "Art of War: the nations" (N by default, rebound on the Controls page) | The day, the number of nations and wars and the three largest nations. |
+
+The view the map and the notices read is made on the tick's thread once a strategic day and published with each snapshot
+(`WorldSnapshot.Extra<StrategicView>()`); making it only reads the world, so a game that shows it runs the same strategic world as one that does
+not.
+
+## Install
+
+```bash
+tools/meitou/pack.sh     # builds build/ArtOfWar/
+```
+
+Copy `build/ArtOfWar/` into the game's `mods` folder and enable it in the launcher. The folder holds `meitou.json`, `ArtOfWar.Core.dll`,
+`ArtOfWar.Meitou.dll`, `artofwar.json` (the settings) and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
+against `Meitou.References` 0.27.0 (code-mod API 6); `gameVersion` in `meitou.json` names that release.
+
+## Settings (`artofwar.json`)
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `seed` | 0 | The strategic world's seed; 0 takes the game world's, so each new game gets its own world. |
+| `sites`, `startFactions` | 120, 6 | The size of the strategic map and the nations at the start (the Node server's defaults). |
+| `daysPerGameHour` | 1 | Strategic days per game hour: one is a day about every 109 seconds at the game's normal speed (the Node server runs 6 a second). |
+| `maxDaysPerTick` | 1 | Days run at most in one game tick while the world catches up with the clock. |
+| `mapInset` | 0.12 | The fraction of each edge of the game's world map the strategic map leaves out. |
+| `notices`, `news` | see the file | Event types shown on screen, and how many of the latest events a view keeps. |
+
+An unknown setting or a value out of range stops the mod at start with the reason in the log, rather than being ignored.
+
+## How it is checked
+
+- `HostTests` (in `ArtOfWar.Core.Tests`) check the part that knows nothing of the game (`ArtOfWar.Core/Hosting`): days follow the clock and catch
+  up a few a tick; a hosted world is exactly the world the Node server would run (views made every tick change nothing); a game save carries the
+  world and its clock and goes on the same; damaged saves are refused and change nothing; a world saved by the Node server can be carried into a
+  game; the view shows every place, nation and army where it should be.
+- The mod compiles against `Meitou.References` 0.27.0 with warnings as errors.
+- `tools/meitou/Smoke` runs the mod's system, as built against that reference set, in a real Meitou world with the game's own assemblies bound at
+  run time: the engine's ticks run the strategic days, the view reaches the snapshot, the state hash follows the world, a saved and loaded system
+  goes on the same, and the map markers are all of the game's marker set and on the map. It needs a local MeitouClient build:
+
+  ```bash
+  tools/meitou/pack.sh
+  dotnet run --project tools/meitou/Smoke -p:MeitouLib=/path/to/MeitouClient/src/Meitou.Game/bin/Debug/net11.0
+  ```
+
+Not checked here: the mod inside the running game (no GPU and no Kenshi data on the build host), so the markers' look, the notices and the key
+have not been seen on screen.
+
+## Not yet
+
+- The Battle Map's window (tabs for factions, command, government, trade and play): orders to armies and the court from inside the game.
+  The orders themselves are ported and checked (`Hierarchy.IssueOrder`); what is missing is the interface (`AddUi` controls) and a way to
+  tie the player's characters to a member of a nation.
+- Multiplayer: a shared strategic world between players goes through Steamworks, waiting on the App ID and the transport decisions. The
+  Node server, its map API and its bridge stay as they are until then.
+- The players' market (`trade.js`): a save holding one is refused with a log line.
+
+## Licence
+
+The mod links MeitouClient's assemblies, which are GPL-3.0-or-later; the mod is distributed under the same terms.
