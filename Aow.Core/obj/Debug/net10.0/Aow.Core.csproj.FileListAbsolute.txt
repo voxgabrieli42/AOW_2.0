@@ -1,0 +1,11 @@
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/bin/Debug/net10.0/Aow.Core.deps.json
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/bin/Debug/net10.0/Aow.Core.dll
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/bin/Debug/net10.0/Aow.Core.pdb
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/obj/Debug/net10.0/Aow.Core.GeneratedMSBuildEditorConfig.editorconfig
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/obj/Debug/net10.0/Aow.Core.AssemblyInfoInputs.cache
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/obj/Debug/net10.0/Aow.Core.AssemblyInfo.cs
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/obj/Debug/net10.0/Aow.Core.csproj.CoreCompileInputs.cache
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/obj/Debug/net10.0/Aow.Core.dll
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/obj/Debug/net10.0/refint/Aow.Core.dll
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/obj/Debug/net10.0/Aow.Core.pdb
+/home/gabriel/projects/art-of-war-kenshi-net/src/Aow.Core/obj/Debug/net10.0/ref/Aow.Core.dll
