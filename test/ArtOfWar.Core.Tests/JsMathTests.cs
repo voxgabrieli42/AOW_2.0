@@ -34,3 +34,27 @@ public class JsMathTests
         }
     }
 }
+
+public class JsPowTests
+{
+    static readonly JsonElement Trace = Golden.Load("pow");
+
+    [Fact]
+    public void Pow_matches_v8_bit_for_bit()
+    {
+        int mismatches = 0, count = 0;
+        string? first = null;
+        foreach (var p in Trace.GetProperty("pairs").EnumerateArray())
+        {
+            count++;
+            double x = Golden.FromBits(p.GetProperty("x")), y = Golden.FromBits(p.GetProperty("y"));
+            double got = JsMath.Pow(x, y), want = Golden.FromBits(p.GetProperty("p"));
+            if (Golden.Bits(got) == Golden.Bits(want) || (double.IsNaN(got) && double.IsNaN(want))) continue;
+            mismatches++;
+            first ??= $"pow({x:R}, {y:R}) = {got:R} ({Golden.Bits(got)}), V8 {want:R} ({Golden.Bits(want)})";
+        }
+
+        Assert.True(count > 20000, $"only {count} cases");
+        Assert.True(mismatches == 0, $"{mismatches} of {count} differ; first: {first}");
+    }
+}
