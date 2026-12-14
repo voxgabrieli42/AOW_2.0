@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+data/
+out/
+*.log
+# third-party clones (own .git each); only the provenance note is kept
+research/*
+!research/SOURCES.md
+loadtest/vendor/
+# build artifacts
+loadtest/build/
+loadtest/bin/
+loadtest/run/
+client/battlemap/build/
