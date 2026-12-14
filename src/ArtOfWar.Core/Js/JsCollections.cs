@@ -29,6 +29,15 @@ public sealed class JsMap<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TValue>
     /// </summary>
     public TValue? Get(TKey key) => _index.TryGetValue(key, out int i) ? _slots[i].Value : default;
 
+    /// <summary>
+    /// <c>map.get(key)</c> (the default for a missing key) and <c>map.set(key, value)</c>.
+    /// </summary>
+    public TValue this[TKey key]
+    {
+        get => Get(key)!;
+        set => Set(key, value);
+    }
+
     public bool TryGet(TKey key, out TValue value)
     {
         bool found = _index.TryGetValue(key, out int i);
@@ -155,8 +164,64 @@ public sealed class JsSet<T> : IEnumerable<T> where T : notnull
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
+/// <summary>
+/// A JavaScript object used as a dictionary keyed by ids (faction or member ids). An object's integer-like keys iterate in ascending order,
+/// whatever order they were added in, so this is sorted; <c>Object.entries</c> and friends take a snapshot, so deleting while iterating is
+/// safe.
+/// </summary>
+public sealed class JsIdObject<T> : IEnumerable<KeyValuePair<int, T>>
+{
+    readonly SortedDictionary<int, T> _entries = [];
+
+    public JsIdObject()
+    {
+    }
+
+    public JsIdObject(IEnumerable<KeyValuePair<int, T>> entries)
+    {
+        foreach (var (k, v) in entries) _entries[k] = v;
+    }
+
+    public int Count => _entries.Count;
+
+    public bool Has(int key) => _entries.ContainsKey(key);
+
+    /// <summary>
+    /// <c>o[key]</c>: the default (JavaScript's <c>undefined</c>, read as 0 by <c>|| 0</c>) for a missing key.
+    /// </summary>
+    public T this[int key]
+    {
+        get => _entries.TryGetValue(key, out var v) ? v : default!;
+        set => _entries[key] = value;
+    }
+
+    public bool TryGet(int key, out T value) => _entries.TryGetValue(key, out value!);
+
+    public bool Delete(int key) => _entries.Remove(key);
+
+    public void Clear() => _entries.Clear();
+
+    public List<int> Keys => [.. _entries.Keys];
+
+    public List<T> Values => [.. _entries.Values];
+
+    public IEnumerator<KeyValuePair<int, T>> GetEnumerator() => _entries.ToList().GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}
+
 public static class JsArray
 {
+    /// <summary>
+    /// <c>list.splice(list.indexOf(item), 1)</c>: removes the item, or the last element when it is not there (indexOf gives -1).
+    /// </summary>
+    public static void SpliceOut<T>(this List<T> list, T item)
+    {
+        int i = list.IndexOf(item);
+        if (i < 0) i = list.Count - 1;
+        if (i >= 0) list.RemoveAt(i);
+    }
+
     /// <summary>
     /// <c>Array.prototype.sort(compare)</c>: stable (V8's TimSort keeps equal elements in order), in place; a NaN comparison counts as equal.
     /// Only for comparators without side effects; the strategic server has no other kind.
