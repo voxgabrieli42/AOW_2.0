@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using ArtOfWar.Core.Js;
 
 namespace ArtOfWar.Core;
@@ -69,6 +70,11 @@ public sealed class Site : IGarrison
     /// The highest tier already announced (<c>_announced</c>), or null.
     /// </summary>
     public int? Announced { get; set; }
+
+    /// <summary>
+    /// Fields of a save this model does not know (written by a newer server, or by players.js), kept and written back as they were.
+    /// </summary>
+    public JsonObject? Extra { get; set; }
 
     static JsMap<string, double> NewBuildings()
     {
@@ -187,6 +193,11 @@ public sealed class World
     /// The sites of each faction, in map order (<c>bySite</c>, derived by <see cref="Sim.Reindex"/>, never saved).
     /// </summary>
     public Dictionary<int, List<Site>>? BySite { get; set; }
+
+    /// <summary>
+    /// Fields of a save this model does not know (written by a newer server, or by players.js), kept and written back as they were.
+    /// </summary>
+    public JsonObject? Extra { get; set; }
 }
 
 /// <summary>
@@ -352,18 +363,42 @@ public sealed class Bounty
 /// A player account, as far as the simulation touches it: the faction it plays for and the member that is the player, for the account and
 /// for each of its characters.
 /// </summary>
-public sealed class Account
+public sealed class Account(JsonObject data)
 {
-    public int? Faction { get; set; }
+    /// <summary>
+    /// The account as players.js keeps it (name, key, characters, position...): the simulation reads and writes only the faction and
+    /// member, of the account and of its characters, and keeps the rest as it found it.
+    /// </summary>
+    public JsonObject Data { get; } = data;
 
-    public int? Member { get; set; }
+    public int? Faction
+    {
+        get => Persist.IntOrNull(Data["faction"]);
+        set => Data["faction"] = value;
+    }
 
-    public List<AccountCharacter> Characters { get; init; } = [];
+    public int? Member
+    {
+        get => Persist.IntOrNull(Data["member"]);
+        set => Data["member"] = value;
+    }
+
+    public IEnumerable<AccountCharacter> Characters => (Data["characters"] as JsonArray ?? []).OfType<JsonObject>().Select(c => new AccountCharacter(c));
 }
 
-public sealed class AccountCharacter
+public sealed class AccountCharacter(JsonObject data)
 {
-    public int? Faction { get; set; }
+    public JsonObject Data { get; } = data;
 
-    public int? Member { get; set; }
+    public int? Faction
+    {
+        get => Persist.IntOrNull(Data["faction"]);
+        set => Data["faction"] = value;
+    }
+
+    public int? Member
+    {
+        get => Persist.IntOrNull(Data["member"]);
+        set => Data["member"] = value;
+    }
 }

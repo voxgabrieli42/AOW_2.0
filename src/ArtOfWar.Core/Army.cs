@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using ArtOfWar.Core.Js;
 
 namespace ArtOfWar.Core;
@@ -74,6 +75,11 @@ public sealed class Army
     /// The day the fear of punishment stops steadying the troops (<c>discipline</c>), or null.
     /// </summary>
     public int? Discipline { get; set; }
+
+    /// <summary>
+    /// Fields of a save this model does not know, kept and written back as they were.
+    /// </summary>
+    public JsonObject? Extra { get; set; }
 }
 
 /// <summary>

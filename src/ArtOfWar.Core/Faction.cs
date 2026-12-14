@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using ArtOfWar.Core.Js;
 
 namespace ArtOfWar.Core;
@@ -115,6 +116,11 @@ public sealed class Faction
     public List<Proposal>? Proposals { get; set; }
 
     public int? NextProposal { get; set; }
+
+    /// <summary>
+    /// Fields of a save this model does not know, kept and written back as they were.
+    /// </summary>
+    public JsonObject? Extra { get; set; }
 }
 
 public sealed record Proposal(int Id, int From, string What, int Until);
@@ -228,6 +234,11 @@ public sealed class Member
     /// The day the last threat stops working (<c>threatened</c>), or null.
     /// </summary>
     public int? Threatened { get; set; }
+
+    /// <summary>
+    /// Fields of a save this model does not know, kept and written back as they were.
+    /// </summary>
+    public JsonObject? Extra { get; set; }
 }
 
 public sealed class Jail

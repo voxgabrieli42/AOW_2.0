@@ -150,7 +150,7 @@ public static class WorldJson
             .Add("botQueue", w.BotQueue is { } q ? Ints(q) : null)
             .Add("battles", w.Battles is { } b ? MapOf(b, IntKey, Battle) : null)
             .Add("nextBattleId", w.NextBattleId);
-        return o;
+        return WithExtra(o, w.Extra);
     }
 
     public static JObj Event(GameEvent e) => new JObj()
@@ -166,19 +166,19 @@ public static class WorldJson
         .Add("died", c.Died).Add("cause", c.Cause).Add("parent", c.Parent)
         .Add("events", parity ? Arr(c.Events, e => Num(e.Seq)) : Arr(c.Events, Event));
 
-    static JObj Site(Site s) => new JObj()
+    static JObj Site(Site s) => WithExtra(new JObj()
         .Add("id", s.Id).Add("x", s.X).Add("y", s.Y).Add("terrain", s.Terrain).Add("defense", s.Defense).Add("fertility", s.Fertility).Add("ore", s.Ore)
         .Add("name", s.Name).Add("neighbors", Ints(s.Neighbors)).Add("owner", s.Owner).Add("pop", s.Pop).Add("tier", s.Tier).Add("garrison", s.Garrison)
         .Add("buildings", Numbers(s.Buildings))
         .Add("colony", s.Colony is { } c ? Colony(c) : null)
-        .Add("conquered", s.Conquered).Add("expanded", s.Expanded).Add("_announced", s.Announced);
+        .Add("conquered", s.Conquered).Add("expanded", s.Expanded).Add("_announced", s.Announced), s.Extra);
 
     static JObj Colony(Colony c) => new JObj()
         .Add("kind", c.Kind).Add("since", c.Since).Add("men", c.Men).Add("women", c.Women).Add("children", c.Children).Add("houses", c.Houses)
         .Add("livestock", c.Livestock).Add("granary", c.Granary).Add("weapons", c.Weapons).Add("quartered", c.Quartered).Add("remit", c.Remit)
         .Add("selfSufficient", c.SelfSufficient).Add("harvest", c.Harvest).Add("sent", c.Sent);
 
-    static JObj Faction(Faction f) => new JObj()
+    static JObj Faction(Faction f) => WithExtra(new JObj()
         .Add("id", f.Id).Add("kind", f.Kind).Add("ai", f.Ai).Add("bot", f.Bot).Add("archetype", f.Archetype).Add("leader", f.Leader).Add("name", f.Name)
         .Add("capital", f.Capital).Add("treasury", f.Treasury).Add("cohesion", f.Cohesion).Add("parent", f.Parent).Add("born", f.Born)
         .Add("peakSites", f.PeakSites).Add("momentum", f.Momentum).Add("online", f.Online).Add("offlineLosses", f.OfflineLosses)
@@ -194,9 +194,9 @@ public static class WorldJson
         .Add("armyCooldown", f.ArmyCooldown).Add("agitated", f.Agitated).Add("spied", f.Spied).Add("protectedUntil", f.ProtectedUntil)
         .Add("panicLaw", f.PanicLaw)
         .Add("proposals", f.Proposals is { } ps ? Arr(ps, p => new JObj().Add("id", p.Id).Add("from", p.From).Add("what", p.What).Add("until", p.Until)) : null)
-        .Add("nextProposal", f.NextProposal);
+        .Add("nextProposal", f.NextProposal), f.Extra);
 
-    static JObj Member(Member m) => new JObj()
+    static JObj Member(Member m) => WithExtra(new JObj()
         .Add("id", m.Id).Add("name", m.Name).Add("kind", m.Kind).Add("rank", m.Rank).Add("job", m.Job).Add("site", m.Site).Add("skill", m.Skill)
         .Add("loyalty", m.Loyalty).Add("temper", m.Temper).Add("joined", m.Joined)
         .Add("jail", m.Jail is { } j ? new JObj().Add("until", j.Until).Add("offence", j.Offence).Add("by", j.By) : null)
@@ -206,7 +206,7 @@ public static class WorldJson
         .Add("born", m.Born).Add("ambition", m.Ambition).Add("wealth", m.Wealth).Add("horse", m.Horse)
         .Add("colony", m.Colony is { } c ? new JObj().Add("site", c.Site).Add("role", c.Role) : null)
         .Add("sway", m.Sway is { } s ? new JObj().Add("by", s.By).Add("s", s.S).Add("how", s.How) : null)
-        .Add("threatened", m.Threatened);
+        .Add("threatened", m.Threatened), m.Extra);
 
     static JObj MemberOrder(MemberOrder o) => new JObj()
         .Add("type", o.Type).Add("site", o.Site).Add("building", o.Building).Add("from", o.From).Add("to", o.To).Add("amount", o.Amount)
@@ -234,11 +234,57 @@ public static class WorldJson
         .Add("a", r.A).Add("b", r.B).Add("path", Ints(r.Path)).Add("since", r.Since).Add("volume", r.Volume).Add("guard", r.Guard).Add("raided", r.Raided)
         .Add("caravans", r.Caravans);
 
-    static JObj Account(Account a) => new JObj()
-        .Add("faction", a.Faction).Add("member", a.Member)
-        .Add("characters", Arr(a.Characters, c => new JObj().Add("faction", c.Faction).Add("member", c.Member)));
+    static JObj Account(Account a) => (JObj)FromJson(a.Data, "")!;
 
-    static JObj Army(Army a) => new JObj()
+    static readonly HashSet<string> OrderedKeys = ["laws", "unpunished", "byOffence", "budget", "funds", "movements", "now", "last", "dead", "kit", "buildings", "events"];
+
+    /// <summary>
+    /// JSON kept as it was read (accounts, fields this model does not know). An object named like one of the ordered dictionaries keeps
+    /// its order in the canonical form, as canon.mjs does; <c>session</c> and <c>_mods</c> are never written, as in persist.js.
+    /// </summary>
+    static JNode? FromJson(System.Text.Json.Nodes.JsonNode? n, string key)
+    {
+        switch (n)
+        {
+            case null:
+                return null;
+            case System.Text.Json.Nodes.JsonObject o:
+            {
+                var obj = new JObj { Ordered = OrderedKeys.Contains(key) };
+                foreach (var (k, v) in o)
+                {
+                    if (k is "session" or "_mods") continue;
+                    obj.Add(k, FromJson(v, k));
+                }
+                return obj;
+            }
+            case System.Text.Json.Nodes.JsonArray a:
+                return new JArr([.. a.Select(x => FromJson(x, "") ?? JNull.Instance)]);
+            default:
+                var e = n.GetValue<System.Text.Json.JsonElement>();
+                return e.ValueKind switch
+                {
+                    System.Text.Json.JsonValueKind.Number => new JNum(e.GetDouble()),
+                    System.Text.Json.JsonValueKind.String => new JStr(e.GetString()!),
+                    System.Text.Json.JsonValueKind.True => new JBool(true),
+                    System.Text.Json.JsonValueKind.False => new JBool(false),
+                    _ => null,
+                };
+        }
+    }
+
+    static JObj WithExtra(JObj o, System.Text.Json.Nodes.JsonObject? extra)
+    {
+        if (extra is null) return o;
+        foreach (var (k, v) in extra)
+        {
+            if (k is "session" or "_mods") continue;
+            o.Add(k, FromJson(v, k));
+        }
+        return o;
+    }
+
+    static JObj Army(Army a) => WithExtra(new JObj()
         .Add("id", a.Id).Add("faction", a.Faction).Add("general", a.General).Add("troops", a.Troops).Add("elite", a.Elite).Add("morale", a.Morale)
         .Add("supply", a.Supply).Add("site", a.Site).Add("path", Ints(a.Path)).Add("progress", a.Progress).Add("mission", a.Mission).Add("target", a.Target)
         .Add("born", a.Born).Add("idleSince", a.IdleSince).Add("fought", a.Fought)
@@ -246,7 +292,7 @@ public static class WorldJson
         .Add("levy", a.Levy).Add("detached", a.Detached).Add("name", a.Name)
         .Add("units", a.Units is { } us ? Arr(us, Unit) : null).Add("nextUnit", a.NextUnit)
         .Add("incoming", a.Incoming is { } i ? new JObj().Add("member", i.Member).Add("at", i.At) : null)
-        .Add("wounded", a.Wounded).Add("discipline", a.Discipline);
+        .Add("wounded", a.Wounded).Add("discipline", a.Discipline), a.Extra);
 
     static JObj Unit(Unit u) => new JObj()
         .Add("id", u.Id).Add("name", u.Name).Add("n", u.N).Add("order", u.Order)
@@ -292,6 +338,12 @@ public static class WorldJson
         .Add("id", r.Id).Add("name", r.Name).Add("faction", r.Faction).Add("player", r.Player).Add("rank", r.Rank)
         .Add("wounds", Arr(r.Wounds, x => new JObj().Add("day", x.Day).Add("type", x.Type)))
         .Add("first", r.First).Add("state", r.State).Add("since", r.Since).Add("died", r.Died).Add("cause", r.Cause).Add("revived", r.Revived);
+
+    /// <summary>
+    /// The canonical text of any JSON text, by the same rules (used to compare a save as Node wrote it with the same save written back by
+    /// C#).
+    /// </summary>
+    public static string CanonicalOfJson(string json) => Canonical(FromJson(System.Text.Json.Nodes.JsonNode.Parse(json), "") ?? JNull.Instance);
 
     // ───────────── The parity harness ─────────────
 
