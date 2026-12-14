@@ -14,8 +14,8 @@ for t in "$root"/tools/trace/*.trace.mjs; do
   node "$t" "$server" "$out/$name.json"
   echo "golden/$name.json"
 done
-# Which JavaScript the goldens come from: the commit, plus "-dirty" when the server folder had changes not committed.
-if commit="$(git -C "$server" rev-parse --short HEAD 2>/dev/null)"; then
+# Which JavaScript the goldens come from: the last commit that changed the server folder, plus "-dirty" when it has changes not committed.
+if commit="$(git -C "$server" log -1 --format=%h -- . 2>/dev/null)" && [ -n "$commit" ]; then
   [ -z "$(git -C "$server" status --porcelain -- . 2>/dev/null)" ] || commit="$commit-dirty"
 else
   commit="unknown"

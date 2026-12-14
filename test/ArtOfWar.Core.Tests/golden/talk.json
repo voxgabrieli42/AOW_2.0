@@ -1,0 +1,1383 @@
+{
+ "source": "strategic-server/src/talk.js",
+ "docs": [
+  {
+   "you": {
+    "name": "Ghast Redhand",
+    "discord": false,
+    "depotCats": 1234567,
+    "depot": [
+     {
+      "key": "hashish",
+      "sid": "Hashish-sid",
+      "name": "Hashish",
+      "n": 3,
+      "level": 0,
+      "value": 80,
+      "price": 80
+     },
+     {
+      "key": "iron plates",
+      "sid": "Iron Plates-sid",
+      "name": "Iron Plates",
+      "n": 40,
+      "level": 0,
+      "value": 150,
+      "price": 150
+     },
+     {
+      "key": "rice",
+      "sid": "Rice-sid",
+      "name": "Rice",
+      "n": 1,
+      "level": 0,
+      "value": 12,
+      "price": 12
+     }
+    ],
+    "depotValue": 98765.4
+   },
+   "keeper": {
+    "name": "Red Caravaneer",
+    "cats": 50000,
+    "buy": 1.25,
+    "sell": 0.6,
+    "won": 1042,
+    "goods": [
+     {
+      "key": "katana",
+      "sid": "Katana-sid",
+      "name": "Katana",
+      "n": 1,
+      "level": 0,
+      "value": 9000,
+      "price": 9000
+     },
+     {
+      "key": "rice",
+      "sid": "Rice-sid",
+      "name": "Rice",
+      "n": 200,
+      "level": 0,
+      "value": 45,
+      "price": 45
+     },
+     {
+      "key": "bread",
+      "sid": "Bread-sid",
+      "name": "Bread",
+      "n": 2,
+      "level": 0,
+      "value": 4500,
+      "price": 4500
+     },
+     {
+      "key": "hashish",
+      "sid": "Hashish-sid",
+      "name": "Hashish",
+      "n": 90,
+      "level": 0,
+      "value": 100,
+      "price": 100
+     },
+     {
+      "key": "medkit",
+      "sid": "Medkit-sid",
+      "name": "Medkit",
+      "n": 3,
+      "level": 0,
+      "value": 3000.5,
+      "price": 3000.5
+     },
+     {
+      "key": "wraps",
+      "sid": "Wraps-sid",
+      "name": "Wraps",
+      "n": 9,
+      "level": 0,
+      "value": 1000,
+      "price": 1000
+     }
+    ]
+   },
+   "shipments": [
+    {
+     "hiver": "Red 7",
+     "from": "Dustwell",
+     "to": "Ironspire",
+     "near": "Dustwell",
+     "leg": 0,
+     "late": 0,
+     "doing": "packing",
+     "secondsToLeave": 45,
+     "secondsThere": 7300,
+     "secondsBack": 14000,
+     "premium": 250.5
+    },
+    {
+     "hiver": "Red 9",
+     "from": "Ironspire",
+     "to": "Mossholt",
+     "near": "Gloomglade",
+     "leg": 0,
+     "late": 2.6,
+     "doing": "road",
+     "secondsToLeave": null,
+     "secondsThere": 120,
+     "secondsBack": 4000,
+     "premium": null
+    },
+    {
+     "hiver": "Red 12",
+     "from": "Mossholt",
+     "to": "Dustwell",
+     "near": "Sandreach",
+     "leg": 1,
+     "late": 0,
+     "doing": "road",
+     "secondsToLeave": null,
+     "secondsThere": null,
+     "secondsBack": 86399,
+     "premium": null
+    },
+    {
+     "hiver": "Red 13",
+     "from": "A",
+     "to": "B",
+     "near": "C",
+     "leg": 0,
+     "late": 0,
+     "doing": "road",
+     "secondsThere": 10,
+     "secondsBack": 20,
+     "premium": 5
+    }
+   ],
+   "rules": {
+    "escort": {
+     "guard": {
+      "fee": 40,
+      "power": 1.5,
+      "most": 4
+     },
+     "mercenary": {
+      "fee": 1250,
+      "power": 4,
+      "most": 2
+     }
+    }
+   },
+   "routes": [
+    {
+     "state": "active"
+    },
+    {
+     "state": "open"
+    },
+    {
+     "state": "active"
+    }
+   ],
+   "trades": [
+    {
+     "forMe": true
+    },
+    {
+     "forMe": false
+    },
+    {
+     "forMe": true
+    },
+    {
+     "forMe": 0
+    }
+   ]
+  },
+  {
+   "you": {
+    "name": "Nissa",
+    "discord": true,
+    "depotCats": 0,
+    "depot": [],
+    "depotValue": 0
+   },
+   "keeper": null,
+   "shipments": [],
+   "rules": {
+    "escort": {
+     "guard": {
+      "fee": 40,
+      "power": 1.5,
+      "most": 4
+     },
+     "mercenary": {
+      "fee": 1250,
+      "power": 4,
+      "most": 2
+     }
+    }
+   },
+   "routes": [
+    {
+     "state": "done"
+    }
+   ],
+   "trades": [
+    {
+     "forMe": false
+    }
+   ]
+  },
+  {
+   "you": {
+    "name": null,
+    "discord": false,
+    "depotCats": 999.5,
+    "depot": [
+     {
+      "key": "rice",
+      "sid": "Rice-sid",
+      "name": "Rice",
+      "n": 1,
+      "level": 0,
+      "value": 12,
+      "price": 12
+     }
+    ],
+    "depotValue": 1000.49
+   },
+   "keeper": {
+    "name": "Red Caravaneer",
+    "cats": 0,
+    "buy": 1.3,
+    "sell": 0.55,
+    "won": 0,
+    "goods": []
+   },
+   "shipments": [
+    {
+     "hiver": "Red 1",
+     "from": "X",
+     "to": "Y",
+     "near": "X",
+     "leg": 0,
+     "late": 11.5,
+     "doing": "packing",
+     "secondsToLeave": null,
+     "secondsThere": null,
+     "secondsBack": null,
+     "premium": 0
+    },
+    {
+     "hiver": "Red 2",
+     "from": "Y",
+     "to": "X",
+     "near": "Y",
+     "leg": 2,
+     "late": 0.4,
+     "doing": "road",
+     "secondsThere": 89.6,
+     "secondsBack": 5399.6
+    }
+   ],
+   "rules": {
+    "escort": {
+     "guard": {
+      "fee": 40,
+      "power": 1.5,
+      "most": 4
+     },
+     "mercenary": {
+      "fee": 1250,
+      "power": 4,
+      "most": 2
+     }
+    }
+   },
+   "routes": [],
+   "trades": []
+  }
+ ],
+ "texts": [
+  "",
+  "   ",
+  "﻿",
+  "hi",
+  "HELLO THERE",
+  "hié",
+  "hola",
+  "Buenas",
+  "Where are my goods?",
+  "¿Dónde está mi mercancía?",
+  "when will it arrive",
+  "cuándo llega",
+  "what do you sell",
+  "¿Qué vendes?",
+  "show me your wares",
+  "tienes artículos?",
+  "guards",
+  "Necesito escolta",
+  "insurance please",
+  "¿seguro?",
+  "how much",
+  "cuánto cuesta",
+  "precios",
+  "routes",
+  "rutas comerciales",
+  "caravans",
+  "discord",
+  "vincular",
+  "is it safe?",
+  "bandits",
+  "peligro",
+  "robo",
+  "depot",
+  "depósito",
+  "money",
+  "offers",
+  "ofertas",
+  "who are you",
+  "¿quién eres?",
+  "thanks",
+  "gracias",
+  "bye",
+  "adiós",
+  "xyzzy",
+  "Bonjour",
+  "İstanbul hi",
+  "ΟΔΟΣ",
+  "stockpile",
+  "thank you, bye",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx where",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx hi",
+  12345,
+  null,
+  [
+   "where"
+  ],
+  {},
+  true
+ ],
+ "langs": [
+  null,
+  "es",
+  "en",
+  "fr"
+ ],
+ "replies": [
+  [
+   [
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas."
+   ],
+   [
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas."
+   ],
+   [
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min.",
+    "Red 7 está empaquetando en Dustwell; sale en 45 s y llega a Ironspire en 2 h 2 min. Red 9 va hacia Mossholt, cerca de Gloomglade: llega en 2 min y vuelve en 67 min. Va con 3 días de retraso. Red 12 ya entregó en Dustwell y vuelve a Mossholt, cerca de Sandreach: llega en 23 h 60 min.",
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min.",
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min."
+   ],
+   [
+    "Red 7 está empaquetando en Dustwell; sale en 45 s y llega a Ironspire en 2 h 2 min. Red 9 va hacia Mossholt, cerca de Gloomglade: llega en 2 min y vuelve en 67 min. Va con 3 días de retraso. Red 12 ya entregó en Dustwell y vuelve a Mossholt, cerca de Sandreach: llega en 23 h 60 min.",
+    "Red 7 está empaquetando en Dustwell; sale en 45 s y llega a Ironspire en 2 h 2 min. Red 9 va hacia Mossholt, cerca de Gloomglade: llega en 2 min y vuelve en 67 min. Va con 3 días de retraso. Red 12 ya entregó en Dustwell y vuelve a Mossholt, cerca de Sandreach: llega en 23 h 60 min.",
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min.",
+    "Red 7 está empaquetando en Dustwell; sale en 45 s y llega a Ironspire en 2 h 2 min. Red 9 va hacia Mossholt, cerca de Gloomglade: llega en 2 min y vuelve en 67 min. Va con 3 días de retraso. Red 12 ya entregó en Dustwell y vuelve a Mossholt, cerca de Sandreach: llega en 23 h 60 min."
+   ],
+   [
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min.",
+    "Red 7 está empaquetando en Dustwell; sale en 45 s y llega a Ironspire en 2 h 2 min. Red 9 va hacia Mossholt, cerca de Gloomglade: llega en 2 min y vuelve en 67 min. Va con 3 días de retraso. Red 12 ya entregó en Dustwell y vuelve a Mossholt, cerca de Sandreach: llega en 23 h 60 min.",
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min.",
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min."
+   ],
+   [
+    "Red 7 está empaquetando en Dustwell; sale en 45 s y llega a Ironspire en 2 h 2 min. Red 9 va hacia Mossholt, cerca de Gloomglade: llega en 2 min y vuelve en 67 min. Va con 3 días de retraso. Red 12 ya entregó en Dustwell y vuelve a Mossholt, cerca de Sandreach: llega en 23 h 60 min.",
+    "Red 7 está empaquetando en Dustwell; sale en 45 s y llega a Ironspire en 2 h 2 min. Red 9 va hacia Mossholt, cerca de Gloomglade: llega en 2 min y vuelve en 67 min. Va con 3 días de retraso. Red 12 ya entregó en Dustwell y vuelve a Mossholt, cerca de Sandreach: llega en 23 h 60 min.",
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min.",
+    "Red 7 está empaquetando en Dustwell; sale en 45 s y llega a Ironspire en 2 h 2 min. Red 9 va hacia Mossholt, cerca de Gloomglade: llega en 2 min y vuelve en 67 min. Va con 3 días de retraso. Red 12 ya entregó en Dustwell y vuelve a Mossholt, cerca de Sandreach: llega en 23 h 60 min."
+   ],
+   [
+    "This one has: 3 × Medkit (3,001 cats), Katana (9,000 cats), 200 × Rice (45 cats), 2 × Bread (4,500 cats). They are on the right; click to buy. He also buys what is in your depot, on the left.",
+    "Este tiene: 3 × Medkit (3.001 cats), Katana (9.000 cats), 200 × Rice (45 cats), 2 × Bread (4.500 cats). Están a la derecha; haz clic para comprar. También compra lo de tu depósito, a la izquierda.",
+    "This one has: 3 × Medkit (3,001 cats), Katana (9,000 cats), 200 × Rice (45 cats), 2 × Bread (4,500 cats). They are on the right; click to buy. He also buys what is in your depot, on the left.",
+    "This one has: 3 × Medkit (3,001 cats), Katana (9,000 cats), 200 × Rice (45 cats), 2 × Bread (4,500 cats). They are on the right; click to buy. He also buys what is in your depot, on the left."
+   ],
+   [
+    "Este tiene: 3 × Medkit (3.001 cats), Katana (9.000 cats), 200 × Rice (45 cats), 2 × Bread (4.500 cats). Están a la derecha; haz clic para comprar. También compra lo de tu depósito, a la izquierda.",
+    "Este tiene: 3 × Medkit (3.001 cats), Katana (9.000 cats), 200 × Rice (45 cats), 2 × Bread (4.500 cats). Están a la derecha; haz clic para comprar. También compra lo de tu depósito, a la izquierda.",
+    "This one has: 3 × Medkit (3,001 cats), Katana (9,000 cats), 200 × Rice (45 cats), 2 × Bread (4,500 cats). They are on the right; click to buy. He also buys what is in your depot, on the left.",
+    "Este tiene: 3 × Medkit (3.001 cats), Katana (9.000 cats), 200 × Rice (45 cats), 2 × Bread (4.500 cats). Están a la derecha; haz clic para comprar. También compra lo de tu depósito, a la izquierda."
+   ],
+   [
+    "This one has: 3 × Medkit (3,001 cats), Katana (9,000 cats), 200 × Rice (45 cats), 2 × Bread (4,500 cats). They are on the right; click to buy. He also buys what is in your depot, on the left.",
+    "Este tiene: 3 × Medkit (3.001 cats), Katana (9.000 cats), 200 × Rice (45 cats), 2 × Bread (4.500 cats). Están a la derecha; haz clic para comprar. También compra lo de tu depósito, a la izquierda.",
+    "This one has: 3 × Medkit (3,001 cats), Katana (9,000 cats), 200 × Rice (45 cats), 2 × Bread (4,500 cats). They are on the right; click to buy. He also buys what is in your depot, on the left.",
+    "This one has: 3 × Medkit (3,001 cats), Katana (9,000 cats), 200 × Rice (45 cats), 2 × Bread (4,500 cats). They are on the right; click to buy. He also buys what is in your depot, on the left."
+   ],
+   [
+    "Este tiene: 3 × Medkit (3.001 cats), Katana (9.000 cats), 200 × Rice (45 cats), 2 × Bread (4.500 cats). Están a la derecha; haz clic para comprar. También compra lo de tu depósito, a la izquierda.",
+    "Este tiene: 3 × Medkit (3.001 cats), Katana (9.000 cats), 200 × Rice (45 cats), 2 × Bread (4.500 cats). Están a la derecha; haz clic para comprar. También compra lo de tu depósito, a la izquierda.",
+    "This one has: 3 × Medkit (3,001 cats), Katana (9,000 cats), 200 × Rice (45 cats), 2 × Bread (4,500 cats). They are on the right; click to buy. He also buys what is in your depot, on the left.",
+    "Este tiene: 3 × Medkit (3.001 cats), Katana (9.000 cats), 200 × Rice (45 cats), 2 × Bread (4.500 cats). Están a la derecha; haz clic para comprar. También compra lo de tu depósito, a la izquierda."
+   ],
+   [
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "Un guardia cuesta desde 40 cats y suma 1.5 de fuerza, hasta 4. Un mercenario cuesta desde 1.250 y suma 4, hasta 2. Los caminos largos cuestan más. Contrátalos en el viaje, en En camino.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road."
+   ],
+   [
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "Un guardia cuesta desde 40 cats y suma 1.5 de fuerza, hasta 4. Un mercenario cuesta desde 1.250 y suma 4, hasta 2. Los caminos largos cuestan más. Contrátalos en el viaje, en En camino.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road."
+   ],
+   [
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs. Insuring Red 7 costs 251 cats now.",
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta. Asegurar a Red 7 cuesta ahora 251 cats.",
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs. Insuring Red 7 costs 251 cats now.",
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs. Insuring Red 7 costs 251 cats now."
+   ],
+   [
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta. Asegurar a Red 7 cuesta ahora 251 cats.",
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta. Asegurar a Red 7 cuesta ahora 251 cats.",
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs. Insuring Red 7 costs 251 cats now.",
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta. Asegurar a Red 7 cuesta ahora 251 cats."
+   ],
+   [
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 125 % of their worth and buys yours at 60 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 125 % of their worth and buys yours at 60 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 125 % of their worth and buys yours at 60 %."
+   ],
+   [
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 125 % of their worth and buys yours at 60 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %."
+   ],
+   [
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 125 % of their worth and buys yours at 60 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %."
+   ],
+   [
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time. You have 2 running.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez. Tienes 2 en marcha.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time. You have 2 running.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time. You have 2 running."
+   ],
+   [
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez. Tienes 2 en marcha.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez. Tienes 2 en marcha.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time. You have 2 running.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez. Tienes 2 en marcha."
+   ],
+   [
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time. You have 2 running.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez. Tienes 2 en marcha.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time. You have 2 running.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time. You have 2 running."
+   ],
+   [
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there.",
+    "Este también escucha en Discord. Pulsa Vincular Discord en Mercancía y escribe allí /link con el código.",
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there.",
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there."
+   ],
+   [
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there.",
+    "Este también escucha en Discord. Pulsa Vincular Discord en Mercancía y escribe allí /link con el código.",
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there.",
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there."
+   ],
+   [
+    "Fights this one has won on the roads: 1,042. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 1.042. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 1,042. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Fights this one has won on the roads: 1,042. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless."
+   ],
+   [
+    "Fights this one has won on the roads: 1,042. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 1.042. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 1,042. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Fights this one has won on the roads: 1,042. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless."
+   ],
+   [
+    "Peleas que este ha ganado en los caminos: 1.042. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Peleas que este ha ganado en los caminos: 1.042. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 1,042. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 1.042. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro."
+   ],
+   [
+    "Fights this one has won on the roads: 1,042. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 1.042. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 1,042. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Fights this one has won on the roads: 1,042. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless."
+   ],
+   [
+    "In your depot: 1,234,567 cats and 3 kinds of goods, worth 98,765 cats. Only what is in the depot can be traded.",
+    "En tu depósito: 1.234.567 cats y 3 tipos de mercancía, por valor de 98.765 cats. Solo se comercia con lo que hay en el depósito.",
+    "In your depot: 1,234,567 cats and 3 kinds of goods, worth 98,765 cats. Only what is in the depot can be traded.",
+    "In your depot: 1,234,567 cats and 3 kinds of goods, worth 98,765 cats. Only what is in the depot can be traded."
+   ],
+   [
+    "En tu depósito: 1.234.567 cats y 3 tipos de mercancía, por valor de 98.765 cats. Solo se comercia con lo que hay en el depósito.",
+    "En tu depósito: 1.234.567 cats y 3 tipos de mercancía, por valor de 98.765 cats. Solo se comercia con lo que hay en el depósito.",
+    "In your depot: 1,234,567 cats and 3 kinds of goods, worth 98,765 cats. Only what is in the depot can be traded.",
+    "En tu depósito: 1.234.567 cats y 3 tipos de mercancía, por valor de 98.765 cats. Solo se comercia con lo que hay en el depósito."
+   ],
+   [
+    "In your depot: 1,234,567 cats and 3 kinds of goods, worth 98,765 cats. Only what is in the depot can be traded.",
+    "En tu depósito: 1.234.567 cats y 3 tipos de mercancía, por valor de 98.765 cats. Solo se comercia con lo que hay en el depósito.",
+    "In your depot: 1,234,567 cats and 3 kinds of goods, worth 98,765 cats. Only what is in the depot can be traded.",
+    "In your depot: 1,234,567 cats and 3 kinds of goods, worth 98,765 cats. Only what is in the depot can be traded."
+   ],
+   [
+    "2 offers wait for your answer, in Offers.",
+    "2 ofertas esperan tu respuesta, en Ofertas.",
+    "2 offers wait for your answer, in Offers.",
+    "2 offers wait for your answer, in Offers."
+   ],
+   [
+    "2 offers wait for your answer, in Offers.",
+    "2 ofertas esperan tu respuesta, en Ofertas.",
+    "2 offers wait for your answer, in Offers.",
+    "2 offers wait for your answer, in Offers."
+   ],
+   [
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost.",
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos.",
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost.",
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost."
+   ],
+   [
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos.",
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos.",
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost.",
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos."
+   ],
+   [
+    "This one only does what the Queen of roads asks. Go well.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "This one only does what the Queen of roads asks. Go well.",
+    "This one only does what the Queen of roads asks. Go well."
+   ],
+   [
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "This one only does what the Queen of roads asks. Go well.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien."
+   ],
+   [
+    "Go well, Ghast Redhand. The caravan always arrives.",
+    "Ve con bien, Ghast Redhand. La caravana siempre llega.",
+    "Go well, Ghast Redhand. The caravan always arrives.",
+    "Go well, Ghast Redhand. The caravan always arrives."
+   ],
+   [
+    "Ve con bien, Ghast Redhand. La caravana siempre llega.",
+    "Ve con bien, Ghast Redhand. La caravana siempre llega.",
+    "Go well, Ghast Redhand. The caravan always arrives.",
+    "Ve con bien, Ghast Redhand. La caravana siempre llega."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one only does what the Queen of roads asks. Go well.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "This one only does what the Queen of roads asks. Go well.",
+    "This one only does what the Queen of roads asks. Go well."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Ghast Redhand. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Ghast Redhand. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min.",
+    "Red 7 está empaquetando en Dustwell; sale en 45 s y llega a Ironspire en 2 h 2 min. Red 9 va hacia Mossholt, cerca de Gloomglade: llega en 2 min y vuelve en 67 min. Va con 3 días de retraso. Red 12 ya entregó en Dustwell y vuelve a Mossholt, cerca de Sandreach: llega en 23 h 60 min.",
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min.",
+    "Red 7 is packing in Dustwell; he leaves in 45 s and reaches Ironspire in 2 h 2 min. Red 9 is on the way to Mossholt, near Gloomglade: there in 2 min, back in 67 min. He is 3 days late. Red 12 delivered in Dustwell and is coming back to Mossholt, near Sandreach: there in 23 h 60 min."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ]
+  ],
+  [
+   [
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas."
+   ],
+   [
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas."
+   ],
+   [
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once.",
+    "No tienes nada en camino. Haz una oferta en Ofertas; cuando alguien la acepte, sale un hiver enseguida.",
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once.",
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once."
+   ],
+   [
+    "No tienes nada en camino. Haz una oferta en Ofertas; cuando alguien la acepte, sale un hiver enseguida.",
+    "No tienes nada en camino. Haz una oferta en Ofertas; cuando alguien la acepte, sale un hiver enseguida.",
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once.",
+    "No tienes nada en camino. Haz una oferta en Ofertas; cuando alguien la acepte, sale un hiver enseguida."
+   ],
+   [
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once.",
+    "No tienes nada en camino. Haz una oferta en Ofertas; cuando alguien la acepte, sale un hiver enseguida.",
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once.",
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once."
+   ],
+   [
+    "No tienes nada en camino. Haz una oferta en Ofertas; cuando alguien la acepte, sale un hiver enseguida.",
+    "No tienes nada en camino. Haz una oferta en Ofertas; cuando alguien la acepte, sale un hiver enseguida.",
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once.",
+    "No tienes nada en camino. Haz una oferta en Ofertas; cuando alguien la acepte, sale un hiver enseguida."
+   ],
+   [
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him."
+   ],
+   [
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores."
+   ],
+   [
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him."
+   ],
+   [
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores."
+   ],
+   [
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "Un guardia cuesta desde 40 cats y suma 1.5 de fuerza, hasta 4. Un mercenario cuesta desde 1.250 y suma 4, hasta 2. Los caminos largos cuestan más. Contrátalos en el viaje, en En camino.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road."
+   ],
+   [
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "Un guardia cuesta desde 40 cats y suma 1.5 de fuerza, hasta 4. Un mercenario cuesta desde 1.250 y suma 4, hasta 2. Los caminos largos cuestan más. Contrátalos en el viaje, en En camino.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road."
+   ],
+   [
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs.",
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta.",
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs.",
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs."
+   ],
+   [
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta.",
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta.",
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs.",
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta."
+   ],
+   [
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 125 % of their worth and buys yours at 60 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 125 % of their worth and buys yours at 60 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 125 % of their worth and buys yours at 60 %."
+   ],
+   [
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 125 % of their worth and buys yours at 60 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %."
+   ],
+   [
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 125 % of their worth and buys yours at 60 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 125 % de su valor y compra lo tuyo al 60 %."
+   ],
+   [
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time."
+   ],
+   [
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez."
+   ],
+   [
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time."
+   ],
+   [
+    "You are linked. On Discord this one tells you when your goods move, and takes your orders.",
+    "Ya estás vinculado. En Discord este te avisa cuando se mueve tu mercancía, y acepta tus órdenes.",
+    "You are linked. On Discord this one tells you when your goods move, and takes your orders.",
+    "You are linked. On Discord this one tells you when your goods move, and takes your orders."
+   ],
+   [
+    "You are linked. On Discord this one tells you when your goods move, and takes your orders.",
+    "Ya estás vinculado. En Discord este te avisa cuando se mueve tu mercancía, y acepta tus órdenes.",
+    "You are linked. On Discord this one tells you when your goods move, and takes your orders.",
+    "You are linked. On Discord this one tells you when your goods move, and takes your orders."
+   ],
+   [
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless."
+   ],
+   [
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless."
+   ],
+   [
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro."
+   ],
+   [
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless."
+   ],
+   [
+    "In your depot: 0 cats and 0 kinds of goods, worth 0 cats. Only what is in the depot can be traded.",
+    "En tu depósito: 0 cats y 0 tipos de mercancía, por valor de 0 cats. Solo se comercia con lo que hay en el depósito.",
+    "In your depot: 0 cats and 0 kinds of goods, worth 0 cats. Only what is in the depot can be traded.",
+    "In your depot: 0 cats and 0 kinds of goods, worth 0 cats. Only what is in the depot can be traded."
+   ],
+   [
+    "En tu depósito: 0 cats y 0 tipos de mercancía, por valor de 0 cats. Solo se comercia con lo que hay en el depósito.",
+    "En tu depósito: 0 cats y 0 tipos de mercancía, por valor de 0 cats. Solo se comercia con lo que hay en el depósito.",
+    "In your depot: 0 cats and 0 kinds of goods, worth 0 cats. Only what is in the depot can be traded.",
+    "En tu depósito: 0 cats y 0 tipos de mercancía, por valor de 0 cats. Solo se comercia con lo que hay en el depósito."
+   ],
+   [
+    "In your depot: 0 cats and 0 kinds of goods, worth 0 cats. Only what is in the depot can be traded.",
+    "En tu depósito: 0 cats y 0 tipos de mercancía, por valor de 0 cats. Solo se comercia con lo que hay en el depósito.",
+    "In your depot: 0 cats and 0 kinds of goods, worth 0 cats. Only what is in the depot can be traded.",
+    "In your depot: 0 cats and 0 kinds of goods, worth 0 cats. Only what is in the depot can be traded."
+   ],
+   [
+    "Nobody has an offer for you right now. Make one in Offers.",
+    "Nadie te ha hecho ninguna oferta ahora mismo. Haz tú una en Ofertas.",
+    "Nobody has an offer for you right now. Make one in Offers.",
+    "Nobody has an offer for you right now. Make one in Offers."
+   ],
+   [
+    "Nobody has an offer for you right now. Make one in Offers.",
+    "Nadie te ha hecho ninguna oferta ahora mismo. Haz tú una en Ofertas.",
+    "Nobody has an offer for you right now. Make one in Offers.",
+    "Nobody has an offer for you right now. Make one in Offers."
+   ],
+   [
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost.",
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos.",
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost.",
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost."
+   ],
+   [
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos.",
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos.",
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost.",
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos."
+   ],
+   [
+    "This one only does what the Queen of roads asks. Go well.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "This one only does what the Queen of roads asks. Go well.",
+    "This one only does what the Queen of roads asks. Go well."
+   ],
+   [
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "This one only does what the Queen of roads asks. Go well.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien."
+   ],
+   [
+    "Go well, Nissa. The caravan always arrives.",
+    "Ve con bien, Nissa. La caravana siempre llega.",
+    "Go well, Nissa. The caravan always arrives.",
+    "Go well, Nissa. The caravan always arrives."
+   ],
+   [
+    "Ve con bien, Nissa. La caravana siempre llega.",
+    "Ve con bien, Nissa. La caravana siempre llega.",
+    "Go well, Nissa. The caravan always arrives.",
+    "Ve con bien, Nissa. La caravana siempre llega."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one only does what the Queen of roads asks. Go well.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "This one only does what the Queen of roads asks. Go well.",
+    "This one only does what the Queen of roads asks. Go well."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, Nissa. Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, Nissa. This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once.",
+    "No tienes nada en camino. Haz una oferta en Ofertas; cuando alguien la acepte, sale un hiver enseguida.",
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once.",
+    "Nothing of yours is on the road. Make an offer in Offers; when somebody accepts, a hiver leaves at once."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ]
+  ],
+  [
+   [
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas."
+   ],
+   [
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas."
+   ],
+   [
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late.",
+    "Red 1 está empaquetando en X; sale en cuando el mundo vuelva a moverse y llega a Y en cuando el mundo vuelva a moverse. Red 2 ya entregó en X y vuelve a Y, cerca de Y: llega en 1 h 30 min. Va con 0 días de retraso.",
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late.",
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late."
+   ],
+   [
+    "Red 1 está empaquetando en X; sale en cuando el mundo vuelva a moverse y llega a Y en cuando el mundo vuelva a moverse. Red 2 ya entregó en X y vuelve a Y, cerca de Y: llega en 1 h 30 min. Va con 0 días de retraso.",
+    "Red 1 está empaquetando en X; sale en cuando el mundo vuelva a moverse y llega a Y en cuando el mundo vuelva a moverse. Red 2 ya entregó en X y vuelve a Y, cerca de Y: llega en 1 h 30 min. Va con 0 días de retraso.",
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late.",
+    "Red 1 está empaquetando en X; sale en cuando el mundo vuelva a moverse y llega a Y en cuando el mundo vuelva a moverse. Red 2 ya entregó en X y vuelve a Y, cerca de Y: llega en 1 h 30 min. Va con 0 días de retraso."
+   ],
+   [
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late.",
+    "Red 1 está empaquetando en X; sale en cuando el mundo vuelva a moverse y llega a Y en cuando el mundo vuelva a moverse. Red 2 ya entregó en X y vuelve a Y, cerca de Y: llega en 1 h 30 min. Va con 0 días de retraso.",
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late.",
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late."
+   ],
+   [
+    "Red 1 está empaquetando en X; sale en cuando el mundo vuelva a moverse y llega a Y en cuando el mundo vuelva a moverse. Red 2 ya entregó en X y vuelve a Y, cerca de Y: llega en 1 h 30 min. Va con 0 días de retraso.",
+    "Red 1 está empaquetando en X; sale en cuando el mundo vuelva a moverse y llega a Y en cuando el mundo vuelva a moverse. Red 2 ya entregó en X y vuelve a Y, cerca de Y: llega en 1 h 30 min. Va con 0 días de retraso.",
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late.",
+    "Red 1 está empaquetando en X; sale en cuando el mundo vuelva a moverse y llega a Y en cuando el mundo vuelva a moverse. Red 2 ya entregó en X y vuelve a Y, cerca de Y: llega en 1 h 30 min. Va con 0 días de retraso."
+   ],
+   [
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him."
+   ],
+   [
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores."
+   ],
+   [
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him."
+   ],
+   [
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores.",
+    "This one has nothing to sell yet. He keeps what he takes from those he beats, and what players sell him.",
+    "Este aún no tiene nada que vender. Guarda lo que quita a quienes vence, y lo que le venden los jugadores."
+   ],
+   [
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "Un guardia cuesta desde 40 cats y suma 1.5 de fuerza, hasta 4. Un mercenario cuesta desde 1.250 y suma 4, hasta 2. Los caminos largos cuestan más. Contrátalos en el viaje, en En camino.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road."
+   ],
+   [
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "Un guardia cuesta desde 40 cats y suma 1.5 de fuerza, hasta 4. Un mercenario cuesta desde 1.250 y suma 4, hasta 2. Los caminos largos cuestan más. Contrátalos en el viaje, en En camino.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road.",
+    "A guard costs from 40 cats and adds 1.5 strength, up to 4. A mercenary costs from 1,250 and adds 4, up to 2. Longer roads cost more. Hire them on the journey, in On the road."
+   ],
+   [
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs. Insuring Red 1 costs 0 cats now.",
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta. Asegurar a Red 1 cuesta ahora 0 cats.",
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs. Insuring Red 1 costs 0 cats now.",
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs. Insuring Red 1 costs 0 cats now."
+   ],
+   [
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta. Asegurar a Red 1 cuesta ahora 0 cats.",
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta. Asegurar a Red 1 cuesta ahora 0 cats.",
+    "Insurance pays whoever was to receive the goods everything that is stolen. It is bought before the hiver leaves, while he packs. Insuring Red 1 costs 0 cats now.",
+    "El seguro paga a quien iba a recibir la mercancía todo lo que se roben. Se compra antes de que salga el hiver, mientras empaqueta. Asegurar a Red 1 cuesta ahora 0 cats."
+   ],
+   [
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 130 % of their worth and buys yours at 55 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 130 % de su valor y compra lo tuyo al 55 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 130 % of their worth and buys yours at 55 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 130 % of their worth and buys yours at 55 %."
+   ],
+   [
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 130 % de su valor y compra lo tuyo al 55 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 130 % de su valor y compra lo tuyo al 55 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 130 % of their worth and buys yours at 55 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 130 % de su valor y compra lo tuyo al 55 %."
+   ],
+   [
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 130 % de su valor y compra lo tuyo al 55 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 130 % de su valor y compra lo tuyo al 55 %.",
+    "The messenger costs each side 3 % of what it receives, 10 cats at least. This one sells his own goods at 130 % of their worth and buys yours at 55 %.",
+    "El mensajero cuesta a cada parte un 3 % de lo que recibe, 10 cats como mínimo. Este vende lo suyo al 130 % de su valor y compra lo tuyo al 55 %."
+   ],
+   [
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time."
+   ],
+   [
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez."
+   ],
+   [
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time.",
+    "Una ruta comercial repite un trato cada tantos días con una compañía de caravanas: Crimson Caravan es rápida, Scarlet Haulers barata y Vermilion Vanguard fuerte. Los dos depósitos deben tener la mercancía cada vez.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time.",
+    "A trade route repeats a trade every so many days with a caravan company: Crimson Caravan is fast, Scarlet Haulers cheap, Vermilion Vanguard strong. Both depots must have the goods each time."
+   ],
+   [
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there.",
+    "Este también escucha en Discord. Pulsa Vincular Discord en Mercancía y escribe allí /link con el código.",
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there.",
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there."
+   ],
+   [
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there.",
+    "Este también escucha en Discord. Pulsa Vincular Discord en Mercancía y escribe allí /link con el código.",
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there.",
+    "This one also listens on Discord. Press Link Discord in Goods and write /link with the code there."
+   ],
+   [
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless."
+   ],
+   [
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless."
+   ],
+   [
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro."
+   ],
+   [
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Peleas que este ha ganado en los caminos: 0. Los bandidos son muchos; los picudos y los bandidos de piel, menos; y de vez en cuando llega algo peor. Los guardias lo hacen más raro; el seguro, indoloro.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless.",
+    "Fights this one has won on the roads: 0. Bandits are many, beak things and skin bandits fewer, and something worse comes now and then. Guards make it rarer; insurance makes it painless."
+   ],
+   [
+    "In your depot: 1,000 cats and 1 kinds of goods, worth 1,000 cats. Only what is in the depot can be traded.",
+    "En tu depósito: 1.000 cats y 1 tipos de mercancía, por valor de 1.000 cats. Solo se comercia con lo que hay en el depósito.",
+    "In your depot: 1,000 cats and 1 kinds of goods, worth 1,000 cats. Only what is in the depot can be traded.",
+    "In your depot: 1,000 cats and 1 kinds of goods, worth 1,000 cats. Only what is in the depot can be traded."
+   ],
+   [
+    "En tu depósito: 1.000 cats y 1 tipos de mercancía, por valor de 1.000 cats. Solo se comercia con lo que hay en el depósito.",
+    "En tu depósito: 1.000 cats y 1 tipos de mercancía, por valor de 1.000 cats. Solo se comercia con lo que hay en el depósito.",
+    "In your depot: 1,000 cats and 1 kinds of goods, worth 1,000 cats. Only what is in the depot can be traded.",
+    "En tu depósito: 1.000 cats y 1 tipos de mercancía, por valor de 1.000 cats. Solo se comercia con lo que hay en el depósito."
+   ],
+   [
+    "In your depot: 1,000 cats and 1 kinds of goods, worth 1,000 cats. Only what is in the depot can be traded.",
+    "En tu depósito: 1.000 cats y 1 tipos de mercancía, por valor de 1.000 cats. Solo se comercia con lo que hay en el depósito.",
+    "In your depot: 1,000 cats and 1 kinds of goods, worth 1,000 cats. Only what is in the depot can be traded.",
+    "In your depot: 1,000 cats and 1 kinds of goods, worth 1,000 cats. Only what is in the depot can be traded."
+   ],
+   [
+    "Nobody has an offer for you right now. Make one in Offers.",
+    "Nadie te ha hecho ninguna oferta ahora mismo. Haz tú una en Ofertas.",
+    "Nobody has an offer for you right now. Make one in Offers.",
+    "Nobody has an offer for you right now. Make one in Offers."
+   ],
+   [
+    "Nobody has an offer for you right now. Make one in Offers.",
+    "Nadie te ha hecho ninguna oferta ahora mismo. Haz tú una en Ofertas.",
+    "Nobody has an offer for you right now. Make one in Offers.",
+    "Nobody has an offer for you right now. Make one in Offers."
+   ],
+   [
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost.",
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos.",
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost.",
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost."
+   ],
+   [
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos.",
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos.",
+    "This one is the Red Caravaneer, a hiver of Crimson Caravan. Red hivers carry what players trade, and they have never failed to arrive. Sometimes late. Never lost.",
+    "Este es el Caravanero Rojo, hiver de Crimson Caravan. Los hivers rojos llevan lo que comercian los jugadores y nunca han dejado de llegar. A veces tarde. Nunca perdidos."
+   ],
+   [
+    "This one only does what the Queen of roads asks. Go well.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "This one only does what the Queen of roads asks. Go well.",
+    "This one only does what the Queen of roads asks. Go well."
+   ],
+   [
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "This one only does what the Queen of roads asks. Go well.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien."
+   ],
+   [
+    "Go well, . The caravan always arrives.",
+    "Ve con bien, . La caravana siempre llega.",
+    "Go well, . The caravan always arrives.",
+    "Go well, . The caravan always arrives."
+   ],
+   [
+    "Ve con bien, . La caravana siempre llega.",
+    "Ve con bien, . La caravana siempre llega.",
+    "Go well, . The caravan always arrives.",
+    "Ve con bien, . La caravana siempre llega."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one only does what the Queen of roads asks. Go well.",
+    "Este solo hace lo que pide la Reina de los caminos. Ve con bien.",
+    "This one only does what the Queen of roads asks. Go well.",
+    "This one only does what the Queen of roads asks. Go well."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Saludos, . Este guarda el depósito de Crimson Caravan. Pregunta por tu mercancía, precios, guardias, seguro o rutas.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes.",
+    "Greetings, . This one keeps the depot of Crimson Caravan. Ask about your goods, prices, guards, insurance or routes."
+   ],
+   [
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late.",
+    "Red 1 está empaquetando en X; sale en cuando el mundo vuelva a moverse y llega a Y en cuando el mundo vuelva a moverse. Red 2 ya entregó en X y vuelve a Y, cerca de Y: llega en 1 h 30 min. Va con 0 días de retraso.",
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late.",
+    "Red 1 is packing in X; he leaves in when the world moves again and reaches Y in when the world moves again. Red 2 delivered in X and is coming back to Y, near Y: there in 1 h 30 min. He is 0 days late."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ],
+   [
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "Este no entiende. Pregunta: dónde está mi mercancía, qué vendes, cuánto cuesta, guardias, seguro, rutas, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord.",
+    "This one does not understand. Ask: where are my goods, what do you sell, how much, guards, insurance, routes, Discord."
+   ]
+  ]
+ ]
+}

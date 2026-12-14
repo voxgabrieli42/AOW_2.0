@@ -1,0 +1,70 @@
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using ArtOfWar.Core.Js;
+
+namespace ArtOfWar.Core;
+
+/// <summary>
+/// A nation's banner: a field, an emblem and its colour, and an optional stripe (colours as <c>#RRGGBB</c>, upper case).
+/// </summary>
+public sealed record Banner(string Id, string Field, string Emblem, string Color, string? Stripe);
+
+/// <summary>
+/// What a player's own town in Kenshi must have before its people can be a nation. <paramref name="Near"/>: Kenshi units around the town.
+/// </summary>
+public sealed record FoundingRules(int Buildings, int People, double Near);
+
+/// <summary>
+/// Banners of the nations players found (strategic-server/src/banners.js). A few are ready made, in the spirit of Kenshi's peoples; any
+/// other is made of the same parts. The plugin draws them.
+/// </summary>
+public static class Banners
+{
+    public static readonly IReadOnlyList<string> Emblems = ["sun", "skull", "fist", "tower", "swords", "moon", "eye", "hiver", "wheel", "horn", "crown", "spear"];
+
+    public static readonly IReadOnlyList<Banner> Presets =
+    [
+        new("dawn", "#E8E2D0", "sun", "#C9962B", "#7A5A1E"), // the faithful of the sun
+        new("ashlands", "#15110F", "eye", "#C42A1E", null), // what watches from the ashes
+        new("horn", "#8E2B1F", "horn", "#E9DCC0", "#3B1610"), // the horned warriors of the stone desert
+        new("dust", "#B79D6B", "skull", "#2A2118", null), // those who rule the dust roads
+        new("hive", "#4B2C5E", "hiver", "#E8C33A", "#2A1835"), // a hive that left its queen
+        new("chains", "#5D6268", "fist", "#141414", "#A22A22"), // the ones who broke the chains
+        new("cities", "#24466E", "wheel", "#EDE6D2", "#C9A23A"), // traders and noble houses
+        new("spears", "#3E0E0E", "spear", "#D8B24A", null), // a warband with nothing but spears
+    ];
+
+    public static readonly FoundingRules Founding = new(3, 10, 4000);
+
+    static readonly Regex Hex = JsRegex.Create("^#[0-9A-Fa-f]{6}$");
+
+    /// <summary>
+    /// <c>cleanBanner</c>: a preset by its id (a string, or <c>{ preset }</c>), or a banner of the player's own made of valid parts; null for
+    /// anything else. Throws <see cref="JsTypeError"/> where banners.js would: a colour that is not a string but reads as one (<c>["#AABBCC"]</c>).
+    /// </summary>
+    public static Banner? Clean(JsonNode? b)
+    {
+        if (JsValue.IsString(b, out string id)) return Preset(id);
+        if (b is not JsonObject o) return null;
+        if (o["preset"] is { } preset) return JsValue.IsString(preset, out string p) ? Preset(p) : null;
+
+        JsonNode? field = o["field"], color = o["color"], emblem = o["emblem"], stripe = o["stripe"];
+        if (!IsHex(field ?? "") || !IsHex(color ?? "") || !JsValue.IsString(emblem, out string e) || !Emblems.Contains(e)
+            || (stripe is not null && !IsHex(stripe)))
+            return null;
+
+        return new Banner("own", Upper(field), e, Upper(color), JsValue.Truthy(stripe) ? Upper(stripe) : null);
+    }
+
+    static Banner? Preset(string id) => Presets.FirstOrDefault(x => x.Id == id);
+
+    static bool IsHex(JsonNode? v) => Hex.IsMatch(JsValue.ToJsString(v));
+
+    static string Upper(JsonNode? v) =>
+        JsValue.IsString(v, out string s) ? JsString.ToUpperCase(s) : throw new JsTypeError("toUpperCase is not a function");
+}
+
+/// <summary>
+/// Where the JavaScript would throw a TypeError (a method called on a value that does not have it).
+/// </summary>
+public sealed class JsTypeError(string message) : Exception(message);

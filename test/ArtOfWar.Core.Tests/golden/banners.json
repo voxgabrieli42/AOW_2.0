@@ -1,0 +1,356 @@
+{
+ "source": "strategic-server/src/banners.js",
+ "emblems": [
+  "sun",
+  "skull",
+  "fist",
+  "tower",
+  "swords",
+  "moon",
+  "eye",
+  "hiver",
+  "wheel",
+  "horn",
+  "crown",
+  "spear"
+ ],
+ "banners": [
+  {
+   "id": "dawn",
+   "field": "#E8E2D0",
+   "emblem": "sun",
+   "color": "#C9962B",
+   "stripe": "#7A5A1E"
+  },
+  {
+   "id": "ashlands",
+   "field": "#15110F",
+   "emblem": "eye",
+   "color": "#C42A1E",
+   "stripe": null
+  },
+  {
+   "id": "horn",
+   "field": "#8E2B1F",
+   "emblem": "horn",
+   "color": "#E9DCC0",
+   "stripe": "#3B1610"
+  },
+  {
+   "id": "dust",
+   "field": "#B79D6B",
+   "emblem": "skull",
+   "color": "#2A2118",
+   "stripe": null
+  },
+  {
+   "id": "hive",
+   "field": "#4B2C5E",
+   "emblem": "hiver",
+   "color": "#E8C33A",
+   "stripe": "#2A1835"
+  },
+  {
+   "id": "chains",
+   "field": "#5D6268",
+   "emblem": "fist",
+   "color": "#141414",
+   "stripe": "#A22A22"
+  },
+  {
+   "id": "cities",
+   "field": "#24466E",
+   "emblem": "wheel",
+   "color": "#EDE6D2",
+   "stripe": "#C9A23A"
+  },
+  {
+   "id": "spears",
+   "field": "#3E0E0E",
+   "emblem": "spear",
+   "color": "#D8B24A",
+   "stripe": null
+  }
+ ],
+ "founding": {
+  "buildings": 3,
+  "people": 10,
+  "near": 4000
+ },
+ "cases": [
+  {
+   "input": "dawn",
+   "output": {
+    "id": "dawn",
+    "field": "#E8E2D0",
+    "emblem": "sun",
+    "color": "#C9962B",
+    "stripe": "#7A5A1E"
+   }
+  },
+  {
+   "input": "spears",
+   "output": {
+    "id": "spears",
+    "field": "#3E0E0E",
+    "emblem": "spear",
+    "color": "#D8B24A",
+    "stripe": null
+   }
+  },
+  {
+   "input": "nope",
+   "output": null
+  },
+  {
+   "input": "",
+   "output": null
+  },
+  {
+   "input": {
+    "preset": "hive"
+   },
+   "output": {
+    "id": "hive",
+    "field": "#4B2C5E",
+    "emblem": "hiver",
+    "color": "#E8C33A",
+    "stripe": "#2A1835"
+   }
+  },
+  {
+   "input": {
+    "preset": "Hive"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "preset": 3
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "preset": false
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "preset": null,
+    "field": "#112233",
+    "color": "#445566",
+    "emblem": "sun"
+   },
+   "output": {
+    "id": "own",
+    "field": "#112233",
+    "emblem": "sun",
+    "color": "#445566",
+    "stripe": null
+   }
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "color": "#ddeeff",
+    "emblem": "moon"
+   },
+   "output": {
+    "id": "own",
+    "field": "#AABBCC",
+    "emblem": "moon",
+    "color": "#DDEEFF",
+    "stripe": null
+   }
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "color": "#ddeeff",
+    "emblem": "moon",
+    "stripe": "#a1b2c3"
+   },
+   "output": {
+    "id": "own",
+    "field": "#AABBCC",
+    "emblem": "moon",
+    "color": "#DDEEFF",
+    "stripe": "#A1B2C3"
+   }
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "color": "#ddeeff",
+    "emblem": "moon",
+    "stripe": ""
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "color": "#ddeeff",
+    "emblem": "moon",
+    "stripe": null
+   },
+   "output": {
+    "id": "own",
+    "field": "#AABBCC",
+    "emblem": "moon",
+    "color": "#DDEEFF",
+    "stripe": null
+   }
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "color": "#ddeeff",
+    "emblem": "moon",
+    "stripe": 0
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "color": "#ddeeff",
+    "emblem": "moon",
+    "stripe": false
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "field": "#aabbc",
+    "color": "#ddeeff",
+    "emblem": "moon"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "field": "aabbcc",
+    "color": "#ddeeff",
+    "emblem": "moon"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "field": "#aabbcg",
+    "color": "#ddeeff",
+    "emblem": "moon"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "color": "#ddeeff",
+    "emblem": "Moon"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "color": "#ddeeff",
+    "emblem": 7
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "emblem": "moon"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "field": "#aabbcc\n",
+    "color": "#ddeeff",
+    "emblem": "moon"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "field": [
+     "#aabbcc"
+    ],
+    "color": "#ddeeff",
+    "emblem": "moon"
+   },
+   "throws": "TypeError"
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "color": [
+     [
+      "#ddeeff"
+     ]
+    ],
+    "emblem": "moon"
+   },
+   "throws": "TypeError"
+  },
+  {
+   "input": {
+    "field": "#aabbcc",
+    "color": "#ddeeff",
+    "emblem": "moon",
+    "stripe": [
+     "#010203"
+    ]
+   },
+   "throws": "TypeError"
+  },
+  {
+   "input": {
+    "field": 123456,
+    "color": "#ddeeff",
+    "emblem": "moon"
+   },
+   "output": null
+  },
+  {
+   "input": null,
+   "output": null
+  },
+  {
+   "input": 0,
+   "output": null
+  },
+  {
+   "input": 1,
+   "output": null
+  },
+  {
+   "input": true,
+   "output": null
+  },
+  {
+   "input": false,
+   "output": null
+  },
+  {
+   "input": [],
+   "output": null
+  },
+  {
+   "input": [
+    "dawn"
+   ],
+   "output": null
+  },
+  {
+   "input": {},
+   "output": null
+  }
+ ]
+}

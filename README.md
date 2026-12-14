@@ -43,8 +43,12 @@ The Node server keeps its own tests: `cd strategic-server && npm test`.
 | `rng.js` (mulberry32) | `Rng` | draws, helpers and saved state for awkward seeds |
 | `Math.hypot`, `Math.round`, `toFixed`, `String(number)` | `Js/JsMath`, `Js/JsNumber` | V8's own algorithms, bit for bit |
 | `Map`/`Set` order, stable `sort` | `Js/JsCollections` | used by every module below |
+| regular expressions, `trim`, `toLowerCase`, `String(v)`, `Number(v)`, truthiness | `Js/JsRegex`, `Js/JsString`, `Js/JsValue` | through the modules that use them |
 | `names.js` | `Names` | a script of calls replayed draw for draw |
 | `world.js` | `WorldGen`, `World`, `Site` | whole maps for seven seeds and sizes |
+| `ground.js` | `Ground` | the table and `groundOf` |
+| `banners.js` | `Banners`, `Banner` | presets, own banners, broken and hostile input (where JavaScript throws, C# throws `JsTypeError`) |
+| `talk.js` | `Talk` | 672 replies: three trade documents, every topic in both languages, odd input |
 
 ## Porting rules
 
