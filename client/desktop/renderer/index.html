@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; font-src 'self' file:; script-src 'self'; connect-src 'none'">
+<title>Kenshi: Art Of War Online</title>
+<link rel="stylesheet" href="../node_modules/@fontsource/ma-shan-zheng/index.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/cormorant-garamond/400.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/cormorant-garamond/600.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/cormorant-garamond/700.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="titlebar">
+  <div class="seal" aria-hidden="true"><span>兵</span><span>法</span></div>
+  <div class="brand">
+    <div class="brand-name"><span class="brand-kenshi">Kenshi:</span> Art Of War Online</div>
+    <div class="brand-sub"><span class="han">戰國</span> Warring States of the Great Desert</div>
+  </div>
+  <div class="drag"></div>
+  <div class="powered" title="The game engine: MeitouClient">
+    <span class="powered-by">powered by</span>
+    <span class="powered-mark"><span class="powered-han">名刀</span> Meitou</span>
+    <span class="powered-ver" id="poweredVer"></span>
+  </div>
+  <div class="winbtns">
+    <button data-win="min" title="Minimise">一</button>
+    <button data-win="max" title="Maximise">口</button>
+    <button data-win="close" title="Close" class="close">✕</button>
+  </div>
+</header>
+
+<div class="frame">
+  <nav class="slips">
+    <button data-page="hall" class="slip active"><span class="han">大殿</span><span class="en">Hall</span></button>
+    <button data-page="table" class="slip"><span class="han">沙盘</span><span class="en">War Table</span></button>
+    <button data-page="meitou" class="slip"><span class="han">名刀</span><span class="en">Meitou</span><span class="dot" id="updDot" hidden></span></button>
+    <button data-page="settings" class="slip"><span class="han">軍令</span><span class="en">Settings</span></button>
+    <div class="slip-foot">
+      <div class="motto">知彼知己<br>百戰不殆</div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 大殿 the Hall -->
+    <section id="page-hall" class="page active">
+      <div class="hero">
+        <svg class="mountains" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d14" stop-opacity=".0"/><stop offset="1" stop-color="#2a1d14" stop-opacity=".55"/></linearGradient>
+          </defs>
+          <path d="M0 210 L80 150 L140 185 L230 95 L310 170 L380 130 L470 190 L560 110 L640 160 L720 80 L800 150 L880 120 L960 175 L1050 105 L1130 160 L1200 140 L1200 300 L0 300Z" fill="#2a1d14" opacity=".12"/>
+          <path d="M0 240 L110 190 L190 225 L300 160 L400 220 L520 175 L600 230 L700 170 L820 225 L930 180 L1040 235 L1120 200 L1200 220 L1200 300 L0 300Z" fill="#2a1d14" opacity=".32"/>
+          <path d="M0 280 L150 245 L260 270 L420 235 L560 275 L700 250 L860 280 L1000 248 L1200 270 L1200 300 L0 300Z" fill="url(#mist)"/>
+          <circle cx="980" cy="70" r="34" fill="#b8321f" opacity=".85"/>
+        </svg>
+        <div class="hero-text">
+          <div class="title-block">
+            <div class="title-kenshi">Kenshi</div>
+            <div class="title-main">Art Of War Online</div>
+            <div class="title-sub">Warring States of the Great Desert <span class="title-dot">·</span> <span class="title-powered">powered by <b>Meitou</b></span></div>
+          </div>
+          <div class="calligraphy">兵者，國之大事</div>
+          <div class="quote">“War is a matter of vital importance to the state; the province of life or death.”</div>
+          <button id="playBtn" class="lacquer big"><span class="han">出征</span><span>Take the field</span></button>
+          <div class="play-note" id="playNote"></div>
+        </div>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <h3><span class="han">將</span> Your banner</h3>
+          <div id="meCard" class="card-body muted">…</div>
+        </article>
+        <article class="card">
+          <h3><span class="han">天下</span> The realm</h3>
+          <div id="realmCard" class="card-body muted">…</div>
+        </article>
+        <article class="card">
+          <h3><span class="han">刀</span> Meitou</h3>
+          <div id="meitouCard" class="card-body muted">…</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 沙盘 the War Table -->
+    <section id="page-table" class="page">
+      <div class="table-layout">
+        <aside class="panel tents">
+          <h3><span class="han">營</span> Headquarters</h3>
+          <div class="hint">Tables in the tents of your nation's and your allies' armies.</div>
+          <ul id="tentList" class="tent-list"></ul>
+          <button id="tentRefresh" class="ghost small">Refresh</button>
+        </aside>
+        <div class="board-wrap">
+          <div class="toolbar" id="toolbar">
+            <button data-tool="select" class="tool active" title="Select and move your pieces (V)"><span class="han">擇</span>Move</button>
+            <span class="sep"></span>
+            <button data-tool="squad" class="tool" title="One iron soldier: a squad"><span class="han">兵</span>Squad</button>
+            <button data-tool="vehicle" class="tool" title="Vehicle"><span class="han">車</span>Vehicle</button>
+            <button data-tool="camp" class="tool" title="Camp"><span class="han">營</span>Camp</button>
+            <button data-tool="fort" class="tool" title="Fort"><span class="han">堡</span>Fort</button>
+            <button data-tool="city" class="tool" title="City"><span class="han">城</span>City</button>
+            <button data-tool="bridge" class="tool" title="Bridge"><span class="han">橋</span>Bridge</button>
+            <span class="sep"></span>
+            <button data-tool="road" class="tool" title="Road: click points, double-click to finish"><span class="han">道</span>Road</button>
+            <button data-tool="march" class="tool" title="March: click points, double-click to finish"><span class="han">行</span>March</button>
+            <button data-tool="front" class="tool" title="Front line: click points, double-click to finish"><span class="han">線</span>Front</button>
+            <button data-tool="occupation" class="tool" title="Occupied ground: click corners, double-click to close"><span class="han">佔</span>Occupied</button>
+            <span class="grow"></span>
+            <div class="side-toggle" role="group" aria-label="Whose piece">
+              <button data-side="own" class="active" title="Your own forces">Ours <span class="han">我</span></button>
+              <button data-side="enemy" title="What you believe the enemy has there">Enemy <span class="han">敵</span></button>
+            </div>
+          </div>
+          <div class="board">
+            <canvas id="board"></canvas>
+            <div class="board-msg" id="boardMsg"></div>
+            <div class="board-hint" id="boardHint"></div>
+            <div class="board-views"><button id="viewHome" class="tool" title="Centre on this army's tent"><span class="han">營</span>Our tent</button><button id="viewAll" class="tool" title="The whole map"><span class="han">全</span>Whole map</button></div>
+          </div>
+        </div>
+        <aside class="panel details">
+          <h3><span class="han">令</span> The piece</h3>
+          <div id="pieceInfo" class="muted">Choose a piece on the table.</div>
+          <div id="pieceEdit" hidden>
+            <label>Label <input id="pieceLabel" maxlength="40" spellcheck="false"></label>
+            <div class="row"><button id="pieceSave" class="lacquer small">Write</button><button id="pieceRemove" class="ghost small">Take off the table</button></div>
+          </div>
+          <h3 class="mt"><span class="han">旗</span> Nations at this table</h3>
+          <ul id="nationList" class="nation-list"></ul>
+          <button id="clearMine" class="ghost small danger">Clear all our pieces</button>
+          <div class="hint mt">It is a prediction, never checked against the world, and private to the table. When the army falls, the tent and its table are lost.</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 名刀 Meitou -->
+    <section id="page-meitou" class="page">
+      <div class="scroll">
+        <h2><span class="han">名刀</span> Meitou</h2>
+        <p class="lead">Kenshi: Art Of War Online runs on <b>Meitou</b>, the open reimplementation of Kenshi. This client keeps it up to date from Meitou's releases.</p>
+        <div class="two">
+          <div class="panel">
+            <h3>Installed</h3>
+            <div id="mtCurrent" class="big-ver">—</div>
+            <ul id="mtInstalled" class="plain"></ul>
+          </div>
+          <div class="panel">
+            <h3>Newest release</h3>
+            <div id="mtLatest" class="big-ver">—</div>
+            <div id="mtLatestMeta" class="muted"></div>
+            <div class="progress" id="mtProgress" hidden><div class="bar"></div><span></span></div>
+            <div class="row">
+              <button id="mtUpdate" class="lacquer">Update now</button>
+              <button id="mtCheck" class="ghost">Check again</button>
+            </div>
+            <div id="mtProblem" class="problem"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>How it updates</h3>
+          <label class="check"><input type="checkbox" id="mtAuto"> Install new Meitou releases by myself, at start and every six hours</label>
+          <label class="check"><input type="checkbox" id="mtNightly"> Follow nightly builds (newer, may crash or harm saves)</label>
+          <div class="muted small">Releases of <span id="mtRepo"></span>, the build for <span id="mtRid"></span>. Each download is checked against GitHub's checksum. Your meitou.local.json comes along to each new version.</div>
+        </div>
+        <div class="panel">
+          <h3>Release notes</h3>
+          <pre id="mtNotes" class="notes"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 軍令 Settings -->
+    <section id="page-settings" class="page">
+      <div class="scroll">
+        <h2><span class="han">軍令</span> Settings</h2>
+        <form id="settingsForm" class="panel form">
+          <label>Player name <input name="name" maxlength="32" placeholder="the name you play under"></label>
+          <label>Art of War server (map) <input name="server" placeholder="host:4043"></label>
+          <label>Game server (Meitou) <input name="game" placeholder="host:27015"></label>
+          <label>Kenshi folder <span class="pick"><input name="kenshiPath" placeholder="found by itself"><button type="button" data-pick="folder" class="ghost small">Choose…</button></span></label>
+          <div class="muted small" id="kenshiFound"></div>
+          <label>Table map picture <span class="pick"><input name="mapImage" placeholder="GUI_Map.dds from Kenshi"><button type="button" data-pick="file" class="ghost small">Choose…</button></span></label>
+          <fieldset>
+            <legend>What the map picture covers, in Kenshi world units (empty: the table's whole area)</legend>
+            <div class="grid4">
+              <label>min X <input name="minX" inputmode="numeric"></label><label>max X <input name="maxX" inputmode="numeric"></label>
+              <label>min Z <input name="minZ" inputmode="numeric"></label><label>max Z <input name="maxZ" inputmode="numeric"></label>
+            </div>
+          </fieldset>
+          <label>Meitou releases from <input name="repository" placeholder="owner/repo"></label>
+          <label>Versions to keep <input name="keep" type="number" min="1" max="10"></label>
+          <div class="row"><button class="lacquer" type="submit">Seal the orders</button><button type="button" id="openHome" class="ghost">Open the client's folder</button></div>
+          <div id="settingsMsg" class="problem"></div>
+        </form>
+        <div class="muted small" id="aboutLine"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="status">
+  <span id="statusServer">—</span>
+  <span class="grow"></span>
+  <span id="statusMeitou"></span>
+</footer>
+<script src="table.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

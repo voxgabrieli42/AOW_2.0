@@ -1,6 +1,6 @@
 # Battle Map
 
-The live war map inside Kenshi. `client/battlemap` builds `KenshiAoW.dll`, an Ogre plugin that Kenshi loads next to the
+The live war map inside Kenshi. `client/rekenshi/battlemap` builds `KenshiAoW.dll`, an Ogre plugin that Kenshi loads next to the
 KenshiMP client. It reads the strategic server's map API, draws over the game, and takes a player who joins a server into the world.
 
 | Key | What it does |
@@ -98,8 +98,10 @@ Both need the player's key (`Authorization: Bearer …`). Positions are in map u
 `squad`, `vehicle`, `camp`, `fort`, `city`, `bridge` (a point); `road`, `march`, `front` (a line); `occupation` (an area).
 A lost table answers 404 with `code: table_lost`.
 
-**Still to do in the game.** The tent with its table and the iron figures are Kenshi assets (an FCS building and its meshes),
-and the plugin still has to open this table when a player uses the tent. The server side is done (`strategic-server/src/wartable.js`).
+**Where it is played.** The desktop client (`client/desktop/`, [CLIENT.md](CLIENT.md)) draws the table on Kenshi's own map
+(`GUI_Map.dds`) and edits it through these requests. In the game, the Meitou mod's **War table** button on a headquarters tent
+(records `aow_hq_tent*`, `src/ArtOfWar.Meitou/WarTable.cs`) opens it. **Still to do:** the tent record in the data mod and the meshes of
+the tent and the iron figures (FCS and Blender).
 
 ## Discord
 
@@ -116,7 +118,7 @@ The plugin talks to the Discord app on the same computer ([RPC over IPC](https:/
 The Social SDK would do the same for this; it is needed only for friends, invitations, chat or voice, and requires its own DLL.
 
 On Linux the game runs inside Proton and cannot reach Discord. The plugin writes `KenshiAoW.presence` in Kenshi's folder and a small service of the user,
-`aow-discord` (`client/linux/aow-discord.py`), passes it on. `install.sh` adds it and `install.sh uninstall` removes it; `DISCORD=no install.sh` leaves it out. Its log: `journalctl --user -u aow-discord`.
+`aow-discord` (`client/rekenshi/linux/aow-discord.py`), passes it on. `install.sh` adds it and `install.sh uninstall` removes it; `DISCORD=no install.sh` leaves it out. Its log: `journalctl --user -u aow-discord`.
 
 ## Government
 
@@ -191,7 +193,7 @@ only; the one RE_Kenshi starts has not been checked.
 ## Build and test
 
 ```
-cd client/battlemap
+cd client/rekenshi/battlemap
 make                      # build/KenshiAoW.dll
 make preview && build/preview map.json outdir es      # draw a saved /v1/map document to PNG files
 build/preview map.json outdir es Player 1600 900 realm.json      # also Command and Government, from a saved /v1/realm document; presses every button

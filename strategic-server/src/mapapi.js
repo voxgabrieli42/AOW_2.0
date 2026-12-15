@@ -1,4 +1,4 @@
-// The public live-map API: no controls and no secrets. All of it is read-only except /v1/play, where a player picks a character, and /v1/order, where they command their nation (players.js). The in-game Battle Map (client/battlemap) reads it.
+// The public live-map API: no controls and no secrets. All of it is read-only except /v1/play, where a player picks a character, and /v1/order, where they command their nation (players.js). The in-game Battle Map (client/rekenshi/battlemap) reads it.
 // It runs on its own port because the dashboard port has controls and must stay on this machine.
 // Times are strategic days. Positions are map units (0..size); `game` in /v1/map gives the matching Kenshi world bounds.
 import http from 'node:http';

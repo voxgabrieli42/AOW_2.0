@@ -1,0 +1,228 @@
+'use strict';
+// The window: pages, the Hall's cards, the war table's panels, Meitou's updates and the settings form.
+(function () {
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const flag = (c) => `<span class="flag" style="background:${esc(c || '#8a6a3a')}"></span>`;
+  const mb = (n) => `${(n / 1048576).toFixed(n > 1e8 ? 0 : 1)} MB`;
+  let settings = null, mapDoc = null, page = 'hall';
+
+  // Plain-words answers to the server's refusals (strategic-server/src/players.js, wartable.js)
+  const WHY = {
+    offline: 'Join the game server first: the table stands in your army\'s tent, and only an officer in the field can reach it.',
+    no_character: 'Choose a character and a nation in the game first.',
+    name_owned: 'That player name belongs to somebody else on this server.',
+    no_name: 'Write your player name in Settings first.',
+    table_lost: 'This headquarters is gone: the army fell, and its tent and table with it.',
+    not_allowed: 'Only officers of this army\'s nation or its allies may stand at this table.',
+    not_yours: 'That piece belongs to another nation.',
+    table_full: 'There is no room left on the table for your nation\'s pieces.',
+    unreachable: null,
+  };
+  const why = (e) => WHY[e.code] ?? e.message;
+
+  // ── window and pages ──
+  $$('[data-win]').forEach((b) => b.addEventListener('click', () => aow.win(b.dataset.win)));
+  function show(p) {
+    page = p;
+    $$('.slip').forEach((b) => b.classList.toggle('active', b.dataset.page === p));
+    $$('.page').forEach((s) => s.classList.toggle('active', s.id === `page-${p}`));
+    if (p === 'table') { loadTents(); board.resize(); }
+    if (p === 'hall') refreshHall();
+  }
+  window.aowShow = show;
+  $$('.slip[data-page]').forEach((b) => b.addEventListener('click', () => show(b.dataset.page)));
+
+  // ── the Hall ──
+  $('#playBtn').addEventListener('click', async () => {
+    const note = $('#playNote');
+    try { const r = await aow.play(); note.textContent = `Meitou is starting, bound for ${settings.game}.`; console.log('launched', r); }
+    catch (e) { note.textContent = e.message; }
+  });
+
+  async function refreshHall() {
+    try {
+      mapDoc = await aow.api('map'); board.setMap(mapDoc);
+      setServer(true);
+      const wars = mapDoc.wars ?? [], names = new Map((mapDoc.factions ?? []).map((f) => [f.id, f]));
+      const fname = (id) => names.get(id)?.name ?? `#${id}`, fcol = (id) => names.get(id)?.colour ?? names.get(id)?.color;
+      const alive = (mapDoc.factions ?? []).filter((f) => f.places > 0 || f.armies > 0).length;
+      $('#realmCard').classList.remove('muted');
+      $('#realmCard').innerHTML = `<div class="kv"><span>Season</span><span>${esc(String(mapDoc.season ?? '—').replace(/^./, (c) => c.toUpperCase()))}</span><span>Day</span><span>${esc(mapDoc.day)}</span><span>Nations</span><span>${alive}</span><span>Places</span><span>${(mapDoc.sites ?? []).length}</span></div>`
+        + (wars.length ? `<div class="mt">${wars.slice(0, 5).map((w) => `<div class="war">${flag(fcol(w.a))}${esc(fname(w.a))} <span class="han">戰</span> ${flag(fcol(w.b))}${esc(fname(w.b))}</div>`).join('')}${wars.length > 5 ? `<div class="muted small">and ${wars.length - 5} more wars</div>` : ''}</div>` : '<div class="mt muted">No wars. For now.</div>');
+    } catch (e) {
+      setServer(false, e);
+      $('#realmCard').innerHTML = `<span class="muted">${esc(e.message)}</span>`;
+    }
+    if (!settings.name) { $('#meCard').innerHTML = 'Write your player name in <a href="#" data-go="settings">Settings</a>.'; return; }
+    try {
+      const me = await aow.api('me'), you = me.you;
+      $('#meCard').classList.remove('muted');
+      $('#meCard').innerHTML = `<div class="kv"><span>Player</span><span><b>${esc(settings.name)}</b> ${me.player?.online ? '<span style="color:var(--jade)">· in the field</span>' : '· away'}</span>`
+        + `<span>Character</span><span>${esc(you?.name ?? (me.characters?.length ? `${me.characters.length} chosen` : 'none yet'))}</span>`
+        + `<span>Nation</span><span>${you?.faction ? flag(board.colour(you.faction.id)) + esc(you.faction.name) : '—'}</span>`
+        + `<span>Rank</span><span>${esc(you?.role ?? '—')}</span>`
+        + `<span>Where</span><span>${esc(you?.place?.name ?? '—')}</span></div>`;
+    } catch (e) { $('#meCard').innerHTML = `<span class="muted">${esc(why(e))}</span>`; }
+  }
+  document.addEventListener('click', (e) => { const go = e.target.closest('[data-go]'); if (go) { e.preventDefault(); show(go.dataset.go); } });
+
+  function setServer(ok, e) {
+    $('#statusServer').innerHTML = ok ? `<span class="ok">●</span> Art Of War server ${esc(settings.server)} · day ${esc(mapDoc?.day)}` : `<span class="bad">●</span> ${esc(e?.message ?? 'no server')}`;
+  }
+
+  // ── the War Table ──
+  let army = null, poll = null, busy = false;
+  const board = new WarTable($('#board'), {
+    onEdit: (edit) => sendEdit(edit),
+    onSelect: (m) => showPiece(m),
+    onHint: (t) => { $('#boardHint').textContent = t; },
+  });
+  board.setTool('select');
+  $$('[data-tool]').forEach((b) => b.addEventListener('click', () => { $$('[data-tool]').forEach((x) => x.classList.toggle('active', x === b)); board.setTool(b.dataset.tool); }));
+  $$('[data-side]').forEach((b) => b.addEventListener('click', () => { $$('[data-side]').forEach((x) => x.classList.toggle('active', x === b)); board.setSide(b.dataset.side); }));
+  $('#tentRefresh').addEventListener('click', () => loadTents());
+  $('#viewHome').addEventListener('click', () => { board.home(); board.draw(); });
+  $('#viewAll').addEventListener('click', () => { board.fit(); board.draw(); });
+  const boardMsg = (t) => { $('#boardMsg').textContent = t ?? ''; };
+
+  async function loadTents() {
+    const list = $('#tentList');
+    try {
+      if (!mapDoc) { mapDoc = await aow.api('map').catch(() => null); if (mapDoc) board.setMap(mapDoc); }
+      const { tables } = await aow.api('tables');
+      if (!tables.length) { list.innerHTML = '<li class="muted">No army of your nation or its allies is in the field.</li>'; boardMsg('No headquarters to stand in.'); return; }
+      const site = (id) => mapDoc?.sites?.find((s) => s.id === id)?.name ?? 'in the field';
+      list.innerHTML = tables.map((t) => `<li data-army="${t.army}" class="${t.army === army ? 'active' : ''}"><div class="t-name">${flag(board.colour(t.faction))}Army ${t.army}${t.own ? '' : ' <span class="muted small">(ally)</span>'}</div><div class="t-meta">${esc(site(t.site))} · ${t.troops} troops · ${t.markers} pieces</div></li>`).join('');
+      list.querySelectorAll('li[data-army]').forEach((li) => li.addEventListener('click', () => openTable(Number(li.dataset.army))));
+      if (army == null || !tables.some((t) => t.army === army)) openTable(tables.find((t) => t.own)?.army ?? tables[0].army);
+      else if (board.view?.army !== army) openTable(army);
+      else boardMsg('');
+    } catch (e) {
+      list.innerHTML = ''; board.setView(null); boardMsg(why(e));
+    }
+  }
+
+  async function openTable(id) {
+    army = id;
+    $$('#tentList li').forEach((li) => li.classList.toggle('active', Number(li.dataset.army) === id));
+    try { const v = await aow.api('table', id); board.setView(v); showNations(v); boardMsg(''); }
+    catch (e) { board.setView(null); boardMsg(why(e)); }
+    clearInterval(poll);
+    poll = setInterval(async () => { // other officers move pieces too
+      if (page !== 'table' || busy || board.drag || army == null) return;
+      try { const v = await aow.api('table', army); if (v.rev !== board.view?.rev) { board.setView(v); showNations(v); } }
+      catch (e) { if (e.code === 'table_lost') { boardMsg(why(e)); board.setView(null); loadTents(); } }
+    }, 3000);
+  }
+
+  async function sendEdit(edit) {
+    if (army == null) return;
+    busy = true;
+    try { const v = await aow.api('edit', army, edit); board.setView(v); showNations(v); if (edit.op === 'add') { const mine = v.markers.filter((m) => m.mine); board.select(mine[mine.length - 1]?.id ?? null); } boardMsg(''); }
+    catch (e) { boardMsg(why(e)); setTimeout(() => boardMsg(''), 4000); try { board.setView(await aow.api('table', army)); } catch { /* left as it was */ } }
+    finally { busy = false; }
+  }
+
+  function showNations(v) {
+    $('#nationList').innerHTML = (v?.nations ?? []).map((n) => `<li>${flag(n.colour)}${esc(n.name)} <span class="muted small">· ${v.markers.filter((m) => m.faction === n.id).length} pieces</span></li>`).join('') || '<li class="muted">The table is bare.</li>';
+  }
+
+  function showPiece(m) {
+    if (!m) { $('#pieceInfo').innerHTML = 'Choose a piece on the table.'; $('#pieceInfo').classList.add('muted'); $('#pieceEdit').hidden = true; return; }
+    const n = board.view?.nations.find((x) => x.id === m.faction);
+    $('#pieceInfo').classList.remove('muted');
+    $('#pieceInfo').innerHTML = `<div class="piece-kv"><span>Piece</span><span><span class="han" style="color:var(--cinnabar)">${WarTable.HAN[m.kind]}</span> ${WarTable.NAMES[m.kind]}</span>`
+      + `<span>Side</span><span>${m.side === 'enemy' ? 'the enemy, as we believe' : 'our own'}</span>`
+      + `<span>Nation</span><span>${flag(n?.colour)}${esc(n?.name ?? '')}</span><span>Set by</span><span>${esc(m.by ?? '—')}, day ${esc(m.day)}</span>`
+      + (m.label ? `<span>Label</span><span>${esc(m.label)}</span>` : '') + '</div>';
+    $('#pieceEdit').hidden = !m.mine; $('#pieceLabel').value = m.label ?? '';
+  }
+  $('#pieceSave').addEventListener('click', () => { if (board.selected != null) sendEdit({ op: 'label', id: board.selected, label: $('#pieceLabel').value }); });
+  $('#pieceLabel').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#pieceSave').click(); });
+  $('#pieceRemove').addEventListener('click', () => { if (board.selected != null) sendEdit({ op: 'remove', id: board.selected }); });
+  $('#clearMine').addEventListener('click', () => { if (army != null && confirm('Take all of your nation\'s pieces off this table?')) sendEdit({ op: 'clear' }); });
+
+  async function loadMapImage() {
+    try {
+      const m = await aow.mapImage(); if (!m) return board.setImage(null, null);
+      const img = new Image(); img.onload = () => board.setImage(img, settings.mapBounds); img.src = m.url;
+    } catch (e) { console.warn('map image:', e.message); }
+  }
+
+  // ── Meitou ──
+  function showMeitou(s) {
+    $('#poweredVer').textContent = s.current ? `v${s.current.version}` : '';
+    $('#mtCurrent').textContent = s.current ? `v${s.current.version}` : 'not installed';
+    $('#mtInstalled').innerHTML = s.installed.map((v) => `<li>v${esc(v)}${v === s.current?.version ? ' <span class="muted">· in use</span>' : ''}</li>`).join('');
+    $('#mtLatest').textContent = s.latest ? `v${s.latest.version}` : '—';
+    $('#mtLatestMeta').textContent = s.latest ? `${s.latest.prerelease ? 'nightly' : 'stable'} · ${s.latest.published ? new Date(s.latest.published).toLocaleDateString() : ''} · ${mb(s.latest.size)}` : (s.checked ? '' : 'asking GitHub…');
+    $('#mtNotes').textContent = s.latest?.notes || '—';
+    $('#mtRepo').textContent = s.repository; $('#mtRid').textContent = s.platform ?? 'this computer';
+    $('#mtUpdate').disabled = !!s.busy || !s.updateAvailable;
+    $('#mtUpdate').textContent = s.busy ? 'Updating…' : s.updateAvailable ? `Install v${s.latest.version}` : s.latest ? 'Up to date' : 'Nothing to install';
+    $('#mtProblem').textContent = s.problem ?? '';
+    $('#updDot').hidden = !s.updateAvailable;
+    const p = s.progress, bar = $('#mtProgress');
+    bar.hidden = !p;
+    if (p) {
+      const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+      bar.querySelector('.bar').style.width = `${pct}%`;
+      bar.querySelector('span').textContent = p.phase === 'download' ? `Forging v${s.busy}: ${mb(p.done)} of ${mb(p.total)}` : `Unpacking ${p.done} of ${p.total} files`;
+    }
+    $('#statusMeitou').textContent = s.busy ? `Meitou v${s.busy}: ${p?.phase ?? ''} ${p?.total ? Math.round((p.done / p.total) * 100) + '%' : ''}` : s.current ? `Meitou v${s.current.version}${s.updateAvailable ? ` · v${s.latest.version} ready` : ''}` : 'Meitou not installed';
+    $('#meitouCard').classList.remove('muted');
+    $('#meitouCard').innerHTML = `<div class="kv"><span>In use</span><span><b>${s.current ? 'v' + esc(s.current.version) : 'none yet'}</b></span><span>Newest</span><span>${s.latest ? 'v' + esc(s.latest.version) : '—'}</span><span>Updates</span><span>${settings.autoUpdate ? 'by themselves' : 'by hand'} · ${esc(s.channel)}</span></div>`
+      + (s.busy ? '<div class="mt">Updating now…</div>' : s.updateAvailable ? '<div class="mt"><a href="#" data-go="meitou">A new Meitou is ready</a></div>' : '');
+    $('#playBtn').disabled = !s.current;
+    if (!s.current) $('#playNote').textContent = s.busy ? 'Meitou is being installed…' : 'Meitou is not installed yet: see the Meitou page.';
+    else if (/not installed/.test($('#playNote').textContent)) $('#playNote').textContent = '';
+  }
+  aow.meitou.onState(showMeitou);
+  $('#mtUpdate').addEventListener('click', () => aow.meitou.update().catch((e) => { $('#mtProblem').textContent = e.message; }));
+  $('#mtCheck').addEventListener('click', () => aow.meitou.check().then(showMeitou).catch((e) => { $('#mtProblem').textContent = e.message; }));
+  $('#mtAuto').addEventListener('change', async (e) => { settings = (await aow.saveSettings({ autoUpdate: e.target.checked })).settings; showMeitou(await aow.meitou.state()); });
+  $('#mtNightly').addEventListener('change', async (e) => {
+    if (e.target.checked && !confirm('Nightly builds are newer but may crash or harm your saves. Follow them?')) { e.target.checked = false; return; }
+    settings = (await aow.saveSettings({ channel: e.target.checked ? 'nightly' : 'stable' })).settings; showMeitou(await aow.meitou.check());
+  });
+
+  // ── Settings ──
+  const form = $('#settingsForm');
+  function fillForm() {
+    for (const k of ['name', 'server', 'game', 'kenshiPath', 'mapImage', 'repository', 'keep']) form.elements[k].value = settings[k] ?? '';
+    for (const k of ['minX', 'maxX', 'minZ', 'maxZ']) form.elements[k].value = settings.mapBounds?.[k] ?? '';
+    $('#mtAuto').checked = settings.autoUpdate; $('#mtNightly').checked = settings.channel === 'nightly';
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = (k) => form.elements[k].value.trim();
+    const b = ['minX', 'maxX', 'minZ', 'maxZ'].map(v);
+    const changes = { name: v('name'), server: v('server'), game: v('game'), kenshiPath: v('kenshiPath'), mapImage: v('mapImage'), repository: v('repository'), keep: Number(v('keep')),
+      mapBounds: b.every((x) => x === '') ? null : { minX: Number(b[0]), maxX: Number(b[1]), minZ: Number(b[2]), maxZ: Number(b[3]) } };
+    const r = await aow.saveSettings(changes); settings = r.settings; fillForm();
+    $('#settingsMsg').textContent = r.refused.length ? `Not accepted: ${r.refused.join(', ')}` : '';
+    if (!r.refused.length) { $('#settingsMsg').textContent = ''; flash($('#settingsForm button[type=submit]'), 'Sealed ✓'); }
+    findKenshi(); loadMapImage(); mapDoc = null; refreshHall();
+  });
+  function flash(btn, text) { const t = btn.textContent; btn.textContent = text; setTimeout(() => { btn.textContent = t; }, 1600); }
+  $$('[data-pick]').forEach((b) => b.addEventListener('click', async () => {
+    const p = await aow.pick(b.dataset.pick); if (p) form.elements[b.dataset.pick === 'folder' ? 'kenshiPath' : 'mapImage'].value = p;
+  }));
+  $('#openHome').addEventListener('click', () => aow.open('home'));
+  async function findKenshi() {
+    const k = await aow.kenshi().catch(() => null);
+    $('#kenshiFound').textContent = k?.dir ? `Kenshi found (${k.how}): ${k.dir}` : 'Kenshi was not found by itself: choose its folder.';
+  }
+
+  // ── start ──
+  (async () => {
+    settings = await aow.settings(); fillForm();
+    const info = await aow.info();
+    $('#aboutLine').textContent = `Kenshi: Art Of War Online ${info.version} · Electron ${info.electron} · its folder: ${info.home}`;
+    showMeitou(await aow.meitou.state());
+    findKenshi(); loadMapImage(); refreshHall();
+    setInterval(() => { if (page === 'hall') refreshHall(); }, 30000);
+    aow.onOpenTable((a) => { if (a != null) army = a; show('table'); }); // from the tent in the game
+  })();
+})();

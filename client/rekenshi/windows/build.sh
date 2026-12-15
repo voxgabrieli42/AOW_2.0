@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build the Windows installer: one .exe with the folder client/linux/pack.sh makes inside.
-# Usage: client/windows/build.sh [packed folder, default ~/kenshi-client] [output, default ~/kenshi-download/ArtOfWarKenshi.exe]
+# Build the Windows installer: one .exe with the folder client/rekenshi/linux/pack.sh makes inside.
+# Usage: client/rekenshi/windows/build.sh [packed folder, default ~/kenshi-client] [output, default ~/kenshi-download/ArtOfWarKenshi.exe]
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); in=${1:-$HOME/kenshi-client}; out=${2:-$HOME/kenshi-download/ArtOfWarKenshi.exe}
-[ -f "$in/files/KenshiAoW.dll" ] || { echo "$in has no files/KenshiAoW.dll: run client/linux/pack.sh first"; exit 1; }
+[ -f "$in/files/KenshiAoW.dll" ] || { echo "$in has no files/KenshiAoW.dll: run client/rekenshi/linux/pack.sh first"; exit 1; }
 # The Steam 1.0.68 executable the plugin was checked with (build/locate)
 sha=${KENSHI_SHA256:-a596ab4e407c67b58599c54ffb32dc1bf2b64510cdebd3fa9359ef05a576aeb1}
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; mkdir -p "$(dirname "$out")"

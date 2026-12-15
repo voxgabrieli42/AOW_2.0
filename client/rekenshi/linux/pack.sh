@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build a folder you can copy to a Linux gaming PC: the community KenshiMP client, our Battle Map plugin and install.sh.
 # The published installer is checked against a known hash and unpacked with 7z; it is never run.
-# Usage: [SERVER=address:27800] client/linux/pack.sh [output folder, default ~/kenshi-client]      (needs curl, 7z, python3 and what battlemap/Makefile lists)
+# Usage: [SERVER=address:27800] client/rekenshi/linux/pack.sh [output folder, default ~/kenshi-client]      (needs curl, 7z, python3 and what battlemap/Makefile lists)
 # SERVER: the game server new players find filled in. It is only written to the package, not to the repository.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); out=${1:-$HOME/kenshi-client}
