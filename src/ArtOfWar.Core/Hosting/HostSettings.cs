@@ -1,0 +1,90 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace ArtOfWar.Core.Hosting;
+
+/// <summary>
+/// How a game hosts the strategic world (a mod's <c>data/artofwar.json</c>): which world, how fast it runs against the game's clock and where
+/// its map lies on the game's.
+/// </summary>
+public sealed record HostSettings
+{
+    /// <summary>
+    /// The strategic world's seed; 0 takes it from the game world's own seed, so each new game gets a world of its own.
+    /// </summary>
+    public double Seed { get; init; }
+
+    /// <summary>
+    /// Places on the strategic map (the Node server's default: 120).
+    /// </summary>
+    public int Sites { get; init; } = 120;
+
+    /// <summary>
+    /// Nations at the start (the Node server's default: 6).
+    /// </summary>
+    public int StartFactions { get; init; } = 6;
+
+    /// <summary>
+    /// Strategic days per game hour. One is a day about every 109 seconds at the game's normal speed; the Node server runs 6 a second.
+    /// </summary>
+    public double DaysPerGameHour { get; init; } = 1;
+
+    /// <summary>
+    /// Strategic days run at most in one game tick while the world catches up with the clock, so a long jump never stalls the game.
+    /// </summary>
+    public int MaxDaysPerTick { get; init; } = 1;
+
+    /// <summary>
+    /// The fraction of each edge of the game's world map the strategic map leaves out (the edges of Kenshi's map are wasteland).
+    /// </summary>
+    public double MapInset { get; init; } = 0.12;
+
+    /// <summary>
+    /// Events shown on screen as they happen (the others are kept in the news).
+    /// </summary>
+    public IReadOnlyList<string> Notices { get; init; } =
+        ["war", "peace", "empire", "empire_fell", "collapse", "civil_war", "secession", "succession", "captured", "razed", "battle_end", "player_faction"];
+
+    /// <summary>
+    /// The latest events a view carries.
+    /// </summary>
+    public int News { get; init; } = 40;
+
+    static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        NumberHandling = JsonNumberHandling.Strict,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+    };
+
+    /// <summary>
+    /// The settings of a file; a missing file gives the defaults. An unknown field or a value out of range is an error, not silently ignored.
+    /// </summary>
+    public static HostSettings Load(string file) => File.Exists(file) ? Parse(File.ReadAllText(file)) : new HostSettings();
+
+    public static HostSettings Parse(string json)
+    {
+        var s = JsonSerializer.Deserialize<HostSettings>(json, Options) ?? new HostSettings();
+        s.Check();
+        return s;
+    }
+
+    void Check()
+    {
+        static void Need(bool ok, string what)
+        {
+            if (!ok) throw new InvalidDataException($"artofwar settings: {what}");
+        }
+        Need(double.IsFinite(Seed) && Seed >= 0 && Seed <= uint.MaxValue, "seed must be a whole number from 0 to 4294967295");
+        Need(Seed == Math.Floor(Seed), "seed must be a whole number from 0 to 4294967295");
+        Need(Sites is >= 12 and <= 2000, "sites must be 12 to 2000");
+        Need(StartFactions >= 1 && StartFactions <= Sites / 2, "startFactions must be at least 1 and at most half the sites");
+        Need(double.IsFinite(DaysPerGameHour) && DaysPerGameHour > 0 && DaysPerGameHour <= 100, "daysPerGameHour must be above 0 and at most 100");
+        Need(MaxDaysPerTick is >= 1 and <= 50, "maxDaysPerTick must be 1 to 50");
+        Need(double.IsFinite(MapInset) && MapInset is >= 0 and < 0.5, "mapInset must be at least 0 and below 0.5");
+        Need(News is >= 0 and <= 500, "news must be 0 to 500");
+        Need(Notices is not null && Notices.All(n => !string.IsNullOrWhiteSpace(n)), "notices must be a list of event types");
+    }
+}

@@ -1,0 +1,29 @@
+namespace ArtOfWar.Core.Hosting;
+
+/// <summary>
+/// What a game shows of the strategic world on one day, made on the thread that runs it and read on any other: nothing in it changes after
+/// it is made. Map points are fractions of the game's world map (0 to 1 on each axis, the map's own orientation), already inset.
+/// </summary>
+/// <param name="Epoch">Changes whenever the host's world is another one (made, or loaded from a save), so a reader knows the news is not a
+/// continuation of what it saw.</param>
+public sealed record StrategicView(int Epoch, int Day, IReadOnlyList<NationView> Nations, IReadOnlyList<PlaceView> Places, IReadOnlyList<ArmyView> Armies,
+    IReadOnlyList<BattleView> Battles, IReadOnlyList<NewsView> News, int LastSeq, int Wars, int Alliances)
+{
+    public NationView? Nation(int? id) => id is int i ? Nations.FirstOrDefault(n => n.Id == i) : null;
+}
+
+/// <param name="Colour">The nation's colour on the map: red, green and blue from 0 to 1.</param>
+public sealed record NationView(int Id, string Name, string Leader, string Kind, bool Empire, bool Ai, int Places, int Members, double Treasury,
+    double Cohesion, int Capital, int? Lord, (double R, double G, double B) Colour);
+
+/// <param name="Tier">The settlement's size: camp, outpost, village, town or city.</param>
+public sealed record PlaceView(int Id, string Name, double MapX, double MapY, string Tier, int? Owner, bool Capital, double People, double Garrison,
+    string Terrain, string? Colony, bool Besieged);
+
+/// <param name="Mission">What the army is doing (the strategic world's word: idle, march, siege, raid...).</param>
+public sealed record ArmyView(int Id, int Faction, string Name, double MapX, double MapY, int Site, int? Next, double Troops, double Morale,
+    string Mission, bool InBattle);
+
+public sealed record BattleView(int Id, int Site, double MapX, double MapY, string Stage, IReadOnlyList<int> Sides, int Start);
+
+public sealed record NewsView(int Seq, int Day, string Type, string Category, string Text, int? Faction, int? Site);
