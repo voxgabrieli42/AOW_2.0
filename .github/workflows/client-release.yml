@@ -1,6 +1,6 @@
 # The desktop client's release: push a tag client-v<version> (the version in client/desktop/package.json) and this
 # builds ArtOfWarOnline-<version>-win-x64.zip and ArtOfWarOnline-<version>-linux-x64.zip and publishes them on that tag.
-# The Art Of War Online setup downloads the newest non-prerelease client-v* release's win-x64 zip.
+# It also builds ArtOfWarOnline-Setup.exe (client/setup), which downloads the newest non-prerelease client-v* release's win-x64 zip.
 name: client release
 on:
   push:
@@ -33,12 +33,21 @@ jobs:
         run: test "${GITHUB_REF_NAME#client-v}" = "$(node -p "require('./package.json').version")"
       - run: node scripts/pack.js win32 x64
       - run: node scripts/pack.js linux x64
+      - name: Setup exe (client/setup, MinGW-w64 with posix threads)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+          sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+          SETUP_VERSION="$(node -p "require('./package.json').version")" ../setup/build.sh dist/ArtOfWarOnline-Setup.exe dist/ArtOfWarOnline-*-win-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: client-zips
-          path: client/desktop/dist/*.zip
+          path: |
+            client/desktop/dist/*.zip
+            client/desktop/dist/ArtOfWarOnline-Setup.exe
       - name: Publish
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "Kenshi: Art Of War Online ${GITHUB_REF_NAME#client-v}" --notes "Warring States of the Great Desert, powered by Meitou. Windows: unzip and run ArtOfWarOnline.exe, or use ArtOfWarOnline-Setup.exe."
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/ArtOfWarOnline-Setup.exe --title "Kenshi: Art Of War Online ${GITHUB_REF_NAME#client-v}" --notes "Warring States of the Great Desert, powered by Meitou. Windows: unzip and run ArtOfWarOnline.exe, or use ArtOfWarOnline-Setup.exe."
