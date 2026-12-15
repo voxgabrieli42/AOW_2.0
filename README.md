@@ -2,6 +2,33 @@
 
 *Warring States of the Great Desert, powered by [Meitou](https://github.com/VlcekM/MeitouClient).*
 
+## Install
+
+You need your own copy of Kenshi (Steam or GOG), and nothing else. The setup checks your PC, finds Kenshi, and downloads Meitou and the client.
+
+**Windows 10 or 11**
+
+1. Download [ArtOfWarOnline-Setup.exe](https://github.com/voxgabrieli42/AOW_2.0/releases/latest/download/ArtOfWarOnline-Setup.exe).
+2. Run it. It doesn't need administrator rights. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
+3. Click **Install**. When it finishes, play from the Start menu or the desktop: **Kenshi - Art Of War Online**.
+
+To remove it, go to Settings → Apps → Installed apps → Kenshi: Art Of War Online → Uninstall.
+
+**Linux (Ubuntu, Debian, Fedora, Arch, openSUSE and other distributions from 2021 on)**
+
+1. Open a terminal and run:
+   ```sh
+   curl -fLO https://github.com/voxgabrieli42/AOW_2.0/releases/latest/download/ArtOfWarOnline-Setup.sh
+   sh ArtOfWarOnline-Setup.sh
+   ```
+2. If it needs to install missing libraries or graphics drivers, it asks for your password once.
+3. When it finishes, play from your app menu (**Kenshi - Art Of War Online**) or run `artofwar-online`.
+
+To remove it, run `~/.local/share/ArtOfWarOnline/uninstall.sh`.
+
+Both setups install for your user only and keep Meitou up to date. If the setup can't find Kenshi, it asks where it is.
+For the details, see [client/setup](client/setup/README.md) (Windows) and [client/setup/linux](client/setup/linux/README.md) (Linux).
+
 **One world, always running, with every player in it.** Art Of War Online turns Kenshi into a persistent war: nations rise, raise armies,
 besiege towns and fall, and players join them as rulers, officers or soldiers. Everyone plays on one large server. The Kenshi world, its NPCs
 and the nations of Art of War all live there, not in each player's own save. The design follows Sun Tzu's *The Art of War*: supply, terrain,
@@ -11,7 +38,7 @@ It is built on [MeitouClient](https://github.com/VlcekM/MeitouClient), the open-
 dedicated server simulates the whole world for up to 200 players and sends each one only what is near them. Art of War runs on that server as
 a code mod. How it fits, what was measured, and what is left to build: [docs/ONE-WORLD.md](docs/ONE-WORLD.md).
 
-> Not affiliated with Lo-Fi Games. You need your own copy of Kenshi (Steam or GOG). Meitou is a separate project; we neither ship nor rename it.
+> Not affiliated with Lo-Fi Games. Meitou is a separate project; we neither ship nor rename it.
 
 ## How it fits together
 
