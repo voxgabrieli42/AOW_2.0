@@ -2,36 +2,71 @@
 
 *Warring States of the Great Desert, powered by [Meitou](https://github.com/VlcekM/MeitouClient).*
 
-Art Of War is a strategic layer for Kenshi: nations rise, wage war, besiege towns and fall while players fight inside the game. This
-repository (AOW 2.0) holds the whole project as it moves to C# and to MeitouClient, the open-source C# reimplementation of the Kenshi
-engine. The first edition, a C++ RE_Kenshi plugin, lives on read-only in
-[art-of-war-kenshi](https://github.com/voxgabrieli42/art-of-war-kenshi). Names, folders, ids and release tags: [docs/NAMING.md](docs/NAMING.md).
+**One world, always running, with every player in it.** Art Of War Online turns Kenshi into a persistent war: nations rise, raise armies,
+besiege towns and fall, and players join them as rulers, officers or soldiers. Everyone plays on one large server. The Kenshi world, its NPCs
+and the nations of Art of War all live there, not in each player's own save. The design follows Sun Tzu's *The Art of War*: supply, terrain,
+intelligence, costly sieges, and avoiding needless war.
 
-- **The desktop client** (`client/desktop/`): Kenshi: Art Of War Online itself for the player. Play (starts Meitou on the game server),
-  the war table on Kenshi's own map, and Meitou kept up to date from its releases ([docs/CLIENT.md](docs/CLIENT.md)).
-- **The Node strategic server** (`strategic-server/`), still the reference implementation: every C# module is tested against values produced
-  by running the server's own JavaScript, so both sides give the same results, to the last bit, from the same seed.
-- **The C# port of the strategic layer** (`src/ArtOfWar.Core`): the whole simulation and its saves, with no engine or network dependencies.
-- **The Meitou mod** (`src/ArtOfWar.Meitou`): the strategic world running inside MeitouClient, on the game's clock, and the War table button
-  on a headquarters tent ([docs/MEITOU.md](docs/MEITOU.md)).
-- **The legacy Kenshi client** (`client/rekenshi/`): the RE_Kenshi plugin `KenshiAoW.dll` (C++), its installers and the Discord presence helper.
-- The Discord bot (`discord-bot/`), the KenshiMP load test (`loadtest/`), the design documents (`docs/`) and research (`reports/`,
-  `research_notes/`).
+It is built on [MeitouClient](https://github.com/VlcekM/MeitouClient), the open-source C# reimplementation of the Kenshi engine, whose
+dedicated server simulates the whole world for up to 200 players and sends each one only what is near them. Art of War runs on that server as
+a code mod. How it fits, what was measured, and what is left to build: [docs/ONE-WORLD.md](docs/ONE-WORLD.md).
+
+> Not affiliated with Lo-Fi Games. You need your own copy of Kenshi (Steam or GOG). Meitou is a separate project; we neither ship nor rename it.
+
+## How it fits together
+
+```
+ Your PC                                                  The Art Of War server
+ Kenshi: Art Of War Online (desktop client)               Meitou dedicated server (--server --listen, clans)
+   Hall · War Table · Meitou updates      ── map API ──►    └─ ArtOfWar.Meitou: the strategic world (ArtOfWar.Core)
+   Take the field ─► Meitou --connect     ◄── UDP ────►        nations, armies, law, wars, saved with the Kenshi world
+                     + the same ArtOfWar.Meitou mod            shared to every player; orders checked by rank
+```
+
+- **The server is the authority.** It runs every character, town and fight, and the strategic world beside them. A player's game draws what
+  the server sends and sends orders, which the server checks against that player's seat and rank.
+- **One save holds both worlds**, so the Kenshi world and the nations can never disagree after a restore.
+- **Same mods everywhere.** The server and every player load the same build of the Art of War mod; the desktop client and the setup keep a
+  player on the server's versions.
+
+## Where it stands
+
+| Part | State |
+|---|---|
+| Strategic simulation in C# (`src/ArtOfWar.Core`) | Done: the whole simulation and its saves, checked against the Node server day by day ([docs/PORT.md](docs/PORT.md)) |
+| Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the War table button; single player only, built against Meitou 0.27 ([docs/MEITOU.md](docs/MEITOU.md)) |
+| Desktop client (`client/desktop`) and setup (`client/setup`) | Hall, War Table, Meitou updates, Play joins a Meitou server ([docs/CLIENT.md](docs/CLIENT.md)) |
+| One-world server | Planned: the mod on Meitou's mod API 9, the strategic view shared with every player, orders as networked commands, a supervised and backed-up server ([docs/ONE-WORLD.md](docs/ONE-WORLD.md#plan-in-order-of-risk)) |
+| Node strategic server (`strategic-server`) | Still runs the live map API and is the reference for the port; replaced by the server mod step by step |
+| Legacy client (`client/rekenshi`) | The first edition's RE_Kenshi plugin, kept for players on unmodified Kenshi; no new features |
+
+## Rules
+
+- **Nothing from a player is trusted beyond their seat.** Every order type has a check on the server.
+- **Players connect to our server's address.** Steam is not required: Meitou's Steam transport runs as Kenshi's own App ID, which belongs to
+  Lo-Fi Games, so the public server does not depend on it. Our own Steam integration (`src/ArtOfWar.Steam`) waits for our own App ID and Lo-Fi
+  Games' written consent.
+- **Player counts come from our server**, never from Steam.
+- **A damaged save stops the server** rather than starting a new world over a live one; backups live off the machine.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
 | `ArtOfWar.slnx` | Solution for the C# projects |
-| `src/ArtOfWar.Core` | The ported strategic modules (`Js/` holds the JavaScript semantics they rely on; `Hosting/` runs a world inside a game) |
+| `src/ArtOfWar.Core` | The strategic simulation (`Js/` holds the JavaScript semantics it relies on; `Hosting/` runs a world inside a game) |
 | `src/ArtOfWar.Meitou` | The MeitouClient code mod (`mod/` holds its manifest and settings) |
 | `test/ArtOfWar.Core.Tests` | xUnit tests; `golden/` holds the values the Node server produced (`golden/COMMIT` says from which commit) |
-| `tools/fixtures.sh`, `tools/trace/` | Regenerate the goldens by running the Node server's modules |
-| `tools/parity/` | Find where C# and Node part ways: day hashes and whole-world dumps of both, and a diff of the two |
+| `tools/fixtures.sh`, `tools/trace/`, `tools/parity/` | Regenerate the goldens from the Node server; find where C# and Node part ways |
 | `tools/meitou/` | `pack.sh` builds the mod folder; `Smoke/` runs the mod's system in a real Meitou world |
-| `strategic-server/` | The Node strategic server (reference implementation, still the one that runs) |
-| `client/desktop/` | Kenshi: Art Of War Online, the desktop client (Electron): `npm install && npm start`, `npm test` |
-| `client/rekenshi/` | Legacy: the RE_Kenshi client plugin (C++), Linux and Windows installers |
+| `client/desktop/` | Kenshi: Art Of War Online, the desktop client (Electron) |
+| `client/setup/` | The Windows setup (one exe) |
+| `client/rekenshi/` | Legacy: the RE_Kenshi plugin (C++), its Linux and Windows installers |
+| `strategic-server/` | The Node strategic server: reference for the port, and the map API until the server mod serves it |
+| `loadtest/` | The first edition's KenshiMP load test (the measurements in `docs/DESIGN.md` §11) |
+| `discord-bot/` | Crimson Caravan, the trade bot ([docs/TRADE.md](docs/TRADE.md)) |
+| `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md) |
+| `reports/`, `research_notes/` | Research (Spanish reports, English notes) |
 
 ## Build and test
 
@@ -43,46 +78,25 @@ dotnet test ArtOfWar.slnx
 tools/meitou/pack.sh           # the Meitou mod folder, in build/ArtOfWar
 ```
 
-`src/ArtOfWar.Meitou` restores `Meitou.References` (the game release's reference assemblies) from nuget.org.
+`src/ArtOfWar.Meitou` restores `Meitou.References` (the game release's reference assemblies) from nuget.org. Run `tools/fixtures.sh` again
+whenever a ported JavaScript module changes; `TRACES="sim world" tools/fixtures.sh` regenerates only the named traces.
 
-Run `tools/fixtures.sh` again whenever a ported JavaScript module changes. If the tests fail after that, the two implementations no longer
-agree. `TRACES="sim world" tools/fixtures.sh` regenerates only the named traces.
+The other parts keep their own tests: `cd strategic-server && npm test`, `cd client/desktop && npm test`, `client/setup/test.sh`.
 
-The Node server keeps its own tests: `cd strategic-server && npm test`.
+## Run a server
 
-## Ported so far
+Not ready for players yet (see [where it stands](#where-it-stands)). The shape it will take, on a Linux machine with a copy of Kenshi:
 
-| JavaScript | C# | How it is checked |
-| --- | --- | --- |
-| `rng.js` (mulberry32) | `Rng` | draws, helpers and saved state for awkward seeds |
-| `Math.hypot`, `Math.round`, `toFixed`, `String(number)` | `Js/JsMath`, `Js/JsNumber` | V8's own algorithms, bit for bit |
-| `Map`/`Set` order, stable `sort` | `Js/JsCollections` | used by every module below |
-| regular expressions, `trim`, `toLowerCase`, `String(v)`, `Number(v)`, truthiness | `Js/JsRegex`, `Js/JsString`, `Js/JsValue` | through the modules that use them |
-| `names.js` | `Names` | a script of calls replayed draw for draw |
-| `world.js` | `WorldGen`, `World`, `Site` | whole maps for seven seeds and sizes |
-| `ground.js` | `Ground` | the table and `groundOf` |
-| `banners.js` | `Banners`, `Banner` | presets, own banners, broken and hostile input (where JavaScript throws, C# throws `JsTypeError`) |
-| `talk.js` | `Talk` | 672 replies: three trade documents, every topic in both languages, odd input |
-| `**` (V8's `pow`, fdlibm) | `JsMath.Pow` | 21,730 cases bit for bit; .NET's `Math.Pow` differs in the last bit on 1,567 of them |
-| `sim.js`, `hierarchy.js`, `armies.js`, `battle.js`, `units.js`, `colonies.js`, `intrigue.js`, `empire.js` | `Sim`, `Hierarchy`, `Armies`, `Battles`, `Units`, `Colonies`, `Intrigue`, `Empires` | four worlds of 1,200 to 1,500 days with and without bots, every day's whole state hashed; 101 player orders of every command table (73 carried out, 28 refused on purpose or by the rules) answered as Node answers them, and the 141 days after them |
-| `persist.js` | `Persist`, `WorldJson` | a Node save of a 500-day world read, written back without losing a field, and continued 150 days as Node continues it |
+```bash
+tools/meitou/pack.sh                                   # the mod, copied into the Kenshi install's mods and enabled in mods.cfg
+docker run -d --name aow --restart unless-stopped -p 27015:27015/udp \
+  -v /srv/kenshi:/kenshi:ro -v aow-data:/data -e MEITOU_ADMIN_PASSWORD=... -e MEITOU_RCON_PASSWORD=... \
+  ghcr.io/vlcekm/meitou-server:<version> --player-mode clans --max-players 200 --freeze-offline --no-offline-raids --rcon-port 27016
+```
 
-Not ported, still Node only: the server and its network (`server.js`, `mapapi.js`, `bridge.js`, `bridge-tcp.js`, `botdoor.js`, `cli.js`,
-`render.js`, `minimap.js`), the players' accounts and views (`players.js`, `realm.js`) and the players' market (`trade.js`, `caravan.js`).
-The simulation never needs them until a person plays: a save holding a market (`w.trade`, made the first time a player trades) is read and
-written back whole, but C# refuses to step it rather than run it without its caravans.
-
-## Porting rules
-
-- Port the leaf modules first (those that import nothing else from the server), then move up the import graph. The modules that import
-  each other (`sim`, `hierarchy`, `armies`, `empire`, `battle`, `units`, `colonies`, `intrigue`, `realm`) are ported as one block and
-  checked by running whole worlds tick by tick against the server.
-- Draw random numbers in exactly the order the server does. One extra or missing draw changes everything after it.
-- JavaScript integer operators (`|0`, `>>>`, `Math.imul`) wrap at 32 bits. In C#, use `uint` or `int` inside `unchecked` to get the
-  same wrapping.
-- `Math.round` rounds halves up (`JsMath.Round`), `sort` is stable (`SortJs`), and objects and maps iterate in insertion order (`JsMap`).
-  .NET's defaults differ on all three.
+Stop it with RCON `stop`, which saves first; `docker stop` alone loses the play since the last autosave.
 
 ## Licences
 
-Third-party clones studied during the research are listed in `research/SOURCES.md` and not redistributed.
+The repository has no licence yet. The mod links MeitouClient's assemblies (GPL-3.0-or-later), so the mod as distributed must be offered under
+GPL-compatible terms. Third-party clones studied during the research are listed in `research/SOURCES.md` and not redistributed.
