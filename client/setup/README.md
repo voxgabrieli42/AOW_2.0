@@ -1,5 +1,7 @@
 # One-click setup for Windows
 
+For Linux, see [linux/](linux/README.md): `ArtOfWarOnline-Setup.sh`, one script for every glibc distribution.
+
 `ArtOfWarOnline-Setup.exe` (Kenshi: Art Of War Online): one static .exe (about 1.5 MB, nothing to install to run it, no administrator rights) that checks what the
 war table needs and installs it all. Ink-and-vermilion window, "powered by Meitou" seal; English, or Spanish on a Spanish Windows.
 

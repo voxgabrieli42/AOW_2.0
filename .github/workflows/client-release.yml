@@ -39,15 +39,18 @@ jobs:
           sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
           sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
           SETUP_VERSION="$(node -p "require('./package.json').version")" ../setup/build.sh dist/ArtOfWarOnline-Setup.exe dist/ArtOfWarOnline-*-win-x64.zip
+      - name: Setup script for Linux (client/setup/linux)
+        run: SETUP_VERSION="$(node -p "require('./package.json').version")" ../setup/linux/build.sh dist/ArtOfWarOnline-Setup.sh
       - uses: actions/upload-artifact@v4
         with:
           name: client-zips
           path: |
             client/desktop/dist/*.zip
             client/desktop/dist/ArtOfWarOnline-Setup.exe
+            client/desktop/dist/ArtOfWarOnline-Setup.sh
       - name: Publish
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/ArtOfWarOnline-Setup.exe --title "Kenshi: Art Of War Online ${GITHUB_REF_NAME#client-v}" --notes "Warring States of the Great Desert, powered by Meitou. Windows: unzip and run ArtOfWarOnline.exe, or use ArtOfWarOnline-Setup.exe."
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/ArtOfWarOnline-Setup.exe dist/ArtOfWarOnline-Setup.sh --title "Kenshi: Art Of War Online ${GITHUB_REF_NAME#client-v}" --notes "Warring States of the Great Desert, powered by Meitou. Windows: unzip and run ArtOfWarOnline.exe, or use ArtOfWarOnline-Setup.exe. Linux: sh ArtOfWarOnline-Setup.sh (or curl -fsSL …/releases/latest/download/ArtOfWarOnline-Setup.sh | sh)."
