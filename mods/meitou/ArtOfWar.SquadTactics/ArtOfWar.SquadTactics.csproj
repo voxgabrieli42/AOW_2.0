@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A Meitou code mod (MeitouClient docs/modding.md "Writing a mod"). Set MeitouVersion to the game release it is built for.
+       Standard builds target net11.0; `-p:MeitouTfm=net10.0` builds against the legacy set, which an SDK 10 can compile to check it. -->
+  <PropertyGroup>
+    <MeitouTfm Condition="'$(MeitouTfm)' == ''">net11.0</MeitouTfm>
+    <TargetFramework>$(MeitouTfm)</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ArtOfWar.SquadTactics</AssemblyName>
+    <MeitouVersion Condition="'$(MeitouVersion)' == ''">0.30.1</MeitouVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Meitou.References" Version="$(MeitouVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
