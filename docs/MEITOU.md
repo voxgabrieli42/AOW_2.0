@@ -72,8 +72,8 @@ have not been seen on screen.
 - The Battle Map's window (tabs for factions, command, government, trade and play): orders to armies and the court from inside the game.
   The orders themselves are ported and checked (`Hierarchy.IssueOrder`); what is missing is the interface (`AddUi` controls) and a way to
   tie the player's characters to a member of a nation.
-- Multiplayer: a shared strategic world between players goes through Steamworks, waiting on the App ID and the transport decisions. The
-  Node server, its map API and its bridge stay as they are until then.
+- Multiplayer: Meitou now has a dedicated server; the plan to run this mod on it as one world for every player is
+  [ONE-WORLD.md](ONE-WORLD.md). Until then the Node server, its map API and its bridge stay as they are.
 - The players' market (`trade.js`): a save holding one is refused with a log line.
 - Real places: the strategic map is laid over the game's world map as a square (less the inset), so a strategic town is drawn where its
   abstract position falls, not on one of Kenshi's towns. The Node server knows real positions (a nation's `home`, where its founder stood, and
