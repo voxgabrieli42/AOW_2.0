@@ -14,15 +14,13 @@ You need your own copy of Kenshi (Steam or GOG), and nothing else. The setup che
 
 To remove it, go to Settings → Apps → Installed apps → Kenshi: Art Of War Online → Uninstall.
 
-**Linux (Ubuntu, Debian, Fedora, Arch, openSUSE and other distributions from 2021 on)**
+**Linux** (Ubuntu, Debian, Fedora, Arch, openSUSE and other distributions from 2021 on): paste this into a terminal.
 
-1. Open a terminal and run:
-   ```sh
-   curl -fLO https://github.com/voxgabrieli42/AOW_2.0/releases/latest/download/ArtOfWarOnline-Setup.sh
-   sh ArtOfWarOnline-Setup.sh
-   ```
-2. If it needs to install missing libraries or graphics drivers, it asks for your password once.
-3. When it finishes, play from your app menu (**Kenshi - Art Of War Online**) or run `artofwar-online`.
+```sh
+sh -c "$(curl -fsSL https://github.com/voxgabrieli42/AOW_2.0/releases/latest/download/ArtOfWarOnline-Setup.sh || wget -qO- https://github.com/voxgabrieli42/AOW_2.0/releases/latest/download/ArtOfWarOnline-Setup.sh)"
+```
+
+It asks for your password if it has to install libraries. When it's done, play **Kenshi - Art Of War Online** from your app menu, or run `artofwar-online`.
 
 To remove it, run `~/.local/share/ArtOfWarOnline/uninstall.sh`.
 

@@ -53,4 +53,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/ArtOfWarOnline-Setup.exe dist/ArtOfWarOnline-Setup.sh --title "Kenshi: Art Of War Online ${GITHUB_REF_NAME#client-v}" --notes "Warring States of the Great Desert, powered by Meitou. Windows: unzip and run ArtOfWarOnline.exe, or use ArtOfWarOnline-Setup.exe. Linux: sh ArtOfWarOnline-Setup.sh (or curl -fsSL …/releases/latest/download/ArtOfWarOnline-Setup.sh | sh)."
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/ArtOfWarOnline-Setup.exe dist/ArtOfWarOnline-Setup.sh --title "Kenshi: Art Of War Online ${GITHUB_REF_NAME#client-v}" --notes "Warring States of the Great Desert, powered by Meitou. Windows: unzip and run ArtOfWarOnline.exe, or use ArtOfWarOnline-Setup.exe. Linux: download ArtOfWarOnline-Setup.sh and run sh ArtOfWarOnline-Setup.sh (the one-line command is in the README)."
