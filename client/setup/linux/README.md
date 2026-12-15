@@ -4,7 +4,7 @@
 and installs it. Same layout as the Windows setup and the client's updater, in `~/.local/share/ArtOfWarOnline/`.
 
 ```sh
-curl -fsSL https://github.com/voxgabrieli42/AOW_2.0/releases/latest/download/ArtOfWarOnline-Setup.sh | sh
+sh -c "$(curl -fsSL https://github.com/voxgabrieli42/AOW_2.0/releases/latest/download/ArtOfWarOnline-Setup.sh)"
 # or, downloaded:  sh ArtOfWarOnline-Setup.sh [--yes] [--kenshi <folder>] [--client-zip <zip>] [--no-packages] [--no-launch] [--uninstall]
 ```
 
