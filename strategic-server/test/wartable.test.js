@@ -17,7 +17,7 @@ function setup() {
   const s = bridge.connect({ send: (m) => sent.push(m), close: () => {} });
   bridge.receive(s, { t: 'auth', v: PROTOCOL, id: 'g', proof: proofFor(KEY, sent[0].nonce, 'g') });
   const join = (name) => bridge.receive(s, { t: 'player_join', uid: `kmp:${name}`, name, x: 0, z: 0, id: 1 });
-  const players = new Players({ getWorld: () => ref.w, bridge, now });
+  const players = new Players({ getWorld: () => ref.w, bridge, now, founding: null }); // no town or banner needed to found a nation in these tests
   const found = (name, token, nation) => { join(name); return ref.w.factions.get(players.play(token, { name, newName: name, faction: { choice: 'found', name: nation } }).character.faction.id); };
   return { ref, players, found };
 }
