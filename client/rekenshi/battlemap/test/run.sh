@@ -11,11 +11,11 @@ export WINEPREFIX="$w/prefix" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" 
 Xvfb :97 -screen 0 1600x900x24 +extension GLX > /dev/null 2>&1 & pids+=($!)
 cat > "$w/serve.mjs" <<EOF
 import fs from 'node:fs';
-import { createWorld, run, step } from '$PWD/../../strategic-server/src/sim.js';
-import { startMapServer } from '$PWD/../../strategic-server/src/mapapi.js';
-import { Bridge, PROTOCOL, proofFor } from '$PWD/../../strategic-server/src/bridge.js';
-import { Caravan } from '$PWD/../../strategic-server/src/caravan.js';
-import { Players, discordFrom, ensureSeason } from '$PWD/../../strategic-server/src/players.js';
+import { createWorld, run, step } from '$PWD/../../../strategic-server/src/sim.js';
+import { startMapServer } from '$PWD/../../../strategic-server/src/mapapi.js';
+import { Bridge, PROTOCOL, proofFor } from '$PWD/../../../strategic-server/src/bridge.js';
+import { Caravan } from '$PWD/../../../strategic-server/src/caravan.js';
+import { Players, discordFrom, ensureSeason } from '$PWD/../../../strategic-server/src/players.js';
 const w = run(createWorld({ seed: 4, startFactions: 6, bots: 12 }), 700), key = 'ab'.repeat(32), sent = []; ensureSeason(w); setInterval(() => step(w), 3000);
 const bridge = new Bridge({ getWorld: () => w, key }), s = bridge.connect({ send: (m) => sent.push(m), close() {} }); bridge.receive(s, { t: 'auth', v: PROTOCOL, id: 'g', proof: proofFor(key, sent[0].nonce, 'g') });
 let on = ''; setInterval(() => { // a player is connected while the file "online" exists; it may say who

@@ -1,15 +1,20 @@
-# Art Of War 2.0
+# Kenshi: Art Of War Online
+
+*Warring States of the Great Desert, powered by [Meitou](https://github.com/VlcekM/MeitouClient).*
 
 Art Of War is a strategic layer for Kenshi: nations rise, wage war, besiege towns and fall while players fight inside the game. This
-repository holds the whole project as it moves to C# and to [MeitouClient](https://github.com/VlcekM/MeitouClient), the open-source C#
-reimplementation of the Kenshi engine:
+repository (AOW 2.0) holds the whole project as it moves to C# and to MeitouClient, the open-source C# reimplementation of the Kenshi
+engine. The first edition, a C++ RE_Kenshi plugin, lives on read-only in
+[art-of-war-kenshi](https://github.com/voxgabrieli42/art-of-war-kenshi). Names, folders, ids and release tags: [docs/NAMING.md](docs/NAMING.md).
 
+- **The desktop client** (`client/desktop/`): Kenshi: Art Of War Online itself for the player. Play (starts Meitou on the game server),
+  the war table on Kenshi's own map, and Meitou kept up to date from its releases ([docs/CLIENT.md](docs/CLIENT.md)).
 - **The Node strategic server** (`strategic-server/`), still the reference implementation: every C# module is tested against values produced
   by running the server's own JavaScript, so both sides give the same results, to the last bit, from the same seed.
 - **The C# port of the strategic layer** (`src/ArtOfWar.Core`): the whole simulation and its saves, with no engine or network dependencies.
-- **The Meitou mod** (`src/ArtOfWar.Meitou`): the strategic world running inside MeitouClient, on the game's clock
-  ([docs/MEITOU.md](docs/MEITOU.md)).
-- **The current Kenshi client** (`client/`): the RE_Kenshi plugin `KenshiAoW.dll` (C++), its installers and the Discord presence helper.
+- **The Meitou mod** (`src/ArtOfWar.Meitou`): the strategic world running inside MeitouClient, on the game's clock, and the War table button
+  on a headquarters tent ([docs/MEITOU.md](docs/MEITOU.md)).
+- **The legacy Kenshi client** (`client/rekenshi/`): the RE_Kenshi plugin `KenshiAoW.dll` (C++), its installers and the Discord presence helper.
 - The Discord bot (`discord-bot/`), the KenshiMP load test (`loadtest/`), the design documents (`docs/`) and research (`reports/`,
   `research_notes/`).
 
@@ -25,7 +30,8 @@ reimplementation of the Kenshi engine:
 | `tools/parity/` | Find where C# and Node part ways: day hashes and whole-world dumps of both, and a diff of the two |
 | `tools/meitou/` | `pack.sh` builds the mod folder; `Smoke/` runs the mod's system in a real Meitou world |
 | `strategic-server/` | The Node strategic server (reference implementation, still the one that runs) |
-| `client/` | The RE_Kenshi client plugin (C++), Linux and Windows installers |
+| `client/desktop/` | Kenshi: Art Of War Online, the desktop client (Electron): `npm install && npm start`, `npm test` |
+| `client/rekenshi/` | Legacy: the RE_Kenshi client plugin (C++), Linux and Windows installers |
 
 ## Build and test
 

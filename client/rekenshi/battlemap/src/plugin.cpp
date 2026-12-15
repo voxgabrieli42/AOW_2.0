@@ -4,7 +4,7 @@
 //   screen    IDXGISwapChain::Present. The finished picture is copied over the frame; the game's D3D11 state is never touched.
 //   keyboard  DirectInput, which is how Kenshi reads keys. The game no longer sees F1, and F6 reaches it as F1 (the tutorial).
 //   mouse     While the map is open, the game sees no clicks and no wheel.
-//   Discord   The activity goes to the Discord on this computer through its local pipe. Under Proton there is none: client/linux/aow-discord.py passes on a file.
+//   Discord   The activity goes to the Discord on this computer through its local pipe. Under Proton there is none: client/rekenshi/linux/aow-discord.py passes on a file.
 //   games     Starting, loading and saving go through Kenshi's own SaveManager, found by its shape (locate.hpp). If it is not found, the player is told what to click.
 // Only the worker thread draws and only the network thread talks to the server, so the game never waits for either.
 #define WIN32_LEAN_AND_MEAN

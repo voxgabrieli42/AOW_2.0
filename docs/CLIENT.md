@@ -1,0 +1,61 @@
+# Kenshi: Art Of War Online, the desktop client
+
+*Warring States of the Great Desert, powered by Meitou.*
+
+`client/desktop/` is the player's own program, outside the game: a desktop window in black lacquer, cinnabar and rice paper,
+**powered by Meitou** (the open reimplementation of Kenshi that Art Of War now runs on). Four pages:
+
+| Page | What it does |
+|---|---|
+| 大殿 Hall | Your banner (character, nation, rank, place, from `/v1/me`), the realm (season, day, wars, from `/v1/map`), and **出征 Take the field**: starts Meitou as a client of the game server (`MeitouClient --connect <game> --player-id <name>`) |
+| 沙盘 War Table | The tables of your nation's and your allies' armies (`/v1/table`). The map is Kenshi's own `GUI_Map.dds`, read from the Kenshi install; the iron pieces stand on it in each nation's flag colour. Set down squads, vehicles, camps, forts, cities and bridges; draw roads, marches, front lines and occupied ground; drag your own pieces, label them, take them off. Other officers' changes appear within three seconds |
+| 名刀 Meitou | The Meitou in use, the newest release, its notes; stable or nightly; update now |
+| 軍令 Settings | Player name, the Art of War server (map API, `host:4043`), the Meitou game server (`host:27015`), the Kenshi folder, the map picture and what it covers, whose Meitou releases |
+
+Run it from the source: `cd client/desktop && npm install && npm start`. Tests: `npm test` (unit), `node scripts/e2e.mjs [outDir]`
+(end to end: a throwaway strategic server, two officers online over the bridge, a stand-in GitHub serving a Meitou release, a fake Kenshi
+with a `GUI_Map.dds`; the client installs Meitou by itself, opens a table from an `artofwar://` link, presses Play and screenshots every page).
+
+## Meitou updates
+
+At start and every six hours (Settings: off switches it to "by hand") the client reads the releases of `VlcekM/MeitouClient` the way
+Meitou's own launcher does (game tags `v<version>`, nightlies are pre-releases, the build is the asset `Meitou-<version>-<rid>.zip`;
+one ETag-cached request, so an unchanged list costs none of GitHub's 60 requests an hour). A newer release for this computer is downloaded,
+checked against GitHub's `sha256` digest, and its zip's top folder becomes `meitou/<version>/`; `meitou/current.json` then points at it.
+The player's `meitou.local.json` (the path to Kenshi) and `meitou.user.json` come along. The two newest versions stay (Settings: 1 to 10).
+
+Everything lives in one folder per user, shared with the setup (`client/setup/`):
+
+| | |
+|---|---|
+| Windows | `%LOCALAPPDATA%\ArtOfWarOnline\` |
+| Linux | `~/.local/share/ArtOfWarOnline/` |
+| macOS | `~/Library/Application Support/ArtOfWarOnline/` |
+
+`meitou/<version>/`, `meitou/current.json` (`{ version, tag, rid, exe }`), `client/` (the installed client, Windows), `client-settings.json`,
+`cache/` (release list, the decoded table map). The player's key for a server is the in-game plugin's own file on Windows
+(`%APPDATA%\KenshiMP\aow-<host_port>.key`), so the client and the game are the same player; elsewhere `keys/` in that folder.
+
+## The table's map
+
+`GUI_Map.dds` is looked for under the Kenshi install's `data/` (found by the setting, `meitou.local.json`, `KENSHI_PATH`, then the Steam
+libraries), decoded once (BC1/BC2/BC3 or uncompressed) and kept as `cache/table-map.png`. Any PNG or JPEG can be chosen instead. The picture
+is taken to cover the game world from -147456 to 147456 on X and Z (Meitou's `WorldMap.MapExtent`, as `src/ArtOfWar.Meitou/WarMap.cs`
+uses), and is lined up with the table through the `game` bounds `/v1/map` gives; Settings ("What the map picture covers") changes that, and
+empty fields stretch it over the whole table. **Not checked against the real file yet**: if north and south come out swapped, swap min Z and
+max Z. Without a picture the table shows the places of `/v1/map`.
+
+## The tent in the game
+
+The Meitou mod (`src/ArtOfWar.Meitou/WarTable.cs`): selecting a building whose record id starts with `aow_hq_tent` shows **War table**
+on its panel (Meitou's `AddBuildingActions`), and the button opens `artofwar://table`. The client registers that link when it starts and
+opens the War Table page; `artofwar://table/<army>` opens that army's table. **Not compiled yet** (no .NET SDK where it was written):
+`AddBuildingActions` may need a newer `Meitou.References` than the project's 0.27.0. The tent record itself, its mesh and the iron figures'
+meshes are made in FCS and Blender, not here.
+
+## Releases of the client
+
+Push a tag `client-v<version>` (the version in `package.json`): `.github/workflows/client-release.yml` tests, packs
+`ArtOfWarOnline-<version>-win-x64.zip` and `-linux-x64.zip` (one top folder holding `ArtOfWarOnline(.exe)`) and publishes them. The
+setup downloads the newest non-prerelease `client-v*` release's `win-x64` zip into `%LOCALAPPDATA%\ArtOfWarOnline\client\`.
+Locally: `npm run pack:win` / `npm run pack:linux` write the same zips to `dist/`.

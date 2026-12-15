@@ -6,6 +6,19 @@
   "description": "Engine-independent strategic layer: factions, territory, wars, rise and fall of nations",
   "scripts": {
     "sim": "node src/cli.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build": "rollup -c",
+    "start": "npm run build && node src/server.js"
+  },
+  "dependencies": {
+    "@turf/difference": "^7.5.1",
+    "@turf/helpers": "^7.5.1",
+    "maplibre-gl": "^6.21.0"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "playwright": "^1.61.1",
+    "rollup": "^4.70.2",
+    "rollup-plugin-copy": "^3.5.0"
   }
 }

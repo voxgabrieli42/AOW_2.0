@@ -1,4 +1,4 @@
-// Installs or removes the KenshiMP client and the Battle Map (F1) in Kenshi for Windows. The same steps as client/linux/install.sh, in one
+// Installs or removes the KenshiMP client and the Battle Map (F1) in Kenshi for Windows. The same steps as client/rekenshi/linux/install.sh, in one
 // file: everything it copies is inside the .exe (build.sh puts it there). Double click asks; "install [folder]" and "uninstall [folder]" do not.
 // -municode defines UNICODE
 #include <windows.h>

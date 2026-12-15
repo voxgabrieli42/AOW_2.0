@@ -7,7 +7,7 @@ namespace ArtOfWar.MeitouMod;
 
 /// <summary>
 /// The mod's entry (meitou.json): the strategic world as a system of the game's tick, its places, armies and battles on the world map, the
-/// news of the nations on the notice line, and a key (N by default) that reports on the nations.
+/// news of the nations on the notice line, a key (N by default) that reports on the nations, and the War table button on a headquarters tent.
 /// </summary>
 public sealed class ArtOfWarMod : IMod
 {
@@ -22,6 +22,7 @@ public sealed class ArtOfWarMod : IMod
         context.AddFrame(notices.Show);
         context.AddKeyAction("report", "Art of War: the nations", Report, Key.N);
         context.AddUi(new WarMap(context.Id));
+        context.AddUi(new WarTable($"{context.Id}.table"));
         context.Log($"{settings.Sites} places, {settings.StartFactions} nations, {settings.DaysPerGameHour} days a game hour ({file})");
     }
 

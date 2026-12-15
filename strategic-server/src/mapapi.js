@@ -1,4 +1,4 @@
-// The public live-map API: no controls and no secrets. All of it is read-only except /v1/play, where a player picks a character, and /v1/order, where they command their nation (players.js). The in-game Battle Map (client/battlemap) reads it.
+// The public live-map API: no controls and no secrets. All of it is read-only except /v1/play, where a player picks a character, and /v1/order, where they command their nation (players.js). The in-game Battle Map (client/rekenshi/battlemap) reads it.
 // It runs on its own port because the dashboard port has controls and must stay on this machine.
 // Times are strategic days. Positions are map units (0..size); `game` in /v1/map gives the matching Kenshi world bounds.
 import http from 'node:http';
@@ -9,6 +9,7 @@ import { rulerOf, titleOf } from './hierarchy.js';
 import { sizeOf } from './units.js';
 import { BridgeError, HIDDEN } from './bridge.js';
 import { battlesShown } from './battle.js'; // the same fog of war as the bridge
+import { TableError } from './wartable.js';
 
 const ROWS = ['North', 'Central', 'South'], COLS = ['West', '', 'East'];
 export const REGIONS = ROWS.flatMap((r) => COLS.map((c) => {
@@ -157,13 +158,14 @@ export function startMapServer({ getWorld, getOptions = () => ({}), players = nu
     const limit = { 'x-ratelimit-limit': PER_MINUTE, 'x-ratelimit-remaining': Math.max(0, PER_MINUTE - h.n), 'x-ratelimit-reset': Math.ceil((h.start + 60000) / 1000) };
     if (h.n > PER_MINUTE) return send(res, 429, { error: 'too many requests' }, { ...limit, 'retry-after': Math.ceil((h.start + 60000 - t) / 1000) });
     const refuse = (e) => {
+      if (e instanceof TableError) return send(res, e.status, { error: e.message, code: e.code }, limit);
       if (e instanceof BridgeError) return send(res, STATUS[e.code] ?? 409, { error: e.message, code: e.code }, limit);
       if (e instanceof BadRequest || e.code === 'ERR_INVALID_URL') return send(res, 400, { error: e.message }, limit);
       console.error('map api:', e); return send(res, 500, { error: 'internal error' }, limit);
     };
     const token = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization ?? '')?.[1];
     const trades = caravan && req.url === '/v1/trade';
-    if (players && req.method === 'POST' && (req.url === '/v1/play' || req.url === '/v1/order' || req.url === '/v1/chat' || trades)) { // the only requests that change anything: a player picks a character and a nation, gives an order, or trades
+    if (players && req.method === 'POST' && (req.url === '/v1/play' || req.url === '/v1/order' || req.url === '/v1/chat' || req.url === '/v1/table' || trades)) { // the only requests that change anything: a player picks a character and a nation, gives an order, or trades
       const parts = [], most = trades ? 1 << 20 : 4096; let size = 0; // the list of everything a character owns is long
       req.on('data', (d) => { size += d.length; if (size <= most) parts.push(d); });
       req.on('end', () => {
@@ -172,6 +174,7 @@ export function startMapServer({ getWorld, getOptions = () => ({}), players = nu
           let body; try { body = JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { throw new BadRequest('bad JSON'); }
           if (trades) return send(res, 200, caravan.act(token, body), limit); // nothing of it is on the public map
           if (req.url === '/v1/chat') return send(res, 200, players.say(token, body), limit);
+          if (req.url === '/v1/table') return send(res, 200, players.editTable(token, body), limit); // private: the public map document does not change
           send(res, 200, req.url === '/v1/play' ? players.play(token, body) : players.order(token, body), limit); cache = { world: null, body: '' };
         } catch (e) { refuse(e); }
       });
@@ -182,6 +185,7 @@ export function startMapServer({ getWorld, getOptions = () => ({}), players = nu
       const url = new URL(req.url, 'http://map');
       if (players && url.pathname === '/v1/me') return send(res, 200, players.me(url.searchParams.get('name'), token), limit);
       if (players && url.pathname === '/v1/chat') return send(res, 200, players.chat(url.searchParams.get('name'), token, url.searchParams.get('since')), limit);
+      if (players && url.pathname === '/v1/table') return send(res, 200, players.table(url.searchParams.get('name'), token, url.searchParams.get('army')), limit);
       if (players && url.pathname === '/v1/realm') return send(res, 200, players.realm(url.searchParams.get('name'), token), limit);
       if (caravan && url.pathname === '/v1/trade') return send(res, 200, caravan.view(url.searchParams.get('name'), token), limit);
       if (caravan && url.pathname === '/v1/goods') return send(res, 200, caravan.goods(url.searchParams.get('name'), token), limit);

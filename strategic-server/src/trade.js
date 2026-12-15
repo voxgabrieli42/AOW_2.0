@@ -1,6 +1,6 @@
 // Crimson Caravan: trade between players. Goods and cats are handed over to the caravan's depot, offered, and carried by a red hiver who is
 // hard to stop. Only what is in the depot can be traded, so nothing exists twice: it is in a depot, in an offer or on the road.
-// How goods get from a saved game into the depot and back is in client/battlemap/src/handover.hpp; caravan.js is what players and the Discord bot ask for.
+// How goods get from a saved game into the depot and back is in client/rekenshi/battlemap/src/handover.hpp; caravan.js is what players and the Discord bot ask for.
 
 export const MESSENGER = { name: 'Crimson Caravan', speed: 30, power: 80 }; // map units a day; how strong one hiver is
 export const COMPANIES = { // for trade routes: all of them red, all of them hivers
