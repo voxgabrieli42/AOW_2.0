@@ -32,7 +32,7 @@ tools/meitou/pack.sh     # builds build/ArtOfWar/
 
 Copy `build/ArtOfWar/` into the game's `mods` folder and enable it in the launcher. The folder holds `meitou.json`, `ArtOfWar.Core.dll`,
 `ArtOfWar.Meitou.dll`, `artofwar.json` (the settings) and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
-against `Meitou.References` 0.27.0 (code-mod API 6) and uses no internals; `gameVersion` in `meitou.json` is `>=0.27.0` (a bare `0.27.0` would
+against `Meitou.References` 0.28.2 (code-mod API 6; the town building damage API came in 0.28.0) and uses no internals; `gameVersion` in `meitou.json` is `>=0.28.0` (a bare `0.28.0` would
 be refused by every later release, nightlies included).
 
 ## Settings (`artofwar.json`)
@@ -54,7 +54,7 @@ An unknown setting or a value out of range stops the mod at start with the reaso
   up a few a tick; a hosted world is exactly the world the Node server would run (views made every tick change nothing); a game save carries the
   world and its clock and goes on the same; damaged saves are refused and change nothing; a world saved by the Node server can be carried into a
   game; the view shows every place, nation and army where it should be.
-- The mod compiles against `Meitou.References` 0.27.0 with warnings as errors.
+- The mod compiles against `Meitou.References` 0.28.2 with warnings as errors (checked 2026-12-15 with the package's net10.0 reference set, as no .NET 11 SDK was at hand).
 - `tools/meitou/Smoke` runs the mod's system, as built against that reference set, in a real Meitou world with the game's own assemblies bound at
   run time: the engine's ticks run the strategic days, the view reaches the snapshot, the state hash follows the world, a saved and loaded system
   goes on the same, and the map markers are all of the game's marker set and on the map. It needs a local MeitouClient build:
