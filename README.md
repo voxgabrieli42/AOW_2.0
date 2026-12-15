@@ -34,7 +34,7 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | Part | State |
 |---|---|
 | Strategic simulation in C# (`src/ArtOfWar.Core`) | Done: the whole simulation and its saves, checked against the Node server day by day ([docs/PORT.md](docs/PORT.md)) |
-| Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the War table button; single player only, built against Meitou 0.27 ([docs/MEITOU.md](docs/MEITOU.md)) |
+| Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the War table button, siege damage that breaches walls into ruins; single player only, built against Meitou 0.28 ([docs/MEITOU.md](docs/MEITOU.md), [docs/SIEGE.md](docs/SIEGE.md)) |
 | Desktop client (`client/desktop`) and setup (`client/setup`) | Hall, War Table, Meitou updates, Play joins a Meitou server ([docs/CLIENT.md](docs/CLIENT.md)) |
 | One-world server | Planned: the mod on Meitou's mod API 9, the strategic view shared with every player, orders as networked commands, a supervised and backed-up server ([docs/ONE-WORLD.md](docs/ONE-WORLD.md#plan-in-order-of-risk)) |
 | Node strategic server (`strategic-server`) | Still runs the live map API and is the reference for the port; replaced by the server mod step by step |
@@ -65,7 +65,7 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `strategic-server/` | The Node strategic server: reference for the port, and the map API until the server mod serves it |
 | `loadtest/` | The first edition's KenshiMP load test (the measurements in `docs/DESIGN.md` §11) |
 | `discord-bot/` | Crimson Caravan, the trade bot ([docs/TRADE.md](docs/TRADE.md)) |
-| `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md) |
+| `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [SIEGE](docs/SIEGE.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md) |
 | `reports/`, `research_notes/` | Research (Spanish reports, English notes) |
 
 ## Build and test
