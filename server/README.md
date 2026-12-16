@@ -1,7 +1,7 @@
 # The beta server
 
 A server for a handful of testers, started with one command and reached by players who set up nothing. It is not the final server
-([docs/ONE-WORLD.md](../docs/ONE-WORLD.md)): it runs on one machine, for up to 16 players, and the Kenshi world and the nations are not joined yet
+([docs/ONE-WORLD.md](../docs/ONE-WORLD.md)): it runs on one machine, for up to 16 players, and the Kenshi world and the nations hardly touch yet
 ([what is missing](#what-is-missing)).
 
 ## Start it

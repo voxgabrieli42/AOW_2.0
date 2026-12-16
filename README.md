@@ -25,8 +25,10 @@ It asks for your password if it has to install libraries. When it's done, play *
 To remove it, run `~/.local/share/ArtOfWarOnline/uninstall.sh`.
 
 Both setups install for your user only. If the setup can't find Kenshi, it asks where it is. After that there is nothing to set up: the client finds the
-server by itself, installs the version of Meitou that server runs, and keeps itself up to date. Press **Take the field** to play.
-For the details, see [client/setup](client/setup/README.md) (Windows) and [client/setup/linux](client/setup/linux/README.md) (Linux).
+server by itself, installs the version of Meitou and the mods that server runs (some 260 MB the first time), and keeps itself up to date. Press **Take the
+field** to play. Your own Kenshi and your own mods are left as they are.
+The mods are the work of other people, who gave them away: the client's **Mods** page and [docs/MODS.md](docs/MODS.md) say whose each one is.
+For the details of the setup, see [client/setup](client/setup/README.md) (Windows) and [client/setup/linux](client/setup/linux/README.md) (Linux).
 
 **One world, always running, with every player in it.** Art Of War Online turns Kenshi into a persistent war: nations rise, raise armies,
 besiege towns and fall, and players join them as rulers, officers or soldiers. Everyone plays on one large server. The Kenshi world, its NPCs

@@ -143,7 +143,7 @@ their nation to sleep.
 
 ## A Meitou server without our mod: its console
 
-A server that runs no mods (the beta, [server/](../server/README.md)) says nothing by itself, so the strategic server asks: every three seconds it sends
+A server without our mod, or whose mod was given no key (the beta, [server/](../server/README.md)), says nothing by itself, so the strategic server asks: every three seconds it sends
 `players --json` to Meitou's remote console and reports those it names to its own bridge, as a game server called `meitou-rcon` would
 (`strategic-server/src/meitou.js`, `inside.js`). The rules above hold for them as for any others. The console gives no positions, so these players have
 no place on the map. One who drops out is gone after 10 seconds, and a console silent for 15 seconds means that the server is gone and everybody with it.
