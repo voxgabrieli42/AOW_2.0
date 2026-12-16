@@ -28,7 +28,7 @@
       "licence": "Unlicense",
       "use": "yes",
       "what": "Almost a hundred new buildings to put up, modelled from scratch in five styles: swamp, ancient, hive, metal and desert, with walls, gates and everything to divide a hall into rooms.",
-      "meets": "Colonies and capitals on the war map are people, harvests and garrisons: they have no houses. These are the houses. Nothing overlaps.",
+      "meets": "On the war map the farms, markets and walls of a nation are numbers. These are buildings, which you put up and live in. Nothing overlaps.",
       "packages": [
         {
           "id": "building-variety",
@@ -49,7 +49,7 @@
       "page": "https://github.com/Meitou-Modding-Ecosystem/KenshiRaces",
       "licence": "GPL-3.0",
       "use": "yes",
-      "what": "New races to play, from the character editor: batfolk, rabbitfolk, inkol, moonfang, tiefling and wolfkin, with a library of more than two hundred new animations.",
+      "what": "New races to play, from the character editor: batfolk, lagoviera (a rabbit people), inkol, moonfang, tieflings and wolfkin, with a library of more than two hundred new animations.",
       "meets": "A nation in Art of War is who you swear to, not what you were born: people of any race found one, join one and hold its offices.",
       "packages": [
         {
@@ -149,7 +149,7 @@
       "licence": "GPL-3.0",
       "use": "yes",
       "what": "Animals as a trade: hitching posts, breeding, training for the hunt, the guard and the fetch, and capsules to carry a beast in. Built on the same creator's Animal Behaviors.",
-      "meets": "Combat Mode, ours and still in the making, rides and tames war horses. Husbandry cares for the animals it knows, and horses are not among them, so each keeps its own.",
+      "meets": "Combat Mode, ours and still in the making, rides and tames war horses. Husbandry takes any animal, so those horses could be hitched, bred and trained as well: one is for riding into battle, the other for keeping them.",
       "packages": [
         {
           "id": "animal.behaviors",
@@ -240,7 +240,7 @@
       "licence": "GPL-3.0",
       "use": "later",
       "what": "A world that notices you and remembers: towns talk about what happened, outlaws answer, rivals come back, and a town that has had enough hires hunters.",
-      "meets": "Art of War has its own law, courts, bounties and talk of the town, by nation and not by player. Two sets of hunters after the same person would be one too many: its towns would have to ask our courts first.",
+      "meets": "Art of War has laws, trials, bounties and rumours of its own, by nation and not by player. Two sets of hunters after the same person would be one too many: its towns would have to ask our courts first.",
       "why": "It was made for an older Meitou, and needs a few changes before this one takes it.",
       "packages": []
     },
@@ -350,7 +350,7 @@
       "licence": null,
       "use": "permission",
       "what": "Closes the gaps in the walls of the big towns, gives those without one a ring of wall with named gates, and lets enemies break them. A town builds a broken wall up again after two days, once nobody is attacking.",
-      "meets": "A siege in Art of War also breaks the walls of a town, for as long as the war map says. Both can live together if only one of them decides when a wall stands again: the siege while there is one, this mod the rest of the time.",
+      "meets": "Our siege engines bring walls down too, each by what the wall is made of: rams and fire against timber, trebuchets and cannon against stone. These walls would be more for them to break, and its towns raise them again.",
       "packages": []
     },
     {
@@ -402,7 +402,7 @@
       "licence": null,
       "use": "permission",
       "what": "Lanterns that light up at night, banners and awnings on the houses in town, by what each house is and who rules there. It needs another mod, Landmark Banners.",
-      "meets": "Every nation in Art of War has a banner of its own. In a town it holds, this is where it would hang.",
+      "meets": "A nation that players found in Art of War chooses a banner of its own. In a town it holds, this is where it would hang.",
       "packages": []
     },
     {

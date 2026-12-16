@@ -1,9 +1,10 @@
 'use strict';
 // Starts the installed Meitou as a client of the Art of War game server (MeitouClient docs/launch-options.md):
 //   MeitouClient --connect <host:port> --player-id <name>                     a server of the player's choice
-//   MeitouClient --transport tcp --connect 127.0.0.1:<relay> --player-id <name> --mods-cfg <empty list>      the beta server (relay.js)
-// from its own folder, so it finds meitou.local.json and keeps its logs there. The beta server has no mods and refuses a game with any, so the
-// player's own list (Kenshi's data/mods.cfg) is left out for that run; the file itself is never changed.
+//   MeitouClient --transport tcp --connect 127.0.0.1:<relay> --player-id <name> --mods-cfg <its list>        the beta server (relay.js)
+// from its own folder, so it finds meitou.local.json and keeps its logs there. A server refuses a game with other mods than its own, so the player's
+// own list (Kenshi's data/mods.cfg) is left out for that run; the file itself is never changed. kenshiDir is the player's Kenshi, or with mods the
+// folder that stands for it (mods.js).
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');

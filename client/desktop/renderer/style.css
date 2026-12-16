@@ -189,3 +189,26 @@ legend { font-size: 14px; color: var(--paper-mute); }
 ::-webkit-scrollbar-track { background: #e2d1ad66; }
 ::-webkit-scrollbar-thumb { background: #8a6a3a; border-radius: 5px; border: 2px solid #ecdfc2; }
 ::-webkit-scrollbar-thumb:hover { background: var(--cinnabar); }
+
+/* ── the mods and whose they are ── */
+#page-mods h3 { margin-top: 26px; }
+.modhint { margin: -4px 0 12px; max-width: 760px; }
+.mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; align-items: start; }
+.mod { background: #f4ead3cc; border: 1px solid #8a6a3a77; border-radius: 3px; padding: 12px 16px 10px; box-shadow: 0 3px 10px #3b281b22; font-size: 15px; line-height: 1.4; }
+.mod.on { background: #f7efdb; border-left: 4px solid var(--cinnabar); }
+.mod h4 { font-size: 19px; margin: 0; font-weight: 700; letter-spacing: .02em; line-height: 1.2; }
+.mod h4 a { color: var(--paper-ink); text-decoration: none; }
+.mod h4 a:hover { color: var(--cinnabar); }
+.mod p { margin: 8px 0 0; }
+.mod .by { color: var(--paper-mute); font-size: 14px; font-variant-numeric: lining-nums; } /* enths0 is not enthso */
+.mod .by a, .mod .foot a { color: var(--red-deep); }
+.mod .meets { padding-left: 10px; border-left: 2px solid #c9a24a; font-style: italic; color: #4b3827; }
+.mod .meets .han { font-style: normal; color: var(--cinnabar); margin-right: 2px; }
+.mod .why { color: var(--red-deep); }
+.mod .foot { margin-top: 10px; font-size: 13px; color: var(--paper-mute); }
+.licence { display: inline-block; vertical-align: 2px; font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--paper-mute); border: 1px solid #8a6a3a88; border-radius: 2px; padding: 0 5px; margin-left: 4px; }
+.modstate { max-width: 900px; font-size: 16px; }
+.modstate.ok { border-left: 4px solid var(--jade); }
+.modstate.busy { border-left: 4px solid var(--gold); }
+.modstate.bad { border-left: 4px solid var(--red-deep); }
+.modstate .small { margin-top: 6px; }

@@ -14,8 +14,9 @@ const SAID = { v: 1, id: 'beta', name: 'Test', meitou: '1.2.3', map: 'https://a-
 const json = (v, status = 200) => new Response(typeof v === 'string' ? v : JSON.stringify(v), { status });
 
 test('what a server may say of itself: encrypted links, a plain id and a version', () => {
-  assert.deepEqual(accept(SAID), { id: 'beta', name: 'Test', map: SAID.map, game: SAID.game, meitou: '1.2.3', own: false });
+  assert.deepEqual(accept(SAID), { id: 'beta', name: 'Test', map: SAID.map, game: SAID.game, meitou: '1.2.3', mods: [], own: false });
   for (const bad of [null, {}, { ...SAID, map: 'http://a.example.org' }, { ...SAID, game: 'ws://a.example.org/play' }, { ...SAID, id: '../key' }, { ...SAID, map: 'file:///etc/passwd' }]) assert.equal(accept(bad), null);
+  assert.deepEqual(accept({ ...SAID, mods: [{ id: 'kenzzz', version: '0.12.0' }] }).mods, [{ id: 'kenzzz', version: '0.12.0' }]); assert.equal(accept({ ...SAID, mods: 'all' }).mods, null);
   assert.equal(accept({ ...SAID, meitou: '../../x' }).meitou, null); assert.ok(accept({ ...SAID, map: 'http://127.0.0.1:4054', game: 'ws://127.0.0.1:4054/play' }), 'a plain link only to this computer');
 });
 
@@ -29,14 +30,14 @@ test('the beta server is found by itself, kept for when GitHub does not answer, 
   answer = () => json('<html>'); await f.look({ now: true }); assert.equal(f.current().map, SAID.map);
   answer = () => json({ ...SAID, map: 'https://c-d.example.org', game: 'wss://c-d.example.org/play' }); await f.look({ now: true }); assert.equal(f.current().map, 'https://c-d.example.org'); assert.equal(f.keyName, 'beta');
   settings.server = 'aow.example.org:4043'; settings.game = 'aow.example.org:27015'; const n = asked; // a server of the player's choice
-  assert.deepEqual(await f.look({ now: true }), { id: null, name: 'aow.example.org:4043', map: 'http://aow.example.org:4043', game: 'aow.example.org:27015', meitou: null, own: true }); assert.equal(asked, n); assert.equal(f.keyName, 'aow.example.org:4043'); assert.equal(await f.field(), null);
+  assert.deepEqual(await f.look({ now: true }), { id: null, name: 'aow.example.org:4043', map: 'http://aow.example.org:4043', game: 'aow.example.org:27015', meitou: null, mods: [], own: true }); assert.equal(asked, n); assert.equal(f.keyName, 'aow.example.org:4043'); assert.equal(await f.field(), null);
   settings.server = 'https://aow.example.org/'; assert.equal(f.current().map, 'https://aow.example.org'); assert.equal(f.keyName, 'aow.example.org');
 });
 
 test('the server tells whether its field is open, and which Meitou it runs now', async () => {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aow-f-')), 'server.json'); let field = { ...SAID, meitou: '1.3.0', game: { up: true, state: 'up', players: 2, most: 16 } };
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aow-f-')), 'server.json'); let field = { ...SAID, meitou: '1.3.0', mods: [{ id: 'storage', version: '0.1.42' }], game: { up: true, state: 'up', players: 2, most: 16 } };
   const f = new Finder({ file, getSettings: () => ({ server: '' }), where: 'https://gh.example.org/server.json', fetchImpl: async (url) => (/gh\.example/.test(url) ? json(SAID) : field ? json(field) : json('<html>', 530)) });
-  await f.look(); assert.deepEqual(await f.field(), { up: true, state: 'up', players: 2, most: 16 }); assert.equal(f.current().meitou, '1.3.0');
+  await f.look(); assert.deepEqual(await f.field(), { up: true, state: 'up', players: 2, most: 16 }); assert.equal(f.current().meitou, '1.3.0'); assert.deepEqual(f.current().mods, field.mods);
   field = { ...SAID, id: 'other' }; assert.equal(await f.field(), null); field = null; assert.equal(await f.field(), null);
 });
 

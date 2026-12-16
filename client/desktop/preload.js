@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('aow', {
   saveSettings: (changes) => call('settings:set', changes),
   meitou: { state: () => call('meitou:state'), check: () => call('meitou:check'), update: () => call('meitou:update'),
     onState: (fn) => ipcRenderer.on('meitou:state', (_e, s) => fn(s)) },
+  mods: { state: () => call('mods:state'), onState: (fn) => ipcRenderer.on('mods:state', (_e, s) => fn(s)) },
   api: (op, ...args) => call('api', op, ...args),
   play: () => call('game:launch'),
   onGameOver: (fn) => ipcRenderer.on('game:over', (_e, r) => fn(r)),

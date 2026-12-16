@@ -24,6 +24,8 @@
     unreachable: null,
     no_server: 'The beta server has not opened yet. This client looks for it by itself: nothing to do here.',
     playing: 'The game is running already.',
+    no_kenshi: 'Kenshi was not found by itself: choose its folder in Settings.',
+    unknown_mod: 'The server plays with mods this client does not know yet. It updates itself when it starts: close it and open it again in a few minutes.',
   };
   const why = (e) => WHY[e.code] ?? e.message;
 
@@ -35,6 +37,7 @@
     $$('.page').forEach((s) => s.classList.toggle('active', s.id === `page-${p}`));
     if (p === 'table') { loadTents(); board.resize(); }
     if (p === 'hall') refreshHall();
+    if (p === 'mods') aow.mods.state().then(showMods);
   }
   window.aowShow = show;
   $$('.slip[data-page]').forEach((b) => b.addEventListener('click', () => show(b.dataset.page)));
@@ -59,7 +62,7 @@
   });
 
   async function refreshServer() {
-    server = await aow.server().catch(() => null); playing = !!server?.playing; playButton();
+    server = await aow.server().catch(() => null); playing = !!server?.playing; playButton(); showMods(await aow.mods.state());
   }
   async function refreshHall() {
     refreshServer().then(() => setServer(serverOk, serverWhy));
@@ -144,8 +147,9 @@
   let serverOk = null, serverWhy = null;
   function setServer(ok, e) {
     serverOk = ok; serverWhy = e; if (ok === null) return;
+    const n = mods ? AowMods.credits(mods).mods : 0, play = n ? ` · <a href="#" data-go="mods">${n} mod${n === 1 ? '' : 's'}</a>` : '';
     const f = server?.field, field = !f ? '' : f.up ? ` · field open, ${f.players} of ${f.most} in it` : ' · the field is not open yet';
-    $('#statusServer').innerHTML = ok ? `<span class="ok">●</span> ${esc(server?.name ?? 'Art Of War server')} · day ${esc(mapDoc?.day)}${field}` : `<span class="bad">●</span> ${esc(e ? why(e) : 'no server')}`;
+    $('#statusServer').innerHTML = ok ? `<span class="ok">●</span> ${esc(server?.name ?? 'Art Of War server')} · day ${esc(mapDoc?.day)}${field}${play}` : `<span class="bad">●</span> ${esc(e ? why(e) : 'no server')}`;
   }
 
   // ── the War Table ──
@@ -255,6 +259,15 @@
     $('#mtPinned').textContent = s.pinned ? `The server runs Meitou ${s.pinned}, so this client keeps to that version, newer ones or not.` : '';
   }
 
+  // ── the server's mods ──
+  let mods = null;
+  function showMods(s) {
+    const top = $('#modsPage').scrollTop; mods = s; $('#modsPage').innerHTML = AowMods.page(s); $('#modsPage').scrollTop = top; setServer(serverOk, serverWhy);
+    if (s.progress && launching) note(`Getting the server's mods: ${AowMods.state(s)[1].replace(/^Fetching /, '')}`);
+    $('#statusMods').textContent = s.progress && !launching ? `Mods: ${Math.round((s.progress.done / Math.max(1, s.progress.total)) * 100)}%` : '';
+  }
+  aow.mods.onState(showMods);
+
   // ── this client's own updates ──
   function showClient(s) {
     const p = s.progress, el = $('#statusClient');
@@ -310,7 +323,7 @@
     settings = await aow.settings(); fillForm();
     const info = await aow.info();
     $('#aboutLine').textContent = `Kenshi: Art Of War Online ${info.version} · Electron ${info.electron} · its folder: ${info.home}`;
-    showMeitou(await aow.meitou.state()); showClient(await aow.client.state());
+    showMeitou(await aow.meitou.state()); showClient(await aow.client.state()); showMods(await aow.mods.state());
     findKenshi(); loadMapImage(); refreshHall(); aow.ready();
     setInterval(() => { if (page === 'hall') refreshHall(); }, 30000);
     setInterval(() => { if (page === 'hall' && serverOk === false) refreshHall(); }, 5000); // until the server answers

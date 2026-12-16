@@ -35,6 +35,7 @@
     <button data-page="hall" class="slip active"><span class="han">大殿</span><span class="en">Hall</span></button>
     <button data-page="table" class="slip"><span class="han">沙盘</span><span class="en">War Table</span></button>
     <button data-page="meitou" class="slip"><span class="han">名刀</span><span class="en">Meitou</span><span class="dot" id="updDot" hidden></span></button>
+    <button data-page="mods" class="slip"><span class="han">百工</span><span class="en">Mods</span></button>
     <button data-page="settings" class="slip"><span class="han">軍令</span><span class="en">Settings</span></button>
     <div class="slip-foot">
       <div class="motto">知彼知己<br>百戰不殆</div>
@@ -183,6 +184,9 @@
       </div>
     </section>
 
+    <!-- 百工 Mods -->
+    <section id="page-mods" class="page"><div class="scroll" id="modsPage"></div></section>
+
     <!-- 軍令 Settings -->
     <section id="page-settings" class="page">
       <div class="scroll">
@@ -219,11 +223,13 @@
 <footer class="status">
   <span id="statusServer">—</span>
   <span class="grow"></span>
+  <span id="statusMods"></span>
   <span id="statusClient"></span>
   <span id="statusMeitou"></span>
 </footer>
 <script src="table.js"></script>
 <script src="who.js"></script>
+<script src="mods.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
