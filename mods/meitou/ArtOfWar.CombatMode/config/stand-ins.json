@@ -1,0 +1,39 @@
+// Combat mode's own items. Each is made as a copy of a vanilla record (the first "template" name found, else the first record of its type with a
+// mesh) under its own id, so the item is in the game, sold and looted, before its art exists. To swap in the real art, fill "files" with the
+// record's file fields (for example "mesh", "ground mesh", "icon"); the id stays, so saves keep their items. "pipeline" is what the Three Kingdoms
+// pipeline should make for it (path, prompt); the game does not read it.
+{
+  "items": [
+    {
+      "id": "aow_cm_stamina_tonic",
+      "type": "Item",
+      "name": "Stamina Tonic",
+      "description": "A bitter herbal draught carried by duelists. Drink it in a fight to get your wind back (restores 60% stamina and ends exhaustion).",
+      "template": ["Ration", "Dried Meat"],
+      "restoreStamina": 0.6,
+      "files": {},
+      "pipeline": { "path": "Prop", "prompt": "small corked clay flask with a cord, stained cloth label, Three Kingdoms era, worn" }
+    },
+    {
+      "id": "aow_cm_guard_bracers",
+      "type": "Armour",
+      "name": "Iron Guard Bracers",
+      "description": "Riveted iron forearm guards. Worn, they add 20 poise: you keep your feet through blows that would stagger you.",
+      "template": ["Plated Gloves", "Iron Gloves", "Leather Gloves"],
+      "poise": 20,
+      "files": {},
+      "pipeline": { "path": "Worn", "prompt": "pair of riveted iron forearm bracers over leather, lamellar edge, Three Kingdoms era" }
+    },
+    {
+      "id": "aow_cm_duelist_sash",
+      "type": "Armour",
+      "name": "Duelist's Sash",
+      "description": "A long silk sash knotted at the hip. Worn, it adds 6 stamina regen a second and widens the parry window by 0.05 s.",
+      "template": ["Dustcoat", "Rag Shirt"],
+      "staminaRegen": 6,
+      "parryWindowSeconds": 0.05,
+      "files": {},
+      "pipeline": { "path": "Worn", "prompt": "long red silk waist sash with tasselled ends knotted at the hip, Three Kingdoms era" }
+    }
+  ]
+}
