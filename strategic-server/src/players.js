@@ -47,7 +47,7 @@ export function announceEnd(w, now = Date.now()) { // tell everybody a day, an h
 
 // ───────────── Characters ─────────────
 export class Players {
-  constructor({ getWorld, bridge, now = Date.now, discord = () => null, founding = FOUNDING }) { this.getWorld = getWorld; this.bridge = bridge; this.now = now; this.founding = founding; this.discord = discord; }
+  constructor({ getWorld, bridge, now = Date.now, discord = () => null, founding = FOUNDING, council = null }) { this.getWorld = getWorld; this.bridge = bridge; this.council = council; this.now = now; this.founding = founding; this.discord = discord; }
 
   // A name belongs to the key that first played under it. A game server may know its players by an identity of their own instead of by name
   // (Meitou: key_…, steam_…), so several accounts can have one name: the asker's own comes first, and of those the one that is online.
@@ -58,8 +58,9 @@ export class Players {
     const named = [...(this.getWorld().accounts?.values() ?? [])].filter((x) => x.name === called);
     const owned = named.filter((x) => x.key), own = owned.filter((x) => crypto.timingSafeEqual(Buffer.from(x.key), key));
     need(!owned.length || own.length, 'name_owned', 'that player name belongs to somebody else');
-    const all = own.length ? own : named;
-    return all.find((x) => x.online) ?? all[0] ?? null;
+    const all = own.length ? own : named, found = all.find((x) => x.online) ?? all[0] ?? null;
+    const present = this.council?.visit(called, token, own.length ? found : null); // a beta without a game server: asking is being there
+    return (present && this.getWorld().accounts.get(present)) || found;
   }
   // The account this player is connected under now: their own, or the empty one of an identity the game server had not met before (a reinstalled
   // game, Steam instead of an address). Choosing a character there brings their own account along (play). With two of that name it could be the other one's: neither, then.
@@ -100,7 +101,7 @@ export class Players {
 
   me(name, token) {
     const w = this.getWorld(), a = this.#account(name, token); if (a) this.#sync(w, a);
-    return { season: this.season(), player: { name, online: !!this.#playing(w, a)?.online }, character: a?.character ?? null, characters: (a?.characters ?? []).map((c) => this.#show(w, c)), most: MAX_CHARACTERS, you: a?.online && a.key ? this.#you(w, a) : null, discord: this.discord() };
+    return { season: this.season(), player: { name, online: !!this.#playing(w, a)?.online, council: !!this.council?.isOpen }, character: a?.character ?? null, characters: (a?.characters ?? []).map((c) => this.#show(w, c)), most: MAX_CHARACTERS, you: a?.online && a.key ? this.#you(w, a) : null, discord: this.discord() };
   }
 
   // What the player's own card, the map and Discord show. Only the owner of the name gets it, and of the others only players of the same nation.

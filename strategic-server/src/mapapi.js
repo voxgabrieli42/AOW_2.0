@@ -141,7 +141,7 @@ const PER_MINUTE = 600, MAX_STREAMS = 32;
 // What a refused request means in HTTP terms; anything else is a 409: the world does not allow it right now.
 const STATUS = { bad_key: 401, name_owned: 403, bad_name: 400, bad_request: 400, bad_choice: 400, no_character: 404, no_such_faction: 404, unknown: 404, no_cats: 409 };
 
-export function startMapServer({ getWorld, getOptions = () => ({}), players = null, caravan = null, host = '127.0.0.1', port = 4043, now = Date.now } = {}) {
+export function startMapServer({ getWorld, getOptions = () => ({}), players = null, caravan = null, host = '127.0.0.1', port = 4043, now = Date.now, behindProxy = false } = {}) {
   const hits = new Map(), streams = new Set();
   let cache = { world: null, body: '' };
   const send = (res, code, body, extra) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
@@ -152,7 +152,9 @@ export function startMapServer({ getWorld, getOptions = () => ({}), players = nu
     return cache.body;
   };
   const server = http.createServer((req, res) => {
-    const who = req.socket.remoteAddress, t = now(); let h = hits.get(who);
+    // Behind our own door (server/gate.mjs) every player comes from this machine, and the door says whose request it is.
+    const near = req.socket.remoteAddress, who = (behindProxy && /^(::ffff:)?127\.|^::1$/.test(near ?? '') && req.headers['x-forwarded-for']?.split(',').pop().trim()) || near, t = now();
+    let h = hits.get(who);
     if (!h || t - h.start >= 60000) hits.set(who, h = { start: t, n: 0 });
     h.n++;
     const limit = { 'x-ratelimit-limit': PER_MINUTE, 'x-ratelimit-remaining': Math.max(0, PER_MINUTE - h.n), 'x-ratelimit-reset': Math.ceil((h.start + 60000) / 1000) };
