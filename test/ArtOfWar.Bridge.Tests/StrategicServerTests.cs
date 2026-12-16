@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using ArtOfWar.Bridge;
+using ArtOfWar.Core.Hosting;
 
 namespace ArtOfWar.Bridge.Tests;
 
@@ -158,6 +159,26 @@ public sealed class StrategicServerTests : IAsyncLifetime
 
         _here = [];
         await Until(key, Named("/v1/table", name), t => (string?)t["code"] == "offline");
+    }
+
+    [Fact]
+    public async Task Its_nations_are_shown_in_the_game()
+    {
+        var wrong = new List<string>();
+        var feed = new MapFeed(_http.BaseAddress!, 40, _ => { }, wrong.Add, TimeSpan.FromMilliseconds(100));
+        feed.Start();
+        for (int i = 0; i < 150 && feed.View is not { Day: > 200, Armies.Count: > 0 }; i++) await Task.Delay(100, TestContext.Current.CancellationToken); // 60 days a second
+        var v = feed.View!;
+        Assert.Empty(wrong);
+        Assert.True(v.Served && v.Day > 200 && v.Armies.Count > 0, $"day {v.Day}, {v.Armies.Count} armies");
+        Assert.Equal(120, v.Places.Count);
+        Assert.All(v.Places, p => Assert.True(p.MapX is >= 0 and <= 1 && p.MapY is >= 0 and <= 1 && p.Name.Length > 0 && (p.Owner is null || v.Nation(p.Owner) is not null)));
+        Assert.All(v.Armies, a => Assert.True(v.Nation(a.Faction) is not null && a.Id > 0 && a.Troops > 0 && a.Name.Length > 0));
+        Assert.All(v.Nations, n => Assert.True(n.Name.Length > 0 && n.Places == v.Places.Count(p => p.Owner == n.Id)));
+        Assert.Contains(v.Places, p => p.Capital);
+        Assert.Equal(40, v.News.Count);
+        Assert.True(v.News.Zip(v.News.Skip(1)).All(x => x.First.Seq < x.Second.Seq) && v.News[^1].Seq <= v.LastSeq);
+        Assert.StartsWith($"Day {v.Day}:", StrategicHost.Report(v));
     }
 
     [Fact]

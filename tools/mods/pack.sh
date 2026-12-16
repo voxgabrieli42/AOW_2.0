@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Builds the packages this project hosts itself, for the players' launchers and the server (client/desktop/lib/mods.js): our own game mods, and Sparring,
+# whose creator publishes its source but no download. Usage: tools/mods/pack.sh [version of the release, as in mods-v0.1.0]
+# They go to build/mods/*.zip with build/mods/own.json, what client/desktop/mods/catalogue.json says of them. Same source, same SDK: same bytes.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"; out="$root/build/mods"; release="${1:-mods-v0.1.0}"; work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+dotnet="${DOTNET:-$(command -v dotnet || echo "$HOME/.dotnet/dotnet")}"; export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+rm -rf "$out"; mkdir -p "$out"
+# No file names of this computer and no commit in the assemblies: the same source gives the same bytes anywhere.
+build() { "$dotnet" build "$1" -c Release -o "$2" --nologo -v q -p:DebugType=none -p:Deterministic=true -p:ContinuousIntegrationBuild=true -p:IncludeSourceRevisionInInformationalVersion=false "-p:PathMap=$root=/src%2c$work=/work" "${@:3}"; }
+folder() { mkdir -p "$work/$1/$1"; python3 -I "$root/tools/meitou/empty_mod.py" "$work/$1/$1/$1.mod" "$2"; } # the data mod a code mod sits beside
+
+# Art of War: the nations on the game's map
+folder ArtOfWar "Art of War: nations rise, wage war and fall around you (code mod)"
+build "$root/src/ArtOfWar.Meitou" "$work/bin-aow"
+cp "$work"/bin-aow/ArtOfWar.{Core,Bridge,Meitou}.dll "$root"/src/ArtOfWar.Meitou/mod/{meitou,artofwar}.json "$work/ArtOfWar/ArtOfWar/"
+
+# Together: the creators' mods for every clan of a server
+folder ArtOfWarTogether "Art of War Together: single-player mods for every clan of a server (code mod)"
+build "$root/mods/meitou/ArtOfWar.Together" "$work/bin-together"
+cp "$work/bin-together/ArtOfWar.Together.dll" "$root/mods/meitou/ArtOfWar.Together/meitou.json" "$work/ArtOfWarTogether/ArtOfWarTogether/"
+
+# Sparring, by Xillcy2 (GPL-3.0): built from the source they published, unchanged, with its licence and a note of where the source is. Against the
+# same reference assemblies as our own (the Meitou.References package, restored by the builds above).
+repository=https://github.com/Xillcy2/SparringMeitou; commit=ff0f60879714d30002e5d0dc315fdc51c44e414d; meitou="$(grep -oP 'Meitou.References" Version="\K[^"]+' "$root/src/ArtOfWar.Meitou/ArtOfWar.Meitou.csproj")"
+git init -q "$work/sparring" && git -C "$work/sparring" fetch -q --depth 1 "$repository" "$commit" && git -C "$work/sparring" checkout -q FETCH_HEAD
+build "$work/sparring" "$work/bin-sparring" "-p:GameDir=${NUGET_PACKAGES:-$HOME/.nuget/packages}/meitou.references/$meitou/assemblies/net11.0/publicized"
+mkdir -p "$work/SparringMeitou/SparringMeitou"; cp "$work/bin-sparring/SparringMeitou.dll" "$work"/sparring/{meitou.json,SparringMeitou.mod,README.txt,LICENSE} "$work/SparringMeitou/SparringMeitou/"
+cat > "$work/SparringMeitou/SparringMeitou/SOURCE.txt" <<TEXT
+Sparring is the work of Xillcy2, under the GNU General Public License, version 3 (LICENSE).
+This copy was built for Art Of War Online from its creator's source, with no change to it:
+$repository/tree/$commit
+TEXT
+
+# Zips with the same bytes for the same files: names in order, one date, one mode
+python3 -I - "$root" "$work" "$out" "$release" <<'PY'
+import hashlib, json, pathlib, sys, zipfile
+root, work, out, release = [*map(pathlib.Path, sys.argv[1:4]), sys.argv[4]]
+own = []
+for folder in ("SparringMeitou", "ArtOfWarTogether", "ArtOfWar"):
+    files = sorted(p for p in (work / folder / folder).rglob("*") if p.is_file())
+    manifest = json.loads((work / folder / folder / "meitou.json").read_text("utf-8-sig"))
+    zip_ = out / f"{folder}-{manifest['version']}.zip"
+    with zipfile.ZipFile(zip_, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for p in files:
+            info = zipfile.ZipInfo(p.relative_to(work / folder).as_posix(), (2026, 1, 1, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o100644 << 16
+            z.writestr(info, p.read_bytes())
+    body = zip_.read_bytes()
+    own.append({"id": manifest["id"], "version": manifest["version"], "folder": folder, "url": f"https://github.com/voxgabrieli42/AOW_2.0/releases/download/{release}/{zip_.name}", "size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
+    print(f"{zip_.name}  {len(body)} bytes, {len(files)} files")
+(out / "own.json").write_text(json.dumps(own, indent=1) + "\n")
+PY
+echo "$out"

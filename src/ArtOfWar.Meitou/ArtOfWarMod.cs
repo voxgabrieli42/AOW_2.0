@@ -8,7 +8,8 @@ namespace ArtOfWar.MeitouMod;
 
 /// <summary>
 /// The mod's entry (meitou.json): the strategic world as a system of the game's tick, its places, armies and battles on the world map, the
-/// news of the nations on the notice line, siege damage to town buildings (walls breached into ruins), a key (N by default) that reports on the nations, and the War table button on a headquarters tent.
+/// news of the nations on the notice line, siege damage to town buildings (walls breached into ruins), a key (U by default) that reports on the nations, and the War table button on a headquarters tent.
+/// On a server whose environment names the strategic server, the nations are that server's: they are read from its map and sent to every player's game.
 /// </summary>
 public sealed class ArtOfWarMod : IMod
 {
@@ -20,14 +21,17 @@ public sealed class ArtOfWarMod : IMod
         var settings = HostSettings.Load(file);
         var notices = new Notices(settings);
         var players = PlayersAtSeats(context);
-        context.AddSystem(SystemName, _ => new StrategicSystem(settings, context.LogError, standby: players is not null), SystemAnchor.End);
+        var (served, nations) = NationsElsewhere(context, settings);
+        nations?.Start();
+        context.RegisterSnapshotExtra("nations", new ViewCodec());
+        context.AddSystem(SystemName, _ => new StrategicSystem(settings, context.LogError, standby: players is not null || served, elsewhere: () => nations?.View), SystemAnchor.End);
         if (players is not null) context.AddSystem($"{SystemName}.presence", _ => new PresenceSystem(players), SystemAnchor.End);
         context.AddSystem($"{SystemName}.siege", _ => new SiegeSystem(context.Log), SystemAnchor.End);
         context.AddFrame(notices.Show);
-        context.AddKeyAction("report", "Art of War: the nations", Report, Key.N);
+        context.AddKeyAction("report", "Art of War: the nations", Report, Key.U); // N is taken by Storage, G by our Combat Mode (docs/MODS.md)
         context.AddUi(new WarMap(context.Id));
         context.AddUi(new WarTable($"{context.Id}.table"));
-        context.Log($"{settings.Sites} places, {settings.StartFactions} nations, {settings.DaysPerGameHour} days a game hour ({file})");
+        context.Log(served ? "the nations are the strategic server's" : $"{settings.Sites} places, {settings.StartFactions} nations, {settings.DaysPerGameHour} days a game hour ({file})");
     }
 
     /// <summary>
@@ -45,6 +49,24 @@ public sealed class ArtOfWarMod : IMod
         {
             context.LogError($"players will not show as online on the strategic server: {e.Message}");
             return null;
+        }
+    }
+
+    /// <summary>
+    /// The nations of the strategic server, when the server's environment names its map (<see cref="MapFeed.Variable"/>). An address that cannot be used
+    /// is logged, and this game then has no nations rather than some of its own that nobody else sees.
+    /// </summary>
+    static (bool Served, MapFeed? Nations) NationsElsewhere(ModContext context, HostSettings settings)
+    {
+        try
+        {
+            var feed = MapFeed.FromEnvironment(Environment.GetEnvironmentVariable, settings.News, context.Log, context.LogError);
+            return (feed is not null, feed);
+        }
+        catch (InvalidDataException e)
+        {
+            context.LogError($"the nations of the strategic server are not shown: {e.Message}");
+            return (true, null);
         }
     }
 

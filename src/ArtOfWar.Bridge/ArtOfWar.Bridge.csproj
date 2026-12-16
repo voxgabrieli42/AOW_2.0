@@ -3,4 +3,7 @@
   <PropertyGroup>
     <Description>Tells Art of War's strategic server who plays on a game server</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ArtOfWar.Core\ArtOfWar.Core.csproj" />
+  </ItemGroup>
 </Project>
