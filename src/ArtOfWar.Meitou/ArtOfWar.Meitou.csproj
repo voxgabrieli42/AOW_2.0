@@ -4,10 +4,12 @@
     <RootNamespace>ArtOfWar.MeitouMod</RootNamespace>
     <AssemblyName>ArtOfWar.Meitou</AssemblyName>
     <Description>Art of War's strategic layer as a MeitouClient code mod</Description>
+    <!-- The release the beta server and the desktop client run (server/beta.json). -->
+    <MeitouVersion Condition="'$(MeitouVersion)' == ''">0.31.1</MeitouVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- The game release's reference set (docs/modding.md "Reference package"): compile-only, the game supplies the assemblies. -->
-    <PackageReference Include="Meitou.References" Version="0.28.2" />
+    <PackageReference Include="Meitou.References" Version="$(MeitouVersion)" />
     <ProjectReference Include="..\ArtOfWar.Core\ArtOfWar.Core.csproj" />
     <ProjectReference Include="..\ArtOfWar.Bridge\ArtOfWar.Bridge.csproj" />
     <InternalsVisibleTo Include="ArtOfWar.Meitou.Smoke" />

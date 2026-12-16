@@ -23,6 +23,7 @@ public sealed class ArtOfWarMod : IMod
         context.AddSystem(SystemName, _ => new StrategicSystem(settings, context.LogError, standby: players is not null), SystemAnchor.End);
         if (players is not null) context.AddSystem($"{SystemName}.presence", _ => new PresenceSystem(players), SystemAnchor.End);
         context.AddSystem($"{SystemName}.siege", _ => new SiegeSystem(context.Log), SystemAnchor.End);
+        context.RegisterSnapshotExtra("strategic-view", new ViewCodec());
         context.AddFrame(notices.Show);
         context.AddKeyAction("report", "Art of War: the nations", Report, Key.N);
         context.AddUi(new WarMap(context.Id));

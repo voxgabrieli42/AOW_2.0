@@ -20,7 +20,7 @@ sealed class Notices(HostSettings settings)
     public void Show(ModFrame frame)
     {
         if (frame.Snapshot.Extra<StrategicView>() is not { } view) return;
-        if (view.Epoch != _epoch)
+        if (view.Epoch != _epoch || view.LastSeq < _last) // also a server started again on another world, whose epochs begin anew
         {
             (_epoch, _last) = (view.Epoch, view.LastSeq);
             return;
