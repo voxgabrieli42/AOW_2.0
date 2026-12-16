@@ -1,0 +1,8 @@
+{
+  "id": "artofwar.naval",
+  "apiVersion": 10,
+  "version": "0.1.0",
+  "gameVersion": ">=0.31.0",
+  "assemblies": ["ArtOfWar.Naval.dll"],
+  "entry": "ArtOfWar.Naval.NavalMod"
+}

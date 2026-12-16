@@ -1,0 +1,14 @@
+// Numbers of play for the boats. Distances in world units (10 a metre).
+{
+  // The way the prevailing wind blows toward, degrees as the game's yaw (0: toward +z). It veers round this through the day.
+  "prevailingWindDegrees": 60,
+  // How near a boat's side a character steps aboard, and how far off the hull it looks for dry ground to step onto.
+  "boardReach": 25,
+  "landReach": 90,
+  // Seamanship gained per second at a moving helm (the game's XP curve slows it as the level rises).
+  "seamanshipPerSecond": 0.02,
+  // How long a wreck stays on the water, seconds.
+  "wreckSeconds": 300,
+  // Launch a boat with N without a shipwright: on until shipwrights and prices are in.
+  "freeLaunch": true
+}

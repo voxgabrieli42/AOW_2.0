@@ -1,13 +1,13 @@
 // War tables: the planning map on the table of an army's mobile headquarters (a tent in the field).
 // Officers of the army's nation and of its allies place small iron pieces on it: one soldier stands for a squad;
-// camps, forts, vehicles, roads, bridges, marches, enemy lines and occupied ground can be marked too.
+// camps, forts, vehicles, ships, roads, bridges, marches, sea lanes, enemy lines and occupied ground can be marked too.
 // Each nation's pieces carry its flag colour. What is on a table is a prediction, never checked against the world,
 // and it is private: it never reaches the public map. When the army is destroyed, disbanded or merged, its tent and the table go with it.
 // No imports from the rest of the server, so sim.js can sweep tables without an import cycle.
 
 export const KINDS = {
-  squad: 'point', vehicle: 'point', camp: 'point', fort: 'point', city: 'point', bridge: 'point',
-  road: 'line', march: 'line', front: 'line',
+  squad: 'point', vehicle: 'point', ship: 'point', camp: 'point', fort: 'point', city: 'point', bridge: 'point',
+  road: 'line', march: 'line', sealane: 'line', front: 'line',
   occupation: 'area',
 };
 export const SIDES = ['own', 'enemy'];

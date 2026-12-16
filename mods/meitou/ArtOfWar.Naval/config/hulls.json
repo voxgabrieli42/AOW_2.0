@@ -1,0 +1,41 @@
+// Hull classes. Sizes in metres (10 world units a metre), speeds in metres a second. "sail" and "oars" are shares of the top speed each gives
+// (sails with a good wind and a skilled helmsman, oars with every bench manned by strong rowers); "rowers" are the benches (0: the helmsman poles
+// or sculls alone); "capacity" counts everyone aboard but the helmsman, rowers included. "beaches": may run up on a beach to land people.
+// Meshes are the Three Kingdoms pipeline stand-ins (assets/, waterline at 0, bow +Z); deck heights and drafts are first guesses to tune in game.
+{
+  "hulls": [
+    { "id": "raft",       "name": "Log raft",          "mesh": "aow_boat_raft.mesh",       "wreck": "aow_boat_raft_wreck.mesh",
+      "lengthM": 6,    "beamM": 3.1,  "deckM": 0.3, "draftM": 0.3, "topSpeedMs": 2.0, "speedUpSeconds": 6,  "turnDegrees": 14,
+      "sail": 0,   "oars": 1,   "rowers": 0,  "capacity": 6,   "hull": 150,  "beaches": true },
+    { "id": "sampan",     "name": "Sampan",            "mesh": "aow_boat_sampan.mesh",     "wreck": "aow_boat_sampan_wreck.mesh",
+      "lengthM": 7.7,  "beamM": 1.8,  "deckM": 0.4, "draftM": 0.3, "topSpeedMs": 3.5, "speedUpSeconds": 5,  "turnDegrees": 18,
+      "sail": 0,   "oars": 1,   "rowers": 0,  "capacity": 4,   "hull": 120,  "beaches": true },
+    { "id": "fishing",    "name": "Fishing boat",      "mesh": "aow_boat_fishing.mesh",    "wreck": "aow_boat_fishing_wreck.mesh",
+      "lengthM": 8.2,  "beamM": 2.7,  "deckM": 0.6, "draftM": 0.6, "topSpeedMs": 4.5, "speedUpSeconds": 7,  "turnDegrees": 16,
+      "sail": 0.9, "oars": 0.35, "rowers": 2, "capacity": 6,   "hull": 250 },
+    { "id": "fireship",   "name": "Fire ship",         "mesh": "aow_boat_fireship.mesh",   "wreck": "aow_boat_fireship_wreck.mesh",
+      "lengthM": 10.2, "beamM": 3.1,  "deckM": 0.7, "draftM": 0.6, "topSpeedMs": 4.5, "speedUpSeconds": 8,  "turnDegrees": 13,
+      "sail": 0.9, "oars": 0.35, "rowers": 2, "capacity": 4,   "hull": 150 },
+    { "id": "barge",      "name": "River barge",       "mesh": "aow_boat_barge.mesh",      "wreck": "aow_boat_barge_wreck.mesh",
+      "lengthM": 16,   "beamM": 4.3,  "deckM": 0.8, "draftM": 0.5, "topSpeedMs": 2.5, "speedUpSeconds": 14, "turnDegrees": 7,
+      "sail": 0,   "oars": 1,   "rowers": 4,  "capacity": 30,  "hull": 500,  "beaches": true },
+    { "id": "mengchong",  "name": "Assault ship",      "mesh": "aow_boat_mengchong.mesh",  "wreck": "aow_boat_mengchong_wreck.mesh",
+      "lengthM": 15.1, "beamM": 7.3,  "deckM": 1.0, "draftM": 0.8, "topSpeedMs": 6.0, "speedUpSeconds": 6,  "turnDegrees": 14,
+      "sail": 0,   "oars": 1,   "rowers": 12, "capacity": 24,  "hull": 650,  "ram": true },
+    { "id": "transport",  "name": "Troop transport",   "mesh": "aow_boat_transport.mesh",  "wreck": "aow_boat_transport_wreck.mesh",
+      "lengthM": 16.2, "beamM": 10,   "deckM": 1.2, "draftM": 1.0, "topSpeedMs": 4.0, "speedUpSeconds": 12, "turnDegrees": 8,
+      "sail": 0.8, "oars": 0.45, "rowers": 6, "capacity": 60,  "hull": 700 },
+    { "id": "junk_trade", "name": "Trade junk",        "mesh": "aow_boat_junk_trade.mesh", "wreck": "aow_boat_junk_trade_wreck.mesh",
+      "lengthM": 19.2, "beamM": 5.1,  "deckM": 1.5, "draftM": 1.4, "topSpeedMs": 5.0, "speedUpSeconds": 14, "turnDegrees": 8,
+      "sail": 1,   "oars": 0.1, "rowers": 2,  "capacity": 20,  "hull": 800 },
+    { "id": "cargo",      "name": "Cargo junk",        "mesh": "aow_boat_cargo.mesh",      "wreck": "aow_boat_cargo_wreck.mesh",
+      "lengthM": 22.2, "beamM": 6.1,  "deckM": 1.8, "draftM": 1.8, "topSpeedMs": 4.8, "speedUpSeconds": 16, "turnDegrees": 7,
+      "sail": 1,   "oars": 0,   "rowers": 0,  "capacity": 30,  "hull": 1000 },
+    { "id": "junk_sea",   "name": "Sea-going junk",    "mesh": "aow_boat_junk_sea.mesh",   "wreck": "aow_boat_junk_sea_wreck.mesh",
+      "lengthM": 31.5, "beamM": 8.6,  "deckM": 2.2, "draftM": 2.4, "topSpeedMs": 5.5, "speedUpSeconds": 20, "turnDegrees": 5,
+      "sail": 1,   "oars": 0,   "rowers": 0,  "capacity": 80,  "hull": 1600 },
+    { "id": "louchuan",   "name": "Tower ship",        "mesh": "aow_boat_louchuan.mesh",   "wreck": "aow_boat_louchuan_wreck.mesh",
+      "lengthM": 30.2, "beamM": 15.5, "deckM": 2.0, "draftM": 2.0, "topSpeedMs": 3.2, "speedUpSeconds": 24, "turnDegrees": 4,
+      "sail": 0.6, "oars": 0.6, "rowers": 24, "capacity": 150, "hull": 2500 }
+  ]
+}
