@@ -1,5 +1,5 @@
 // Combat mode tuning: every number here overrides the default in Rules/CombatRules.cs. Delete a line to get the default back.
-// Seconds are real seconds at 1x speed; stamina and poise are points.
+// Seconds are real seconds at 1x speed; stamina and poise are points; distances are world units (10 a metre).
 {
   "staminaBase": 60,
   "staminaPerAthletics": 0.8,
@@ -44,5 +44,18 @@
   "moveLead": 45,
   "dodgeDistance": 35,
   "lockOnRange": 300,
-  "trackRange": 600
+  "trackRange": 600,
+  "mountRange": 40,
+  "mountedMoveLead": 90,
+  "mountedReach": 32,
+  "mountedStrikeDamage": 22,
+  "mountedStrikeDamagePerStrength": 0.01,
+  "mountedStrikeCooldownSeconds": 0.9,
+  "mountedStrikeCost": 14,
+  "bowRange": 600,
+  "bowSpeed": 900,
+  "bowDamage": 28,
+  "bowDamagePerDexterity": 0.008,
+  "bowCooldownSeconds": 1.4,
+  "bowCost": 10
 }

@@ -88,6 +88,21 @@ public sealed record CombatTuning
     public float LockOnRange { get; init; } = 300;
     public float TrackRange { get; init; } = 600;
 
+    // Riding.
+    public float MountRange { get; init; } = 40;
+    public float MountedMoveLead { get; init; } = 90;
+    public float MountedReach { get; init; } = 32;
+    public float MountedStrikeDamage { get; init; } = 22;
+    public float MountedStrikeDamagePerStrength { get; init; } = 0.01f;
+    public float MountedStrikeCooldownSeconds { get; init; } = 0.9f;
+    public float MountedStrikeCost { get; init; } = 14;
+    public float BowRange { get; init; } = 600;
+    public float BowSpeed { get; init; } = 900;
+    public float BowDamage { get; init; } = 28;
+    public float BowDamagePerDexterity { get; init; } = 0.008f;
+    public float BowCooldownSeconds { get; init; } = 1.4f;
+    public float BowCost { get; init; } = 10;
+
     static readonly JsonSerializerOptions Json = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -191,6 +206,21 @@ public sealed class CombatRules(CombatTuning tuning)
     public int PoiseRegenDelayTicks => Ticks(Tuning.PoiseRegenDelaySeconds);
 
     public int AttackIntentTicks => Ticks(Tuning.AttackIntentSeconds);
+
+    // Riding.
+
+    public int MountedStrikeCooldownTicks => Ticks(Tuning.MountedStrikeCooldownSeconds);
+
+    public int BowCooldownTicks => Ticks(Tuning.BowCooldownSeconds);
+
+    public float MountedStrikeDamage(in MainStats s) =>
+        Tuning.MountedStrikeDamage * (1 + Tuning.MountedStrikeDamagePerStrength * Clamp100(s.Strength));
+
+    public float BowDamage(in MainStats s) => Tuning.BowDamage * (1 + Tuning.BowDamagePerDexterity * Clamp100(s.Dexterity));
+
+    public float MountedStrikeCost(in MainStats s) => Tuning.MountedStrikeCost * Discount(s.Strength);
+
+    public float BowCost(in MainStats s) => Tuning.BowCost * Discount(s.Dexterity);
 
     // Damage and speed.
 

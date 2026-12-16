@@ -1,0 +1,13 @@
+// What can be ridden. A player-owned animal whose race name contains "race" (any case) can be mounted. "bone" is the bone the rider sits on,
+// "offset" moves the seat in that bone's frame (x, y, z, world units: 10 a metre), "riderClip" is the clip the rider plays while mounted (empty:
+// the rider's own idle), "saddleMesh" is a rigid mesh hung on the same bone (empty: none). "Horse" waits for the horse race the asset pipeline
+// will bring; until then bulls and garrus are the stand-in mounts.
+{
+  // The mesh arrows shot from the saddle fly as; empty uses the game's crossbow bolt until the pipeline's arrow is converted.
+  "arrowMesh": "",
+  "mounts": [
+    { "race": "Horse", "bone": "Bip01 Spine1", "offset": [0, 4, 0], "riderClip": "", "saddleMesh": "" },
+    { "race": "Bull", "bone": "Bip01 Spine1", "offset": [0, 7, 0], "riderClip": "", "saddleMesh": "" },
+    { "race": "Garru", "bone": "Bip01 Spine1", "offset": [0, 6, 0], "riderClip": "", "saddleMesh": "" }
+  ]
+}

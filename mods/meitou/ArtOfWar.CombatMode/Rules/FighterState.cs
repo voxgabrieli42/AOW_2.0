@@ -83,6 +83,12 @@ public sealed class FighterState
     public float PendingStagger = 1;
 
     /// <summary>
+    /// From the saddle: no strike before this tick, no arrow before that one.
+    /// </summary>
+    public long NextStrikeAt;
+    public long NextShotAt;
+
+    /// <summary>
     /// A controlled character may start and keep swinging until this tick (the attack button renews it).
     /// </summary>
     public long AttackIntentUntil = -1;

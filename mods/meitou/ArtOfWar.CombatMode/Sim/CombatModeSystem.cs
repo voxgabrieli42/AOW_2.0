@@ -10,6 +10,7 @@ using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.Gameplay.Combat;
 using Meitou.Modding;
 using Meitou.Simulation;
+using Meitou.Simulation.Carriers;
 using Meitou.Simulation.Combat;
 
 namespace ArtOfWar.CombatMode.Sim;
@@ -18,7 +19,7 @@ namespace ArtOfWar.CombatMode.Sim;
 /// What the host shows for a fighter: the HUD bars and the state words.
 /// </summary>
 public readonly record struct FighterView(float Stamina, float MaxStamina, float Poise, float MaxPoise, bool Exhausted, bool Open, bool Riposte,
-    bool Blocking, bool Dodging);
+    bool Blocking, bool Dodging, bool Mounted);
 
 /// <summary>
 /// Something the host may show as it happens (a spark, a sound, a word on screen).
@@ -30,6 +31,11 @@ public enum CombatMoment : byte
     Riposte,
     PoiseBreak,
     Dodge,
+    Mounted,
+    Dismounted,
+    StrikeLeft,
+    StrikeRight,
+    Shot,
 }
 
 /// <summary>
@@ -59,7 +65,8 @@ public sealed class CombatModeView
     public bool TryTakeMoment(out (CharacterId Who, CombatMoment What) moment) => _moments.TryDequeue(out moment);
 }
 
-sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brainFolder, CombatModeView view, Action<string> log)
+sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, MountList mounts, CarrierId carrier, string bowArrowMesh,
+    string brainFolder, CombatModeView view, Action<string> log)
     : ITickSystem, IWorldReady, IStateHashed, ICombatDefenceFilter, ICombatDefenceObserver, ICombatHitFilter, IBlowReactionFilter,
         ICombatSpeedFilter, ICombatEngageFilter
 {
@@ -104,6 +111,7 @@ sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brain
     readonly Dictionary<CharacterId, Control> _controlled = [];
     readonly List<(CharacterId Who, TaskType Row, CharacterId? Target, Vector3 Point)> _orders = [];
     volatile HashSet<CharacterId> _controlledIds = [];
+    volatile HashSet<CharacterId> _ridingIds = [];
     IReadOnlyList<CombatTechnique> _techniques = [];
     int _blockTechnique = -1, _dodgeTechnique = -1;
     CombatBrains? _brains;
@@ -115,6 +123,7 @@ sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brain
         _fighters.Clear();
         _controlled.Clear();
         _orders.Clear();
+        _riding.Clear();
         _controlledIds = [];
         if (world.SystemOf<CombatSystem>() is { } combat)
         {
@@ -150,6 +159,11 @@ sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brain
             hasher.Add(f.Blocking);
         }
         foreach (var id in _controlled.Keys.OrderBy(k => k.Slot)) hasher.Add(id);
+        foreach (var (rider, riding) in _riding.OrderBy(p => p.Key.Slot))
+        {
+            hasher.Add(rider);
+            hasher.Add(riding.Mount);
+        }
     }
 
     FighterState Ensure(World world, CharacterId id, int slot)
@@ -185,6 +199,9 @@ sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brain
                 case CombatIntent intent:
                     Apply(world, intent);
                     break;
+                case CombatMountToggle mount:
+                    ToggleMount(world, mount);
+                    break;
             }
         }
     }
@@ -217,6 +234,13 @@ sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brain
         if (move.LengthSquared() > 1) move = Vector2.Normalize(move);
         control.Move = move;
         control.Target = intent.Target;
+        if (Mounted(intent.Character))
+        {
+            f.Blocking = false;
+            f.Guard = Guard.None;
+            SaddleActions(world, intent, f, slot);
+            return;
+        }
         f.Blocking = intent.GuardHeld && !f.Exhausted(tick);
         f.Guard = f.Blocking ? Guard.Block : Guard.None;
 
@@ -295,6 +319,7 @@ sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brain
     {
         long tick = world.Tick;
         GiveOrders(world);
+        KeepRiders(world, tick);
         Steer(world, tick);
         if (tick % ScanTicks == 0) Scan(world, tick);
         foreach (var f in _fighters.Values) f.Regen(rules, tick);
@@ -320,13 +345,15 @@ sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brain
     {
         foreach (var (id, control) in _controlled.OrderBy(p => p.Key.Slot))
         {
-            if (!WorldReads.Live(world, id, out int slot) || _fighters.GetValueOrDefault(id) is not { } f) continue;
+            if (!WorldReads.Live(world, id, out int riderSlot) || _fighters.GetValueOrDefault(id) is not { } f) continue;
 
+            int slot = Walker(world, id, riderSlot, out var walker);
+            bool riding = walker != id;
             var at = WorldReads.Position(world, slot);
-            bool attacking = tick <= f.AttackIntentUntil;
-            if (tick == f.AttackIntentUntil + 1 && world.Characters.Cold(slot) is { InCombat: true } && control.Move.LengthSquared() < 0.01f)
+            bool attacking = !riding && tick <= f.AttackIntentUntil;
+            if (!riding && tick == f.AttackIntentUntil + 1 && world.Characters.Cold(slot) is { InCombat: true } && control.Move.LengthSquared() < 0.01f)
             {
-                world.GiveOrder(id, TaskType.MoveCusOrdered, point: at);
+                world.GiveOrder(walker, TaskType.MoveCusOrdered, point: at);
                 continue;
             }
             if (attacking || f.Dodging(tick)) continue;
@@ -336,15 +363,15 @@ sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brain
                 bool turned = Vector2.Dot(control.Move, control.LastMoveSent) < 0.94f * control.Move.Length() * MathF.Max(control.LastMoveSent.Length(), 1e-3f);
                 if (!turned && tick - control.LastMoveTick < MoveRenewTicks) continue;
 
-                var lead = new Vector3(control.Move.X, 0, control.Move.Y) * rules.Tuning.MoveLead;
-                world.GiveOrder(id, TaskType.MoveCusOrdered, point: at + lead);
+                var lead = new Vector3(control.Move.X, 0, control.Move.Y) * (riding ? rules.Tuning.MountedMoveLead : rules.Tuning.MoveLead);
+                world.GiveOrder(walker, TaskType.MoveCusOrdered, point: at + lead);
                 control.LastMoveSent = control.Move;
                 control.LastMoveTick = tick;
                 control.Stopping = true;
             }
             else if (control.Stopping)
             {
-                world.GiveOrder(id, TaskType.MoveCusOrdered, point: at);
+                world.GiveOrder(walker, TaskType.MoveCusOrdered, point: at);
                 control.LastMoveSent = Vector2.Zero;
                 control.Stopping = false;
             }
@@ -428,9 +455,10 @@ sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brain
         foreach (var (id, f) in _fighters)
         {
             fighters[id] = new(f.Stamina, f.MaxStamina, f.Poise, f.MaxPoise, f.Exhausted(tick), f.Open(tick), tick <= f.RiposteUntil, f.Blocking,
-                f.Dodging(tick));
+                f.Dodging(tick), _riding.ContainsKey(id));
         }
         view.Publish(fighters, [.. _controlled.Keys]);
+        _ridingIds = [.. _riding.Keys];
     }
 
     #endregion
@@ -633,6 +661,7 @@ sealed class CombatModeSystem(CombatRules rules, StandIns standIns, string brain
     public bool Allows(World world, in EngageAsk ask)
     {
         if (!_controlledIds.Contains(ask.Attacker)) return true;
+        if (_ridingIds.Contains(ask.Attacker)) return false;
         return _fighters.TryGetValue(ask.Attacker, out var f) && ask.Tick <= f.AttackIntentUntil;
     }
 

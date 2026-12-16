@@ -20,6 +20,9 @@ public enum CombatPress : byte
     Dodge = 4,
     Guard = 8,
     Parry = 16,
+    StrikeLeft = 32,
+    StrikeRight = 64,
+    Shoot = 128,
 }
 
 /// <summary>

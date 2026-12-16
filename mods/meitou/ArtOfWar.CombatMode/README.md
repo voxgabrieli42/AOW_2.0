@@ -1,6 +1,6 @@
 # ArtOfWar.CombatMode
 
-A Meitou code mod: take direct control of a character and fight it yourself, in third or first person, with keyboard and mouse or a controller.
+A Meitou code mod: take direct control of a character and fight it yourself, in third or first person, with keyboard and mouse or a controller, on foot or mounted.
 It adds light and heavy attacks, block, parry, riposte and dodge. Stamina and poise come from the character's main stats, Lua brains drive the
 NPCs, and stand-in items put combat mode's gear in the game.
 
@@ -9,10 +9,10 @@ Design, controls, formulas and status: [docs/COMBAT-MODE.md](../../../docs/COMBA
 ## Layout
 
 - `Rules/`: stats to stamina, poise, costs and windows. These are pure functions with no game types, and they are unit-tested.
-- `Sim/`: the tick system and combat hooks (`CombatModeSystem`), the commands and their wire codecs, world reads, and the stand-in items.
+- `Sim/`: the tick system and combat hooks (`CombatModeSystem`), riding (`Mounts.cs`), the commands and their wire codecs, world reads, and the stand-in items.
 - `Lua/`, `lua/brains/`: the MoonSharp host and the shipped brains (`default`, `duelist`, `brute`).
 - `Host/`: input, camera and HUD on the host's thread. `HostBridge.cs` holds the parts that reach past the public mod API.
-- `config/`: `stand-ins.json` (the items and their swap-in fields) and `tuning.json` (every number, at its default).
+- `config/`: `stand-ins.json` (the items and their swap-in fields), `mounts.json` (what can be ridden, seat bone and offset) and `tuning.json` (every number, at its default).
 - `tests/`: xunit tests for the rules, the brains and the data.
 
 ## Build

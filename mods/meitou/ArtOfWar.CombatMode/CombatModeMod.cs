@@ -25,13 +25,17 @@ public sealed class CombatModeMod : IMod, IModDataPhase
     {
         var tuning = CombatTuning.Load(Path.Combine(context.Folder, "config", "tuning.json"), context.LogError);
         var standIns = StandIns.Load(Path.Combine(context.Folder, "config", "stand-ins.json"), context.LogError);
+        var mounts = MountList.Load(Path.Combine(context.Folder, "config", "mounts.json"), context.LogError);
         var rules = new CombatRules(tuning);
         var view = new CombatModeView();
         string brains = Path.Combine(context.Folder, "lua", "brains");
 
         context.RegisterCommand("set", new CombatModeSetCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
         context.RegisterCommand("intent", new CombatIntentCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
-        context.AddSystem(CombatModeSystem.Name, _ => new CombatModeSystem(rules, standIns, brains, view, context.Log),
+        context.RegisterCommand("mount", new CombatMountToggleCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
+        var carrier = context.Carrier(1);
+        context.AddSystem(CombatModeSystem.Name,
+            _ => new CombatModeSystem(rules, standIns, mounts, carrier, mounts.ArrowMesh, brains, view, context.Log),
             SystemAnchor.Before(StandardParts.Combat));
 
         foreach (var item in standIns.Items.Where(i => i.RestoreStamina > 0))
@@ -49,6 +53,7 @@ public sealed class CombatModeMod : IMod, IModDataPhase
         var toggle = context.AddKeyAction("toggle", "Combat mode", controller.Toggle, Binding.Of(Key.F));
         toggle.After = InputAction.ToggleSneak;
         context.AddKeyAction("view", "Combat mode: first / third person", controller.ToggleView, Binding.Of(Key.V));
+        context.AddKeyAction("mount", "Combat mode: mount / dismount", controller.ToggleMount, Binding.Of(Key.G));
         context.AddFrame(controller.Frame);
         context.AddUi(new CombatHud(view, controller));
         HostBridge.Patch(context.Harmony, context.Log);
@@ -63,7 +68,7 @@ sealed class CombatHud(CombatModeView view, CombatController controller) : IUiEx
     /// <summary>
     /// Keys combat mode takes from the game while a character is in it (Space would pause, Tab and Q have their own meanings).
     /// </summary>
-    static readonly HashSet<Key> Taken = [Key.Space, Key.Tab, Key.Q, Key.W, Key.A, Key.S, Key.D];
+    static readonly HashSet<Key> Taken = [Key.Space, Key.Tab, Key.Q, Key.R, Key.W, Key.A, Key.S, Key.D];
 
     public string Id => "artofwar.combatmode";
 
@@ -73,7 +78,7 @@ sealed class CombatHud(CombatModeView view, CombatController controller) : IUiEx
         {
             if (!view.Fighters.TryGetValue(context.Character.Id, out var f)) return [];
 
-            string state = f.Exhausted ? "exhausted" : f.Open ? "open" : f.Riposte ? "riposte!" : f.Dodging ? "dodging" : f.Blocking ? "guarding" : "";
+            string state = f.Mounted && !f.Exhausted ? "mounted" : f.Exhausted ? "exhausted" : f.Open ? "open" : f.Riposte ? "riposte!" : f.Dodging ? "dodging" : f.Blocking ? "guarding" : "";
             return
             [
                 new UiCharacterLine("Stamina", $"{f.Stamina:0}/{f.MaxStamina:0} {state}".TrimEnd(), Bar: Fill(f.Stamina, f.MaxStamina),

@@ -7,7 +7,9 @@
 //   Space dodge   Tab lock on / off
 // Controller (Xbox names; any pad the window's GLFW knows):
 //   left stick move   right stick look   RB light   RT heavy   LB block / parry   LT parry   B dodge   R3 lock on   View third / first person
-//   D-pad up toggle combat mode
+//   D-pad up toggle combat mode   Y mount / dismount
+// Riding (G mounts the nearest of your faction's rideable animals; config/mounts.json): WASD or left stick steer the mount, left click / LB strike
+// left, right click / RB strike right, R / RT shoot the bow at the locked target or the nearest enemy ahead.
 using System.Numerics;
 using ArtOfWar.CombatMode.Rules;
 using ArtOfWar.CombatMode.Sim;
@@ -37,7 +39,7 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
     const float MinPitch = -1.2f, MaxPitch = 1.2f;
 
     // Kenshi's world is in tenths of a metre: a human is about 18 tall.
-    const float ChestHeight = 15, ThirdPersonBoom = 38, ShoulderOffset = 6, EyeHeight = 17.5f;
+    const float ChestHeight = 15, ThirdPersonBoom = 38, ShoulderOffset = 6, EyeHeight = 17.5f, MountedLift = 12;
 
     /// <summary>
     /// How often a held stick or key is sent again while nothing else changes.
@@ -53,6 +55,7 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
 
     CharacterId _active = CharacterId.None;
     CharacterId _target = CharacterId.None;
+    CharacterId _shotTarget = CharacterId.None;
     float _yaw, _pitch = 0.25f;
     bool _yawSet;
     Vector2? _lastMouse;
@@ -91,6 +94,14 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
         frame?.Notify("Combat mode on");
     }
 
+    /// <summary>
+    /// The mount key: onto the nearest of the faction's rideable animals, or off.
+    /// </summary>
+    public void ToggleMount(ModKeyContext key)
+    {
+        if (!_active.IsNone) key.Enqueue(new CombatMountToggle(_active) { Tick = key.Tick });
+    }
+
     public void ToggleView(ModKeyContext key)
     {
         View = View == CameraView.ThirdPerson ? CameraView.FirstPerson : CameraView.ThirdPerson;
@@ -120,6 +131,7 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
             View = View == CameraView.ThirdPerson ? CameraView.FirstPerson : CameraView.ThirdPerson;
 
         if (_active.IsNone) return;
+        if (Pressed("pad.mount", PadButton(ButtonName.Y))) mod.Enqueue(new CombatMountToggle(_active) { Tick = frame.Tick });
 
         // The world dropped the character (died, loaded another game, another seat took it): leave quietly.
         var me = Find(frame.Snapshot, _active);
@@ -140,24 +152,26 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
         Cursor(frame, frame.UiVisible && frame.OpenScreens.Count == 0);
         Look(frame, dt);
 
+        bool mounted = view.Fighters.TryGetValue(_active, out var fv) && fv.Mounted;
         var move = Move(frame);
-        var pressed = Presses(frame, dt);
-        bool guard = Down(frame, EngineButton.Right) || PadButton(ButtonName.LeftBumper);
+        var pressed = mounted ? SaddlePresses(frame, me) : Presses(frame, dt);
+        bool guard = !mounted && (Down(frame, EngineButton.Right) || PadButton(ButtonName.LeftBumper));
         if (Pressed("lock", Key(frame, Meitou.Game.Host.Input.Key.Tab) || PadButton(ButtonName.LeftStick)))
-            _target = _target.IsNone ? PickTarget(frame.Snapshot, me) : CharacterId.None;
+            _target = _target.IsNone ? PickTarget(frame.Snapshot, me, tuning.LockOnRange) : CharacterId.None;
         if (!_target.IsNone && Find(frame.Snapshot, _target) is not { Down: false }) _target = CharacterId.None;
 
         _sinceSend += frame.Seconds;
         bool changed = pressed != CombatPress.None || guard != _lastGuard || Vector2.Distance(move, _lastMove) > 0.15f;
         if (changed || (move != Vector2.Zero && _sinceSend >= ResendSeconds))
         {
-            mod.Enqueue(new CombatIntent(_active, move.X, move.Y, guard, pressed, _target) { Tick = frame.Tick });
+            mod.Enqueue(new CombatIntent(_active, move.X, move.Y, guard, pressed, _shotTarget.IsNone ? _target : _shotTarget) { Tick = frame.Tick });
+            _shotTarget = CharacterId.None;
             _sinceSend = 0;
             _lastMove = move;
             _lastGuard = guard;
         }
 
-        HostBridge.Camera = Camera(frame, me);
+        HostBridge.Camera = Camera(frame, me, mounted);
         Moments(frame);
     }
 
@@ -232,7 +246,26 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
         return p;
     }
 
-    CameraState Camera(ModFrame frame, CharacterSnapshot me)
+    /// <summary>
+    /// From the saddle: left click or LB strikes left, right click or RB strikes right, R or RT shoots the bow at the locked target (or the
+    /// nearest enemy ahead of the camera).
+    /// </summary>
+    CombatPress SaddlePresses(ModFrame frame, CharacterSnapshot me)
+    {
+        var p = CombatPress.None;
+        _lightHeldFor = -1;
+        if (Pressed("saddle.left", Down(frame, EngineButton.Left) || PadButton(ButtonName.LeftBumper))) p |= CombatPress.StrikeLeft;
+        if (Pressed("saddle.right", Down(frame, EngineButton.Right) || PadButton(ButtonName.RightBumper))) p |= CombatPress.StrikeRight;
+        if (Pressed("saddle.shoot", Key(frame, Meitou.Game.Host.Input.Key.R) || PadTrigger(1) > 0.5f))
+        {
+            _shotTarget = _target.IsNone ? PickTarget(frame.Snapshot, me, tuning.BowRange) : _target;
+            if (!_shotTarget.IsNone) p |= CombatPress.Shoot;
+            else frame.Notify("No target for the bow", true);
+        }
+        return p;
+    }
+
+    CameraState Camera(ModFrame frame, CharacterSnapshot me, bool mounted)
     {
         if (!_target.IsNone && Find(frame.Snapshot, _target) is { } target)
         {
@@ -243,13 +276,13 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
         var back = new Vector3(MathF.Cos(_pitch) * MathF.Sin(_yaw), MathF.Sin(_pitch), MathF.Cos(_pitch) * MathF.Cos(_yaw));
         if (View == CameraView.FirstPerson)
         {
-            var head = mod.DrawnAt(EffectAnchor.Bone(_active, "Bip01 Head")) ?? me.Position + new Vector3(0, EyeHeight, 0);
+            var head = mod.DrawnAt(EffectAnchor.Bone(_active, "Bip01 Head")) ?? me.Position + new Vector3(0, EyeHeight + (mounted ? MountedLift : 0), 0);
             var eye = head - back * 1.5f;
             var look = eye - back * 50;
             return new CameraState(eye, -back, Vector3.UnitY, look, _yaw, _pitch, 1.5f, false);
         }
 
-        var chest = me.Position + new Vector3(0, ChestHeight, 0);
+        var chest = me.Position + new Vector3(0, mounted ? ChestHeight + MountedLift : ChestHeight, 0);
         var shoulder = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, back)) * ShoulderOffset;
         var pivot = chest + shoulder;
         var eyeAt = CameraState.EyeFor(pivot, _yaw, _pitch, ThirdPersonBoom);
@@ -267,6 +300,8 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
                 CombatMoment.GuardBreak => "Guard broken",
                 CombatMoment.Riposte => "Riposte!",
                 CombatMoment.PoiseBreak => "Staggered",
+                CombatMoment.Mounted => "Mounted",
+                CombatMoment.Dismounted => "Dismounted",
                 _ => null,
             };
             if (text is not null) frame.Notify(text, m.What is CombatMoment.GuardBreak or CombatMoment.PoiseBreak);
@@ -289,7 +324,7 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
     /// <summary>
     /// The nearest standing character of another faction in front of the camera, within lock-on range.
     /// </summary>
-    CharacterId PickTarget(WorldSnapshot snapshot, CharacterSnapshot me)
+    CharacterId PickTarget(WorldSnapshot snapshot, CharacterSnapshot me, float range)
     {
         var ahead = new Vector2(-MathF.Sin(_yaw), -MathF.Cos(_yaw));
         CharacterId best = CharacterId.None;
@@ -300,7 +335,7 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
 
             var d = new Vector2(c.Position.X - me.Position.X, c.Position.Z - me.Position.Z);
             float dist = d.Length();
-            if (dist > tuning.LockOnRange || dist < 0.01f) continue;
+            if (dist > range || dist < 0.01f) continue;
 
             float facing = Vector2.Dot(d / dist, ahead);
             if (facing < 0.3f) continue;

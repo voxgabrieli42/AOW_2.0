@@ -22,6 +22,9 @@ items put combat mode's gear in the game until the real art is made.
 | Parry | Q | LT |
 | Dodge | Space | B |
 | Lock on / off | Tab | R3 |
+| Mount / dismount | G (rebindable) | Y |
+| Strike left / right (riding) | Left click / right click | LB / RB |
+| Shoot the bow (riding) | R | RT |
 
 While combat mode is on, Space, Tab, Q and W A S D belong to combat mode (Space no longer pauses), and clicks on the world don't select or
 move. Clicks on the HUD still work. The two toggles appear on the Controls page as "Combat mode" and "Combat mode: first / third person".
@@ -65,6 +68,25 @@ hunger (stored value × body scale × the medical stat multiplier).
   within 30 m. When the press runs out (0.9 s) the character stops attacking. It never starts a fight by itself.
 
 Only fighters near a combat-mode player (within 60 m and in a fight) get stamina and poise. Fights elsewhere run exactly as the game runs them.
+
+## Riding
+
+G (or Y on a controller) mounts the nearest rideable animal of your faction within 4 m. G again dismounts. Leaving combat mode, or the mount
+dying or going down, also dismounts. `config/mounts.json` lists what can be ridden by race name. The game has no horses yet, so bulls and
+garrus are the stand-in mounts until the asset pipeline's horse race arrives. That race is already listed as "Horse".
+
+- **Riding:** the rider sits on the mount's back bone (Meitou bone anchors: `DrawAnchor`, set each tick), held by the mod (`ModHold`) at the
+  mount's place. The mount walks where the stick or WASD points, with a longer lead than on foot. A riding clip and a saddle mesh can be set
+  per mount kind.
+- **Strikes from the saddle:** a strike hits the best enemy within 3.2 m on that side of the mount's spine (not straight ahead, not behind). It
+  deals 22 × (1 + 0.01 × Strength), costs 14 stamina (less with Strength) and has a 0.9 s cooldown.
+- **Bow:** shoots the locked target, or the nearest enemy ahead of the camera, within 60 m. It leads a moving target with the game's turret
+  aim (`GunAim`). It deals 28 × (1 + 0.008 × Dexterity), costs 10 stamina (less with Dexterity) and has a 1.4 s cooldown.
+- Strikes and arrows are the game's bolts fired in the rider's name (`CombatSystem.ModShot`), so armour, the hit filters, XP, crime and
+  relations work as they do for a crossbow bolt. A strike is a fast, short bolt along the swing, with no animation of its own yet, so
+  the rider's arm does not move. Arrows fly as the game's bolt until `arrowMesh` in `config/mounts.json` names the pipeline's arrow.
+- A rider never starts a melee fight of its own and doesn't block or parry while mounted.
+- Not saved: a loaded game starts everyone on foot.
 
 ## Lua combat brains
 
@@ -132,6 +154,15 @@ without that piece. They need `MeitouPublicized`. If Meitou later adds a camera 
   poise bars are not replicated yet; that needs a networked snapshot extra (`RegisterSnapshotExtra`). Not yet tried on the dedicated server.
 - **No sprint.** Kenshi characters already run. A stamina-costing sprint needs a movement speed hook.
 - **Ranged weapons:** a dodge's invulnerability skips melee hits only. Bolts follow the game's rules.
+
+## Riding: in-game checklist
+
+1. Buy or own a bull or garru. Put a character in combat mode next to it and press G: the rider sits on its back and the HUD says "mounted".
+2. WASD or the left stick steers the mount. G again sets the rider down beside it.
+3. Ride past an enemy: a left or right click hits only an enemy on that side, and the hit shows in the combat log.
+4. Lock on (Tab) and press R: an arrow flies and leads a running target.
+5. If the rider sits too high or too low, tune that mount's `offset` in `config/mounts.json`. If the bone name is wrong for the race, the rider
+   is drawn at the mount's feet; fix `bone`.
 
 ## In-game test checklist
 
