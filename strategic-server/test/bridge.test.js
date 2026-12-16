@@ -192,6 +192,15 @@ test('commands from the game obey the chain of command', () => {
   assert.equal(ask(b, c, { t: 'command', uid: 'nobody', order: { type: 'fire' } }).code, 'unknown_player');
 });
 
+test('a word every JavaScript object knows is no order, office, method or building', () => {
+  const { w, b, f1 } = setup(); const a = { uid: 'u1', name: 'Ana', faction: f1.id, member: rulerOf(f1).id, online: true }; w.accounts.set('u1', a);
+  for (const word of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
+    assert.deepEqual(b.order(w, a, { type: word }), { ok: false, reason: 'unknown order' });
+    for (const o of [{ type: 'build', site: f1.capital, building: word }, { type: 'set_law', offence: word, punishment: 'fine' }, { type: 'issue_edict', edict: word }, { type: 'set_recruitment', method: word }]) assert.equal(b.order(w, a, o).ok, false, JSON.stringify(o));
+  }
+  run(w, 10); assert.ok(Number.isFinite(f1.treasury));
+});
+
 test('another connection cannot act for a player it did not join', () => {
   const { b } = setup(); const a = open(b, 'r1', 'game1'), z = open(b, 'r2', 'game2');
   ask(b, a, { t: 'player_join', uid: 'p1', name: 'Mine' });
