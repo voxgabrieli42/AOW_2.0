@@ -29,7 +29,14 @@ public sealed record MountKind
     public string RiderClip { get; init; } = "";
     public string SaddleMesh { get; init; } = "";
 
+    /// <summary>
+    /// Where the saddle hangs in the bone's frame.
+    /// </summary>
+    public float[] SaddleOffset { get; init; } = [0, 0, 0];
+
     public Vector3 Seat => Offset.Length >= 3 ? new(Offset[0], Offset[1], Offset[2]) : Vector3.Zero;
+
+    public Vector3 SaddleAt => SaddleOffset.Length >= 3 ? new(SaddleOffset[0], SaddleOffset[1], SaddleOffset[2]) : Vector3.Zero;
 }
 
 /// <summary>
@@ -185,7 +192,7 @@ partial class CombatModeSystem
             rider.DrawAnchor = new DrawAnchor(riding.Mount, riding.Kind.Bone, riding.Kind.Seat, Quaternion.Identity);
             if (riding.Kind.RiderClip.Length > 0) rider.ModClip = new ModClip(riding.Kind.RiderClip, tick + 1);
             if (riding.Kind.SaddleMesh.Length > 0)
-                world.Characters.Cold(mountSlot)!.SetBoneMesh(new BoneMesh(SaddleKey, riding.Kind.SaddleMesh, riding.Kind.Bone, Vector3.Zero, Quaternion.Identity));
+                world.Characters.Cold(mountSlot)!.SetBoneMesh(new BoneMesh(SaddleKey, riding.Kind.SaddleMesh, riding.Kind.Bone, riding.Kind.SaddleAt, Quaternion.Identity));
         }
     }
 

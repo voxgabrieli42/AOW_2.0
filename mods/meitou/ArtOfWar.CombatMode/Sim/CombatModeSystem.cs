@@ -36,6 +36,10 @@ public enum CombatMoment : byte
     StrikeLeft,
     StrikeRight,
     Shot,
+    Bolted,
+    Thrown,
+    Tamed,
+    TameFailed,
 }
 
 /// <summary>
@@ -45,11 +49,19 @@ public sealed class CombatModeView
 {
     volatile IReadOnlyDictionary<CharacterId, FighterView> _fighters = new Dictionary<CharacterId, FighterView>();
     volatile IReadOnlyList<CharacterId> _controlled = [];
+    volatile IReadOnlyDictionary<CharacterId, HorseView> _horses = new Dictionary<CharacterId, HorseView>();
     readonly System.Collections.Concurrent.ConcurrentQueue<(CharacterId Who, CombatMoment What)> _moments = new();
 
     public IReadOnlyDictionary<CharacterId, FighterView> Fighters => _fighters;
 
     public IReadOnlyList<CharacterId> Controlled => _controlled;
+
+    /// <summary>
+    /// Every horse in the world, refreshed twice a second.
+    /// </summary>
+    public IReadOnlyDictionary<CharacterId, HorseView> Horses => _horses;
+
+    internal void PublishHorses(IReadOnlyDictionary<CharacterId, HorseView> horses) => _horses = horses;
 
     internal void Publish(IReadOnlyDictionary<CharacterId, FighterView> fighters, IReadOnlyList<CharacterId> controlled)
     {
@@ -66,9 +78,9 @@ public sealed class CombatModeView
 }
 
 sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, MountList mounts, CarrierId carrier, string bowArrowMesh,
-    string brainFolder, CombatModeView view, Action<string> log)
+    string brainFolder, HorseSetup horses, CombatModeView view, Action<string> log)
     : ITickSystem, IWorldReady, IStateHashed, ICombatDefenceFilter, ICombatDefenceObserver, ICombatHitFilter, IBlowReactionFilter,
-        ICombatSpeedFilter, ICombatEngageFilter
+        ICombatSpeedFilter, ICombatEngageFilter, ICombatHitObserver
 {
     public const string Name = "combat-mode";
 
@@ -125,6 +137,7 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
         _orders.Clear();
         _riding.Clear();
         _controlledIds = [];
+        ResetHorses();
         if (world.SystemOf<CombatSystem>() is { } combat)
         {
             _techniques = combat.Techniques;
@@ -164,6 +177,7 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
             hasher.Add(rider);
             hasher.Add(riding.Mount);
         }
+        HashHorses(ref hasher);
     }
 
     FighterState Ensure(World world, CharacterId id, int slot)
@@ -201,6 +215,9 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
                     break;
                 case CombatMountToggle mount:
                     ToggleMount(world, mount);
+                    break;
+                case HorseTame tame:
+                    StartTaming(world, tame);
                     break;
             }
         }
@@ -320,6 +337,12 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
         long tick = world.Tick;
         GiveOrders(world);
         KeepRiders(world, tick);
+        KeepTamings(world, tick);
+        if (tick % HorseTicks == HorsePhase)
+        {
+            HorseStep(world, tick);
+            PublishHorses(world, tick);
+        }
         Steer(world, tick);
         if (tick % ScanTicks == 0) Scan(world, tick);
         foreach (var f in _fighters.Values) f.Regen(rules, tick);
@@ -349,6 +372,7 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
 
             int slot = Walker(world, id, riderSlot, out var walker);
             bool riding = walker != id;
+            if (riding && Bolting(walker, tick)) continue;
             var at = WorldReads.Position(world, slot);
             bool attacking = !riding && tick <= f.AttackIntentUntil;
             if (!riding && tick == f.AttackIntentUntil + 1 && world.Characters.Cold(slot) is { InCombat: true } && control.Move.LengthSquared() < 0.01f)
@@ -656,10 +680,11 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
     }
 
     /// <summary>
-    /// A controlled character starts a fight only when its player attacks. Parallel for choices: reads only.
+    /// A controlled character starts a fight only when its player attacks; a horse never starts one. Parallel for choices: reads only.
     /// </summary>
     public bool Allows(World world, in EngageAsk ask)
     {
+        if (IsHorse(ask.Attacker)) return false;
         if (!_controlledIds.Contains(ask.Attacker)) return true;
         if (_ridingIds.Contains(ask.Attacker)) return false;
         return _fighters.TryGetValue(ask.Attacker, out var f) && ask.Tick <= f.AttackIntentUntil;

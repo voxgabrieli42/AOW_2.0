@@ -45,6 +45,50 @@ material aow_cm_stamina_tonic : StaticObject
 	}
 }
 
+material aow_warhorse : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_warhorse_barding : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
 material aow_warhorse_saddle : StaticObject
 {
 	technique

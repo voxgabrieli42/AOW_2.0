@@ -89,8 +89,11 @@ public class LuaAndDataTests
         string root = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..");
         var items = StandIns.Load(Path.Combine(AppContext.BaseDirectory, "config", "stand-ins.json"));
         var mounts = MountList.Load(Path.Combine(AppContext.BaseDirectory, "config", "mounts.json"));
+        var horses = HorseConfig.Load(Path.Combine(AppContext.BaseDirectory, "config", "horses.json"));
         var named = items.Items.SelectMany(i => i.Files.Values)
-            .Concat(mounts.Kinds.Select(k => k.SaddleMesh)).Append(mounts.ArrowMesh).Where(f => f.Length > 0).Distinct();
+            .Concat(mounts.Kinds.Select(k => k.SaddleMesh)).Append(mounts.ArrowMesh)
+            .Concat(horses.Race.Files.Values).Concat(horses.Animal.Files.Values).Concat(horses.Barding.Files.Values)
+            .Where(f => f.Length > 0).Distinct();
         foreach (string file in named) Assert.True(File.Exists(Path.Combine(root, "assets", file)), $"assets/{file} is missing");
     }
 }
