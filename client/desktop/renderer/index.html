@@ -70,6 +70,14 @@
         <article class="card">
           <h3><span class="han">將</span> Your banner</h3>
           <div id="meCard" class="card-body muted">…</div>
+          <form id="whoForm" class="who" hidden>
+            <label id="whoChar">Play as <select name="character"></select></label>
+            <label id="whoName">Name <input name="newName" maxlength="24" spellcheck="false" autocomplete="off"></label>
+            <label id="whoNation">Nation <select name="nation"></select></label>
+            <button type="submit" class="lacquer small">Raise the banner</button>
+          </form>
+          <a href="#" id="whoOther" class="small" hidden>Play as somebody else</a>
+          <div class="problem small" id="whoMsg"></div>
         </article>
         <article class="card">
           <h3><span class="han">天下</span> The realm</h3>
@@ -205,6 +213,7 @@
   <span id="statusMeitou"></span>
 </footer>
 <script src="table.js"></script>
+<script src="who.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

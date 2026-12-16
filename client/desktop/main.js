@@ -52,6 +52,12 @@ async function screenshots(out) {
     await wait(Number(process.env.AOW_SHOT_WAIT || 2000));
     const img = await win.webContents.capturePage();
     fs.writeFileSync(path.join(out, `${page}.png`), img.toPNG());
+    if (page === 'hall' && process.env.AOW_SHOT_WHO) { // "<name>|<nation's id>": choose who to be, as a player would
+      const [name, nation] = process.env.AOW_SHOT_WHO.split('|').map((x) => JSON.stringify(x));
+      await win.webContents.executeJavaScript(`{ const f = document.getElementById('whoForm').elements; f.newName.value = ${name}; f.nation.value = ${nation}; f.newName.form.requestSubmit(); }`);
+      await wait(1500);
+      fs.writeFileSync(path.join(out, 'hall-chosen.png'), (await win.webContents.capturePage()).toPNG());
+    }
     if (page === 'hall' && process.env.AOW_SHOT_PLAY) { // and press Play, as a player would
       await win.webContents.executeJavaScript("document.getElementById('playBtn').click()");
       await wait(1500);
@@ -76,7 +82,7 @@ handle('meitou:update', async () => { await updater.update(); return updater.sta
 
 handle('api', (op, ...args) => {
   const a = api();
-  if (!['map', 'season', 'me', 'tables', 'table', 'edit'].includes(op)) throw new Error('unknown request');
+  if (!['map', 'season', 'me', 'play', 'tables', 'table', 'edit'].includes(op)) throw new Error('unknown request');
   if (op !== 'map' && op !== 'season' && !settings.name) throw Object.assign(new Error('choose your player name in Settings first'), { code: 'no_name' });
   return a[op](...args);
 });
