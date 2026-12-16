@@ -8,10 +8,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { BETA, FILES, PORTS, isMain, sleep, writeJson } from './config.mjs';
+import { modsOf } from './mods.mjs';
 
 const URL_LINE = /https:\/\/[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com/;
 
-export const addressOf = (url, beta = BETA) => ({ v: 1, id: beta.id, name: beta.name, meitou: beta.meitou, map: url, game: `${url.replace(/^http/, 'ws')}/play`, at: new Date().toISOString() });
+export const addressOf = (url, beta = BETA) => ({ v: 1, id: beta.id, name: beta.name, meitou: beta.meitou, mods: modsOf(beta), map: url, game: `${url.replace(/^http/, 'ws')}/play`, at: new Date().toISOString() });
 
 // Whether the name exists yet, asked of the domain's own name servers: any other that is asked too early remembers for a minute that there is no such
 // name (measured: ready after 110 s, and after 53 s this way). Where they cannot be asked, Cloudflare's resolver.

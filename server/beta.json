@@ -3,5 +3,6 @@
   "name": "Art Of War Online, beta",
   "meitou": "0.31.1",
   "maxPlayers": 16,
+  "mods": ["kenshi-races", "building-variety", "husbandry", "storage", "kenzzz"],
   "motd": "Welcome to the Art Of War Online beta. Choose your nation in the Hall of the Art Of War client."
 }

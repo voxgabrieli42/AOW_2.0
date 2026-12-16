@@ -2,21 +2,22 @@
 // The one door of the beta server. Players reach this machine through a tunnel that carries web traffic only, so everything goes through here:
 //   /v1/…          the map API of the strategic server (docs/BATTLEMAP.md)
 //   /play          the game: a WebSocket whose bytes are a player's TCP connection to the Meitou server (client/desktop/lib/relay.js is the other end)
-//   /server.json   which server this is, the Meitou version it runs, and whether the game server is up
+//   /server.json   which server this is, the Meitou version and the mods it runs, and whether the game server is up
 // Nothing else of this machine can be reached: not the dashboard, nor the bridge, nor the game's console. It is a program of its own so that a
 // restart of the strategic server does not throw anybody out of the game.
 import http from 'node:http';
 import net from 'node:net';
 import { WebSocketServer, createWebSocketStream } from 'ws';
 import { BETA, FILES, PORTS, isMain, readJson } from './config.mjs';
+import { modsOf } from './mods.mjs';
 
 const PASS = ['authorization', 'content-type', 'content-length', 'accept', 'if-none-match', 'user-agent']; // the headers the map API reads
 
 export function startGate({ port = PORTS.gate, map = PORTS.map, game = PORTS.game, beta = BETA, state = () => readJson(FILES.game), most = 48, mostEach = beta.maxPlayers, log = console.log } = {}) {
-  const agent = new http.Agent({ keepAlive: true, maxSockets: 64 }), links = new Map(); // links: visitor → how many games they play
+  const mods = modsOf(beta), agent = new http.Agent({ keepAlive: true, maxSockets: 64 }), links = new Map(); // links: visitor → how many games they play
   const visitor = (req) => req.headers['cf-connecting-ip'] || req.socket.remoteAddress; // the tunnel writes it, and only the tunnel reaches this port
   const say = (res, code, body) => { if (!res.headersSent) res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
-  const about = () => { const s = state(); return { v: 1, id: beta.id, name: beta.name, meitou: beta.meitou, game: { up: s?.state === 'up', state: s?.state ?? 'down', players: [...links.values()].reduce((a, b) => a + b, 0), most: beta.maxPlayers } }; };
+  const about = () => { const s = state(); return { v: 1, id: beta.id, name: beta.name, meitou: beta.meitou, mods, game: { up: s?.state === 'up', state: s?.state ?? 'down', players: [...links.values()].reduce((a, b) => a + b, 0), most: beta.maxPlayers } }; };
 
   const server = http.createServer((req, res) => {
     const path = req.url.split('?')[0];

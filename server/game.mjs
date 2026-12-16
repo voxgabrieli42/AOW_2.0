@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The keeper of the beta's game server. It waits until the machine has a copy of Kenshi, installs the Meitou version beta.json names, and runs its
-// dedicated server: without mods, over TCP, for the door (gate.mjs) to lead the players to. It saves every few minutes, starts the server again
+// The keeper of the beta's game server. It waits until the machine has a copy of Kenshi, installs the Meitou version and the mods beta.json names, and
+// runs its dedicated server with those mods and no others, over TCP, for the door (gate.mjs) to lead the players to. It saves every few minutes, starts the server again
 // when it falls, and on SIGTERM or SIGINT stops it through its console, which saves first (Meitou itself leaves without saving on a signal).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -10,6 +10,7 @@ import { Rcon } from '../strategic-server/src/rcon.js';
 import { BETA, FILES, PORTS, isMain, sleep, writeJson } from './config.mjs';
 import { survey, whenReady } from './kenshi.mjs';
 import { installMeitou } from './meitou.mjs';
+import { readyMods } from './mods.mjs';
 
 export function secret(file) { // made once, for this user only
   try { const s = fs.readFileSync(file, 'utf8').trim(); if (s) return s; } catch { /* the first start */ }
@@ -25,14 +26,14 @@ export function ownSaves(dir = FILES.saves) {
 // save: the one to go on from; none only for a server that has never saved
 export function gameArgs({ beta = BETA, ports = PORTS, save = null, modsCfg }) {
   return ['--server', '--no-gpu', '--transport', 'tcp', '--listen', String(ports.game), '--rcon-port', String(ports.rcon), '--player-mode', 'clans', '--max-players', String(beta.maxPlayers),
-    '--mods-cfg', modsCfg,           // an empty list: the server has no mods, whatever this copy of Kenshi has enabled
+    '--mods-cfg', modsCfg,           // beta.json's mods, or an empty list, whatever this copy of Kenshi has enabled
     '--nav-prebake', 'none',         // 1.9 GB of memory instead of 4.6 (MeitouClient docs/simulation.md); zones are read when somebody gets there
     '--pause-when-empty', '--freeze-offline', '--no-offline-raids', ...(beta.motd ? ['--motd', beta.motd] : []), ...(save ? ['--load', save] : ['--new-game'])];
 }
 
 export class Keeper {
-  constructor({ beta = BETA, ports = PORTS, files = FILES, ready = whenReady, install = installMeitou, env = process.env, saveEvery = 5 * 60000, checkEvery = 2 * 60000, stopWithin = 60000, mostMemory = 7 * 2 ** 30, log = console.log } = {}) {
-    Object.assign(this, { beta, ports, files, ready, install, env, saveEvery, checkEvery, stopWithin, mostMemory, log }); this.child = null; this.leaving = false; this.last = ''; this.bad = new Set(); // bad: saves that did not load
+  constructor({ beta = BETA, ports = PORTS, files = FILES, ready = whenReady, install = installMeitou, mods = readyMods, env = process.env, saveEvery = 5 * 60000, checkEvery = 2 * 60000, stopWithin = 60000, mostMemory = 7 * 2 ** 30, log = console.log } = {}) {
+    Object.assign(this, { beta, ports, files, ready, install, mods, env, saveEvery, checkEvery, stopWithin, mostMemory, log }); this.child = null; this.leaving = false; this.last = ''; this.bad = new Set(); // bad: saves that did not load
     this.rcon = new Rcon({ port: ports.rcon, password: () => secret(files.rcon) });
   }
 
@@ -44,7 +45,8 @@ export class Keeper {
       try {
         const kenshi = await this.ready({ tell: (s) => this.tell(s), stop: () => this.leaving }); if (!kenshi) break;
         this.tell({ state: 'installing Meitou' }); const exe = await this.install({ version: this.beta.meitou, dir: this.files.meitou, log: this.log });
-        const ran = await this.#play(exe, kenshi); if (this.leaving) break; if (ran === 'another save') continue;
+        const modded = await this.mods({ kenshi, beta: this.beta, dir: this.files.view, log: this.log, tell: (state) => this.tell({ state }) });
+        const ran = await this.#play(exe, kenshi, modded); if (this.leaving) break; if (ran === 'another save') continue;
         wait = ran > 10 * 60000 ? 5000 : Math.min(wait * 2, 5 * 60000); this.tell({ state: 'down', again: `in ${wait / 1000} s` });
       } catch (e) { wait = Math.min(wait * 2, 5 * 60000); this.tell({ state: 'down', why: e.message, again: `in ${wait / 1000} s` }); }
       for (let t = 0; t < wait && !this.leaving; t += 500) await sleep(500);
@@ -53,14 +55,15 @@ export class Keeper {
   }
 
   // One life of the server. Resolves with how long it lasted, or with 'another save' when the one it was to go on from does not load.
-  async #play(exe, kenshi) {
-    const modsCfg = path.join(this.files.saves, 'no-mods.cfg'); fs.mkdirSync(this.files.saves, { recursive: true }); fs.writeFileSync(modsCfg, '');
+  async #play(exe, kenshi, modded) {
+    const none = path.join(this.files.saves, 'no-mods.cfg'); fs.mkdirSync(this.files.saves, { recursive: true }); fs.writeFileSync(none, '');
+    const modsCfg = modded?.modsCfg ?? none, shown = modded?.kenshi ?? kenshi;
     const saves = ownSaves(this.files.saves), save = saves.find((s) => !this.bad.has(s)) ?? null;
     if (saves.length && !save) { this.bad.clear(); throw new Error('none of its saves loads'); } // never a new world over an old one by itself
     const args = gameArgs({ beta: this.beta, ports: this.ports, save, modsCfg }), started = Date.now();
     this.tell({ state: 'starting', kenshi, from: save ? path.basename(save) : 'a new world' }); let up = false;
     const copy = () => { const s = survey(kenshi); return `${s.files} ${s.bytes} ${s.partial}`; }, whole = copy(); let checked = Date.now();
-    const child = this.child = spawn(exe, args, { cwd: this.files.saves, stdio: ['ignore', 'inherit', 'inherit'], env: { ...this.env, KENSHI_PATH: kenshi, MEITOU_DATA_DIR: this.files.saves,
+    const child = this.child = spawn(exe, args, { cwd: this.files.saves, stdio: ['ignore', 'inherit', 'inherit'], env: { ...this.env, KENSHI_PATH: shown, MEITOU_DATA_DIR: this.files.saves,
       MEITOU_RCON_PASSWORD: secret(this.files.rcon), MEITOU_ADMIN_PASSWORD: secret(this.files.admin), DOTNET_GCHeapHardLimit: (5 * 2 ** 30).toString(16) } }); // .NET reads it in hexadecimal
     const over = new Promise((resolve) => { child.once('error', (e) => resolve(e.message)); child.once('exit', (code, signal) => resolve(signal ?? `code ${code}`)); });
     let saved = Date.now(), done = false; over.then(() => { done = true; });

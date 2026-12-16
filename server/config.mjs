@@ -22,6 +22,7 @@ export const FILES = {
   game: path.join(HOME, 'data', 'game.json'),       // what the game server is doing, for the door to tell the players
   address: path.join(HOME, 'data', 'server.json'),  // where the players find this server now
   saves: path.join(HOME, 'game'), meitou: path.join(HOME, 'meitou'),
+  view: path.join(HOME, 'kenshi-with-mods'),        // links to the copy of Kenshi, and the mods (mods.mjs)
 };
 
 // Whether a module is the program being run. pm2 starts programs through a module of its own, and says which one it is in pm_exec_path.

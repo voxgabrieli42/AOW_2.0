@@ -15,6 +15,13 @@ export function unzip(zip, dir) { // with whatever the machine has, as client/se
   if (r.error || r.status !== 0) throw new Error(`could not unpack ${path.basename(zip)} with ${cmd}: ${r.error?.message ?? r.stderr?.trim()}`);
 }
 
+// One file from the internet into another, refused unless it is the one whose SHA-256 is given.
+export async function fetchChecked({ url, sha256, file, fetchImpl = fetch }) {
+  const name = url.split('/').pop(), got = await fetchImpl(url, { headers: { 'user-agent': 'art-of-war-server' } }); if (!got.ok) throw new Error(`the download of ${name} answered ${got.status}`);
+  const hash = crypto.createHash('sha256'); await pipeline(Readable.fromWeb(got.body), async function* (src) { for await (const c of src) { hash.update(c); yield c; } }, fs.createWriteStream(file));
+  if (hash.digest('hex') !== sha256) throw new Error(`${name} does not match its checksum`);
+}
+
 export async function installMeitou({ version, dir, repository = 'VlcekM/MeitouClient', api = process.env.AOW_GITHUB_API || 'https://api.github.com', fetchImpl = fetch, log = console.log }) {
   const target = path.join(dir, version), exe = path.join(target, 'MeitouClient');
   if (fs.existsSync(exe)) return exe;
@@ -26,9 +33,7 @@ export async function installMeitou({ version, dir, repository = 'VlcekM/MeitouC
   const work = path.join(dir, `.${version}.${process.pid}`), zip = path.join(work, name); fs.rmSync(work, { recursive: true, force: true }); fs.mkdirSync(work, { recursive: true });
   try {
     log(`downloading ${name} (${Math.round(asset.size / 2 ** 20)} MB)`);
-    const got = await fetchImpl(asset.browser_download_url, { headers: { 'user-agent': 'art-of-war-server' } }); if (!got.ok) throw new Error(`the download of ${name} answered ${got.status}`);
-    const hash = crypto.createHash('sha256'); await pipeline(Readable.fromWeb(got.body), async function* (src) { for await (const c of src) { hash.update(c); yield c; } }, fs.createWriteStream(zip));
-    if (hash.digest('hex') !== want) throw new Error(`${name} does not match GitHub's checksum`);
+    await fetchChecked({ url: asset.browser_download_url, sha256: want, file: zip, fetchImpl });
     const out = path.join(work, 'out'); unzip(zip, out); const items = fs.readdirSync(out), top = items.length === 1 ? path.join(out, items[0]) : out;
     if (!fs.existsSync(path.join(top, 'MeitouClient'))) throw new Error(`${name} has no MeitouClient`);
     fs.chmodSync(path.join(top, 'MeitouClient'), 0o755); fs.rmSync(target, { recursive: true, force: true }); fs.renameSync(top, target);
