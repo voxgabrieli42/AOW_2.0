@@ -35,7 +35,7 @@ TEXT
 
 # Zips with the same bytes for the same files: names in order, one date, one mode
 python3 -I - "$root" "$work" "$out" "$release" <<'PY'
-import hashlib, json, pathlib, sys, zipfile
+import hashlib, json, pathlib, re, sys, zipfile
 root, work, out, release = [*map(pathlib.Path, sys.argv[1:4]), sys.argv[4]]
 own = []
 for folder in ("SparringMeitou", "ArtOfWarTogether", "ArtOfWar"):
@@ -52,6 +52,7 @@ for folder in ("SparringMeitou", "ArtOfWarTogether", "ArtOfWar"):
 catalogue = root / "client/desktop/mods/catalogue.json"; known = json.loads(catalogue.read_text("utf-8"))
 for mod in known["mods"]:
     mod["packages"] = [{**p, **next((o for o in own if o["id"] == p["id"]), {})} for p in mod["packages"]]
+    if mod.get("own"): mod["page"] = re.sub("/tree/[^/]+/", f"/tree/{release}/", mod["page"]) # the source of these very files
 catalogue.write_text(json.dumps(known, indent=1, ensure_ascii=False) + "\n", "utf-8")
 PY
 echo "$out"
