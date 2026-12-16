@@ -1,0 +1,68 @@
+// Stand-in materials. Each inherits Kenshi's StaticObject template and only swaps its three textures.
+import StaticObject from "objects.material"
+
+material aow_ammo_arrow : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_cm_stamina_tonic : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_cm_stamina_tonic_d.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_cm_stamina_tonic_n.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_warhorse_saddle : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}

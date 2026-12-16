@@ -11,7 +11,12 @@
       "description": "A bitter herbal draught carried by duelists. Drink it in a fight to get your wind back (restores 60% stamina and ends exhaustion).",
       "template": ["Ration", "Dried Meat"],
       "restoreStamina": 0.6,
-      "files": {},
+      "files": {
+        "mesh": "aow_cm_stamina_tonic.mesh",
+        "ground mesh": "aow_cm_stamina_tonic_ground.mesh",
+        "texture map": "aow_cm_stamina_tonic_d.dds",
+        "normal map": "aow_cm_stamina_tonic_n.dds"
+      },
       "pipeline": { "path": "Prop", "prompt": "small corked clay flask with a cord, stained cloth label, Three Kingdoms era, worn" }
     },
     {

@@ -117,6 +117,11 @@ looted and worn before its art exists.
 | `aow_cm_guard_bracers` | Iron Guard Bracers | Worn: +20 poise | Worn |
 | `aow_cm_duelist_sash` | Duelist's Sash | Worn: +6 stamina regen/s, parry window +0.05 s | Worn |
 
+**Art in the mod (December 2026):** `assets/` holds Kenshi meshes the asset pipeline made: the Stamina Tonic's held and ground meshes with
+their own textures, wired into `config/stand-ins.json`, and a saddle and an arrow, wired into `config/mounts.json`. All are rigid models in
+Ogre's `[MeshSerializer_v1.100]` format. Each one names its own material in `assets/aow_combat_standins.material`, which inherits Kenshi's
+`StaticObject` template and sets its texture units. That template is untested against the game's real `objects.material`. The bracers, the sash and the horse wait on Kenshi's skeleton files.
+
 **Swapping in the real art:** put the record's file fields in the item's `files` (for example `"mesh"`, `"ground mesh"` and `"icon"`), or make
 the record under the same id in a data mod. A data mod that already has the id wins, and the stand-in is not made. Ids don't change, so saves
 keep their items. Each entry's `pipeline` block holds the Three Kingdoms pipeline prompt. The pipeline makes GLB and FBX files. Kenshi needs Ogre
