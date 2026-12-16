@@ -27,6 +27,12 @@ public sealed class PresenceLink : IDisposable
     const int Protocol = 1, MostPositions = 200;
 
     /// <summary>
+    /// Players announced at most a second: the bridge takes 200 messages a second and drops what is over, and a full server is announced whole after
+    /// a lost connection.
+    /// </summary>
+    const int MostJoins = 50;
+
+    /// <summary>
     /// A position is sent when the player moved this far (game units, tenths of a metre).
     /// </summary>
     const double Moved = 50;
@@ -103,6 +109,7 @@ public sealed class PresenceLink : IDisposable
         while (!stop.IsCancellationRequested)
         {
             bool reached = false;
+            long started = TimeProvider.System.GetTimestamp();
             try
             {
                 await Session(() => reached = true, stop);
@@ -120,7 +127,8 @@ public sealed class PresenceLink : IDisposable
                 _connected = false;
             }
 
-            if (reached) wait = FirstWait;
+            // one that ended at once does not count as working: two servers under one name would throw each other out every second
+            if (reached && TimeProvider.System.GetElapsedTime(started) > MostWait) wait = FirstWait;
             try
             {
                 await Task.Delay(wait, stop);
@@ -245,10 +253,12 @@ public sealed class PresenceLink : IDisposable
         {
             long now = clock.GetTimestamp();
             var list = new JsonArray();
+            int joins = 0;
             foreach (var p in _present())
             {
                 if (!told.TryGetValue(p.Id, out var known) || known.Name != p.Name)
                 {
+                    if (joins++ >= MostJoins) continue; // the next second's
                     var join = new JsonObject { ["t"] = "player_join", ["id"] = ++asked, ["uid"] = p.Id, ["name"] = p.Name };
                     if (p is { X: { } x, Z: { } z }) (join["x"], join["z"]) = (Math.Round(x, 1), Math.Round(z, 1));
                     await Send(stream, join, stop);

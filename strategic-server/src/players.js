@@ -54,7 +54,8 @@ export class Players {
   #account(name, token) {
     need(typeof token === 'string' && /^[0-9a-f]{64}$/.test(token), 'bad_key', 'a 64-character hex key is required');
     need(typeof name === 'string' && name.length > 0 && name.length <= 64, 'bad_name', 'name is required');
-    const key = Buffer.from(hash(token)), named = [...(this.getWorld().accounts?.values() ?? [])].filter((x) => x.name === name);
+    const key = Buffer.from(hash(token)), called = cleanName(name); // as the bridge keeps it: a long name is cut there
+    const named = [...(this.getWorld().accounts?.values() ?? [])].filter((x) => x.name === called);
     const owned = named.filter((x) => x.key), own = owned.filter((x) => crypto.timingSafeEqual(Buffer.from(x.key), key));
     need(!owned.length || own.length, 'name_owned', 'that player name belongs to somebody else');
     const all = own.length ? own : named;

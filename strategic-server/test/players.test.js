@@ -128,6 +128,16 @@ test('identities: the owner of a name who comes back as somebody new gets their 
   join(A, 'Cao'); assert.throws(() => players.play(T2, { name: 'Cao', newName: 'Thief' }), code('name_owned'));
 });
 
+test('identities: a name the bridge had to shorten or clean is still the player\'s', () => {
+  const { players, say } = setup();
+  for (const [i, name] of ['Zhuge Liang, the Sleeping Dragon', 'Cao <Wei>', ' Sun Wu '].entries()) {
+    say({ t: 'player_join', uid: `key_${i}`, name, x: 0, z: 0 });
+    const key = String(i + 3).repeat(64); assert.equal(players.me(name, key).player.online, true, name);
+    players.play(key, { name, newName: `General ${'ABC'[i]}` }); assert.equal(players.me(name, key).characters.length, 1);
+  }
+  assert.equal(players.me('<>', T1).player.online, false, 'a name with nothing left is nobody');
+});
+
 test('identities: somebody else under your name who already plays is not you', () => {
   const { players, say, ref } = setup(), join = (uid, name) => say({ t: 'player_join', uid, name, x: 0, z: 0 });
   join(A, 'Cao'); players.play(T1, { name: 'Cao', newName: 'Liu Bei' }); say({ t: 'player_leave', uid: A });

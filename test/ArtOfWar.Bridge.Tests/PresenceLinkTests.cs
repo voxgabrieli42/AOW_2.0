@@ -90,6 +90,38 @@ public sealed class PresenceLinkTests : IDisposable
     }
 
     [Fact]
+    public async Task A_full_server_is_announced_in_turns()
+    {
+        _here = [.. Enumerable.Range(0, 120).Select(i => new PresentPlayer($"key_{i}", $"Soldier {i}", i, i))];
+        using var link = Link();
+        link.Start();
+        using var game = await _bridge.Accept(Key);
+        await game.Next("player_join");
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+        Assert.Equal(50, game.Seen.Count(m => (string)m["t"]! == "player_join")); // the bridge drops what comes faster than it takes
+        await WaitFor(() => game.Seen.Count(m => (string)m["t"]! == "player_join") == 120);
+        Assert.Equal(120, game.Seen.Where(m => (string)m["t"]! == "player_join").Select(m => (string)m["uid"]!).Distinct().Count());
+    }
+
+    [Fact]
+    public async Task Thrown_out_at_once_it_waits_longer_each_time()
+    {
+        using var link = Link();
+        link.Start();
+        var waits = new List<double>();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 4; i++)
+        {
+            using var game = await _bridge.Accept(Key);
+            waits.Add(clock.Elapsed.TotalSeconds);
+            await game.Say(new JsonObject { ["t"] = "error", ["code"] = "replaced", ["message"] = "another connection took over this game id" });
+            clock.Restart();
+        }
+        Assert.True(waits[3] > 3, $"the fourth try came {waits[3]:0.0} s after the third ({string.Join(", ", waits.Select(w => $"{w:0.0}"))})");
+        Assert.Contains(_errors, e => e.Contains("replaced"));
+    }
+
+    [Fact]
     public async Task A_refusal_is_told_once_and_the_game_goes_on()
     {
         using var link = Link(key: RandomNumberGenerator.GetBytes(32));
