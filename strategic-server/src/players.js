@@ -55,11 +55,12 @@ export class Players {
     need(typeof token === 'string' && /^[0-9a-f]{64}$/.test(token), 'bad_key', 'a 64-character hex key is required');
     need(typeof name === 'string' && name.length > 0 && name.length <= 64, 'bad_name', 'name is required');
     const key = Buffer.from(hash(token)), called = cleanName(name); // as the bridge keeps it: a long name is cut there
-    const named = [...(this.getWorld().accounts?.values() ?? [])].filter((x) => x.name === called);
-    const owned = named.filter((x) => x.key), own = owned.filter((x) => crypto.timingSafeEqual(Buffer.from(x.key), key));
+    const accounts = [...(this.getWorld().accounts?.values() ?? [])], mine = (x) => !!x.key && crypto.timingSafeEqual(Buffer.from(x.key), key);
+    const named = accounts.filter((x) => x.name === called), owned = named.filter((x) => x.key), own = owned.filter(mine);
     need(!owned.length || own.length, 'name_owned', 'that player name belongs to somebody else');
     const all = own.length ? own : named, found = all.find((x) => x.online) ?? all[0] ?? null;
-    const present = this.council?.visit(called, token, own.length ? found : null); // a beta without a game server: asking is being there
+    // A beta without a game server: asking is being there, and under another name they are still who their key says.
+    const present = this.council?.visit(called, token, own.length ? found : accounts.find(mine));
     return (present && this.getWorld().accounts.get(present)) || found;
   }
   // The account this player is connected under now: their own, or the empty one of an identity the game server had not met before (a reinstalled

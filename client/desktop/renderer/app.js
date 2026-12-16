@@ -19,6 +19,8 @@
     not_yours: 'That piece belongs to another nation.',
     table_full: 'There is no room left on the table for your nation\'s pieces.',
     unreachable: null,
+    no_server: 'The beta server has not opened yet. This client looks for it by itself: nothing to do here.',
+    playing: 'The game is running already.',
   };
   const why = (e) => WHY[e.code] ?? e.message;
 
@@ -35,13 +37,29 @@
   $$('.slip[data-page]').forEach((b) => b.addEventListener('click', () => show(b.dataset.page)));
 
   // ── the Hall ──
+  let server = null, launching = false, playing = false; // what main.js says of the server; Play was pressed; the game runs
+  const note = (t) => { $('#playNote').textContent = t; };
+  const playButton = () => { $('#playBtn').disabled = launching || playing; };
   $('#playBtn').addEventListener('click', async () => {
-    const note = $('#playNote');
-    try { const r = await aow.play(); note.textContent = `Meitou is starting, bound for ${settings.game}.`; console.log('launched', r); expecting = Date.now() + 10 * 60000; }
-    catch (e) { note.textContent = e.message; }
+    launching = true; playButton(); note('Looking for the game server…');
+    try {
+      const r = await aow.play(); playing = true; expecting = Date.now() + 10 * 60000; console.log('launched', r);
+      note(server?.own ? `The game is starting, bound for ${r.server}.` : 'The game is starting. You may close this window while you play: the client stays on until the game ends.');
+    } catch (e) {
+      note(e.code === 'no_field' ? `The game server is not up yet (${e.message}). Meanwhile you can already choose your nation below and stand at its war tables.` : why(e));
+    } finally { launching = false; playButton(); }
+  });
+  aow.onGameOver(({ code, why: reason }) => {
+    playing = false; expecting = 0; playButton();
+    note(!code ? '' : /lost|timed out|reset/i.test(reason ?? '') ? 'The link to the game server was lost. Take the field again: your character waits where you left them.' : `The game ended: ${reason ?? `code ${code}`}`);
+    refreshHall();
   });
 
+  async function refreshServer() {
+    server = await aow.server().catch(() => null); playing = !!server?.playing; playButton();
+  }
   async function refreshHall() {
+    refreshServer().then(() => setServer(serverOk, serverWhy));
     try {
       mapDoc = await aow.api('map'); board.setMap(mapDoc);
       setServer(true);
@@ -53,7 +71,7 @@
         + (wars.length ? `<div class="mt">${wars.slice(0, 5).map((w) => `<div class="war">${flag(fcol(w.a))}${esc(fname(w.a))} <span class="han">戰</span> ${flag(fcol(w.b))}${esc(fname(w.b))}</div>`).join('')}${wars.length > 5 ? `<div class="muted small">and ${wars.length - 5} more wars</div>` : ''}</div>` : '<div class="mt muted">No wars. For now.</div>');
     } catch (e) {
       setServer(false, e);
-      $('#realmCard').innerHTML = `<span class="muted">${esc(e.message)}</span>`;
+      $('#realmCard').innerHTML = `<span class="muted">${esc(why(e))}</span>`;
     }
     await refreshMe();
   }
@@ -61,19 +79,26 @@
   let expecting = 0, online = false, choosing = false, offered = ''; // expecting: until when a player who pressed Play is looked for often
   async function refreshMe() {
     if (!settings.name) { $('#meCard').innerHTML = 'Write your player name in <a href="#" data-go="settings">Settings</a>.'; showWho(null); return; }
+    const rename = playing ? '' : ' <a href="#" class="small" data-rename>change</a>';
     try {
       const me = await aow.api('me'), you = me.you;
       online = !!me.player?.online;
       $('#meCard').classList.remove('muted');
-      $('#meCard').innerHTML = `<div class="kv"><span>Player</span><span><b>${esc(settings.name)}</b> ${me.player?.online ? '<span style="color:var(--jade)">· in the field</span>' : '· away'}</span>`
+      $('#meCard').innerHTML = `<div class="kv"><span>Player</span><span><b>${esc(settings.name)}</b> ${me.player?.online ? `<span style="color:var(--jade)">· ${me.player.council ? 'at the council' : 'in the field'}</span>` : '· away'}${rename}</span>`
         + `<span>Character</span><span>${esc(you?.name ?? (me.characters?.length ? `${me.characters.length} chosen` : 'none yet'))}</span>`
         + `<span>Nation</span><span>${you?.faction ? flag(board.colour(you.faction.id)) + esc(you.faction.name) : '—'}</span>`
         + `<span>Rank</span><span>${esc(you?.role ?? '—')}</span>`
         + `<span>Where</span><span>${esc(you?.place?.name ?? '—')}</span></div>`
         + (online || you ? '' : '<div class="hint mt">Take the field, and choose here who you are once you stand in it.</div>');
       showWho(AowWho.offer(me, mapDoc));
-    } catch (e) { online = false; $('#meCard').innerHTML = `<span class="muted">${esc(why(e))}</span>`; showWho(null); }
+    } catch (e) { online = false; $('#meCard').innerHTML = `<span class="muted">${esc(why(e))}</span>${['name_owned', 'bad_name'].includes(e.code) ? rename : ''}`; showWho(null); }
   }
+  const nameForm = $('#nameForm');
+  document.addEventListener('click', (e) => { if (!e.target.closest('[data-rename]')) return; e.preventDefault(); nameForm.hidden = !nameForm.hidden; nameForm.elements.name.value = settings.name; nameForm.elements.name.focus(); });
+  nameForm.addEventListener('submit', async (e) => {
+    e.preventDefault(); const name = nameForm.elements.name.value.trim(); if (!name) return;
+    settings = (await aow.saveSettings({ name })).settings; nameForm.hidden = true; fillForm(); await refreshMe();
+  });
 
   // Who to be, and for which nation. Filled again only when what is offered changes, so a refresh does not undo what the player is choosing.
   const who = $('#whoForm'), NEW = 'new';
@@ -113,8 +138,11 @@
   });
   document.addEventListener('click', (e) => { const go = e.target.closest('[data-go]'); if (go) { e.preventDefault(); show(go.dataset.go); } });
 
+  let serverOk = null, serverWhy = null;
   function setServer(ok, e) {
-    $('#statusServer').innerHTML = ok ? `<span class="ok">●</span> Art Of War server ${esc(settings.server)} · day ${esc(mapDoc?.day)}` : `<span class="bad">●</span> ${esc(e?.message ?? 'no server')}`;
+    serverOk = ok; serverWhy = e; if (ok === null) return;
+    const f = server?.field, field = !f ? '' : f.up ? ` · field open, ${f.players} of ${f.most} in it` : ' · the field is not open yet';
+    $('#statusServer').innerHTML = ok ? `<span class="ok">●</span> ${esc(server?.name ?? 'Art Of War server')} · day ${esc(mapDoc?.day)}${field}` : `<span class="bad">●</span> ${esc(e ? why(e) : 'no server')}`;
   }
 
   // ── the War Table ──
@@ -220,10 +248,23 @@
     $('#meitouCard').classList.remove('muted');
     $('#meitouCard').innerHTML = `<div class="kv"><span>In use</span><span><b>${s.current ? 'v' + esc(s.current.version) : 'none yet'}</b></span><span>Newest</span><span>${s.latest ? 'v' + esc(s.latest.version) : '—'}</span><span>Updates</span><span>${settings.autoUpdate ? 'by themselves' : 'by hand'} · ${esc(s.channel)}</span></div>`
       + (s.busy ? '<div class="mt">Updating now…</div>' : s.updateAvailable ? '<div class="mt"><a href="#" data-go="meitou">A new Meitou is ready</a></div>' : '');
-    $('#playBtn').disabled = !s.current;
-    if (!s.current) $('#playNote').textContent = s.busy ? 'Meitou is being installed…' : 'Meitou is not installed yet: see the Meitou page.';
-    else if (/not installed/.test($('#playNote').textContent)) $('#playNote').textContent = '';
+    if (launching && s.busy) note(`Getting Meitou ${s.busy}, the version the server runs: ${p?.phase === 'download' ? 'download' : 'unpacking'}${p?.total ? ` ${Math.round((p.done / p.total) * 100)}%` : ''}`);
+    $('#mtPinned').textContent = s.pinned ? `The server runs Meitou ${s.pinned}, so this client keeps to that version, newer ones or not.` : '';
   }
+
+  // ── this client's own updates ──
+  function showClient(s) {
+    const p = s.progress, el = $('#statusClient');
+    if (p) el.textContent = `New client ${p.version}: ${p.phase === 'download' ? 'download' : 'unpacking'}${p.total ? ` ${Math.round((p.done / p.total) * 100)}%` : ''}`;
+    else if (s.ready) el.innerHTML = `<button id="clientRestart" class="lacquer small" title="It is installed by itself the next time you start the client">Restart for version ${esc(s.ready)}</button>`;
+    else if (s.newer && !s.installed) el.innerHTML = `<a href="#" data-open="${esc(s.page ?? '')}">Version ${esc(s.newer)} of this client is out</a>`;
+    else el.textContent = `Client ${s.version}`;
+  }
+  aow.client.onState(showClient);
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-open]'); if (link) { e.preventDefault(); aow.open(link.dataset.open); }
+    if (e.target.closest('#clientRestart')) aow.client.restart().catch((err) => note(err.message));
+  });
   aow.meitou.onState(showMeitou);
   $('#mtUpdate').addEventListener('click', () => aow.meitou.update().catch((e) => { $('#mtProblem').textContent = e.message; }));
   $('#mtCheck').addEventListener('click', () => aow.meitou.check().then(showMeitou).catch((e) => { $('#mtProblem').textContent = e.message; }));
@@ -238,13 +279,13 @@
   function fillForm() {
     for (const k of ['name', 'server', 'game', 'kenshiPath', 'mapImage', 'repository', 'keep']) form.elements[k].value = settings[k] ?? '';
     for (const k of ['minX', 'maxX', 'minZ', 'maxZ']) form.elements[k].value = settings.mapBounds?.[k] ?? '';
-    $('#mtAuto').checked = settings.autoUpdate; $('#mtNightly').checked = settings.channel === 'nightly';
+    $('#mtAuto').checked = settings.autoUpdate; $('#mtNightly').checked = settings.channel === 'nightly'; $('#setSelf').checked = settings.selfUpdate;
   }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const v = (k) => form.elements[k].value.trim();
     const b = ['minX', 'maxX', 'minZ', 'maxZ'].map(v);
-    const changes = { name: v('name'), server: v('server'), game: v('game'), kenshiPath: v('kenshiPath'), mapImage: v('mapImage'), repository: v('repository'), keep: Number(v('keep')),
+    const changes = { selfUpdate: $('#setSelf').checked, name: v('name'), server: v('server'), game: v('game'), kenshiPath: v('kenshiPath'), mapImage: v('mapImage'), repository: v('repository'), keep: Number(v('keep')),
       mapBounds: b.every((x) => x === '') ? null : { minX: Number(b[0]), maxX: Number(b[1]), minZ: Number(b[2]), maxZ: Number(b[3]) } };
     const r = await aow.saveSettings(changes); settings = r.settings; fillForm();
     $('#settingsMsg').textContent = r.refused.length ? `Not accepted: ${r.refused.join(', ')}` : '';
@@ -266,8 +307,8 @@
     settings = await aow.settings(); fillForm();
     const info = await aow.info();
     $('#aboutLine').textContent = `Kenshi: Art Of War Online ${info.version} · Electron ${info.electron} · its folder: ${info.home}`;
-    showMeitou(await aow.meitou.state());
-    findKenshi(); loadMapImage(); refreshHall();
+    showMeitou(await aow.meitou.state()); showClient(await aow.client.state());
+    findKenshi(); loadMapImage(); refreshHall(); aow.ready();
     setInterval(() => { if (page === 'hall') refreshHall(); }, 30000);
     setInterval(() => { if (page === 'hall' && !online && Date.now() < expecting) refreshMe(); }, 4000); // just pressed Play: show it soon after they arrive
     aow.onOpenTable((a) => { if (a != null) army = a; show('table'); }); // from the tent in the game

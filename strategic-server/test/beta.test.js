@@ -102,6 +102,15 @@ test('council: it closes when a game server connects, and the player goes on the
   assert.equal(players.me('Cao', T1).player.council, true); assert.ok(players.realm('Cao', T1)); assert.deepEqual([...ref.w.accounts.keys()], [A]);
 });
 
+test('council: a player who takes another name keeps their character, also one who first played in the game', () => {
+  const { players, bridge, ref, pass } = setup({ council: true });
+  const { character } = players.play(T1, { name: 'Cao', newName: 'Liu Bei', faction: { choice: 'found', name: 'Shu' } });
+  const me = players.me('Cao Cao', T1); assert.equal(me.characters[0].id, character.id); assert.equal(me.player.online, true); assert.ok(players.realm('Cao Cao', T1)); assert.equal(ref.w.accounts.size, 1);
+  assert.equal(players.me('Cao', T2).player.online, true, 'the name they left is free'); assert.throws(() => players.me('Cao Cao', T2), code('name_owned'));
+  const game = new Inside(bridge, 'meitou-rcon'); game.set([{ uid: A, name: 'Cao Cao' }]); players.play(T1, { name: 'Cao Cao', character: character.id }); game.close(); pass(5000);
+  assert.equal(players.me('Meng De', T1).characters[0].id, character.id); assert.equal(ref.w.accounts.get(A).name, 'Meng De');
+});
+
 test('council: a full one takes nobody else', () => {
   const { bridge, ref, clock } = setup(), room = new Council({ bridge, getWorld: () => ref.w, now: () => clock.t, most: 2 }), players = new Players({ getWorld: () => ref.w, bridge, now: () => clock.t, council: room });
   players.me('A1', T1); players.me('A2', T2);

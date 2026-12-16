@@ -40,11 +40,15 @@ export function startGate({ port = PORTS.gate, map = PORTS.map, game = PORTS.gam
     tcp.once('error', () => { if (!joined) refuse('502 Bad Gateway'); }); // no game server now
     tcp.once('connect', () => sockets.handleUpgrade(req, socket, head, (ws) => {
       joined = true; links.set(who, (links.get(who) ?? 0) + 1); socket.setNoDelay(true);
-      const stream = createWebSocketStream(ws); let alive = true, over = false;
-      const end = () => { if (over) return; over = true; clearInterval(beat); tcp.destroy(); stream.destroy(); ws.terminate(); const n = links.get(who) - 1; if (n > 0) links.set(who, n); else links.delete(who); };
-      const beat = setInterval(() => { if (!alive) return end(); alive = false; ws.ping(); }, 30000); ws.on('pong', () => { alive = true; });
-      for (const s of [tcp, stream, ws]) { s.on('error', end); s.on('close', end); }
-      tcp.on('end', () => setTimeout(end, 1000)); // what it said last still has to reach the player
+      let alive = true, over = false; const beat = setInterval(() => { if (!alive) return end(true); alive = false; ws.ping(); }, 15000);
+      const end = (lost) => { // lost: without a goodbye, which Meitou tells from a link closed on purpose; so do both ends of this one
+        if (over) return; over = true; clearInterval(beat); const n = links.get(who) - 1; if (n > 0) links.set(who, n); else links.delete(who);
+        if (lost) { tcp.resetAndDestroy(); ws.terminate(); } else { tcp.end(); setTimeout(() => { tcp.destroy(); ws.terminate(); }, 2000).unref(); }
+      };
+      ws.on('pong', () => { alive = true; }); ws.on('message', () => { alive = true; }); ws.on('error', () => end(true)); ws.on('close', (code) => end(code === 1006));
+      tcp.on('error', () => end(true)); // the game server fell
+      tcp.on('close', () => setTimeout(() => end(false), 5000).unref()); // it closed the link: what it said last is still on its way, and then the stream closes the WebSocket
+      const stream = createWebSocketStream(ws); stream.on('error', () => {}); // told by the WebSocket itself
       stream.pipe(tcp); tcp.pipe(stream);
     }));
   });

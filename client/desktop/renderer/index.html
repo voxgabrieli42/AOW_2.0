@@ -70,6 +70,10 @@
         <article class="card">
           <h3><span class="han">將</span> Your banner</h3>
           <div id="meCard" class="card-body muted">…</div>
+          <form id="nameForm" class="who" hidden>
+            <label>Player name <input name="name" maxlength="32" spellcheck="false" autocomplete="off"></label>
+            <button type="submit" class="lacquer small">Take this name</button>
+          </form>
           <form id="whoForm" class="who" hidden>
             <label id="whoChar">Play as <select name="character"></select></label>
             <label id="whoName">Name <input name="newName" maxlength="24" spellcheck="false" autocomplete="off"></label>
@@ -169,6 +173,7 @@
           <h3>How it updates</h3>
           <label class="check"><input type="checkbox" id="mtAuto"> Install new Meitou releases by myself, at start and every six hours</label>
           <label class="check"><input type="checkbox" id="mtNightly"> Follow nightly builds (newer, may crash or harm saves)</label>
+          <div class="small" id="mtPinned"></div>
           <div class="muted small">Releases of <span id="mtRepo"></span>, the build for <span id="mtRid"></span>. Each download is checked against GitHub's checksum. Your meitou.local.json comes along to each new version.</div>
         </div>
         <div class="panel">
@@ -184,8 +189,6 @@
         <h2><span class="han">軍令</span> Settings</h2>
         <form id="settingsForm" class="panel form">
           <label>Player name <input name="name" maxlength="32" placeholder="the name you play under"></label>
-          <label>Art of War server (map) <input name="server" placeholder="host:4043"></label>
-          <label>Game server (Meitou) <input name="game" placeholder="host:27015"></label>
           <label>Kenshi folder <span class="pick"><input name="kenshiPath" placeholder="found by itself"><button type="button" data-pick="folder" class="ghost small">Choose…</button></span></label>
           <div class="muted small" id="kenshiFound"></div>
           <label>Table map picture <span class="pick"><input name="mapImage" placeholder="GUI_Map.dds from Kenshi"><button type="button" data-pick="file" class="ghost small">Choose…</button></span></label>
@@ -195,6 +198,12 @@
               <label>min X <input name="minX" inputmode="numeric"></label><label>max X <input name="maxX" inputmode="numeric"></label>
               <label>min Z <input name="minZ" inputmode="numeric"></label><label>max Z <input name="maxZ" inputmode="numeric"></label>
             </div>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="setSelf"> Keep this client up to date by itself, at start and every six hours</label>
+          <fieldset>
+            <legend>Another server (empty: the beta server, found by itself)</legend>
+            <label>Art of War server (map) <input name="server" placeholder="host:4043 or https://…"></label>
+            <label>Its game server (Meitou) <input name="game" placeholder="host:27015"></label>
           </fieldset>
           <label>Meitou releases from <input name="repository" placeholder="owner/repo"></label>
           <label>Versions to keep <input name="keep" type="number" min="1" max="10"></label>
@@ -210,6 +219,7 @@
 <footer class="status">
   <span id="statusServer">—</span>
   <span class="grow"></span>
+  <span id="statusClient"></span>
   <span id="statusMeitou"></span>
 </footer>
 <script src="table.js"></script>

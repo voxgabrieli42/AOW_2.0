@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.2.6",
     "@fontsource/ma-shan-zheng": "^5.2.6",
+    "ws": "^8.23.2",
     "yauzl": "^3.2.0"
   },
   "devDependencies": {

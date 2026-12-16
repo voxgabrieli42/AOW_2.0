@@ -7,8 +7,10 @@ class ApiError extends Error {
 }
 
 class AowApi {
-  constructor({ server, name, key, fetchImpl = fetch, timeout = 10000 }) {
-    Object.assign(this, { base: `http://${server}`, name, key, fetchImpl, timeout });
+  // server: host:port, or a whole address (https://…). called: what to call it when it does not answer
+  constructor({ server, called, name, key, fetchImpl = fetch, timeout = 10000 }) {
+    const base = /^https?:\/\//.test(server) ? server.replace(/\/+$/, '') : `http://${server}`;
+    Object.assign(this, { base, called: called ?? `the Art of War server at ${base.replace(/^https?:\/\//, '')}`, name, key, fetchImpl, timeout });
   }
 
   async #call(method, path, body) {
@@ -19,9 +21,10 @@ class AowApi {
     try {
       res = await this.fetchImpl(this.base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(this.timeout) });
     } catch (e) {
-      throw new ApiError(0, 'unreachable', `the Art of War server at ${this.base.slice(7)} does not answer (${e.cause?.code ?? e.name})`);
+      throw new ApiError(0, 'unreachable', `${this.called} does not answer (${e.cause?.code ?? e.name})`);
     }
     let data = null; try { data = await res.json(); } catch { /* not JSON */ }
+    if (!res.ok && !data && res.status >= 500) throw new ApiError(res.status, 'unreachable', `${this.called} does not answer (${res.status})`); // a tunnel without its server behind it
     if (!res.ok) throw new ApiError(res.status, data?.code ?? null, data?.error ?? `the server answered ${res.status}`);
     return data;
   }

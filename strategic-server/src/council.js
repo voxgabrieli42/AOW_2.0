@@ -15,6 +15,7 @@ export class Council {
 
   // A request with the player's key: they are here. own: the account that is theirs already, if any. Gives the uid they are present under, or null.
   visit(name, token, own) {
+    if (!this.isOpen && this.room.open) this.tick(); // a game server has just connected: nobody is in both places
     if (!name || !this.isOpen) return null;
     const uid = own?.uid ?? uidOf(token), known = this.seen.get(uid);
     if (!known && this.seen.size >= this.most) return null;
