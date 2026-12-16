@@ -208,7 +208,7 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
         // The camera sits at yaw round the character, so "ahead" is the other way.
         var ahead = new Vector2(-MathF.Sin(_yaw), -MathF.Cos(_yaw));
         var side = new Vector2(-ahead.Y, ahead.X);
-        return ahead * input.Y - side * input.X;
+        return ahead * input.Y + side * input.X;
     }
 
     CombatPress Presses(ModFrame frame, float dt)
