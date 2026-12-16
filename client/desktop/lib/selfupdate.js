@@ -71,10 +71,10 @@ class SelfUpdater extends EventEmitter {
     child.on?.('error', () => {}); child.unref?.(); return child.pid !== undefined;
   }
 
-  // The window is open: this version works. swap.js waits for it; what it leaves behind goes at the next start.
+  // The window is open: this version works. swap.js waits for it, and what it ran from is removed once it has ended, unless a newer version has come meanwhile.
   started() {
     writeJson(path.join(this.cache, 'client-started.json'), { version: this.version, at: new Date().toISOString() });
-    if (this.installed && !this.pending()) setTimeout(() => { try { this.fs.rmSync(this.next, { recursive: true, force: true }); } catch { /* still in use: the next time */ } }, 30000).unref();
+    if (this.installed) setTimeout(() => { if (!this.pending()) try { this.fs.rmSync(this.next, { recursive: true, force: true }); } catch { /* still in use: the next time */ } }, 30000).unref();
   }
 }
 

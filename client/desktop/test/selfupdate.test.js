@@ -50,6 +50,12 @@ test('self-update: an older release, one with a wrong or no checksum, or one wit
   }
 });
 
+test('self-update: what an earlier update left is cleared away, but not a version that came in meanwhile', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const left = home(), a = updater(left, github([])); fs.mkdirSync(path.join(left, 'client.next')); fs.writeFileSync(path.join(left, 'client.next', '.aow-version'), '0.2.0\n'); a.started(); t.mock.timers.tick(31000); assert.ok(!fs.existsSync(path.join(left, 'client.next')));
+  const h = home(), b = updater(h, github([{ v: '0.3.0' }])); b.started(); await b.update(); t.mock.timers.tick(31000); assert.equal(b.pending(), '0.3.0'); assert.equal(JSON.parse(read(path.join(h, 'cache', 'client-started.json'))).version, '0.2.0');
+});
+
 test('self-update: a copy that the setup did not install is only told', async () => {
   const h = home(), other = path.join(h, 'Desktop'); fs.mkdirSync(other); fs.writeFileSync(path.join(other, EXE), ''); const gh = github([{ v: '0.3.0' }]), u = updater(h, gh, { exe: path.join(other, EXE) });
   await u.update(); assert.equal(gh.downloads, 0); assert.deepEqual([u.state().installed, u.state().ready, u.state().newer], [false, null, '0.3.0']); assert.match(u.state().page, /client-v0\.3\.0/); assert.equal(u.apply(), false);

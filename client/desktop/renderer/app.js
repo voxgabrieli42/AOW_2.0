@@ -1,6 +1,9 @@
 'use strict';
 // The window: pages, the Hall's cards, the war table's panels, Meitou's updates and the settings form.
 (function () {
+  const opened = (r) => { if (r.ok) return r.value; throw Object.assign(new Error(r.error), { code: r.code, status: r.status }); }; // what preload.js answers
+  const wrap = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'function' ? (...a) => { const r = v(...a); return typeof r?.then === 'function' ? r.then(opened) : r; } : wrap(v)]));
+  const aow = wrap(window.aow);
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const flag = (c) => `<span class="flag" style="background:${esc(c || '#8a6a3a')}"></span>`;
@@ -310,6 +313,7 @@
     showMeitou(await aow.meitou.state()); showClient(await aow.client.state());
     findKenshi(); loadMapImage(); refreshHall(); aow.ready();
     setInterval(() => { if (page === 'hall') refreshHall(); }, 30000);
+    setInterval(() => { if (page === 'hall' && serverOk === false) refreshHall(); }, 5000); // until the server answers
     setInterval(() => { if (page === 'hall' && !online && Date.now() < expecting) refreshMe(); }, 4000); // just pressed Play: show it soon after they arrive
     aow.onOpenTable((a) => { if (a != null) army = a; show('table'); }); // from the tent in the game
   })();

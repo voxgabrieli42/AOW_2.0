@@ -1,12 +1,9 @@
 'use strict';
-// The only things the window may ask of the client.
+// The only things the window may ask of the client. Each answer is { ok, value } or { ok: false, error, code }: an error thrown here would lose its
+// code on the way to the window (the context bridge copies only its message), so the window makes it one (renderer/app.js).
 const { contextBridge, ipcRenderer } = require('electron');
 
-const call = async (name, ...args) => {
-  const r = await ipcRenderer.invoke(name, ...args);
-  if (r.ok) return r.value;
-  const e = new Error(r.error); e.code = r.code; e.status = r.status; throw e;
-};
+const call = (name, ...args) => ipcRenderer.invoke(name, ...args);
 
 contextBridge.exposeInMainWorld('aow', {
   info: () => call('app:info'),
@@ -25,5 +22,5 @@ contextBridge.exposeInMainWorld('aow', {
   pick: (what) => call('pick', what),
   open: (what) => call('open', what),
   win: (op) => ipcRenderer.send('win', op),
-  onOpenTable: (fn) => { ipcRenderer.on('open-table', (_e, army) => fn(army)); call('link:pending').then((l) => l && fn(l.army)); },
+  onOpenTable: (fn) => { ipcRenderer.on('open-table', (_e, army) => fn(army)); call('link:pending').then((l) => l.value && fn(l.value.army)); },
 });

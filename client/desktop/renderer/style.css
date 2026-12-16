@@ -160,6 +160,8 @@ h3 .han { color: var(--cinnabar); font-size: 20px; margin-right: 4px; }
 .progress span { position: relative; display: block; text-align: center; font-size: 13px; line-height: 20px; color: var(--paper-ink); font-weight: 700; mix-blend-mode: multiply; }
 .notes { white-space: pre-wrap; font-family: var(--serif); font-size: 15px; max-height: 280px; overflow: auto; margin: 0; user-select: text; }
 .check { display: block; margin: 6px 0; }
+.form > label.check { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; }
+.form > label.check input { width: auto; margin: 0; }
 
 /* ── forms ── */
 .form { max-width: 720px; }
@@ -178,6 +180,8 @@ legend { font-size: 14px; color: var(--paper-mute); }
 .status { height: 26px; display: flex; align-items: center; gap: 12px; padding: 0 14px; font-size: 13px; background: #120c08; color: var(--bronze); border-top: 1px solid #c9a24a44; }
 .status .ok { color: var(--jade); }
 .status .bad { color: var(--vermilion); }
+.status .lacquer.small { padding: 0 10px; font-size: 13px; line-height: 19px; }
+.status a { color: var(--bronze); }
 
 /* scrollbars in lacquer and bronze */
 ::-webkit-scrollbar { width: 10px; height: 10px; }

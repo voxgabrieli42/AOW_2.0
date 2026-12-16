@@ -32,9 +32,8 @@ class Finder {
   // Asks where the beta server is now; not more often than every 15 seconds unless told to.
   async look({ now = false } = {}) {
     if (this.getSettings().server) return this.current();
-    if (!now && this.now() - this.asked < this.pause) return this.current();
-    this.asked = this.now();
-    this.looking ??= this.#ask().finally(() => { this.looking = null; });
+    if (!this.looking && !now && this.now() - this.asked < this.pause) return this.current();
+    if (!this.looking) { this.asked = this.now(); this.looking = this.#ask().finally(() => { this.looking = null; }); } // whoever asks meanwhile waits for the same answer
     await this.looking; return this.current();
   }
   async #ask() {

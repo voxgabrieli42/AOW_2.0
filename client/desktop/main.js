@@ -100,7 +100,7 @@ handle('meitou:update', async () => { await updater.update(); return updater.sta
 handle('client:state', () => self.state());
 handle('client:restart', () => {
   if (game) throw new Error('Leave the game first: its link to the server goes through this client.');
-  if (!self.apply()) throw new Error('There is nothing to install.');
+  if (!self.apply(process.argv.slice(1).filter((a) => !LINK.test(a)))) throw new Error('There is nothing to install.');
   app.quit();
 });
 handle('ready', () => self.started()); // the window works: this version is not taken back
