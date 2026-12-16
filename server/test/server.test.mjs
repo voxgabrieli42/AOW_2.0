@@ -120,6 +120,17 @@ test('keeper: starts without mods, saves now and then, stops by saving, goes on 
   assert.ok(lives().slice(n).every((l) => l.torn), 'a new world is never begun over an old one'); keeper.leaving = true; await over;
 });
 
+test('keeper: when the copy of Kenshi changes under it, the server is saved, stopped, and started again from the whole copy', async (t) => {
+  const dir = tmp(), exe = path.join(dir, 'MeitouClient.mjs'), kenshi = path.join(dir, 'kenshi'); fs.writeFileSync(exe, FAKE, { mode: 0o755 }); fs.mkdirSync(path.join(kenshi, 'data'), { recursive: true }); fs.writeFileSync(path.join(kenshi, 'data', 'a'), '1');
+  const probe = await listenSomewhere((p) => net.createServer().listen(p, '127.0.0.1')), rcon = portOf(probe); probe.close(); await once(probe, 'close');
+  const files = { rcon: path.join(dir, 'r'), admin: path.join(dir, 'a'), game: path.join(dir, 'game.json'), saves: path.join(dir, 'game'), meitou: dir }, log = [];
+  const keeper = new Keeper({ beta, files, ports: { game: 4055, rcon }, ready: async () => kenshi, install: async () => exe, checkEvery: 1, stopWithin: 5000, log: (l) => log.push(l) }), over = keeper.run(); t.after(() => { keeper.leaving = true; keeper.child?.kill('SIGKILL'); });
+  const lives = () => fs.readFileSync(path.join(files.saves, 'lives.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)), state = () => JSON.parse(fs.readFileSync(files.game, 'utf8')).state;
+  await until('up', () => fs.existsSync(files.game) && state() === 'up', 15000); fs.writeFileSync(path.join(kenshi, 'data', 'b'), '22');
+  await until('started again', () => lives().filter((l) => l.args).length === 2, 40000); assert.ok(log.some((l) => /copy of Kenshi has changed/.test(l))); assert.ok(lives().some((l) => l.stopped) && !lives().some((l) => l.killed)); assert.ok(lives().filter((l) => l.args)[1].args.includes('--load'));
+  keeper.leaving = true; await over;
+});
+
 test('keeper: what cannot start is told, and tried again later', async () => {
   const dir = tmp(), files = { rcon: path.join(dir, 'r'), admin: path.join(dir, 'a'), game: path.join(dir, 'game.json'), saves: path.join(dir, 'game'), meitou: dir };
   const keeper = new Keeper({ beta, files, ports: { game: 1, rcon: 1 }, ready: async () => '/k', install: async () => { throw new Error('GitHub answered 404'); }, log: quiet }), over = keeper.run();

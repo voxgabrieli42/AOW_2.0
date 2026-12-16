@@ -8,7 +8,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { Rcon } from '../strategic-server/src/rcon.js';
 import { BETA, FILES, PORTS, isMain, sleep, writeJson } from './config.mjs';
-import { whenReady } from './kenshi.mjs';
+import { survey, whenReady } from './kenshi.mjs';
 import { installMeitou } from './meitou.mjs';
 
 export function secret(file) { // made once, for this user only
@@ -31,8 +31,8 @@ export function gameArgs({ beta = BETA, ports = PORTS, save = null, modsCfg }) {
 }
 
 export class Keeper {
-  constructor({ beta = BETA, ports = PORTS, files = FILES, ready = whenReady, install = installMeitou, env = process.env, saveEvery = 5 * 60000, stopWithin = 60000, mostMemory = 7 * 2 ** 30, log = console.log } = {}) {
-    Object.assign(this, { beta, ports, files, ready, install, env, saveEvery, stopWithin, mostMemory, log }); this.child = null; this.leaving = false; this.last = ''; this.bad = new Set(); // bad: saves that did not load
+  constructor({ beta = BETA, ports = PORTS, files = FILES, ready = whenReady, install = installMeitou, env = process.env, saveEvery = 5 * 60000, checkEvery = 2 * 60000, stopWithin = 60000, mostMemory = 7 * 2 ** 30, log = console.log } = {}) {
+    Object.assign(this, { beta, ports, files, ready, install, env, saveEvery, checkEvery, stopWithin, mostMemory, log }); this.child = null; this.leaving = false; this.last = ''; this.bad = new Set(); // bad: saves that did not load
     this.rcon = new Rcon({ port: ports.rcon, password: () => secret(files.rcon) });
   }
 
@@ -59,12 +59,16 @@ export class Keeper {
     if (saves.length && !save) { this.bad.clear(); throw new Error('none of its saves loads'); } // never a new world over an old one by itself
     const args = gameArgs({ beta: this.beta, ports: this.ports, save, modsCfg }), started = Date.now();
     this.tell({ state: 'starting', kenshi, from: save ? path.basename(save) : 'a new world' }); let up = false;
+    const copy = () => { const s = survey(kenshi); return `${s.files} ${s.bytes} ${s.partial}`; }, whole = copy(); let checked = Date.now();
     const child = this.child = spawn(exe, args, { cwd: this.files.saves, stdio: ['ignore', 'inherit', 'inherit'], env: { ...this.env, KENSHI_PATH: kenshi, MEITOU_DATA_DIR: this.files.saves,
       MEITOU_RCON_PASSWORD: secret(this.files.rcon), MEITOU_ADMIN_PASSWORD: secret(this.files.admin), DOTNET_GCHeapHardLimit: (5 * 2 ** 30).toString(16) } }); // .NET reads it in hexadecimal
     const over = new Promise((resolve) => { child.once('error', (e) => resolve(e.message)); child.once('exit', (code, signal) => resolve(signal ?? `code ${code}`)); });
     let saved = Date.now(), done = false; over.then(() => { done = true; });
     while (!done && !this.leaving) {
       await Promise.race([over, sleep(5000)]); if (done || this.leaving) break;
+      if (Date.now() - checked >= this.checkEvery) { // a copy that broke off and goes on, or a newer Kenshi
+        checked = Date.now(); if (copy() !== whole) { this.log('the copy of Kenshi has changed: the server starts again once it is whole'); await this.#stop(child, over); break; }
+      }
       try {
         const s = JSON.parse(await this.rcon.command('status --json')); up = true; this.tell({ state: 'up', players: s.players?.length ?? 0 });
         if (Date.now() - saved >= this.saveEvery) { saved = Date.now(); const a = await this.rcon.command('save beta', { timeout: 120000 }); if (/error/i.test(a)) this.log(`save: ${a}`); }

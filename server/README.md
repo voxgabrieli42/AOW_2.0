@@ -25,7 +25,8 @@ rsync -a --info=progress2 ~/.steam/steam/steamapps/common/Kenshi/ user@machine:k
 scp -r "C:\Program Files (x86)\Steam\steamapps\common\Kenshi" user@machine:kenshi                          # Windows
 ```
 
-Nothing else: the server sees it arrive, waits until it is whole, installs Meitou and starts. Until then the nations can be played
+Nothing else: the server sees it arrive, waits until it stops growing, installs Meitou and starts. If the copy breaks off, run the same `rsync` again: it goes on
+from where it was, and the server starts again from the whole copy. Until then the nations can be played
 ([the council](../docs/BRIDGE.md#without-a-game-server-the-council)).
 
 ## What runs
@@ -50,8 +51,8 @@ All of them on 127.0.0.1 only. The world, the game's saves and the passwords are
 
 - **Why a tunnel.** The machine needs no public address and nobody opens a port, at either end. The game crosses it as a WebSocket. Measured with
   Meitou 0.31.1's own client and server code and a small made-up world: 8 players at once got about 15 updates a second each, as on the machine itself.
-- **Its address changes** whenever cloudflared starts again. The new one is checked from outside, then published, which takes about a minute. Clients look
-  again when the server stops answering.
+- **Its address changes** whenever cloudflared starts again. The new one is checked from outside and published within a minute. GitHub
+  went on serving the old file for two more when that was measured; clients look again every 15 seconds while the server does not answer.
 - **No mods.** Meitou refuses a player whose mods are not the server's, so this server has none, and the client starts the game without the player's own.
 - **The passwords** of the game's console and of its administrator are made on the first start (`~/aow-server/data/*.password`, for this user only).
 
