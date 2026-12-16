@@ -53,4 +53,6 @@ string[] groups = ["Town", "Village", "Outpost", "Ruin", "Camp", "Nest", "Workca
 Check(markers.Count >= settings.Sites && markers.All(m => groups.Contains(m.Group) && float.IsFinite(m.At.X) && Math.Abs(m.At.X) <= 147456 && Math.Abs(m.At.Y) <= 147456),
     $"{markers.Count} map markers, all of the game's marker set and on the map");
 Console.WriteLine(StrategicHost.Report(world.Snapshot.Extra<StrategicView>()!));
+
+await Presence.Run(Check);
 return failures.Count == 0 ? 0 : 1;

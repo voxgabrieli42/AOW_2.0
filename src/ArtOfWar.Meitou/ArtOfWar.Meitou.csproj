@@ -9,6 +9,7 @@
     <!-- The game release's reference set (docs/modding.md "Reference package"): compile-only, the game supplies the assemblies. -->
     <PackageReference Include="Meitou.References" Version="0.28.2" />
     <ProjectReference Include="..\ArtOfWar.Core\ArtOfWar.Core.csproj" />
+    <ProjectReference Include="..\ArtOfWar.Bridge\ArtOfWar.Bridge.csproj" />
     <InternalsVisibleTo Include="ArtOfWar.Meitou.Smoke" />
   </ItemGroup>
 </Project>

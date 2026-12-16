@@ -15,6 +15,7 @@
     <Reference Include="Meitou.Data" HintPath="$(MeitouLib)/Meitou.Data.dll" />
     <Reference Include="MeitouClient" HintPath="$(MeitouLib)/MeitouClient.dll" />
     <Reference Include="ArtOfWar.Core" HintPath="$(ModBin)/ArtOfWar.Core.dll" />
+    <Reference Include="ArtOfWar.Bridge" HintPath="$(ModBin)/ArtOfWar.Bridge.dll" />
     <Reference Include="ArtOfWar.Meitou" HintPath="$(ModBin)/ArtOfWar.Meitou.dll" />
   </ItemGroup>
 </Project>
