@@ -20,7 +20,8 @@ const name = `ArtOfWarOnline-${version}-${rid}`;
   const [out] = await packager({
     dir: ROOT, out: DIST, platform, arch, overwrite: true, prune: true, asar: true,
     name: 'ArtOfWarOnline', executableName: 'ArtOfWarOnline', appCopyright: 'Kenshi: Art Of War Online',
-    ignore: [/^\/dist($|\/)/, /^\/test($|\/)/, /^\/scripts($|\/)/, /^\/\.cache($|\/)/],
+    icon: path.join(ROOT, 'icons', platform === 'win32' ? 'icon.ico' : 'icon.png'), // 名刀 seal (icons/make-icons.sh)
+    ignore: [/^\/dist($|\/)/, /^\/test($|\/)/, /^\/scripts($|\/)/, /^\/\.cache($|\/)/, /^\/icons\/.*\.(svg|sh|ico)$/],
   });
   const folder = path.join(DIST, name);
   fs.rmSync(folder, { recursive: true, force: true });

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- 名刀 (Meitou) seal, the Kenshi: Art Of War Online icon. Glyph outlines from IPAGothic (IPA Font License). Small sizes: icon-small.svg (24-32 px), icon-16.svg. -->
+<rect width="256" height="256" rx="36" fill="#252525"/>
+<rect x="51.0" y="19.0" width="154" height="218" fill="none" stroke="#d60101" stroke-width="14"/>
+<path transform="translate(128.00 69.00) scale(0.0508 -0.0508) translate(-953.5 -776.0)" d="M854 670H1780V-139H1628V-39H787V-143H635V549Q414 437 229 367L127 490Q568 624 910 864Q768 1018 633 1120Q483 989 299 891L195 999Q671 1242 918 1695L1063 1659Q1044 1626 969 1507H1595L1681 1433Q1303 926 854 670ZM787 543V86H1628V543ZM1028 954Q1302 1182 1450 1382H879Q820 1308 729 1210Q911 1077 1028 954Z" fill="#d60101" stroke="#d60101" stroke-width="39.4" stroke-linejoin="round"/>
+<path transform="translate(128.00 187.00) scale(0.0508 -0.0508) translate(-990.5 -694.0)" d="M1788 1501Q1779 424 1706 121Q1667 -57 1453 -57Q1278 -57 1053 -35L1024 139Q1230 105 1407 105Q1542 105 1557 211Q1610 528 1623 1262L1625 1360H996Q994 1350 994 1317Q985 759 818 428Q654 104 310 -113L193 17Q630 253 756 725Q818 953 830 1360H236V1501Z" fill="#d60101" stroke="#d60101" stroke-width="39.4" stroke-linejoin="round"/>
+</svg>
