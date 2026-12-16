@@ -90,11 +90,17 @@ tools/mods/pack.sh mods-v0.1.1               # our own packages, and Sparring fr
 
 1. Change the catalogue, then try it: the mods that Together serves are tied to what is inside them (`Guests/Known.cs` says which version it was tried
    with). Its log says at start how many orders, places and views it found of each; fewer than before means something moved.
-2. Release the client first (docs/CLIENT.md). Clients update themselves at start and every six hours.
-3. Then the server: `server/beta.json`, and `server/start.sh`.
+2. Our own packages first, when they changed: a GitHub release with the name `pack.sh` was given and the files of `build/mods`, as they are, made from the
+   very commit that has their SHA-256 in the catalogue. The client links to that commit for their source.
+3. Then the client, from the same commit ([CLIENT.md](CLIENT.md#releases-of-the-client)). Clients look for a new one at start and every six hours, and
+   change to it when they are started again or the player presses *Restart*.
+4. Then the server: `server/beta.json`, and `server/start.sh`. From here on a client that was not started again cannot play: a version before 0.3.0 knows
+   nothing of mods and Meitou refuses it at the door; later ones say that they have to be started again.
 
-`pack.sh` needs the .NET 11 SDK. Its packages go as they are into the GitHub release it was told: the catalogue has their SHA-256. The same source and
-SDK give the same bytes.
+`pack.sh` needs the .NET 11 SDK. The same source and SDK give the same bytes.
+
+A creator may take a file away or put another in its place. Whoever has it already goes on playing; a new player cannot fetch it, and the client says which
+mod is missing. `check.mjs` finds out before they do: it fails when a file is not the one we pinned. Their licences let us publish a copy of our own then.
 
 ## What was checked
 
@@ -106,13 +112,15 @@ With Meitou 0.31.1 on Linux, 2026-12-16, a dedicated server and real joined game
   window; animals hitched, and listed in the post's window; a pup born to the player's own clan, and the news of it; a beast caught in a capsule, let out
   and called back; an animal and its trainer at the training post, both learning; a friend asked of Marlo, who came to that player's base three days and
   one load later; 96 more buildings in the build menu, placed and saved; a new race from the editor.
-- **Two clans at once** spar and store side by side. An order for somebody else's character or storehouse is refused.
+- **Two clans at once** spar, store and breed side by side, and each reads only its own news. An order for somebody else's character or storehouse is
+  refused, and a friend one clan has sent for stays theirs when the other asks for one.
 - **Saving and loading** with all of them: rules, haulers, hitched animals and clans are there. The beta's own save, made without mods, loads with them.
 - **The nations** in a joined game: the same day, nations, armies and wars as the strategic server; seen on the map, in its tooltips and on the U key.
 - **Cost**: the server took about 2.2 GB, as without them. The nations are 6 KB to each player once a strategic day, about every ten seconds; the windows'
   contents of a busy base 1 KB, when they change. With everything on, a player's link carried 18 to 48 KB/s.
-
-- **The mods' calls into Meitou**, followed four calls deep for anything that asks for the first player alone: what was found is what Together changes.
+- **The mods' calls into Meitou**, followed four calls deep for anything that asks for the first player alone. Two things do, and Together changes both:
+  news, and who may be put in a squad. Three more look as if they did and need nothing: two ask again about every clan (removing a band, caging a prisoner),
+  and one only colours the numbers over a blow.
 
 Not checked: Windows (the links are junctions there), and more than two players with mods.
 
