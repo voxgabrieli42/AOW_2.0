@@ -160,6 +160,8 @@ The nations and places are the strategic server's own, not Kenshi's original fac
 On its own port (4043) because the dashboard has controls and must stay local. `MAP_HOST` (default `127.0.0.1`)
 and `MAP_PORT` move it; `MAP_API=0` turns it off. `loadtest/tools/play.sh` opens it to the network so players can reach it: it has
 no password, so keep it on a private network. It never shows spies. Where players are is only in `/v1/me`: your own place and that of players of your nation. Only `POST /v1/play`, `POST /v1/order` and `POST /v1/trade` change anything, and all need the player's key.
+Behind a door or proxy on the same machine set `BEHIND_PROXY=1`: the limit then goes by the last address in `X-Forwarded-For`, and only on requests that come
+from this machine.
 
 | Request | Answer |
 |---|---|

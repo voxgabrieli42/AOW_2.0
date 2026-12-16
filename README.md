@@ -24,7 +24,8 @@ It asks for your password if it has to install libraries. When it's done, play *
 
 To remove it, run `~/.local/share/ArtOfWarOnline/uninstall.sh`.
 
-Both setups install for your user only and keep Meitou up to date. If the setup can't find Kenshi, it asks where it is.
+Both setups install for your user only. If the setup can't find Kenshi, it asks where it is. After that there is nothing to set up: the client finds the
+server by itself, installs the version of Meitou that server runs, and keeps itself up to date. Press **Take the field** to play.
 For the details, see [client/setup](client/setup/README.md) (Windows) and [client/setup/linux](client/setup/linux/README.md) (Linux).
 
 **One world, always running, with every player in it.** Art Of War Online turns Kenshi into a persistent war: nations rise, raise armies,
@@ -60,7 +61,8 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 |---|---|
 | Strategic simulation in C# (`src/ArtOfWar.Core`) | Done: the whole simulation and its saves, checked against the Node server day by day ([docs/PORT.md](docs/PORT.md)) |
 | Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the War table button, siege damage that breaches walls into ruins; on a server, tells the strategic server who is online; built against Meitou 0.28 ([docs/MEITOU.md](docs/MEITOU.md), [docs/SIEGE.md](docs/SIEGE.md)) |
-| Desktop client (`client/desktop`) and setup (`client/setup`) | Hall (your character and nation), War Table, Meitou updates, Play joins a Meitou server ([docs/CLIENT.md](docs/CLIENT.md)) |
+| Desktop client (`client/desktop`) and setup (`client/setup`) | Hall (your character and nation), War Table, Play joins the beta server with nothing to set up; keeps Meitou and itself up to date ([docs/CLIENT.md](docs/CLIENT.md)) |
+| Beta server (`server/`) | For a handful of testers: one command on a Linux machine, reached without opening a port; Meitou without mods, so the Kenshi world and the nations are not joined yet ([server/README.md](server/README.md)) |
 | One-world server | Planned: the mod on Meitou's mod API 9, the strategic view shared with every player, orders as networked commands, a supervised and backed-up server ([docs/ONE-WORLD.md](docs/ONE-WORLD.md#plan-in-order-of-risk)) |
 | Node strategic server (`strategic-server`) | Still runs the strategic world the players see and its map API, told by the game server who plays ([docs/BRIDGE.md](docs/BRIDGE.md)); the reference for the port; replaced by the server mod step by step |
 | Legacy client (`client/rekenshi`) | The first edition's RE_Kenshi plugin, kept for players on unmodified Kenshi; no new features |
@@ -90,6 +92,7 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `client/setup/` | The Windows setup (one exe) |
 | `client/rekenshi/` | Legacy: the RE_Kenshi plugin (C++), its Linux and Windows installers |
 | `strategic-server/` | The Node strategic server: reference for the port, and the map API until the server mod serves it |
+| `server/` | The beta server: the door, the keeper of the Meitou server and the tunnel, started with one command |
 | `loadtest/` | The first edition's KenshiMP load test (the measurements in `docs/DESIGN.md` §11) |
 | `discord-bot/` | Crimson Caravan, the trade bot ([docs/TRADE.md](docs/TRADE.md)) |
 | `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [SIEGE](docs/SIEGE.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md) |
@@ -108,11 +111,18 @@ tools/meitou/pack.sh           # the Meitou mod folder, in build/ArtOfWar
 `src/ArtOfWar.Meitou` restores `Meitou.References` (the game release's reference assemblies) from nuget.org. Run `tools/fixtures.sh` again
 whenever a ported JavaScript module changes; `TRACES="sim world" tools/fixtures.sh` regenerates only the named traces.
 
-The other parts keep their own tests: `cd strategic-server && npm test`, `cd client/desktop && npm test`, `client/setup/test.sh`.
+The other parts keep their own tests: `cd strategic-server && npm test`, `cd server && npm test`, `cd client/desktop && npm test`, `client/setup/test.sh`.
 
 ## Run a server
 
-Not ready for players yet (see [where it stands](#where-it-stands)). The shape it will take, on a Linux machine with a copy of Kenshi:
+**For a handful of testers**, on a Linux machine, behind any router, as an ordinary user:
+
+```bash
+AOW_PUBLISH=owner/repository server/start.sh     # then copy your Kenshi folder to ~/kenshi: server/README.md
+```
+
+**For everyone**, with the mod that joins both worlds: not ready for players yet (see [where it stands](#where-it-stands)). The shape it will take, on a Linux
+machine with a copy of Kenshi:
 
 ```bash
 # 1. The strategic server: the nations, and the map API the players' clients read (TCP 4043)
