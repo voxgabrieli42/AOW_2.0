@@ -5,6 +5,7 @@
 //
 // Meitou finds mods in the mods folder of a Kenshi install. The player's own is left alone: the game is shown a folder of ours that looks like an
 // install, with links to Kenshi's own data and a mods folder that holds these and no others. Nothing in it is the only copy of anything.
+// Whatever deletes that folder must take the links away as links (client/setup does, and so does fs.rmSync).
 const fs = require('node:fs');
 const path = require('node:path');
 const { EventEmitter } = require('node:events');
@@ -44,9 +45,9 @@ function plan(names, catalogue = CATALOGUE) {
 
 // What Meitou reads of an install outside its mods (MeitouClient: data and locale are folders; the others, files beside them).
 const LINKED = ['data', 'locale'], COPIED = ['resources.cfg', 'settings.cfg', 'steam_api64.dll'];
-const NOTE = `The Art Of War client made this folder. "data" and "locale" are links to your own Kenshi; "mods" holds the mods of the server you play on,\r
-as their creators published them (who they are: the client's Mods page). Your Kenshi folder is not changed. It is safe to delete all of this while\r
-the game is closed: the client makes it again.\r
+const NOTE = `The Art Of War client made this folder to show the game a Kenshi with the mods of the server you play on. "mods" holds them, as their creators\r
+published them (who they are: the client's Mods page). "data" and "locale" are links to your own Kenshi: what is changed or deleted inside\r
+them is changed or deleted in your Kenshi, so leave them alone. The client's uninstaller takes all of this away, and of the links only the links.\r
 `;
 
 function link(target, at, os) {

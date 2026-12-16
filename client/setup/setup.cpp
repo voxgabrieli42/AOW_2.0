@@ -584,6 +584,19 @@ static void installAll() {
     changed(); CoUninitialize();
 }
 
+// Deletes a folder and everything in it, and never goes through a link: the link goes, what it leads to stays. The client shows the game a folder with
+// links to the player's Kenshi (client/desktop/lib/mods.js), and this compiler's fs::remove_all would empty Kenshi through them.
+static void removeTree(const fs::path& p) {
+    const DWORD a = GetFileAttributesW(p.c_str()); if (a == INVALID_FILE_ATTRIBUTES) return;
+    if (a & FILE_ATTRIBUTE_READONLY) SetFileAttributesW(p.c_str(), a & ~FILE_ATTRIBUTE_READONLY);
+    if (!(a & FILE_ATTRIBUTE_DIRECTORY)) { DeleteFileW(p.c_str()); return; }
+    if (!(a & FILE_ATTRIBUTE_REPARSE_POINT)) {
+        WIN32_FIND_DATAW f; const HANDLE h = FindFirstFileW((p / L"*").c_str(), &f);
+        if (h != INVALID_HANDLE_VALUE) { do { if (wcscmp(f.cFileName, L".") && wcscmp(f.cFileName, L"..")) removeTree(p / f.cFileName); } while (FindNextFileW(h, &f)); FindClose(h); }
+    }
+    RemoveDirectoryW(p.c_str()); // of a link, only the link
+}
+
 static int uninstallAll(bool silent) {
     const fs::path home = homeDir();
     if (!silent && MessageBoxW(nullptr, (T(L"Remove ", L"¿Quitar ") + kAppName + T(L" (the war table and its copy of Meitou)?\nKenshi and your Kenshi saves are not touched.", L" (la mesa de guerra y su copia de Meitou)?\nKenshi y tus partidas de Kenshi no se tocan.")).c_str(), kAppName, MB_YESNO | MB_ICONQUESTION) != IDYES) return 1;
@@ -591,13 +604,14 @@ static int uninstallAll(bool silent) {
     const fs::path start = knownFolder(FOLDERID_Programs) / kFileName; fs::remove_all(start, e);
     fs::remove(knownFolder(FOLDERID_Desktop) / (std::wstring(kFileName) + L".lnk"), e);
     RegDeleteTreeW(HKEY_CURRENT_USER, kUninstallKey.c_str());
-    for (const wchar_t* d : {L"client", L"meitou", L"downloads", L"client.old", L"client.unpacking"}) fs::remove_all(home / d, e);
+    for (const wchar_t* d : {L"client", L"meitou", L"downloads", L"client.old", L"client.unpacking"}) removeTree(home / d);
+    removeTree(home.wstring() + L"-Game"); // the server's mods, and links to Kenshi
     wchar_t self[MAX_PATH]; GetModuleFileNameW(nullptr, self, MAX_PATH);
     if (fs::path(self).parent_path().lexically_normal() == home.lexically_normal()) { // this file is running: remove the rest once it exits
         const std::wstring cmd = L"cmd.exe /d /c ping -n 3 127.0.0.1 >nul & rmdir /s /q \"" + home.wstring() + L"\"";
         STARTUPINFOW si{}; si.cb = sizeof(si); PROCESS_INFORMATION pi{}; std::wstring c = cmd;
         if (CreateProcessW(nullptr, c.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); }
-    } else fs::remove_all(home, e);
+    } else removeTree(home);
     CoUninitialize();
     if (silent) std::printf("removed %s\n", utf8(home.wstring()).c_str());
     else MessageBoxW(nullptr, (std::wstring(kAppName) + T(L" was removed.", L" se quitó.")).c_str(), kAppName, MB_OK | MB_ICONINFORMATION);
