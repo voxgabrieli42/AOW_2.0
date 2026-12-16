@@ -83,7 +83,7 @@ export const cleanName = (v, max = 30) => (typeof v === 'string' ? v.replace(/[\
 export const cleanOrder = (o) => {
   need(o && typeof o === 'object' && typeof o.type === 'string', 'bad_order', 'order.type is required');
   const out = {};
-  for (const k of ['type', 'job', 'rank', 'offence', 'punishment', 'building', 'kind', 'office', 'edict', 'proposal', 'means', 'movement', 'method', 'order', 'role', 'as']) if (typeof o[k] === 'string') out[k] = o[k].slice(0, 40);
+  for (const k of ['type', 'job', 'rank', 'offence', 'punishment', 'building', 'kind', 'office', 'edict', 'proposal', 'means', 'movement', 'method', 'order', 'role', 'as']) if (typeof o[k] === 'string') out[k] = Object.hasOwn(Object.prototype, o[k]) ? '?' : o[k].slice(0, 40); // "toString" is in every table of orders, offices and buildings, and none of them
   for (const k of ['name', 'text']) if (typeof o[k] === 'string') out[k] = cleanName(o[k], k === 'text' ? 160 : 40); // other players read these
   for (const k of ['member', 'site', 'from', 'to', 'amount', 'days', 'army', 'general', 'faction', 'unit', 'with', 'band', 'id', 'target', 'war', 'cities', 'politics']) if (isNum(o[k])) out[k] = o[k];
   for (const k of ['on', 'force', 'levy']) if (typeof o[k] === 'boolean') out[k] = o[k];

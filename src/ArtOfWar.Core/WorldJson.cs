@@ -316,7 +316,7 @@ public static class WorldJson
     static JObj Battle(Battle b) => new JObj()
         .Add("id", b.Id).Add("site", b.Site).Add("start", b.Start).Add("sides", Arr(b.Sides, Side)).Add("stage", b.Stage).Add("until", b.Until)
         .Add("notes", Arr(b.Notes, n => new JObj().Add("day", n.Day).Add("text", n.Text)))
-        .Add("fallen", Arr(b.Fallen, Fallen))
+        .Add("fallen", Arr(b.Fallen, r => Fallen(r)))
         .Add("duel", b.Duel is { } d ? Duel(d) : null)
         .Add("result", b.Result is { } r ? new JObj().Add("winner", r.Winner).Add("day", r.Day).Add("how", r.How) : null)
         .Add("begun", b.Begun).Add("orders", b.Orders);
@@ -324,19 +324,20 @@ public static class WorldJson
     static JObj Side(BattleSide s) => new JObj()
         .Add("faction", s.Faction).Add("armies", Ints(s.Armies)).Add("dead", Numbers(s.Dead)).Add("wounded", s.Wounded).Add("panics", s.Panics)
         .Add("punished", s.Punished).Add("cried", s.Cried).Add("criedOn", s.CriedOn)
-        .Add("leader", s.Leader is { } l
-            ? new JObj().Add("id", l.Id).Add("name", l.Name).Add("rank", l.Rank).Add("player", l.Player).Add("legend", l.Legend).Add("horse", l.Horse)
-                .Add("umbrella", l.Umbrella).Add("guard", l.Guard)
-            : null);
+        .Add("leader", s.Leader is { } l ? SideLeader(l) : null);
+
+    internal static JObj SideLeader(SideLeader l) => new JObj()
+        .Add("id", l.Id).Add("name", l.Name).Add("rank", l.Rank).Add("player", l.Player).Add("legend", l.Legend).Add("horse", l.Horse)
+        .Add("umbrella", l.Umbrella).Add("guard", l.Guard);
 
     static JObj Duel(Duel d) => new JObj()
         .Add("by", d.By).Add("from", d.From).Add("to", d.To)
         .Add("answer", d.Answer switch { DuelAnswer.Yes => new JBool(true), DuelAnswer.No => new JBool(false), DuelAnswer.Fought => new JStr("fought"), _ => null })
         .Add("day", d.Day).Add("winner", d.Winner).Add("loser", d.Loser).Add("fate", d.Fate).Add("kept", d.Kept);
 
-    static JObj Fallen(Fallen r) => new JObj()
+    internal static JObj Fallen(Fallen r, int wounds = int.MaxValue) => new JObj()
         .Add("id", r.Id).Add("name", r.Name).Add("faction", r.Faction).Add("player", r.Player).Add("rank", r.Rank)
-        .Add("wounds", Arr(r.Wounds, x => new JObj().Add("day", x.Day).Add("type", x.Type)))
+        .Add("wounds", Arr(r.Wounds.Take(wounds), x => new JObj().Add("day", x.Day).Add("type", x.Type)))
         .Add("first", r.First).Add("state", r.State).Add("since", r.Since).Add("died", r.Died).Add("cause", r.Cause).Add("revived", r.Revived);
 
     /// <summary>

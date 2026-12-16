@@ -108,7 +108,7 @@ public sealed class Order
     /// </summary>
     public static Order FromJson(JsonObject o)
     {
-        static double? Num(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.Number ? v.GetValue<double>() : null;
+        static double? Num(JsonNode? n) => Js.JsValue.IsNumber(n, out double d) ? d : null;
         static int? Int(JsonNode? n) => Num(n) is double d ? (int)d : null;
         static string? Str(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : null;
         static bool? Bool(JsonNode? n) => n is JsonValue v && v.GetValueKind() is JsonValueKind.True or JsonValueKind.False ? v.GetValueKind() == JsonValueKind.True : null;

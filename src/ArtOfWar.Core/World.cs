@@ -384,6 +384,16 @@ public sealed class Account(JsonObject data)
         set => Data["member"] = value;
     }
 
+    /// <summary>
+    /// The player's name, as others read it.
+    /// </summary>
+    public string Name => JsValue.IsString(Data["name"], out string s) ? s : "";
+
+    /// <summary>
+    /// Whether the player is at the game now.
+    /// </summary>
+    public bool Online => JsValue.Truthy(Data["online"]);
+
     public IEnumerable<AccountCharacter> Characters => (Data["characters"] as JsonArray ?? []).OfType<JsonObject>().Select(c => new AccountCharacter(c));
 }
 

@@ -160,7 +160,13 @@ public static class Battles
 
     public static int SideOf(Battle b, int fid) => b.Sides.FindIndex(s => s.Faction == fid);
 
-    static List<Army> ArmiesIn(World w, Battle b, int i) =>
+    /// <summary>
+    /// The battles a nation fights in (all of them for null), the newest first, at most twenty (battle.js <c>battlesShown</c>).
+    /// </summary>
+    public static List<Battle> BattlesShown(World w, int? faction = null) =>
+        [.. Open(w).Values.Where(b => faction is not int f || b.Sides.Any(s => s.Faction == f)).ToList().SortJs((x, y) => y.Start - x.Start).Take(20)];
+
+    internal static List<Army> ArmiesIn(World w, Battle b, int i) =>
         [.. b.Sides[i].Armies.Select(id => w.Armies.Get(id)).Where(a => a is not null && a.Site == b.Site && a.Mission != "return").Select(a => a!)];
 
     static Member? LeaderOf(World w, Battle b, int i)
