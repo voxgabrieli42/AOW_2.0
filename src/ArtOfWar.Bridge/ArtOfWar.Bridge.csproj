@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The game server's side of the bridge to the strategic server (docs/BRIDGE.md). No engine types: any .NET game server can use it. -->
+  <PropertyGroup>
+    <Description>Tells Art of War's strategic server who plays on a game server</Description>
+  </PropertyGroup>
+</Project>

@@ -19,6 +19,7 @@ between them. Protocol version **1**.
 | Downlink derivation: a client rebuilt only from messages ends up identical to the real world after 1,200 days | The map calibration below is a **placeholder** until measured in the real game |
 | Resume after a dropped connection, and the gap fallback | The hook points listed under "Wiring the plugin" come from reading the source, not from running it |
 | A separately written C++ client interoperates over real TCP (HMAC included), and a wrong key is refused | Behaviour with more than one game server connected at once |
+| The Meitou mod's link (`src/ArtOfWar.Bridge`): its players come online, reach `/v1/play` and the war table, and go offline; it comes back by itself after either side restarts | The same on a Meitou server running Kenshi's own data |
 
 ## Transport and framing
 
@@ -108,6 +109,37 @@ Accounts (`uid` → faction and member) are stored in the world save, so a playe
 restarts. After a restart everyone starts **offline**; each player is online again when their game server
 sends `player_join`. A dropped bridge connection puts that server's players offline. Offline is safe for
 players: a sleeping ruler's nation takes reduced damage and cannot lose its capital (`docs/DESIGN.md` 10.3).
+
+**Names and identities.** The `uid` is the account; the `name` is what the player's client asks the map API with, and belongs to the key
+that first played under it. A KenshiMP server only knows names, so its `uid` is the name (`kmp:<name>`). A Meitou server knows each player by the
+identity their game's key proves (`key_…`, `steam_…`), so two players may have one name:
+
+- The one whose key asks gets their own account. Somebody else called the same is told the name is taken (`name_owned`) and has to join the
+  game under another one.
+- A player who comes back with another identity (a reinstalled game, another PC with the same client key, Steam instead of an address) shows
+  as online with their old characters, and takes their account along when they choose whom to play (`POST /v1/play`).
+- An account that nobody has claimed is taken over only while it holds nothing (no key, no character, no nation) and is the only such one online
+  under that name.
+
+Only the name ties the player's client to the player in the game: nothing proves that both are the same person. A stranger who joins the game
+under your name makes you look online (they get nothing of yours, which takes your key). A public server should therefore let in only the
+identities it knows (Meitou's allowlist, `multiplayer/allowlist.txt` in the server's data folder).
+
+## A Meitou server's side
+
+`src/ArtOfWar.Bridge` is the link, and the Art of War mod (`src/ArtOfWar.Meitou/PresenceSystem.cs`) feeds it from the server's seats:
+`player_join`, `player_leave` and `positions`, nothing else yet. It is off unless the server's environment names a key. The players' copies of
+the mod are the same files, so the key is never in the mod's folder.
+
+| Variable | Default | |
+|---|---|---|
+| `AOW_BRIDGE_KEYFILE` | none: no link | A copy of the strategic server's `data/bridge.key`, readable by the user the game server runs as |
+| `AOW_BRIDGE_HOST`, `AOW_BRIDGE_PORT` | `127.0.0.1`, `4042` | Where the bridge listens |
+| `AOW_GAME_ID` | `meitou-1` | This game server's name: a second server under the same one takes the first one's place |
+
+The server's log says once when it is connected, and once for each reason it is not. A bad key file or port is logged and the game runs without
+the link. It tries again after 1 second, doubling to 30. A player who drops out is reported gone after 10 seconds, so a short cut does not put
+their nation to sleep.
 
 ## Coordinates and calibration
 
@@ -272,6 +304,6 @@ a real Kenshi client; the stock KenshiMP server stands in for the game.
 
 ## Not done yet
 
-Calibration against the real map (see the calibration section); real account ids instead of name-derived ones; mapping strategic
+Calibration against the real map (see the calibration section); real account ids on KenshiMP (Meitou has them); mapping strategic
 nations to Kenshi factions; moving jailed players and spawning garrison NPCs in-game; a way for a player-led nation to approve
 recruits; several game servers sharing one world; TLS (use a private network instead).

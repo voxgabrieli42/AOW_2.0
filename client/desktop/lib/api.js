@@ -31,6 +31,7 @@ class AowApi {
   map() { return this.#call('GET', '/v1/map'); }
   season() { return this.#call('GET', '/v1/season'); }
   me() { return this.#call('GET', `/v1/me?${this.#who()}`); }
+  play({ character = null, newName, faction }) { return this.#call('POST', '/v1/play', { name: this.name, character, newName, faction }); } // who they are in the war
   tables() { return this.#call('GET', `/v1/table?${this.#who()}`); }
   table(army) { return this.#call('GET', `/v1/table?${this.#who({ army: String(army) })}`); }
   edit(army, edit) { return this.#call('POST', '/v1/table', { name: this.name, army, edit }); }
