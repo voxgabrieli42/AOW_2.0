@@ -10,7 +10,7 @@ import WebSocket from 'ws';
 import { listenSomewhere } from '../../strategic-server/test/ports.js';
 import { startGate } from '../gate.mjs';
 import { findKenshi, survey, whenReady } from '../kenshi.mjs';
-import { Keeper, gameArgs, secret } from '../game.mjs';
+import { Keeper, gameArgs, ownSaves, secret } from '../game.mjs';
 import { Tunnel, addressOf, publish } from '../tunnel.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'aow-server-')), quiet = () => {}, portOf = (s) => s.address().port;
@@ -80,18 +80,20 @@ const FAKE = `#!/usr/bin/env node
 import fs from 'node:fs'; import net from 'node:net'; import path from 'node:path';
 import { packet, packets } from ${JSON.stringify(new URL('../../strategic-server/src/rcon.js', import.meta.url).href)};
 const dir = process.env.MEITOU_DATA_DIR, arg = (n) => process.argv[process.argv.indexOf(n) + 1], note = (o) => fs.appendFileSync(path.join(dir, 'lives.jsonl'), JSON.stringify(o) + '\\n');
+if (process.argv.includes('--load') && fs.readFileSync(path.join(arg('--load'), 'quick.save'), 'utf8') === 'torn') { note({ torn: path.basename(arg('--load')) }); process.exit(1); }
 note({ args: process.argv.slice(2), kenshi: process.env.KENSHI_PATH, heap: process.env.DOTNET_GCHeapHardLimit, mods: fs.readFileSync(arg('--mods-cfg'), 'utf8') });
 net.createServer((s) => { const feed = packets(); s.on('error', () => {}); s.on('data', (d) => { for (const p of feed(d)) {
   if (p.type === 3) { s.write(packet(p.text === process.env.MEITOU_RCON_PASSWORD ? p.id : -1, 2, '')); continue; }
   if (p.type === 0) { s.write(packet(p.id, 0, '')); continue; }
   if (p.text === 'status --json') s.write(packet(p.id, 0, JSON.stringify({ players: ['Cao'] })));
   else if (p.text.startsWith('save')) { note({ saved: p.text }); s.write(packet(p.id, 0, 'saved')); }
-  else if (p.text === 'stop') { fs.mkdirSync(path.join(dir, 'save', 'beta'), { recursive: true }); note({ stopped: true }); s.write(packet(p.id, 0, 'saved, stopping')); setTimeout(() => process.exit(0), 50); }
+  else if (p.text === 'stop') { fs.mkdirSync(path.join(dir, 'save', 'beta'), { recursive: true }); fs.writeFileSync(path.join(dir, 'save', 'beta', 'quick.save'), 'whole'); note({ stopped: true }); s.write(packet(p.id, 0, 'saved, stopping')); setTimeout(() => process.exit(0), 50); }
 } }); }).listen(Number(arg('--rcon-port')), '127.0.0.1');
 process.on('SIGTERM', () => { note({ killed: true }); process.exit(143); });
 `;
 
-test('keeper: starts without mods, saves now and then, stops by saving, goes on from the save, and starts again after a fall', async () => {
+test('keeper: starts without mods, saves now and then, stops by saving, goes on from the save, and starts again after a fall', async (t) => {
+  t.after(() => { keeper.leaving = true; keeper.child?.kill('SIGKILL'); });
   const dir = tmp(), exe = path.join(dir, 'MeitouClient.mjs'); fs.writeFileSync(exe, FAKE, { mode: 0o755 });
   const probe = await listenSomewhere((p) => net.createServer().listen(p, '127.0.0.1')), rcon = portOf(probe); probe.close(); await once(probe, 'close');
   const files = { rcon: path.join(dir, 'data', 'rcon.password'), admin: path.join(dir, 'data', 'admin.password'), game: path.join(dir, 'data', 'game.json'), saves: path.join(dir, 'game'), meitou: dir };
@@ -106,16 +108,21 @@ test('keeper: starts without mods, saves now and then, stops by saving, goes on 
   assert.ok(first.args.includes('--new-game')); await until('a save', () => lives().some((l) => l.saved === 'save beta'), 15000);
   keeper.leaving = true; await over; assert.ok(lives().some((l) => l.stopped) && !lives().some((l) => l.killed), 'told to stop through its console, not killed'); assert.equal(state().state, 'down');
 
-  keeper = make(); over = keeper.run(); await until('up again', () => state().state === 'up', 15000); assert.ok(lives().filter((l) => l.args).at(-1).args.includes('--continue'));
+  const save = (name, text, ago) => { const d = path.join(files.saves, 'save', name); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'quick.save'), text); const t = Date.now() / 1000 - ago; fs.utimesSync(path.join(d, 'quick.save'), t, t); };
+  save('beta', 'whole', 60); save('autosave1', 'whole', 600); save('autosave2', 'torn', 10); fs.mkdirSync(path.join(files.saves, 'save', 'not-a-save')); assert.deepEqual(ownSaves(files.saves).map((p) => path.basename(p)), ['autosave2', 'beta', 'autosave1']);
+  keeper = make(); over = keeper.run(); await until('up again', () => state().state === 'up', 30000); const from = lives().filter((l) => l.args).at(-1).args;
+  assert.ok(lives().some((l) => l.torn === 'autosave2'), 'the newest one first'); assert.equal(from[from.indexOf('--load') + 1], path.join(files.saves, 'save', 'beta'), 'and the one before it when that does not load'); assert.ok(!from.includes('--new-game'));
   keeper.child.kill('SIGKILL'); await until('it noticed', () => state().state === 'down' && /in 10 s/.test(state().again), 15000); await until('and started it again', () => lives().filter((l) => l.args).length === 3, 20000);
   keeper.leaving = true; await over;
+  for (const n of ['autosave1', 'autosave2', 'beta']) save(n, 'torn', 5); const n = lives().length; keeper = make(); over = keeper.run(); await until('it tells that none loads', () => state().why === 'none of its saves loads', 60000);
+  assert.ok(lives().slice(n).every((l) => l.torn), 'a new world is never begun over an old one'); keeper.leaving = true; await over;
 });
 
 test('keeper: what cannot start is told, and tried again later', async () => {
   const dir = tmp(), files = { rcon: path.join(dir, 'r'), admin: path.join(dir, 'a'), game: path.join(dir, 'game.json'), saves: path.join(dir, 'game'), meitou: dir };
   const keeper = new Keeper({ beta, files, ports: { game: 1, rcon: 1 }, ready: async () => '/k', install: async () => { throw new Error('GitHub answered 404'); }, log: quiet }), over = keeper.run();
   const s = await until('told', () => fs.existsSync(files.game) && JSON.parse(fs.readFileSync(files.game, 'utf8')).why && JSON.parse(fs.readFileSync(files.game, 'utf8'))); assert.equal(s.state, 'down'); assert.equal(s.why, 'GitHub answered 404');
-  keeper.leaving = true; await over; assert.deepEqual(gameArgs({ beta: { ...beta, motd: '' }, ports: { game: 1, rcon: 2 }, saves: dir, modsCfg: 'm' }).includes('--motd'), false);
+  keeper.leaving = true; await over; assert.deepEqual(gameArgs({ beta: { ...beta, motd: '' }, ports: { game: 1, rcon: 2 }, modsCfg: 'm' }).includes('--motd'), false);
 });
 
 test('tunnel: the address is told once it works from outside, published, and made again when it dies', async () => {

@@ -17,17 +17,23 @@ export function secret(file) { // made once, for this user only
   const s = crypto.randomBytes(24).toString('base64url'); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, `${s}\n`, { mode: 0o600 }); return s;
 }
 
-export function gameArgs({ beta = BETA, ports = PORTS, saves = FILES.saves, modsCfg }) {
-  const old = fs.existsSync(path.join(saves, 'save')) && fs.readdirSync(path.join(saves, 'save'), { withFileTypes: true }).some((d) => d.isDirectory());
+// The server's own saves, newest first. Not Meitou's --continue: that takes the newest one anywhere, also one that came along in the copy of Kenshi.
+export function ownSaves(dir = FILES.saves) {
+  let names = []; try { names = fs.readdirSync(path.join(dir, 'save')); } catch { /* none yet */ }
+  return names.map((n) => path.join(dir, 'save', n)).map((p) => { try { return { p, t: fs.statSync(path.join(p, 'quick.save')).mtimeMs }; } catch { return null; } }).filter(Boolean).sort((a, b) => b.t - a.t).map((x) => x.p);
+}
+
+// save: the one to go on from; none only for a server that has never saved
+export function gameArgs({ beta = BETA, ports = PORTS, save = null, modsCfg }) {
   return ['--server', '--no-gpu', '--transport', 'tcp', '--listen', String(ports.game), '--rcon-port', String(ports.rcon), '--player-mode', 'clans', '--max-players', String(beta.maxPlayers),
     '--mods-cfg', modsCfg,           // an empty list: the server has no mods, whatever this copy of Kenshi has enabled
     '--nav-prebake', 'none',         // 1.9 GB of memory instead of 4.6 (MeitouClient docs/simulation.md); zones are read when somebody gets there
-    '--pause-when-empty', '--freeze-offline', '--no-offline-raids', ...(beta.motd ? ['--motd', beta.motd] : []), old ? '--continue' : '--new-game'];
+    '--pause-when-empty', '--freeze-offline', '--no-offline-raids', ...(beta.motd ? ['--motd', beta.motd] : []), ...(save ? ['--load', save] : ['--new-game'])];
 }
 
 export class Keeper {
   constructor({ beta = BETA, ports = PORTS, files = FILES, ready = whenReady, install = installMeitou, env = process.env, saveEvery = 5 * 60000, stopWithin = 60000, mostMemory = 9 * 2 ** 30, log = console.log } = {}) {
-    Object.assign(this, { beta, ports, files, ready, install, env, saveEvery, stopWithin, mostMemory, log }); this.child = null; this.leaving = false; this.last = '';
+    Object.assign(this, { beta, ports, files, ready, install, env, saveEvery, stopWithin, mostMemory, log }); this.child = null; this.leaving = false; this.last = ''; this.bad = new Set(); // bad: saves that did not load
     this.rcon = new Rcon({ port: ports.rcon, password: () => secret(files.rcon) });
   }
 
@@ -39,7 +45,7 @@ export class Keeper {
       try {
         const kenshi = await this.ready({ tell: (s) => this.tell(s), stop: () => this.leaving }); if (!kenshi) break;
         this.tell({ state: 'installing Meitou' }); const exe = await this.install({ version: this.beta.meitou, dir: this.files.meitou, log: this.log });
-        const ran = await this.#play(exe, kenshi); if (this.leaving) break;
+        const ran = await this.#play(exe, kenshi); if (this.leaving) break; if (ran === 'another save') continue;
         wait = ran > 10 * 60000 ? 5000 : Math.min(wait * 2, 5 * 60000); this.tell({ state: 'down', again: `in ${wait / 1000} s` });
       } catch (e) { wait = Math.min(wait * 2, 5 * 60000); this.tell({ state: 'down', why: e.message, again: `in ${wait / 1000} s` }); }
       for (let t = 0; t < wait && !this.leaving; t += 500) await sleep(500);
@@ -47,11 +53,13 @@ export class Keeper {
     this.tell({ state: 'down' }); this.rcon.close();
   }
 
-  // One life of the server. Resolves with how long it lasted.
+  // One life of the server. Resolves with how long it lasted, or with 'another save' when the one it was to go on from does not load.
   async #play(exe, kenshi) {
     const modsCfg = path.join(this.files.saves, 'no-mods.cfg'); fs.mkdirSync(this.files.saves, { recursive: true }); fs.writeFileSync(modsCfg, '');
-    const args = gameArgs({ beta: this.beta, ports: this.ports, saves: this.files.saves, modsCfg }), started = Date.now();
-    this.tell({ state: 'starting', kenshi });
+    const saves = ownSaves(this.files.saves), save = saves.find((s) => !this.bad.has(s)) ?? null;
+    if (saves.length && !save) { this.bad.clear(); throw new Error('none of its saves loads'); } // never a new world over an old one by itself
+    const args = gameArgs({ beta: this.beta, ports: this.ports, save, modsCfg }), started = Date.now();
+    this.tell({ state: 'starting', kenshi, from: save ? path.basename(save) : 'a new world' }); let up = false;
     const child = this.child = spawn(exe, args, { cwd: this.files.saves, stdio: ['ignore', 'inherit', 'inherit'], env: { ...this.env, KENSHI_PATH: kenshi, MEITOU_DATA_DIR: this.files.saves,
       MEITOU_RCON_PASSWORD: secret(this.files.rcon), MEITOU_ADMIN_PASSWORD: secret(this.files.admin), DOTNET_GCHeapHardLimit: (6 * 2 ** 30).toString(16) } }); // .NET reads it in hexadecimal
     const over = new Promise((resolve) => { child.once('error', (e) => resolve(e.message)); child.once('exit', (code, signal) => resolve(signal ?? `code ${code}`)); });
@@ -59,13 +67,15 @@ export class Keeper {
     while (!done && !this.leaving) {
       await Promise.race([over, sleep(5000)]); if (done || this.leaving) break;
       try {
-        const s = JSON.parse(await this.rcon.command('status --json')); this.tell({ state: 'up', players: s.players?.length ?? 0 });
+        const s = JSON.parse(await this.rcon.command('status --json')); up = true; this.tell({ state: 'up', players: s.players?.length ?? 0 });
         if (Date.now() - saved >= this.saveEvery) { saved = Date.now(); const a = await this.rcon.command('save beta', { timeout: 120000 }); if (/error/i.test(a)) this.log(`save: ${a}`); }
         if (memoryOf(child.pid) > this.mostMemory) { this.log('it uses too much memory: it is saved and started again'); await this.#stop(child, over); }
       } catch (e) { if (Date.now() - started > 15 * 60000 && !done) this.tell({ state: 'starting', why: e.message }); } // still loading, or busy saving
     }
     if (!done) await this.#stop(child, over);
-    this.log(`the game server ended: ${await over}`); this.rcon.close(); this.child = null; return Date.now() - started;
+    const how = await over; this.log(`the game server ended: ${how}`); this.rcon.close(); this.child = null;
+    if (save && !up && how === 'code 1') { this.bad.add(save); this.log(`${path.basename(save)} does not load: the one before it is tried`); return 'another save'; }
+    return Date.now() - started;
   }
 
   async #stop(child, over) {

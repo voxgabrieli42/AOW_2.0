@@ -100,7 +100,7 @@ test('swap: a client that does not close is left as it is; a new version that ca
   assert.equal(read(path.join(h, 'client', 'resources', 'app.asar')), 'asar 0.2.0'); assert.equal(read(path.join(h, 'starts.txt')), '0.2.0 \n');
 });
 
-test('place: the same files in another folder, links and all', { skip: !posix }, () => {
+test('place: copies of the files in another folder, links and all', { skip: !posix }, () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'aow-place-')), a = path.join(d, 'a'), b = path.join(d, 'b'); fs.mkdirSync(path.join(a, 'x', 'y'), { recursive: true }); fs.writeFileSync(path.join(a, 'x', 'run'), '1', { mode: 0o755 }); fs.symlinkSync('run', path.join(a, 'x', 'link'));
-  place(a, b); fs.rmSync(a, { recursive: true }); assert.equal(read(path.join(b, 'x', 'link')), '1'); assert.ok(fs.statSync(path.join(b, 'x', 'run')).mode & 0o100); assert.ok(fs.existsSync(path.join(b, 'x', 'y')));
+  place(a, b); assert.equal(fs.statSync(path.join(b, 'x', 'run')).nlink, 1); fs.rmSync(a, { recursive: true }); assert.equal(read(path.join(b, 'x', 'link')), '1'); assert.ok(fs.statSync(path.join(b, 'x', 'run')).mode & 0o100); assert.ok(fs.existsSync(path.join(b, 'x', 'y')));
 });

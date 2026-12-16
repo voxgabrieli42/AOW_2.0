@@ -24,7 +24,7 @@ class SelfUpdater extends EventEmitter {
     super(); Object.assign(this, { cache, exe, version, repository, fetchImpl, platform, spawnImpl, fs, home, now });
     this.client = path.join(home, 'client'); this.next = `${this.client}.next`; this.record = path.join(cache, 'client-update.json');
     this.latest = null; this.progress = null; this.problem = null; this.running = null;
-    const real = (p) => { try { return fs.realpathSync(p); } catch { return null; } };
+    const real = (p) => { try { const r = (fs.realpathSync.native ?? fs.realpathSync)(p); return process.platform === 'win32' ? r.toLowerCase() : r; } catch { return null; } }; // Windows gives one folder in either case
     this.installed = real(path.dirname(exe)) !== null && real(path.dirname(exe)) === real(this.client);
   }
 

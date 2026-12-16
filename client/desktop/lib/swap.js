@@ -11,8 +11,9 @@ const until = async (test, ms, every = 250) => { for (const end = Date.now() + m
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const remove = (dir) => { try { fs.rmSync(dir, { recursive: true, force: true }); return !fs.existsSync(dir); } catch { return false; } };
 
-// The same files in another folder: links where the disk can, else copies. For Windows, which renames no folder while anything in it is in use, as the one
-// this very program runs from is. It does let a file in use be renamed, though not removed, so one that is in the way is put aside.
+// Copies of the files in another folder. For Windows, which renames no folder while anything in it is in use, as the one this very program runs from is.
+// Copies, not links: a program that runs from a linked file would hold the other one too, and client.next could not be removed. Windows does let a file in
+// use be renamed, though not removed, so one that is in the way is put aside.
 function place(from, to) {
   fs.mkdirSync(to, { recursive: true });
   for (const it of fs.readdirSync(from, { withFileTypes: true })) {
@@ -20,7 +21,7 @@ function place(from, to) {
     if (it.isDirectory()) { place(a, b); continue; }
     if (fs.existsSync(b)) try { fs.rmSync(b); } catch { fs.renameSync(b, `${b}.${Date.now()}.aside`); }
     if (it.isSymbolicLink()) fs.symlinkSync(fs.readlinkSync(a), b);
-    else try { fs.linkSync(a, b); } catch { fs.copyFileSync(a, b); fs.chmodSync(b, fs.statSync(a).mode); }
+    else { fs.copyFileSync(a, b); fs.chmodSync(b, fs.statSync(a).mode); }
   }
 }
 
