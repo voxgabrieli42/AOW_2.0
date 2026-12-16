@@ -71,6 +71,16 @@ static class Network
         world.Players.Seats[1].Away = false;
         world.RunTicks(2);
         check(Joined().Citizens!.At(1)?.Nation == nation, "and is in their nation when they come back");
+
+        // A game of one's own: no server, no connection, and a seat without an identity.
+        var own = new StrategicSystem(new HostSettings(), errors.Add);
+        var alone = new World(new WorldSettings { Seed = 7 }, new OpenGroundWalkability((_, _) => 0), [own, new CitizenSystem(errors.Add)]);
+        alone.RunTicks(2);
+        alone.TakeMessages();
+        alone.Commands.Enqueue(new CitizenCommand(new(CitizenAct.Enlist, nation)) { Tick = alone.Tick });
+        alone.RunTicks(2);
+        var answers = alone.TakeMessages();
+        check(answers.Any(a => a.StartsWith("You now serve")) && alone.Snapshot.Extra<CitizensView>()?.At(0)?.Nation == nation, $"in a game of one's own it works the same: {string.Join(" | ", answers)}");
         check(errors.Count == 0, $"no errors logged ({string.Join("; ", errors)})");
     }
 }

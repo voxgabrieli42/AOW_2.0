@@ -1,3 +1,4 @@
+using System.Text;
 using ArtOfWar.Core.Hosting;
 using Meitou.Simulation;
 using Meitou.Simulation.Network;
@@ -23,7 +24,17 @@ sealed class CitizenCommandCodec : ICommandCodec<CitizenCommand>
     }
 
     public CitizenCommand Read(BinaryReader reader, long tick) =>
-        new(new CitizenRequest((CitizenAct)reader.ReadByte(), reader.ReadInt32(), reader.ReadString())) { Tick = tick };
+        new(new CitizenRequest((CitizenAct)reader.ReadByte(), reader.ReadInt32(), ShortText(reader))) { Tick = tick };
+
+    /// <summary>
+    /// A string as <see cref="BinaryWriter.Write(string)"/> writes it, refused by its length before any of it is read: it comes from a player's machine.
+    /// </summary>
+    static string ShortText(BinaryReader reader)
+    {
+        int bytes = reader.Read7BitEncodedInt();
+        if (bytes is < 0 or > CitizenRequest.MaxText * 3) throw new InvalidDataException($"a request of {bytes} bytes");
+        return Encoding.UTF8.GetString(reader.ReadBytes(bytes));
+    }
 }
 
 /// <summary>
