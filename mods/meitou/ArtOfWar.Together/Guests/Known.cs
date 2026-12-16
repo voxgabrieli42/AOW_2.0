@@ -16,7 +16,14 @@ public static class Known
                 new("SparringMeitou.TeamSparCommand") { Own = ["A", "B"] },
                 new("SparringMeitou.StopSparCommand") { Own = ["Who"] },
             ],
-            Turns = [new("SparringMeitou.SparSystem", "IsPlayers", "cage")],
+            Turns =
+            [
+                new("SparringMeitou.SparSystem", "IsPlayers", "cage"),
+                new("SparringMeitou.SparSystem", "Start", "a"),
+                new("SparringMeitou.SparSystem", "StartTeams", "command"),
+                new("SparringMeitou.SparSystem", "EndSpar", "bout.A.Id"),
+                new("SparringMeitou.SparSystem", "FinishTeams", "bout.A.Id"),
+            ],
             Views = [new("SparringMeitou.SparSystem", "Fighters")],
             Latest = ["SparringMeitou.SparSystem.Current"],
         },
@@ -57,7 +64,7 @@ public static class Known
         new("husbandry", "0.11.34")
         {
             Commands = [new("Husbandry.Capsules.ThrowCapsuleCommand") { Own = ["Throwers"] }],
-            Turns = [new("Husbandry.Training.Fetching", "Holds", "store")],
+            Turns = [new("Husbandry.Training.Fetching", "Holds", "store"), new("Husbandry.Breeding", "Birth", "mother.Cold")],
             Views =
             [
                 new("Husbandry.HusbandrySystem", "Roster._posts"),
@@ -71,9 +78,21 @@ public static class Known
         // Tiredness. Auto-Sleep is one switch for the whole world, so players cannot turn it: it stays as the server has it.
         new("kenzzz", "0.12.0")
         {
+            Turns = [new("KenZzz.Bedtime.Beds", "Send", "slot")],
             Views = [new("KenZzz.Stamina.StaminaSystem", "panel._readings"), new("KenZzz.Stamina.StaminaSystem", "view._on")],
         },
 
-        new("kenshi.races", "0.24.19"),
+        // The races themselves need nothing. Marlo, who sends for a friend of one of them, keeps one friend at a time: for the clan that asked him.
+        new("kenshi.races", "0.24.19")
+        {
+            Turns =
+            [
+                new("KenshiRaces.Introductions.IntroductionSystem", "Introduce", "act"),
+                new("KenshiRaces.Introductions.IntroductionSystem", "SetOut", "introduction"),
+                new("KenshiRaces.Introductions.IntroductionSystem", "Approach", "introduction"),
+                new("KenshiRaces.Introductions.IntroductionSystem", "End", "introduction"),
+            ],
+            Belongings = ["KenshiRaces.Introductions.Introduction"],
+        },
     ];
 }

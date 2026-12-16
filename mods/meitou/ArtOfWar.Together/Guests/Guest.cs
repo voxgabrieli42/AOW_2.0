@@ -19,6 +19,12 @@ public sealed record Guest(string Id, string Tested)
     public Turn[] Turns { get; init; } = [];
 
     /// <summary>
+    /// Types of which it keeps one at a time for "the player", and which last: each is of the clan at whose turn it was made, also after a load
+    /// (<see cref="Clans.Belongings"/>).
+    /// </summary>
+    public string[] Belongings { get; init; } = [];
+
+    /// <summary>
     /// What its windows and menus read, taken from the server's world to every player's game.
     /// </summary>
     public View[] Views { get; init; } = [];
@@ -51,7 +57,7 @@ public sealed record CommandRule(string Type)
 /// </summary>
 /// <param name="Type">The type it is in, with its namespace.</param>
 /// <param name="Method">Its name.</param>
-/// <param name="Whose">Which of its parameters says for whom.</param>
+/// <param name="Whose">Which of its parameters says for whom, and the way on from there when it does not say so itself: "bout.A.Id".</param>
 public sealed record Turn(string Type, string Method, string Whose);
 
 /// <summary>

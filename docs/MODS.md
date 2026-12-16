@@ -52,7 +52,7 @@ State: **on** works with many clans on one server and is in the beta's list; **l
 **Together** (`mods/meitou/ArtOfWar.Together`, [how it works](../mods/meitou/ArtOfWar.Together/README.md)). The creators wrote for a game with one
 player. On a server of clans what a player does in those mods never left the player's computer, and the server ran them for a player who is not there.
 Together takes the orders to the server, which checks that each names only the sender's own people and buildings, makes "the player" mean every clan
-there, and brings back what the mods' windows show. It finds the mods in memory and touches none of their files.
+there, brings each clan its own news, and brings back what the mods' windows show. It finds the mods in memory and touches none of their files.
 
 **Art of War** (`src/ArtOfWar.Meitou`, [MEITOU.md](MEITOU.md#on-a-server)). The nations inside the game, beside all of the above: the same places,
 armies and battles as on the client's war table, on the game's own map; the weightiest news every two minutes; how the world stands, on the U key.
@@ -103,22 +103,27 @@ With Meitou 0.31.1 on Linux, 2026-12-16, a dedicated server and real joined game
 - **From nothing to the world.** The keeper installed all of them from the creators' pages; the client found the server, fetched Meitou and the 261 MB
   of mods, both sides had the same bytes, and Play joined. Then three more mods on the server: the client fetched only those.
 - **Orders from a joined game**: a bout from the right-click menu begins and ends; a storehouse's rules, priorities, haulers and network from its
-  window; animals hitched, and listed in the post's window; 96 more buildings in the build menu, placed and saved; a new race from the editor.
+  window; animals hitched, and listed in the post's window; a pup born to the player's own clan, and the news of it; a beast caught in a capsule, let out
+  and called back; an animal and its trainer at the training post, both learning; a friend asked of Marlo, who came to that player's base three days and
+  one load later; 96 more buildings in the build menu, placed and saved; a new race from the editor.
 - **Two clans at once** spar and store side by side. An order for somebody else's character or storehouse is refused.
 - **Saving and loading** with all of them: rules, haulers, hitched animals and clans are there. The beta's own save, made without mods, loads with them.
 - **The nations** in a joined game: the same day, nations, armies and wars as the strategic server; seen on the map, in its tooltips and on the U key.
 - **Cost**: the server took about 2.2 GB, as without them. The nations are 6 KB to each player once a strategic day, about every ten seconds; the windows'
   contents of a busy base 1 KB, when they change. With everything on, a player's link carried 18 to 48 KB/s.
 
-Not checked: Windows (the links are junctions there), beast capsules and training posts from a joined game, and more than two players with mods.
+- **The mods' calls into Meitou**, followed four calls deep for anything that asks for the first player alone: what was found is what Together changes.
+
+Not checked: Windows (the links are junctions there), and more than two players with mods.
 
 ## Known limits
 
 - What the windows show of one clan also reaches the games of the others, where nothing shows it: Meitou sends mods' data to every player alike.
-- KenZzz has one Auto-Sleep switch for the whole world, so players cannot turn it. It stays as the server has it.
+- KenZzz has one Auto-Sleep switch for the whole world, so players cannot turn it. It stays as a new world has it, on: the tired go to bed by themselves.
+- Marlo of Kenshi Races sends for one friend at a time in the whole world. While one is on the way, the next clan has to wait.
 - A bout between a clan's prisoners cannot be ordered from a joined game: they are nobody's own people.
-- Meitou 0.31.1 lets no joined player give a job that a mod brings ("Hitch here"). Together sends those another way; that is the one place where it
-  changes something of the engine's own.
+- Meitou 0.31.1 lets no joined player give a job that a mod brings ("Hitch here"), and no mod put somebody in the squad of any clan but the first.
+  Together sends the jobs another way and widens that one question. Those are the two places where it changes something of the engine's own.
 
 ## Licences
 

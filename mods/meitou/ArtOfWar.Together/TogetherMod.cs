@@ -35,6 +35,8 @@ public sealed class TogetherMod : IMod
         }
 
         Jobs.Register(context);
+        context.Log($"{Squads.Open(context)} ways into a player's squad are open to every clan");
+        context.AddSystem("belongings", _ => new Belongings(), SystemAnchor.End);
         context.RegisterSnapshotExtra("views", new Carried.Codec());
         context.AddSystem("views", _ => new ViewSystem(watches, context.LogError), SystemAnchor.End);
         context.AddFrame(new StandIns(context, here, watches).Frame);
