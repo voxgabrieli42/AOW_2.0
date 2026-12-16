@@ -2,6 +2,7 @@
 // Makes the door (gate.mjs) reachable from anywhere without opening a port: cloudflared dials out and gives an https address. The address is a new
 // one each time cloudflared starts, so once it answers from outside it is written down (data/server.json) and, when AOW_PUBLISH names a GitHub
 // repository, published on its `beta-server` release, where every player's client looks (client/desktop/lib/server.js).
+import dns from 'node:dns/promises';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,8 +13,14 @@ const URL_LINE = /https:\/\/[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com/;
 
 export const addressOf = (url, beta = BETA) => ({ v: 1, id: beta.id, name: beta.name, meitou: beta.meitou, map: url, game: `${url.replace(/^http/, 'ws')}/play`, at: new Date().toISOString() });
 
-// Whether the name exists yet, asked of Cloudflare's own resolver: asking the usual one too early makes it remember that there is no such name.
+// Whether the name exists yet, asked of the domain's own name servers: any other that is asked too early remembers for a minute that there is no such
+// name (measured: ready after 110 s, and after 53 s this way). Where they cannot be asked, Cloudflare's resolver.
+let nameServers = null;
 async function resolves(url, fetchImpl = fetch) {
+  try {
+    if (!nameServers) { const at = (await Promise.all((await dns.resolveNs('trycloudflare.com')).map((n) => dns.resolve4(n)))).flat(), r = new dns.Resolver({ timeout: 3000, tries: 1 }); r.setServers(at.slice(0, 3)); nameServers = r; }
+    return (await nameServers.resolve4(new URL(url).hostname)).length > 0;
+  } catch (e) { if (nameServers && ['ENOTFOUND', 'ENODATA'].includes(e.code)) return false; }
   try { const r = await fetchImpl(`https://1.1.1.1/dns-query?name=${new URL(url).hostname}&type=A`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(5000) }); return ((await r.json()).Answer ?? []).length > 0; } catch { return false; }
 }
 async function answers(url, fetchImpl = fetch) {
