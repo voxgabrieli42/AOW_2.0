@@ -15,13 +15,13 @@ const { download, singleTop, unzip } = require('./updater');
 const { readJson, writeJson } = require('./settings');
 
 const REPOSITORY = 'voxgabrieli42/AOW_2.0';
-const TRIES = 2; // how often the swap to one version is tried
+const TRIES = 2, REST = 12 * 60 * 60 * 1000; // a swap that did not come about (something held the folder) is tried twice, and again half a day later
 const diskFs = () => { try { return require('original-fs'); } catch { return require('node:fs'); } }; // Electron's own fs takes app.asar for a folder
 
 class SelfUpdater extends EventEmitter {
   // exe: the running executable; home: the client's folder (paths.js); version: the running one
-  constructor({ home, cache, exe, version, repository = REPOSITORY, fetchImpl = fetch, platform = releases.rid(), spawnImpl = spawn, fs = diskFs() }) {
-    super(); Object.assign(this, { cache, exe, version, repository, fetchImpl, platform, spawnImpl, fs, home });
+  constructor({ home, cache, exe, version, repository = REPOSITORY, fetchImpl = fetch, platform = releases.rid(), spawnImpl = spawn, fs = diskFs(), now = Date.now }) {
+    super(); Object.assign(this, { cache, exe, version, repository, fetchImpl, platform, spawnImpl, fs, home, now });
     this.client = path.join(home, 'client'); this.next = `${this.client}.next`; this.record = path.join(cache, 'client-update.json');
     this.latest = null; this.progress = null; this.problem = null; this.running = null;
     const real = (p) => { try { return fs.realpathSync(p); } catch { return null; } };
@@ -44,7 +44,7 @@ class SelfUpdater extends EventEmitter {
     let v = null; try { v = this.fs.readFileSync(path.join(this.next, '.aow-version'), 'utf8').trim(); } catch { return null; }
     return this.installed && releases.compare(v, this.version) > 0 && !this.#failed(v) ? v : null;
   }
-  #failed(v) { const r = readJson(this.record); return r?.version === v && r.tries >= TRIES; }
+  #failed(v) { const r = readJson(this.record); return r?.version === v && (!!r.broken || (r.tries >= TRIES && this.now() - r.at < REST)); }
 
   // Looks for a newer version and gets it ready. Nothing changes for the player until apply().
   update() { this.running ??= this.#update().catch((e) => { this.problem = `the new version could not be fetched: ${e.message}`; }).finally(() => { this.running = null; this.progress = null; this.#emit(); }); return this.running; }
@@ -65,7 +65,7 @@ class SelfUpdater extends EventEmitter {
   // Starts the swap; the caller closes the client right after. args: what to start the new version with.
   apply(args = []) {
     const version = this.pending(); if (!version) return false;
-    const r = readJson(this.record); writeJson(this.record, { version, tries: (r?.version === version ? r.tries : 0) + 1 });
+    const r = readJson(this.record); writeJson(this.record, { version, tries: (r?.version === version ? r.tries ?? 0 : 0) % TRIES + 1, at: this.now() });
     const child = this.spawnImpl(path.join(this.next, path.basename(this.exe)), [path.join(this.next, 'resources', 'app.asar', 'lib', 'swap.js'), this.home, String(process.pid), version, ...args],
       { cwd: this.home, detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
     child.on?.('error', () => {}); child.unref?.(); return child.pid !== undefined;
@@ -74,7 +74,7 @@ class SelfUpdater extends EventEmitter {
   // The window is open: this version works. swap.js waits for it, and what it ran from is removed once it has ended, unless a newer version has come meanwhile.
   started() {
     writeJson(path.join(this.cache, 'client-started.json'), { version: this.version, at: new Date().toISOString() });
-    if (this.installed) setTimeout(() => { if (!this.pending()) try { this.fs.rmSync(this.next, { recursive: true, force: true }); } catch { /* still in use: the next time */ } }, 30000).unref();
+    if (this.installed) setTimeout(() => { for (const dir of [`${this.client}.bad`, ...(this.pending() ? [] : [this.next])]) try { this.fs.rmSync(dir, { recursive: true, force: true }); } catch { /* still in use: the next time */ } }, 30000).unref();
   }
 }
 

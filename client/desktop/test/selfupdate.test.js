@@ -62,35 +62,41 @@ test('self-update: a copy that the setup did not install is only told', async ()
 });
 
 test('self-update: the swap is started with the new version\'s own program, and not tried for ever', async () => {
-  const h = home(), runs = [], u = updater(h, github([{ v: '0.3.0' }]), { spawnImpl: (exe, args, o) => { runs.push({ exe, args, o }); return { pid: 9, on() {}, unref() {} }; } }); await u.update();
+  const h = home(), runs = []; let t = 1e9; const u = updater(h, github([{ v: '0.3.0' }]), { now: () => t, spawnImpl: (exe, args, o) => { runs.push({ exe, args, o }); return { pid: 9, on() {}, unref() {} }; } }); await u.update();
   assert.equal(u.apply(['artofwar://table/5']), true); assert.equal(runs[0].exe, path.join(h, 'client.next', EXE)); assert.deepEqual(runs[0].args, [path.join(h, 'client.next', 'resources', 'app.asar', 'lib', 'swap.js'), h, String(process.pid), '0.3.0', 'artofwar://table/5']);
   assert.equal(runs[0].o.env.ELECTRON_RUN_AS_NODE, '1'); assert.equal(runs[0].o.cwd, h); assert.equal(u.apply(), true); assert.equal(u.apply(), false, 'twice is enough'); assert.equal(u.state().ready, null); await u.update(); assert.equal(u.pending(), null);
+  t += 13 * 3600e3; assert.equal(u.pending(), '0.3.0', 'and again half a day later'); assert.equal(u.apply(), true); assert.equal(u.apply(), true); assert.equal(u.apply(), false);
 });
 
 // The swap itself, with clients that are shell scripts
+const EPERM = () => { throw Object.assign(new Error('in use'), { code: 'EPERM' }); };
+const windows = (from, to) => (/client\.next$/.test(from) || /client\.bad$/.test(to) ? EPERM() : fs.renameSync(from, to)); // there the folder the swap runs from cannot be renamed, nor one where something still runs
 const posix = process.platform !== 'win32', gone = () => { const c = spawn(process.execPath, ['-e', '0']); return new Promise((r) => c.on('exit', () => r(c.pid))); };
 async function swapped(h, { broken = false, ...more } = {}) {
   const u = updater(h, github([{ v: '0.3.0', broken }])); await u.update(); assert.equal(u.pending(), '0.3.0'); const log = [];
   const ok = await swap({ home: h, pid: await gone(), version: '0.3.0', args: ['--flag'], log: (l) => log.push(l), patience: 4000, ...more }); return { ok, log, u };
 }
 test('swap: the new version takes the old one\'s place and starts; the old one goes once its window is open', { skip: !posix }, async () => {
-  for (const renameNext of [true, false]) { // false: as on Windows, where the folder the swap runs from cannot be renamed
-    const h = home(), { ok, log } = await swapped(h, { renameNext }); assert.equal(ok, true, log.join('; '));
+  for (const move of [fs.renameSync, windows]) {
+    const h = home(), { ok, log } = await swapped(h, { move }); assert.equal(ok, true, log.join('; '));
     assert.equal(read(path.join(h, 'client', 'resources', 'app.asar')), 'asar 0.3.0'); assert.equal(read(path.join(h, 'client', '.aow-version')).trim(), '0.3.0'); assert.ok(!fs.existsSync(path.join(h, 'client.old')));
-    assert.equal(read(path.join(h, 'starts.txt')), '0.3.0 --flag\n'); assert.equal(fs.existsSync(path.join(h, 'client.next')), !renameNext); assert.ok(fs.statSync(path.join(h, 'client', EXE)).mode & 0o100);
+    assert.equal(read(path.join(h, 'starts.txt')), '0.3.0 --flag\n'); assert.equal(fs.existsSync(path.join(h, 'client.next')), move === windows); assert.ok(fs.statSync(path.join(h, 'client', EXE)).mode & 0o100);
   }
 });
 
 test('swap: a version that does not open its window is taken back, and not tried again', { skip: !posix }, async () => {
-  const h = home(), { ok, u } = await swapped(h, { broken: true }); assert.equal(ok, false); await new Promise((r) => setTimeout(r, 500));
-  assert.equal(read(path.join(h, 'client', 'resources', 'app.asar')), 'asar 0.2.0'); assert.equal(read(path.join(h, 'starts.txt')), '0.3.0 --flag\n0.2.0 --flag\n'); assert.equal(u.pending(), null); await u.update(); assert.equal(u.pending(), null);
+  for (const move of [fs.renameSync, windows]) {
+    const h = home(), { ok, u } = await swapped(h, { broken: true, move }); assert.equal(ok, false); await new Promise((r) => setTimeout(r, 500));
+    assert.equal(read(path.join(h, 'client', 'resources', 'app.asar')), 'asar 0.2.0'); assert.equal(read(path.join(h, 'client', '.aow-version')).trim(), '0.2.0'); assert.equal(read(path.join(h, 'starts.txt')), '0.3.0 --flag\n0.2.0 --flag\n');
+    assert.deepEqual(fs.readdirSync(h).filter((n) => /^client\.(old|bad)/.test(n)), []); assert.equal(u.pending(), null); await u.update(); assert.equal(u.pending(), null);
+  }
 });
 
 test('swap: a client that does not close is left as it is; a new version that cannot be put in place leaves the old one', { skip: !posix }, async () => {
   const h = home(); await updater(h, github([{ v: '0.3.0' }])).update(); const real = setTimeout; let t = 0;
   globalThis.setTimeout = (f) => real(f, 0); const now = Date.now; Date.now = () => now() + (t += 1000); try { assert.equal(await swap({ home: h, pid: process.pid, version: '0.3.0' }), false); } finally { globalThis.setTimeout = real; Date.now = now; }
   assert.equal(read(path.join(h, 'client', 'resources', 'app.asar')), 'asar 0.2.0'); assert.equal(read(path.join(h, 'starts.txt')), null);
-  fs.rmSync(path.join(h, 'client.next'), { recursive: true }); assert.equal(await swap({ home: h, pid: await gone(), version: '0.3.0', renameNext: false }), false); await new Promise((r) => setTimeout(r, 400));
+  fs.rmSync(path.join(h, 'client.next'), { recursive: true }); assert.equal(await swap({ home: h, pid: await gone(), version: '0.3.0' }), false); await new Promise((r) => setTimeout(r, 400));
   assert.equal(read(path.join(h, 'client', 'resources', 'app.asar')), 'asar 0.2.0'); assert.equal(read(path.join(h, 'starts.txt')), '0.2.0 \n');
 });
 

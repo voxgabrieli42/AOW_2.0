@@ -20,6 +20,9 @@ const { startRelay } = require('./lib/relay');
 const { SelfUpdater } = require('./lib/selfupdate');
 const { firstName } = require('./lib/names');
 
+app.setName('ArtOfWarOnline'); // Electron names its own folder after the app, and the product's name has a colon, which no Windows folder may have
+app.setPath('userData', path.join(app.getPath('appData'), 'ArtOfWarOnline'));
+
 const dirs = paths();
 let settings = settingsFile.load(dirs.settings);
 let win = null;

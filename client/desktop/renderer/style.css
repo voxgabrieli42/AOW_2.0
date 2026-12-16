@@ -100,7 +100,8 @@ h3 .han { color: var(--cinnabar); font-size: 20px; margin-right: 4px; }
 .title-powered b { color: var(--cinnabar); font-style: normal; letter-spacing: .04em; }
 .calligraphy { font-family: var(--han); font-size: 40px; color: var(--paper-ink); line-height: 1.1; text-shadow: 1px 1px 0 #fff6; }
 .quote { font-style: italic; font-size: 16px; color: var(--paper-mute); margin: 2px 0 18px; max-width: 640px; }
-.play-note { margin-top: 10px; font-size: 14px; color: var(--paper-mute); min-height: 1.2em; }
+.play-note { display: inline-block; max-width: 620px; margin-top: 10px; padding: 3px 10px; font-size: 15px; line-height: 1.35; color: var(--paper-ink); background: #f4ead3e0; border-left: 3px solid var(--cinnabar); }
+.play-note:empty { display: none; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 22px 34px 30px; }
 .card { background: #f4ead3; border: 1px solid #8a6a3a77; border-radius: 3px; padding: 14px 16px; box-shadow: 0 3px 12px #3b281b22; position: relative; }
 .card::before { content: ''; position: absolute; top: 6px; right: 6px; width: 14px; height: 14px; border-top: 2px solid var(--cinnabar); border-right: 2px solid var(--cinnabar); }

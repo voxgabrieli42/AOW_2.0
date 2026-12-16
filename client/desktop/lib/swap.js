@@ -10,33 +10,42 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (test, ms, every = 250) => { for (const end = Date.now() + ms; ; await sleep(every)) { if (test()) return true; if (Date.now() >= end) return false; } };
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const remove = (dir) => { try { fs.rmSync(dir, { recursive: true, force: true }); return !fs.existsSync(dir); } catch { return false; } };
-const rename = (from, to, ms) => until(() => { try { fs.renameSync(from, to); return true; } catch { return false; } }, ms); // Windows refuses while anything in it is in use
 
-// The same files in another folder: links where the disk can, else copies. For Windows, where the folder this very program runs from cannot be renamed.
+// The same files in another folder: links where the disk can, else copies. For Windows, which renames no folder while anything in it is in use, as the one
+// this very program runs from is. It does let a file in use be renamed, though not removed, so one that is in the way is put aside.
 function place(from, to) {
   fs.mkdirSync(to, { recursive: true });
   for (const it of fs.readdirSync(from, { withFileTypes: true })) {
     const a = path.join(from, it.name), b = path.join(to, it.name);
-    if (it.isDirectory()) place(a, b);
-    else if (it.isSymbolicLink()) fs.symlinkSync(fs.readlinkSync(a), b);
+    if (it.isDirectory()) { place(a, b); continue; }
+    if (fs.existsSync(b)) try { fs.rmSync(b); } catch { fs.renameSync(b, `${b}.${Date.now()}.aside`); }
+    if (it.isSymbolicLink()) fs.symlinkSync(fs.readlinkSync(a), b);
     else try { fs.linkSync(a, b); } catch { fs.copyFileSync(a, b); fs.chmodSync(b, fs.statSync(a).mode); }
   }
 }
 
-async function swap({ home, pid, version, args = [], platform = process.platform, spawnImpl = spawn, patience = 180000, renameNext = true, log = () => {} }) {
-  const client = path.join(home, 'client'), next = `${client}.next`, old = `${client}.old`, cache = path.join(home, 'cache'), exe = platform === 'win32' ? 'ArtOfWarOnline.exe' : 'ArtOfWarOnline';
-  const signal = path.join(cache, 'client-started.json'), began = Date.now();
+async function swap({ home, pid, version, args = [], platform = process.platform, spawnImpl = spawn, patience = 180000, move = fs.renameSync, log = () => {} }) {
+  const client = path.join(home, 'client'), next = `${client}.next`, old = `${client}.old`, bad = `${client}.bad`, cache = path.join(home, 'cache'), exe = platform === 'win32' ? 'ArtOfWarOnline.exe' : 'ArtOfWarOnline';
+  const signal = path.join(cache, 'client-started.json'), began = Date.now(), rename = (from, to, ms) => until(() => { try { move(from, to); return true; } catch { return false; } }, ms);
   const start = () => {
     const script = path.join(home, 'artofwar-online'), env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; // the Linux setup's script knows what this computer needs
     const child = spawnImpl(platform !== 'win32' && fs.existsSync(script) ? script : path.join(client, exe), args, { cwd: home, detached: true, stdio: 'ignore', env });
     child.on('error', (e) => log(`could not start it: ${e.message}`)); child.unref(); return child;
   };
-  const back = async (why) => { log(`${why}: the old version stays`); if (fs.existsSync(old)) { remove(client); await rename(old, client, 30000); } start(); return false; };
+  const back = async (why) => {
+    log(`${why}: the old version stays`);
+    if (fs.existsSync(old)) {
+      remove(bad); const away = !fs.existsSync(client) || await rename(client, bad, Math.min(10000, patience)); // something of the new one may still run
+      if (!(away && await rename(old, client, Math.min(30000, patience)))) { place(old, client); remove(old); }
+      remove(bad);
+    }
+    start(); return false;
+  };
 
   if (!(await until(() => !alive(pid), 60000))) { log('the client did not close'); return false; }
   remove(old);
-  if (!(await rename(client, old, 30000))) return back('the folder of the old version is in use');
-  try { if (!(renameNext && await rename(next, client, platform === 'win32' ? 0 : 5000))) place(next, client); } catch (e) { return back(`the new version could not be put in place (${e.message})`); }
+  if (!(await rename(client, old, Math.min(30000, patience)))) return back('the folder of the old version is in use');
+  try { if (!(await rename(next, client, 0))) place(next, client); } catch (e) { return back(`the new version could not be put in place (${e.message})`); }
   log(`${version} is in place`);
 
   const child = start(); let over = null; child.on('exit', () => { over ??= Date.now(); });
@@ -44,7 +53,7 @@ async function swap({ home, pid, version, args = [], platform = process.platform
   await until(() => opened() || (over && Date.now() - over > Math.min(15000, patience)), patience); // one that ended may have found another just started by the player
   if (opened()) { await until(() => remove(old), 30000, 1000); log(`${version} runs`); return true; }
   try { process.kill(child.pid); } catch { /* it has ended */ } await sleep(1000);
-  fs.writeFileSync(path.join(cache, 'client-update.json'), JSON.stringify({ version, tries: 99 })); // not again
+  fs.writeFileSync(path.join(cache, 'client-update.json'), JSON.stringify({ version, broken: true })); // not again
   return back(`${version} did not open its window`);
 }
 

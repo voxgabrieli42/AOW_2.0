@@ -115,6 +115,6 @@ await see('#statusServer', /beta · day/); await see('#meCard', /Liu Bei/); awai
 
 await until('the broken version to be ready', () => page.shown('#clientRestart'), 60000); await page.js('aow.win("close")').catch(() => {}); page.close(); await until('closed', () => running().length === 0);
 start(); await until('the swap to give up', () => /the old version stays/.test(read(path.join(HOME, 'cache', 'client-update.log')) ?? ''), 90000); await attach();
-check(`a version that does not work is taken back: ${V2} runs`, (await page.js('aow.info()')).value.version === V2 && json(path.join(HOME, 'cache', 'client-update.json')).tries > 2); await sleep(4000); check('and it is not offered again', !(await page.shown('#clientRestart'))); await page.shot('7-after-a-broken-one');
+check(`a version that does not work is taken back: ${V2} runs`, (await page.js('aow.info()')).value.version === V2 && json(path.join(HOME, 'cache', 'client-update.json')).broken === true); await sleep(4000); check('and it is not offered again', !(await page.shown('#clientRestart'))); await page.shot('7-after-a-broken-one');
 console.log(`\nscreenshots in ${OUT}\n${read(path.join(HOME, 'cache', 'client-update.log'))}`); await page.js('aow.win("close")').catch(() => {}); await sleep(1000);
 done(checks.every(Boolean) ? 0 : 1);
