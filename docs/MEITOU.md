@@ -14,6 +14,8 @@ characters; their places, armies and battles are on the world map, and the news 
 | The map | `WarMap` (`AddMapMarkers`) | Every place in its nation's colour (towns, villages, outposts, camps), the armies (marching or camped, from the first zoom level) and the battles being fought, with names and tooltips. |
 | The news | `Notices` (`AddFrame`) | The notable events (wars, peace, empires, collapses, captures, battles won...: `notices`) on the notice line as they happen, at most three a frame. A new game or a load does not announce the past. |
 | Who is online | `PresenceSystem` and `src/ArtOfWar.Bridge`, only on a dedicated server whose environment names a bridge key | Tells the strategic server who is at the server's seats and where they stand, once a second, so the desktop client's Hall and War Table open to them ([BRIDGE.md](BRIDGE.md#a-meitou-servers-side)). It only reads the world. That server then runs no strategic world of its own: the one the players see in the client is the strategic server's. |
+| Joined games | `ViewCodec`, `CitizensCodec` (`RegisterSnapshotExtra`) | A game joined to a server has no world of its own: the server sends it the strategic view and who serves which nation, so the map, the notices and the report work there too. Meitou sends an extra when its bytes change: the view (9 to 18 KB, about 8 KB packed) once a strategic day. |
+| The players | `CitizenSystem`, `CitizenCommand` (`RegisterCommand`) and the console command `nation` | A seat's identity (`key_…`, `steam_…`) is an account. Its player joins a nation, founds one from their own town (3 buildings, 10 people: the Node server's rule), leaves it or gives it orders; the server asks `Hierarchy.IssueOrder`, as for an order in the desktop client, and answers the player's clan alone. A ruler who is away has their nation under protection. Everybody can see which nation a player serves and their title, nothing else of them. |
 | The report | key action "Art of War: the nations" (N by default, rebound on the Controls page) | The day, the number of nations and wars and the three largest nations. |
 
 The view the map and the notices read is made on the tick's thread once a strategic day and published with each snapshot
@@ -33,7 +35,7 @@ tools/meitou/pack.sh     # builds build/ArtOfWar/
 
 Copy `build/ArtOfWar/` into the game's `mods` folder and enable it in the launcher. The folder holds `meitou.json`, `ArtOfWar.Core.dll`,
 `ArtOfWar.Bridge.dll`, `ArtOfWar.Meitou.dll`, `artofwar.json` (the settings) and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
-against `Meitou.References` 0.28.2 (code-mod API 6; the town building damage API came in 0.28.0) and uses no internals; `gameVersion` in `meitou.json` is `>=0.28.0` (a bare `0.28.0` would
+against `Meitou.References` 0.31.1, the release the beta server runs (code-mod API 9: the networked commands and extras), and uses no internals; `gameVersion` in `meitou.json` is `>=0.31.0` (a bare `0.31.0` would
 be refused by every later release, nightlies included).
 
 On a server, every player needs the same build of the mod: Meitou refuses a game whose mods differ.
@@ -57,7 +59,7 @@ An unknown setting or a value out of range stops the mod at start with the reaso
   up a few a tick; a hosted world is exactly the world the Node server would run (views made every tick change nothing); a game save carries the
   world and its clock and goes on the same; damaged saves are refused and change nothing; a world saved by the Node server can be carried into a
   game; the view shows every place, nation and army where it should be.
-- The mod compiles against `Meitou.References` 0.28.2 with warnings as errors (checked 2026-12-15 with the package's net10.0 reference set, as no .NET 11 SDK was at hand).
+- The mod compiles against `Meitou.References` 0.31.1 with warnings as errors (2026-12-16, .NET 11.0.101).
 - `tools/meitou/Smoke` runs the mod's system, as built against that reference set, in a real Meitou world with the game's own assemblies bound at
   run time: the engine's ticks run the strategic days, the view reaches the snapshot, the state hash follows the world, a saved and loaded system
   goes on the same, and the map markers are all of the game's marker set and on the map. It needs a local MeitouClient build:
@@ -74,14 +76,20 @@ An unknown setting or a value out of range stops the mod at start with the reaso
   Meitou server's world are online there. A release's zip, unpacked, will do as the folder (0.31.1 on 2026-12-16). Run by hand the same day with
   Meitou's own hub: players who join with their game's key, drop, return, share a name or change it.
 
-Not checked here: the mod inside the running game (no GPU and no Kenshi data on the build host), so the markers' look, the notices and the key
-have not been seen on screen.
+- `tools/meitou/live.sh <folder with MeitouClient> <Kenshi install>` runs the mod in the real thing: a dedicated server and a joined game, neither
+  with a window, on a Kenshi install it only reads. A player lists the nations, joins one, is refused an order above their rank, and is still of that
+  nation after the server has saved and started again. Run on 2026-12-16 with Meitou 0.31.1; every line passed. It takes 4.5 GB of memory and three
+  minutes, so it is not part of the tests that run by themselves.
+
+Not checked here: anything that needs a screen (no GPU on the build host), so the markers' look, the notices and the key have not been seen; founding a
+nation from a real town, which takes a clan of ten with three buildings (the rule and what follows are tested, the counting in a real game is not); and
+more than two players at once.
 
 ## Not yet
 
 - The Battle Map's window (tabs for factions, command, government, trade and play): orders to armies and the court from inside the game.
-  The orders themselves are ported and checked (`Hierarchy.IssueOrder`); what is missing is the interface (`AddUi` controls) and a way to
-  tie the player's characters to a member of a nation.
+  The orders reach the server (the console's `nation order march_army army=3 to=12`), and what the window would show is ported (`Realm.Of`);
+  what is missing is the window itself (`AddUi` controls).
 - Multiplayer: Meitou now has a dedicated server; the plan to run this mod on it as one world for every player is
   [ONE-WORLD.md](ONE-WORLD.md). Until then the Node server holds the strategic world, and the mod tells it who plays on the Meitou server.
 - The players' market (`trade.js`): a save holding one is refused with a log line.

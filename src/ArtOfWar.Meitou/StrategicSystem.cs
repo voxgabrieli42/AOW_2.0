@@ -19,6 +19,11 @@ public sealed class StrategicSystem(HostSettings settings, Action<string> logErr
 
     public StrategicHost Host => _host;
 
+    /// <summary>
+    /// Whether this game runs no strategic world because another one is in charge.
+    /// </summary>
+    public bool Standby => standby;
+
     public void SlowWorld(World world)
     {
         if (!standby) _host.Advance(world.GameHours, world.Seed);

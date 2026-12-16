@@ -37,6 +37,16 @@ public sealed class StrategicHost(HostSettings settings)
     public double StartHours { get; private set; }
 
     /// <summary>
+    /// The number of the world held now: another one after a new world is made or loaded.
+    /// </summary>
+    public int Epoch => _epoch;
+
+    /// <summary>
+    /// Something other than a day changed the world (a player's order): the next view is made again.
+    /// </summary>
+    public void Changed() => _view = null;
+
+    /// <summary>
     /// The strategic world's seed for a game world's seed: the settings' own if they name one, else one of the 2³² seeds the Node server takes
     /// (mulberry32 reads a seed as an unsigned 32-bit number), never 0.
     /// </summary>
@@ -190,6 +200,15 @@ public sealed class StrategicHost(HostSettings settings)
         double size = w.Size > 0 ? w.Size : 1;
         double span = 1 - 2 * inset;
         return (inset + Math.Clamp(x / size, 0, 1) * span, inset + Math.Clamp(y / size, 0, 1) * span);
+    }
+
+    /// <summary>
+    /// The point of the strategic map that <see cref="MapPoint"/> draws at a place of the game's map; one in the margin falls on the edge.
+    /// </summary>
+    public static (double X, double Y) WorldPoint(World w, double mapX, double mapY, double inset)
+    {
+        double span = 1 - 2 * inset;
+        return (Math.Clamp((mapX - inset) / span, 0, 1) * w.Size, Math.Clamp((mapY - inset) / span, 0, 1) * w.Size);
     }
 
     /// <summary>

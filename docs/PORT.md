@@ -20,9 +20,10 @@ last bit, from the same seed.
 | `**` (V8's `pow`, fdlibm) | `JsMath.Pow` | 21,730 cases bit for bit; .NET's `Math.Pow` differs in the last bit on 1,567 of them |
 | `sim.js`, `hierarchy.js`, `armies.js`, `battle.js`, `units.js`, `colonies.js`, `intrigue.js`, `empire.js` | `Sim`, `Hierarchy`, `Armies`, `Battles`, `Units`, `Colonies`, `Intrigue`, `Empires` | four worlds of 1,200 to 1,500 days with and without bots, every day's whole state hashed; 101 player orders of every command table (73 carried out, 28 refused on purpose or by the rules) answered as Node answers them, and the 141 days after them |
 | `persist.js` | `Persist`, `WorldJson` | a Node save of a 500-day world read, written back without losing a field, and continued 150 days as Node continues it |
+| `realm.js`, and of `bridge.js` the players' side: `cleanOrder`, joining and leaving the game, `found`, `enlist`, leaving a nation, `order` | `Realm`, `Citizens` | the government as rulers, officers, recruits, prisoners and plotters see it on 110 days of a grown world, with the day after each look; then 1,500 orders made up at random (wrong kinds, half ids, words like `toString`) answered as Node answers them, with the days between |
 
-Not ported, still Node only: the server and its network (`server.js`, `mapapi.js`, `bridge.js`, `bridge-tcp.js`, `botdoor.js`, `cli.js`,
-`render.js`, `minimap.js`), the players' accounts and views (`players.js`, `realm.js`) and the players' market (`trade.js`, `caravan.js`).
+Not ported, still Node only: the server and its network (`server.js`, `mapapi.js`, `bridge-tcp.js` and the connection half of `bridge.js`, `botdoor.js`, `cli.js`,
+`render.js`, `minimap.js`), the characters, seasons and keys of `players.js`, the war table (`wartable.js`) and the players' market (`trade.js`, `caravan.js`).
 The simulation never needs them until a person plays: a save holding a market (`w.trade`, made the first time a player trades) is read and
 written back whole, but C# refuses to step it rather than run it without its caravans.
 

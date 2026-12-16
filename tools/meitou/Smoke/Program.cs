@@ -54,5 +54,6 @@ Check(markers.Count >= settings.Sites && markers.All(m => groups.Contains(m.Grou
     $"{markers.Count} map markers, all of the game's marker set and on the map");
 Console.WriteLine(StrategicHost.Report(world.Snapshot.Extra<StrategicView>()!));
 
+Network.Run(Check);
 await Presence.Run(Check);
 return failures.Count == 0 ? 0 : 1;
