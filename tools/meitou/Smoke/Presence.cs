@@ -53,6 +53,13 @@ static class Presence
 
         check(strategic.Host.World is null && world.Snapshot.Extra<StrategicView>() is null, "a server that reports to the strategic server runs no strategic world of its own");
 
+        using var save = new MemoryStream();
+        strategic.Write(save);
+        save.Position = 0;
+        var loaded = new StrategicSystem(new HostSettings(), Log, standby: true);
+        loaded.Read(save);
+        check(loaded.Host.World is null && save.Position == save.Length, $"and its saves are written and read without one ({save.Length} bytes)");
+
         var alone = new World(new WorldSettings { Seed = 7 }, new OpenGroundWalkability((_, _) => 0), [new PresenceSystem(players)]);
         alone.RunTicks(40);
         check(players.Present().Count == 2, "a player's own game reports nothing");
