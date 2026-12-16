@@ -1,7 +1,7 @@
 {
   "name": "art-of-war-online",
   "productName": "Kenshi: Art Of War Online",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Kenshi: Art Of War Online. Warring States of the Great Desert, powered by Meitou",
   "main": "main.js",

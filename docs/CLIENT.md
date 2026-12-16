@@ -4,13 +4,14 @@
 
 `client/desktop/` is the player's own program, outside the game: a desktop window in black lacquer, cinnabar and rice paper,
 **powered by Meitou** (the open reimplementation of Kenshi that Art Of War now runs on). Nothing has to be set up: it finds the server, installs the
-Meitou that server runs, makes a name for a new player (the Hall changes it) and keeps itself up to date. Four pages:
+Meitou and the mods that server runs, makes a name for a new player (the Hall changes it) and keeps itself up to date. Five pages:
 
 | Page | What it does |
 |---|---|
 | 大殿 Hall | Your banner (character, nation, rank, place, from `/v1/me`); once the game server has reported you, who you are in the war: a new or existing character and a nation that takes recruits, those with an army in the field first (`/v1/play`); the realm (season, day, wars, from `/v1/map`), and **出征 Take the field**: starts Meitou as a client of the game server |
 | 沙盘 War Table | The tables of your nation's and your allies' armies (`/v1/table`). The map is Kenshi's own `GUI_Map.dds`, read from the Kenshi install; the iron pieces stand on it in each nation's flag colour. Set down squads, vehicles, camps, forts, cities and bridges; draw roads, marches, front lines and occupied ground; drag your own pieces, label them, take them off. Other officers' changes appear within three seconds |
 | 名刀 Meitou | The Meitou in use, the newest release, its notes; stable or nightly; update now |
+| 百工 Mods | Whose work the server plays with: each mod's creator, licence and own page, what it does and what of Art of War it meets; whether the files are in place; and the others we know, with what each waits for ([MODS.md](MODS.md)) |
 | 軍令 Settings | Player name, the Kenshi folder, the map picture and what it covers, whether the client updates itself, another server than the beta (map API `host:4043` or `https://…`, and its game server `host:27015`), whose Meitou releases |
 
 Run it from the source: `cd client/desktop && npm install && npm start`. Tests: `npm test` (unit), `node scripts/e2e.mjs [outDir]`
@@ -27,13 +28,16 @@ With no server in Settings the client plays on the beta ([server/](../server/REA
 - **Where it is** (`lib/server.js`): the server publishes `server.json` on this repository's `beta-server` release, because its address changes when its
   tunnel starts again. The client asks at start, every six hours, when Play is pressed and when the server stops answering (at most every 15 seconds),
   and keeps the last answer (`cache/server.json`) for when GitHub cannot be reached. `server.json` names the server's `id`, its map API (`https`), its game
-  (`wss`) and the Meitou it runs.
+  (`wss`), the Meitou it runs and its mods, in load order.
 - **The player's key** goes by the server's `id` (`aow-beta.key`), not by its address, so nobody loses their name when it moves.
 - **Meitou** is kept at the version the server runs, newer ones or not, since a server refuses every other.
-- **Take the field** asks whether the game server is up, installs that Meitou if it is not there, and starts it with
-  `--transport tcp --connect 127.0.0.1:<port> --player-id <name> --mods-cfg <an empty list>`. The port is the client's relay (`lib/relay.js`), which carries
-  each connection on as a WebSocket. The server has no mods and refuses a game with any, so the player's own list is left out for that run; Kenshi's
-  `mods.cfg` is never written. The client therefore stays on until the game ends, without a window if the player closes it.
+- **The server's mods** (`lib/mods.js`, [MODS.md](MODS.md#how-they-get-to-a-player)) are fetched as soon as the client knows of them, each from its creator's
+  release and checked against the SHA-256 in the client's own catalogue. They go to a folder beside the client's, `ArtOfWarOnline-Game`, which the game
+  takes for a Kenshi: links to the player's `data` and `locale`, and these mods. The player's Kenshi is not written to. Never while a game runs.
+- **Take the field** asks whether the game server is up, installs that Meitou and whatever mods are still missing, and starts it with
+  `--transport tcp --connect 127.0.0.1:<port> --player-id <name> --mods-cfg <the server's list>`. The port is the client's relay (`lib/relay.js`), which
+  carries each connection on as a WebSocket. A server refuses a game with other mods than its own, so the player's own list is left out for that run;
+  Kenshi's `mods.cfg` is never written. The client therefore stays on until the game ends, without a window if the player closes it.
 - **When the game ends by itself** the Hall says why: what the relay knows (the link was lost, the server is full), or the last thing the game said
   (`cache/game.log`).
 

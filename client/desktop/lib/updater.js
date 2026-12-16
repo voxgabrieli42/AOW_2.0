@@ -6,6 +6,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { move } = require('./move');
 const { EventEmitter } = require('node:events');
 const { pipeline } = require('node:stream/promises');
 const { Readable, Transform } = require('node:stream');
@@ -115,7 +116,7 @@ class Updater extends EventEmitter {
         const top = singleTop(staged);
         if (!findExecutable(top, this.os)) throw new Error('the release has no Meitou executable for this computer');
         fs.rmSync(target, { recursive: true, force: true });
-        fs.renameSync(top, target);
+        await move(top, target);
       }
       const previous = this.current();
       if (previous && previous.dir !== target) carryOver(previous.dir, target);

@@ -156,7 +156,7 @@ test('keeper: the mods beta.json names are installed beside the copy of Kenshi, 
   const life = JSON.parse(fs.readFileSync(path.join(files.saves, 'lives.jsonl'), 'utf8').split('\n')[0]); assert.equal(life.kenshi, files.view); assert.equal(life.map, 'http://127.0.0.1:4053', 'where our mod reads the nations'); assert.equal(life.mods, 'Frame.mod\r\nHerd.mod\r\n');
   assert.equal(fs.readFileSync(path.join(files.view, 'data', 'gamedata.base'), 'utf8'), 'base'); assert.equal(fs.readFileSync(path.join(files.view, 'mods', 'Herd', 'art', 'a.dds'), 'utf8'), 'picture');
   assert.deepEqual(fs.readdirSync(kenshi), ['data']); assert.ok(states.some((s) => /installing Beasts \(1 of 2\)/.test(s)), 'the door tells the players what it is doing');
-  assert.deepEqual(modsOf(modded, catalogue), [{ id: 'frame', version: '1.0.0' }, { id: 'herd', version: '1.0.0' }]);
+  assert.deepEqual(modsOf(modded, catalogue), ['frame', 'herd'].map((id) => ({ id, version: '1.0.0', file: catalogue.mods[0].packages.find((p) => p.id === id).sha256.slice(0, 12) })));
 });
 
 test('the mods in beta.json are in the catalogue, and the door and the published address tell them', async () => {

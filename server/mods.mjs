@@ -6,7 +6,7 @@ import { fetchChecked, unzip } from './meitou.mjs';
 
 const { Mods, CATALOGUE, plan } = createRequire(import.meta.url)('../client/desktop/lib/mods.js');
 
-// What beta.json asks for, as the players' clients are told: [{ id, version }] in load order.
+// What beta.json asks for, as the players' clients are told: [{ id, version, file }] in load order.
 export const modsOf = (beta = BETA, catalogue = CATALOGUE) => plan(beta.mods ?? [], catalogue);
 
 // The folder the game is shown instead of the copy of Kenshi, and the list of mods for it. None: the copy itself, and an empty list.

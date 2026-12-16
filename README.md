@@ -60,9 +60,10 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | Part | State |
 |---|---|
 | Strategic simulation in C# (`src/ArtOfWar.Core`) | Done: the whole simulation and its saves, checked against the Node server day by day ([docs/PORT.md](docs/PORT.md)) |
-| Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the War table button, siege damage that breaches walls into ruins; on a server, tells the strategic server who is online; built against Meitou 0.28 ([docs/MEITOU.md](docs/MEITOU.md), [docs/SIEGE.md](docs/SIEGE.md)) |
+| Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the War table button, siege damage that breaches walls into ruins; on a server, shows every player the strategic server's nations and can tell it who is online; built against Meitou 0.31 ([docs/MEITOU.md](docs/MEITOU.md), [docs/SIEGE.md](docs/SIEGE.md)) |
 | Desktop client (`client/desktop`) and setup (`client/setup`) | Hall (your character and nation), War Table, Play joins the beta server with nothing to set up; keeps Meitou and itself up to date ([docs/CLIENT.md](docs/CLIENT.md)) |
-| Beta server (`server/`) | For a handful of testers: one command on a Linux machine, reached without opening a port; Meitou without mods, so the Kenshi world and the nations are not joined yet ([server/README.md](server/README.md)) |
+| Beta server (`server/`) | For a handful of testers: one command on a Linux machine, reached without opening a port; Meitou with the mods of `beta.json`, the nations on the game's map ([server/README.md](server/README.md)) |
+| Other people's mods | Six of them work for every clan on a server, beside our own; each creator is credited in the client; how all 22 we looked at compare with Art of War ([docs/MODS.md](docs/MODS.md)) |
 | One-world server | Planned: the mod on Meitou's mod API 9, the strategic view shared with every player, orders as networked commands, a supervised and backed-up server ([docs/ONE-WORLD.md](docs/ONE-WORLD.md#plan-in-order-of-risk)) |
 | Node strategic server (`strategic-server`) | Still runs the strategic world the players see and its map API, told by the game server who plays ([docs/BRIDGE.md](docs/BRIDGE.md)); the reference for the port; replaced by the server mod step by step |
 | Legacy client (`client/rekenshi`) | The first edition's RE_Kenshi plugin, kept for players on unmodified Kenshi; no new features |
@@ -83,7 +84,9 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `ArtOfWar.slnx` | Solution for the C# projects |
 | `src/ArtOfWar.Core` | The strategic simulation (`Js/` holds the JavaScript semantics it relies on; `Hosting/` runs a world inside a game) |
 | `src/ArtOfWar.Meitou` | The MeitouClient code mod (`mod/` holds its manifest and settings) |
-| `src/ArtOfWar.Bridge` | The game server's side of the bridge: tells the strategic server who plays |
+| `src/ArtOfWar.Bridge` | The game server's side of the bridge: tells the strategic server who plays, and reads its nations |
+| `mods/meitou/` | Our other game mods: Together (other people's mods for every clan of a server), Combat Mode, Squad Tactics |
+| `tools/mods/` | `pack.sh` builds the packages we host; `check.mjs` compares the catalogue of mods with what their creators publish |
 | `test/ArtOfWar.Bridge.Tests` | xUnit tests of the bridge, also against the real strategic server |
 | `test/ArtOfWar.Core.Tests` | xUnit tests; `golden/` holds the values the Node server produced (`golden/COMMIT` says from which commit) |
 | `tools/fixtures.sh`, `tools/trace/`, `tools/parity/` | Regenerate the goldens from the Node server; find where C# and Node part ways |
@@ -95,7 +98,7 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `server/` | The beta server: the door, the keeper of the Meitou server and the tunnel, started with one command |
 | `loadtest/` | The first edition's KenshiMP load test (the measurements in `docs/DESIGN.md` §11) |
 | `discord-bot/` | Crimson Caravan, the trade bot ([docs/TRADE.md](docs/TRADE.md)) |
-| `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [SIEGE](docs/SIEGE.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md) |
+| `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [MODS](docs/MODS.md) (other people's mods), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [SIEGE](docs/SIEGE.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md) |
 | `reports/`, `research_notes/` | Research (Spanish reports, English notes) |
 
 ## Build and test

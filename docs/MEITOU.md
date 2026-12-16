@@ -1,5 +1,7 @@
 # Art of War in MeitouClient
 
+This is the game mod by itself. On a server whose nations live in the strategic server it shows those instead: [On a server](#on-a-server).
+
 `src/ArtOfWar.Meitou` is Art of War as a [MeitouClient](https://github.com/VlcekM/MeitouClient) code mod: the strategic world of the C# port
 (`src/ArtOfWar.Core`) runs inside the game, on the game's clock, with no server. Nations rise, wage war and fall around the player's
 characters; their places, armies and battles are on the world map, and the news of the nations comes on the notice line.
@@ -12,9 +14,9 @@ characters; their places, armies and battles are on the world map, and the news 
 | Saves | the same system (`IModSaveData`) | The strategic world goes into the mod's part of each game save: persist.js's format, gzipped, with the game hour of its day 0, so a world keeps its pace across saves. A damaged one is logged and a new world starts. |
 | The state hash | the same system (`IStateHashed`) | The strategic day, the generator's state and a few counts enter the game's state hash, so the game's determinism checks see the strategic world. |
 | The map | `WarMap` (`AddMapMarkers`) | Every place in its nation's colour (towns, villages, outposts, camps), the armies (marching or camped, from the first zoom level) and the battles being fought, with names and tooltips. |
-| The news | `Notices` (`AddFrame`) | The notable events (wars, peace, empires, collapses, captures, battles won...: `notices`) on the notice line as they happen, at most three a frame. A new game or a load does not announce the past. |
+| The news | `Notices` (`AddFrame`), `NewsTicker` | The notable events (wars, peace, empires, collapses, captures, battles won...: `notices`) on the notice line as they happen, at most three a frame. A new game or a load does not announce the past. |
 | Who is online | `PresenceSystem` and `src/ArtOfWar.Bridge`, only on a dedicated server whose environment names a bridge key | Tells the strategic server who is at the server's seats and where they stand, once a second, so the desktop client's Hall and War Table open to them ([BRIDGE.md](BRIDGE.md#a-meitou-servers-side)). It only reads the world. That server then runs no strategic world of its own: the one the players see in the client is the strategic server's. |
-| The report | key action "Art of War: the nations" (N by default, rebound on the Controls page) | The day, the number of nations and wars and the three largest nations. |
+| The report | key action "Art of War: the nations" (U by default, rebound on the Controls page; it was N, which Storage has, [MODS.md](MODS.md)) | The day, the number of nations and wars and the three largest nations. |
 
 The view the map and the notices read is made on the tick's thread once a strategic day and published with each snapshot
 (`WorldSnapshot.Extra<StrategicView>()`); making it only reads the world, so a game that shows it runs the same strategic world as one that does
@@ -33,10 +35,23 @@ tools/meitou/pack.sh     # builds build/ArtOfWar/
 
 Copy `build/ArtOfWar/` into the game's `mods` folder and enable it in the launcher. The folder holds `meitou.json`, `ArtOfWar.Core.dll`,
 `ArtOfWar.Bridge.dll`, `ArtOfWar.Meitou.dll`, `artofwar.json` (the settings) and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
-against `Meitou.References` 0.28.2 (code-mod API 6; the town building damage API came in 0.28.0) and uses no internals; `gameVersion` in `meitou.json` is `>=0.28.0` (a bare `0.28.0` would
+against `Meitou.References` 0.31.1 (code-mod API 10) and uses no internals; `gameVersion` in `meitou.json` is `>=0.31.0` (a bare `0.31.0` would
 be refused by every later release, nightlies included).
 
 On a server, every player needs the same build of the mod: Meitou refuses a game whose mods differ.
+
+## On a server
+
+With `AOW_MAP_URL` in the server's environment (the strategic server's map API, `http://127.0.0.1:4053`; the beta's keeper sets it), the nations are the
+strategic server's and the mod runs none of its own:
+
+- `MapFeed` (`src/ArtOfWar.Bridge`) asks for `/v1/map` every five seconds, on a thread of its own, and gets an answer only when it has changed. While the
+  strategic server does not answer, the last map stands. `MapDocument` reads it into the same `StrategicView` the mod makes of a world of its own.
+- The view goes to every player's game (`RegisterSnapshotExtra`, `ViewCodec`): 6 KB once a strategic day. A joined game runs no strategic world: its map,
+  its notices and its report read what came. A server without `AOW_MAP_URL` sends the view of its own world the same way.
+- What the public map does not tell stays unknown: a place's people and its colony are left out of the tooltip.
+- The days run by the strategic server's clock, one every ten seconds on the beta. Saying everything would be a notice every six seconds, so of all that
+  happened since the last one only the weightiest is said, every two minutes (`servedNotices`, `servedEvery`). The rest is in the client.
 
 ## Settings (`artofwar.json`)
 
@@ -48,6 +63,7 @@ On a server, every player needs the same build of the mod: Meitou refuses a game
 | `maxDaysPerTick` | 1 | Days run at most in one game tick while the world catches up with the clock. |
 | `mapInset` | 0.12 | The fraction of each edge of the game's world map the strategic map leaves out. |
 | `notices`, `news` | see the file | Event types shown on screen, and how many of the latest events a view keeps. |
+| `servedNotices`, `servedEvery` | see the file, 120 | The same [on a server](#on-a-server): the types in order of weight, and the seconds between two. |
 
 An unknown setting or a value out of range stops the mod at start with the reason in the log, rather than being ignored.
 
@@ -57,7 +73,9 @@ An unknown setting or a value out of range stops the mod at start with the reaso
   up a few a tick; a hosted world is exactly the world the Node server would run (views made every tick change nothing); a game save carries the
   world and its clock and goes on the same; damaged saves are refused and change nothing; a world saved by the Node server can be carried into a
   game; the view shows every place, nation and army where it should be.
-- The mod compiles against `Meitou.References` 0.28.2 with warnings as errors (checked 2026-12-15 with the package's net10.0 reference set, as no .NET 11 SDK was at hand).
+- The mod compiles against `Meitou.References` 0.31.1 with warnings as errors.
+- `ServedTests` and `MapFeedTests` check the nations of a strategic server: a map read into a view, the view sent and read back, which news is said and
+  when, a server that falls silent, talks nonsense or begins a new world; and the same against the real Node server.
 - `tools/meitou/Smoke` runs the mod's system, as built against that reference set, in a real Meitou world with the game's own assemblies bound at
   run time: the engine's ticks run the strategic days, the view reaches the snapshot, the state hash follows the world, a saved and loaded system
   goes on the same, and the map markers are all of the game's marker set and on the map. It needs a local MeitouClient build:
@@ -74,8 +92,8 @@ An unknown setting or a value out of range stops the mod at start with the reaso
   Meitou server's world are online there. A release's zip, unpacked, will do as the folder (0.31.1 on 2026-12-16). Run by hand the same day with
   Meitou's own hub: players who join with their game's key, drop, return, share a name or change it.
 
-Not checked here: the mod inside the running game (no GPU and no Kenshi data on the build host), so the markers' look, the notices and the key
-have not been seen on screen.
+Seen on screen on 2026-12-16, in a game joined to a Meitou 0.31.1 server beside the beta's other mods: the map, far and near, with its tooltips, and
+the report. Not seen: siege damage, for which the beta has no engines, and the War table button, which needs our data mod's tent.
 
 ## Not yet
 

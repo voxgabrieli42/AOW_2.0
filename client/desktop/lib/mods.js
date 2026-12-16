@@ -1,7 +1,8 @@
 'use strict';
 // The creators' mods of a server (docs/MODS.md), on this machine. The launcher and the server both use this file, so that both have the same mods byte
 // for byte, which is what Meitou asks of a server and its players. What may be installed is in mods/catalogue.json and nothing else: each package is its
-// creator's own download, with its size and its SHA-256. A server only says which of them it runs, and in which order.
+// creator's own download, with its size and its SHA-256. A server only says which of them it runs, and in which order. It names the file and not just the
+// version, because creators publish other files under the same one.
 //
 // Meitou finds mods in the mods folder of a Kenshi install. The player's own is left alone: the game is shown a folder of ours that looks like an
 // install, with links to Kenshi's own data and a mods folder that holds these and no others. Nothing in it is the only copy of anything.
@@ -9,25 +10,28 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { EventEmitter } = require('node:events');
+const { move } = require('./move');
 
 const CATALOGUE = require('../mods/catalogue.json');
 
+const remove = (at) => fs.rmSync(at, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); // Windows holds files for a moment (move.js)
 const refuse = (message, code) => { throw Object.assign(new Error(message), { code }); };
 const packages = (catalogue = CATALOGUE) => catalogue.mods.flatMap((mod) => (mod.packages ?? []).map((p) => ({ ...p, mod: mod.id })));
+const fileOf = (p) => p.sha256.slice(0, 12);
 
-// What a server may say of its mods: [{ id, version }] in load order. Anything else counts as nothing said (null), so a newer server's list that this
+// What a server may say of its mods: [{ id, version, file }] in load order. Anything else counts as nothing said (null), so a newer server's list that this
 // launcher cannot read is not taken for "no mods".
 function accept(list) {
   if (list === undefined) return [];
   if (!Array.isArray(list) || list.length > 100) return null;
-  const ok = list.every((m) => /^[A-Za-z0-9._-]{1,64}$/.test(m?.id ?? '') && /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]{1,40})?$/.test(m?.version ?? ''));
-  return ok ? list.map(({ id, version }) => ({ id, version })) : null;
+  const ok = list.every((m) => /^[A-Za-z0-9._-]{1,64}$/.test(m?.id ?? '') && /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]{1,40})?$/.test(m?.version ?? '') && /^[0-9a-f]{12}$/.test(m?.file ?? ''));
+  return ok ? list.map(({ id, version, file }) => ({ id, version, file })) : null;
 }
 
 // Its packages, in its order.
 function choose(list, catalogue = CATALOGUE) {
   const all = packages(catalogue);
-  return list.map(({ id, version }) => all.find((p) => p.id === id && p.version === version) ?? refuse(`the server plays with ${id} ${version}, which this launcher does not know yet`, 'unknown_mod'));
+  return list.map(({ id, version, file }) => all.find((p) => p.id === id && fileOf(p) === file) ?? refuse(`the server plays with ${id} ${version}, which this launcher does not know yet`, 'unknown_mod'));
 }
 
 // What a server's keeper asks for, by the names in the catalogue (a mod, or one package of it) → the whole list in load order, with what each needs.
@@ -40,7 +44,7 @@ function plan(names, catalogue = CATALOGUE) {
     some.forEach(add);
   }
   const rank = (p) => { const i = catalogue.order.indexOf(p.id); return i < 0 ? refuse(`${p.id} has no place in the catalogue's load order`) : i; };
-  return all.filter((p) => wanted.has(p.id)).sort((a, b) => rank(a) - rank(b)).map(({ id, version }) => ({ id, version }));
+  return all.filter((p) => wanted.has(p.id)).sort((a, b) => rank(a) - rank(b)).map((p) => ({ id: p.id, version: p.version, file: fileOf(p) }));
 }
 
 // What Meitou reads of an install outside its mods (MeitouClient: data and locale are folders; the others, files beside them).
@@ -57,7 +61,7 @@ function link(target, at, os) {
     if (path.resolve(path.dirname(at), fs.readlinkSync(at)).replace(/[\\/]+$/, '') === path.resolve(target)) return;
     fs.unlinkSync(at); // the link, never what it leads to
   }
-  fs.symlinkSync(path.resolve(target), at, os === 'win32' ? 'junction' : 'dir'); // a junction needs no administrator
+  try { fs.symlinkSync(path.resolve(target), at, os === 'win32' ? 'junction' : 'dir'); } catch (e) { refuse(`${at} could not be made a link to ${target}: ${e.message}`); } // a junction needs no administrator
 }
 
 // A folder Meitou takes for a Kenshi install.
@@ -126,7 +130,7 @@ class Mods extends EventEmitter {
         await this.#install(p, (done) => { this.progress = { ...this.progress, done: before + done }; this.#emit(); }); before += p.size;
       }
       const there = this.#read(), keep = new Set(wanted.map((p) => p.folder)); // what no server's list asks for any more is taken away
-      for (const name of fs.readdirSync(path.join(this.dir, 'mods'))) if (!keep.has(name)) { fs.rmSync(path.join(this.dir, 'mods', name), { recursive: true, force: true }); delete there[name]; }
+      for (const name of fs.readdirSync(path.join(this.dir, 'mods'))) if (!keep.has(name)) { remove(path.join(this.dir, 'mods', name)); delete there[name]; }
       this.#write(there);
       const modsCfg = path.join(this.dir, 'mods.cfg'); fs.writeFileSync(modsCfg, wanted.map((p) => `${p.folder}.mod\r\n`).join(''));
       return { kenshi: this.dir, modsCfg };
@@ -135,15 +139,15 @@ class Mods extends EventEmitter {
 
   async #install(p, onProgress) {
     const work = path.join(this.dir, '.work'), zip = path.join(work, 'package.zip'), out = path.join(work, 'out');
-    fs.rmSync(work, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+    remove(work); fs.mkdirSync(out, { recursive: true });
     try {
       await this.download({ url: p.url, size: p.size, sha256: p.sha256, file: zip, onProgress });
       await this.unzip(zip, out);
       const from = find(out, p.folder) ?? refuse(`${p.url.split('/').pop()} has no ${p.folder}/${p.folder}.mod`), size = measure(from), to = path.join(this.dir, 'mods', p.folder);
       const there = this.#read(); delete there[p.folder]; this.#write(there); // until it is whole again, it is not there
-      fs.rmSync(to, { recursive: true, force: true }); fs.renameSync(from, to);
+      remove(to); await move(from, to);
       there[p.folder] = { id: p.id, version: p.version, sha256: p.sha256, ...size }; this.#write(there);
-    } catch (e) { refuse(`${p.id} ${p.version} could not be installed: ${e.message}`, 'mod'); } finally { fs.rmSync(work, { recursive: true, force: true }); }
+    } catch (e) { refuse(`${p.id} ${p.version} could not be installed: ${e.message}`, 'mod'); } finally { remove(work); }
   }
 }
 

@@ -33,17 +33,18 @@ function world(t, change = () => {}) {
 const tree = (dir) => fs.readdirSync(dir, { recursive: true }).map((f) => path.join(dir, f)).filter((f) => fs.lstatSync(f).isFile()).map((f) => [path.relative(dir, f), fs.statSync(f).mtimeMs, fs.readFileSync(f, 'utf8')]);
 
 test('a keeper names mods and gets the whole list in load order, with what each needs', (t) => {
-  const { catalogue } = world(t);
-  assert.deepEqual(plan(['stone', 'herd'], catalogue), [{ id: 'frame', version: '1.0.0' }, { id: 'herd', version: '1.2.0' }, { id: 'walls', version: '0.3.0' }]);
+  const { catalogue } = world(t), list = plan(['stone', 'herd'], catalogue), all = packages(catalogue);
+  assert.deepEqual(list.map((m) => [m.id, m.version]), [['frame', '1.0.0'], ['herd', '1.2.0'], ['walls', '0.3.0']]); assert.ok(list.every((m) => all.find((p) => p.id === m.id).sha256.startsWith(m.file)));
   assert.deepEqual(plan([], catalogue), []);
   assert.throws(() => plan(['asked'], catalogue), /nothing to install/); assert.throws(() => plan(['other'], catalogue), /no mod other/);
 });
 
 test('a server that says something else than a list of mods is not taken to have none', () => {
   assert.deepEqual(accept(undefined), []); // the servers of before mods
-  assert.deepEqual(accept([{ id: 'kenshi.races', version: '0.24.19', more: 1 }]), [{ id: 'kenshi.races', version: '0.24.19' }]);
-  for (const bad of [null, 'x', {}, [{ id: '../up', version: '1.0.0' }], [{ id: 'a' }], [{ id: 'a', version: 'new' }], Array(101).fill({ id: 'a', version: '1.0.0' })]) assert.equal(accept(bad), null);
-  assert.throws(() => choose([{ id: 'kenshi.races', version: '99.0.0' }]), (e) => e.code === 'unknown_mod');
+  const file = '0123456789ab', one = { id: 'kenshi.races', version: '0.24.19', file }; assert.deepEqual(accept([{ ...one, more: 1 }]), [one]);
+  for (const bad of [null, 'x', {}, [{ ...one, id: '../up' }], [{ id: 'a' }], [{ ...one, version: 'new' }], [{ ...one, file: undefined }], [{ ...one, file: 'xyz' }], Array(101).fill(one)]) assert.equal(accept(bad), null);
+  const known = packages().find((p) => p.id === 'kenshi.races'); assert.equal(choose([{ ...one, file: known.sha256.slice(0, 12) }])[0].url, known.url);
+  assert.throws(() => choose([{ id: 'kenshi.races', version: known.version, file }]), (e) => e.code === 'unknown_mod', 'another file under the same version is another mod');
 });
 
 test('the game is shown a Kenshi with the server\'s mods and no others, and the player\'s own is not touched', async (t) => {
@@ -118,4 +119,12 @@ test('the page says whose work the server plays with, and lists everybody once',
   assert.match(AowMods.state(on)[1], /5 MB are still to come/); assert.match(AowMods.state({ ...on, unread: true })[1], /updates itself/);
   const bad = AowMods.page({ ...s, catalogue: [{ id: 'x', name: '<img src=x onerror=1>', creator: 'a"b', link: 'https://github.com/a', page: 'https://github.com/a/b', what: '<b>', meets: '&', use: 'yes', packages: [] }], problem: '<script>' });
   assert.ok(!/<img|<script|<b>&|a"b/.test(bad.replace(/<b><a/g, '')));
+});
+
+test('a folder that Windows holds for a moment is moved once it lets go', async (t) => {
+  const { move } = require('../lib/move'), dir = tmp(t); put(path.join(dir, 'a', 'x'), 'x'); let n = 0;
+  const held = (code, times) => (from, to) => { if (n++ < times) throw Object.assign(new Error(code), { code }); fs.renameSync(from, to); };
+  await move(path.join(dir, 'a'), path.join(dir, 'b'), { pause: 5, rename: held('EPERM', 3) }); assert.equal(n, 4); assert.ok(fs.existsSync(path.join(dir, 'b', 'x')));
+  n = 0; await assert.rejects(move(path.join(dir, 'b'), path.join(dir, 'c'), { pause: 5, patience: 30, rename: held('EBUSY', 1e9) }), /EBUSY/); assert.ok(n > 2);
+  n = 0; await assert.rejects(move(path.join(dir, 'b'), path.join(dir, 'c'), { pause: 5, rename: held('ENOENT', 1) }), /ENOENT/); assert.equal(n, 1, 'what will not mend is not waited for');
 });

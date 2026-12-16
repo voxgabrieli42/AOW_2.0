@@ -19,7 +19,7 @@ const AowMods = (() => {
     ['tool', '器', 'A tool for makers', ''],
   ];
 
-  const uses = (mod, server) => (mod.packages ?? []).some((p) => server.some((m) => m.id === p.id && m.version === p.version));
+  const uses = (mod, server) => (mod.packages ?? []).some((p) => server.some((m) => m.id === p.id && p.sha256.startsWith(m.file)));
   const built = (m) => (m.packages ?? []).find((p) => p.built)?.built;
   const groups = ({ catalogue, server }) => GROUPS.map(([key, han, title, means]) => ({ key, han, title, means, mods: catalogue.filter((m) => (m.own ? 'own' : uses(m, server) ? 'on' : m.use) === key) })).filter((g) => g.mods.length);
 

@@ -16,7 +16,7 @@ const json = (v, status = 200) => new Response(typeof v === 'string' ? v : JSON.
 test('what a server may say of itself: encrypted links, a plain id and a version', () => {
   assert.deepEqual(accept(SAID), { id: 'beta', name: 'Test', map: SAID.map, game: SAID.game, meitou: '1.2.3', mods: [], own: false });
   for (const bad of [null, {}, { ...SAID, map: 'http://a.example.org' }, { ...SAID, game: 'ws://a.example.org/play' }, { ...SAID, id: '../key' }, { ...SAID, map: 'file:///etc/passwd' }]) assert.equal(accept(bad), null);
-  assert.deepEqual(accept({ ...SAID, mods: [{ id: 'kenzzz', version: '0.12.0' }] }).mods, [{ id: 'kenzzz', version: '0.12.0' }]); assert.equal(accept({ ...SAID, mods: 'all' }).mods, null);
+  assert.deepEqual(accept({ ...SAID, mods: [{ id: 'kenzzz', version: '0.12.0', file: '0123456789ab' }] }).mods, [{ id: 'kenzzz', version: '0.12.0', file: '0123456789ab' }]); assert.equal(accept({ ...SAID, mods: 'all' }).mods, null);
   assert.equal(accept({ ...SAID, meitou: '../../x' }).meitou, null); assert.ok(accept({ ...SAID, map: 'http://127.0.0.1:4054', game: 'ws://127.0.0.1:4054/play' }), 'a plain link only to this computer');
 });
 
@@ -35,7 +35,7 @@ test('the beta server is found by itself, kept for when GitHub does not answer, 
 });
 
 test('the server tells whether its field is open, and which Meitou it runs now', async () => {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aow-f-')), 'server.json'); let field = { ...SAID, meitou: '1.3.0', mods: [{ id: 'storage', version: '0.1.42' }], game: { up: true, state: 'up', players: 2, most: 16 } };
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aow-f-')), 'server.json'); let field = { ...SAID, meitou: '1.3.0', mods: [{ id: 'storage', version: '0.1.42', file: '0123456789ab' }], game: { up: true, state: 'up', players: 2, most: 16 } };
   const f = new Finder({ file, getSettings: () => ({ server: '' }), where: 'https://gh.example.org/server.json', fetchImpl: async (url) => (/gh\.example/.test(url) ? json(SAID) : field ? json(field) : json('<html>', 530)) });
   await f.look(); assert.deepEqual(await f.field(), { up: true, state: 'up', players: 2, most: 16 }); assert.equal(f.current().meitou, '1.3.0'); assert.deepEqual(f.current().mods, field.mods);
   field = { ...SAID, id: 'other' }; assert.equal(await f.field(), null); field = null; assert.equal(await f.field(), null);

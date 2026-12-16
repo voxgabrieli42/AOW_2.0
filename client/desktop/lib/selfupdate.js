@@ -10,6 +10,7 @@
 const { EventEmitter } = require('node:events');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
+const { move } = require('./move');
 const releases = require('./releases');
 const { download, singleTop, unzip } = require('./updater');
 const { readJson, writeJson } = require('./settings');
@@ -57,7 +58,7 @@ class SelfUpdater extends EventEmitter {
       tell('download')(0, r.asset.size); await download({ asset: r.asset, file: zip, fetchImpl: this.fetchImpl, strict: true, onProgress: tell('download') });
       const out = path.join(work, 'unpacked'); await unzip(zip, out, tell('unpack'), fs); const top = singleTop(out, fs);
       for (const f of [path.basename(this.exe), path.join('resources', 'app.asar')]) if (!fs.existsSync(path.join(top, f))) throw new Error(`it has no ${f}`);
-      fs.rmSync(this.next, { recursive: true, force: true }); fs.renameSync(top, this.next);
+      fs.rmSync(this.next, { recursive: true, force: true }); await move(top, this.next, { rename: (a, b) => fs.renameSync(a, b) });
       fs.writeFileSync(path.join(this.next, '.aow-version'), `${r.version}\n`); // the last thing written: now it is whole
     } finally { fs.rmSync(work, { recursive: true, force: true }); }
   }

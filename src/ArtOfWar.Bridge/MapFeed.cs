@@ -5,8 +5,8 @@ using ArtOfWar.Core.Hosting;
 namespace ArtOfWar.Bridge;
 
 /// <summary>
-/// The nations of the strategic server, for a game server to show to everybody who plays on it: its public map (docs/BRIDGE.md, "The nations inside
-/// the game"), asked for every few seconds on a thread of its own. While the server does not answer, the last map stands.
+/// The nations of the strategic server, for a game server to show to everybody who plays on it: its public map (docs/MEITOU.md "On a
+/// server"), asked for every few seconds on a thread of its own. While the server does not answer, the last map stands.
 /// </summary>
 public sealed class MapFeed
 {
