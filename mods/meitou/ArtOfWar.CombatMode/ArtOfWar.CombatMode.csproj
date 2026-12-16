@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Combat mode: first/third-person fighting with dodge, parry, block, riposte, stamina and poise, Lua combat brains and controller support.
+       A Meitou code mod (MeitouClient docs/modding.md). Standard builds target net11.0; `-p:MeitouTfm=net10.0` builds against the legacy set,
+       which an SDK 10 can compile to check it. -->
+  <PropertyGroup>
+    <MeitouTfm Condition="'$(MeitouTfm)' == ''">net11.0</MeitouTfm>
+    <TargetFramework>$(MeitouTfm)</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ArtOfWar.CombatMode</AssemblyName>
+    <RootNamespace>ArtOfWar.CombatMode</RootNamespace>
+    <MeitouVersion Condition="'$(MeitouVersion)' == ''">0.31.1</MeitouVersion>
+    <!-- The camera, gamepad and pointer bridge reach a few of the game's internals (Host/HostBridge.cs); everything else is public API. -->
+    <MeitouPublicized>true</MeitouPublicized>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Meitou.References" Version="$(MeitouVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="tests/**" />
+    <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="lua/**/*.lua" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="config/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Stand-in art from the Three Kingdoms pipeline: Kenshi meshes and textures, found by bare name from the mod's folder. -->
+    <None Include="assets/*.mesh;assets/*.skeleton;assets/*.dds;assets/*.material" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ArtOfWar.CombatMode.Tests" />
+  </ItemGroup>
+</Project>
