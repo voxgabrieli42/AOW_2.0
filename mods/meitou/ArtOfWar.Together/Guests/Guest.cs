@@ -17,6 +17,16 @@ public sealed record Guest(string Id, string Tested)
     /// Work it does for one clan at a time. Everywhere else "the player's" means any clan's (<see cref="Clans.Acting"/>).
     /// </summary>
     public Turn[] Turns { get; init; } = [];
+
+    /// <summary>
+    /// What its windows and menus read, taken from the server's world to every player's game.
+    /// </summary>
+    public View[] Views { get; init; } = [];
+
+    /// <summary>
+    /// The static fields where it keeps its newest system, when its windows look for it there (type and field).
+    /// </summary>
+    public string[] Latest { get; init; } = [];
 }
 
 /// <summary>
@@ -43,3 +53,11 @@ public sealed record CommandRule(string Type)
 /// <param name="Method">Its name.</param>
 /// <param name="Whose">Which of its parameters says for whom.</param>
 public sealed record Turn(string Type, string Method, string Whose);
+
+/// <summary>
+/// One thing a window reads.
+/// </summary>
+/// <param name="System">The type of the mod's system it is in, with its namespace.</param>
+/// <param name="Path">The way there from the system: fields, properties or constructor parameters, the last one a field.</param>
+/// <param name="Live">It changes in place. The others are replaced whole and need no second look while they are the same.</param>
+public sealed record View(string System, string Path, bool Live = false);

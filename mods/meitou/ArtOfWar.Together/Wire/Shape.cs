@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Frozen;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -50,8 +51,8 @@ public sealed class WireSource(BinaryReader reader, bool strict)
 /// <summary>
 /// How the values of one type are written to bytes and read back, worked out from the type itself: numbers, text, enums, and structs, classes and
 /// records field by field (the private ones too, so what is read is what was written), and arrays, lists, sets and dictionaries of those. Both ends
-/// work it out from the same code, so the bytes name no type and no field, and cannot make anything the code does not declare. Anything else (an
-/// interface, a delegate, an object of no known class) is refused when the shape is made.
+/// work it out from the same code, so the bytes name no type and no field, and cannot make anything the code does not declare. A delegate stays
+/// behind: there is nothing in its place at the other end. Anything else (an interface, an object of no known class) is refused when the shape is made.
 /// </summary>
 public abstract class Shape
 {
@@ -79,7 +80,7 @@ public abstract class Shape
         if (Sequence.Element(type) is { } element) return new Sequence(type, element, nulls?.GenericTypeArguments.FirstOrDefault());
         if (Map.Entry(type) is { } entry) return new Map(type, entry.Key, entry.Value, nulls);
         if (Nullable.GetUnderlyingType(type) is not null) throw new WireException($"{type} has to be in a slot"); // Slot.Of takes it apart
-        if (type.IsByRefLike || type.IsPointer || type.IsInterface || type.IsAbstract || type.IsArray || typeof(Delegate).IsAssignableFrom(type) || type == typeof(object)
+        if (type.IsByRefLike || type.IsPointer || type.IsInterface || type.IsAbstract || type.IsArray || type == typeof(object)
             || type == typeof(IntPtr) || type == typeof(UIntPtr) || typeof(MemberInfo).IsAssignableFrom(type))
             throw new WireException($"{type} cannot be carried");
         if (!type.IsValueType && type.Assembly == typeof(object).Assembly) throw new WireException($"{type} cannot be carried");
@@ -100,13 +101,14 @@ public abstract class Shape
 sealed class Slot
 {
     readonly Type _type;
-    readonly bool _flag, _mayBeNull;
+    readonly bool _flag, _mayBeNull, _stays;
     readonly Lazy<Shape> _shape; // made when first used: a class may hold others of its own kind
 
     Slot(Type type, NullabilityInfo? nulls)
     {
         var inner = Nullable.GetUnderlyingType(type);
         _type = type;
+        _stays = typeof(Delegate).IsAssignableFrom(type);
         _flag = inner is not null || !type.IsValueType;
         _mayBeNull = inner is not null || nulls?.WriteState is NullabilityState.Nullable || nulls?.ReadState is NullabilityState.Nullable;
         _shape = new Lazy<Shape>(() => Shape.Make(inner ?? type, nulls));
@@ -116,12 +118,14 @@ sealed class Slot
 
     public void Write(BinaryWriter writer, object? value, int depth)
     {
+        if (_stays) return;
         if (_flag) writer.Write(value is not null);
         if (value is not null) _shape.Value.Write(writer, value, depth);
     }
 
     public object? Read(WireSource source)
     {
+        if (_stays) return null;
         if (!_flag || source.Reader.ReadBoolean()) return _shape.Value.Read(source);
         return !source.Strict || _mayBeNull ? null : throw new WireException($"nothing where there is always a {_type.Name}");
     }
@@ -131,6 +135,7 @@ sealed class Slot
     /// </summary>
     public void Check(HashSet<Type> seen)
     {
+        if (_stays) return;
         if (_shape.Value is Fields f) f.Check(seen);
         else if (_shape.Value is Sequence s) s.Check(seen);
         else if (_shape.Value is Map m) m.Check(seen);
@@ -242,12 +247,13 @@ sealed class Sequence : Shape
 {
     static readonly Type[] Read0 = [typeof(IReadOnlyList<>), typeof(IReadOnlyCollection<>), typeof(IEnumerable<>)];
     static readonly Type[] Lists = [typeof(List<>), typeof(IList<>), typeof(ICollection<>)];
-    static readonly Type[] Sets = [typeof(HashSet<>), typeof(ISet<>), typeof(IReadOnlySet<>), typeof(SortedSet<>)];
+    static readonly Type[] Sets = [typeof(HashSet<>), typeof(ISet<>), typeof(IReadOnlySet<>), typeof(SortedSet<>), typeof(FrozenSet<>)];
 
     readonly Type _element;
     readonly Slot _slot;
     readonly Type? _made; // null: an array
     readonly bool _set, _sorted;
+    readonly MethodInfo? _freeze;
 
     public Sequence(Type type, Type element, NullabilityInfo? nulls)
     {
@@ -255,6 +261,7 @@ sealed class Sequence : Shape
         var shape = type.IsArray ? null : type.GetGenericTypeDefinition();
         _set = Sets.Contains(shape);
         _sorted = shape == typeof(SortedSet<>);
+        if (shape == typeof(FrozenSet<>)) _freeze = typeof(FrozenSet).GetMethod(nameof(FrozenSet.ToFrozenSet))!.MakeGenericMethod(element);
         _made = _set ? (_sorted ? typeof(SortedSet<>) : typeof(HashSet<>)).MakeGenericType(element) : Lists.Contains(shape) ? typeof(List<>).MakeGenericType(element) : null;
     }
 
@@ -276,6 +283,7 @@ sealed class Sequence : Shape
         var array = Array.CreateInstance(_element, n);
         for (int i = 0; i < n; i++) array.SetValue(_slot.Read(source), i);
         if (_made is null) return array;
+        if (_freeze is not null) return _freeze.Invoke(null, [array, _element == typeof(string) ? Texts.Equality(ignoreCase) : null])!;
         return _set && _element == typeof(string)
             ? Activator.CreateInstance(_made, array, _sorted ? Texts.Order(ignoreCase) : Texts.Equality(ignoreCase))!
             : Activator.CreateInstance(_made, array)!;
@@ -285,7 +293,7 @@ sealed class Sequence : Shape
 }
 
 /// <summary>
-/// A dictionary, sorted or not.
+/// A dictionary, sorted, frozen or neither.
 /// </summary>
 sealed class Map : Shape
 {
@@ -294,6 +302,7 @@ sealed class Map : Shape
     readonly Slot _key, _value;
     readonly Type _made;
     readonly bool _sorted, _texts;
+    readonly MethodInfo? _freeze;
     readonly PropertyInfo _entryKey, _entryValue;
 
     public Map(Type type, Type key, Type value, NullabilityInfo? nulls)
@@ -305,10 +314,13 @@ sealed class Map : Shape
         _made = (_sorted ? typeof(SortedDictionary<,>) : typeof(Dictionary<,>)).MakeGenericType(key, value);
         var entry = typeof(KeyValuePair<,>).MakeGenericType(key, value);
         (_entryKey, _entryValue) = (entry.GetProperty("Key")!, entry.GetProperty("Value")!);
+        if (type.GetGenericTypeDefinition() == typeof(FrozenDictionary<,>))
+            _freeze = typeof(FrozenDictionary).GetMethods().First(m => m.Name == nameof(FrozenDictionary.ToFrozenDictionary) && m.GetGenericArguments().Length == 2 && m.GetParameters()[0].ParameterType.GetGenericArguments()[0].IsGenericType)
+                .MakeGenericMethod(key, value);
     }
 
     public static (Type Key, Type Value)? Entry(Type type) =>
-        type.IsGenericType && type.GetGenericTypeDefinition() is var d && (Plain.Contains(d) || d == typeof(SortedDictionary<,>)) && type.GetGenericArguments() is [var k, var v] ? (k, v) : null;
+        type.IsGenericType && type.GetGenericTypeDefinition() is var d && (Plain.Contains(d) || d == typeof(SortedDictionary<,>) || d == typeof(FrozenDictionary<,>)) && type.GetGenericArguments() is [var k, var v] ? (k, v) : null;
 
     public override void Write(BinaryWriter writer, object value, int depth)
     {
@@ -332,7 +344,7 @@ sealed class Map : Shape
             object key = _key.Read(source) ?? throw new WireException("an entry without a key");
             map[key] = _value.Read(source);
         }
-        return map;
+        return _freeze?.Invoke(null, [map, _texts ? Texts.Equality(ignoreCase) : null]) ?? map;
     }
 
     public void Check(HashSet<Type> seen)
