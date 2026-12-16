@@ -118,7 +118,12 @@ identity their game's key proves (`key_…`, `steam_…`), so two players may ha
   game under another one.
 - A player who comes back with another identity (a reinstalled game, another PC with the same client key, Steam instead of an address) shows
   as online with their old characters, and takes their account along when they choose whom to play (`POST /v1/play`).
-- An account that nobody has claimed is taken over only while it holds nothing: no key, no character, no nation.
+- An account that nobody has claimed is taken over only while it holds nothing (no key, no character, no nation) and is the only such one online
+  under that name.
+
+Only the name ties the player's client to the player in the game: nothing proves that both are the same person. A stranger who joins the game
+under your name makes you look online (they get nothing of yours, which takes your key). A public server should therefore let in only the
+identities it knows (Meitou's allowlist, `multiplayer/allowlist.txt` in the server's data folder).
 
 ## A Meitou server's side
 

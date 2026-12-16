@@ -62,8 +62,12 @@ export class Players {
     return all.find((x) => x.online) ?? all[0] ?? null;
   }
   // The account this player is connected under now: their own, or the empty one of an identity the game server had not met before (a reinstalled
-  // game, Steam instead of an address). Choosing a character there brings their own account along (play).
-  #playing(w, a) { return !a || a.online ? a : [...w.accounts.values()].find((x) => x.online && x.name === a.name && !x.key && x.faction == null && !x.characters?.length) ?? a; }
+  // game, Steam instead of an address). Choosing a character there brings their own account along (play). With two of that name it could be the other one's: neither, then.
+  #playing(w, a) {
+    if (!a || a.online) return a;
+    const empty = [...w.accounts.values()].filter((x) => x.online && x.name === a.name && !x.key && x.faction == null && !x.characters?.length);
+    return empty.length === 1 ? empty[0] : a;
+  }
 
   // Bring the list of characters up to date with what happened to the one being played.
   #sync(w, a) {

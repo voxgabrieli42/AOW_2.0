@@ -128,6 +128,16 @@ test('identities: the owner of a name who comes back as somebody new gets their 
   join(A, 'Cao'); assert.throws(() => players.play(T2, { name: 'Cao', newName: 'Thief' }), code('name_owned'));
 });
 
+test('identities: with two newcomers under the owner\'s name, neither is taken for the owner', () => {
+  const { players, say, ref } = setup(), join = (uid, name) => say({ t: 'player_join', uid, name, x: 0, z: 0 });
+  join('kmp:Cao', 'Cao'); const { character } = players.play(T1, { name: 'Cao', newName: 'Liu Bei' }); say({ t: 'player_leave', uid: 'kmp:Cao' });
+  join(A, 'Cao'); join(B, 'Cao'); // one of them is the owner, and nothing tells which
+  assert.equal(players.me('Cao', T1).player.online, false); assert.throws(() => players.play(T1, { name: 'Cao', character: character.id }), code('offline'));
+  assert.deepEqual([...ref.w.accounts.keys()], ['kmp:Cao', A, B]);
+  say({ t: 'player_leave', uid: A });
+  assert.equal(players.play(T1, { name: 'Cao', character: character.id }).character.id, character.id); assert.equal(ref.w.accounts.get(B).character, character.id);
+});
+
 test('identities: a name the bridge had to shorten or clean is still the player\'s', () => {
   const { players, say } = setup();
   for (const [i, name] of ['Zhuge Liang, the Sleeping Dragon', 'Cao <Wei>', ' Sun Wu '].entries()) {
