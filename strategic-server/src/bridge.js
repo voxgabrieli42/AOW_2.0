@@ -301,6 +301,12 @@ export class Bridge {
     need(r.ok, 'refused', r.reason);
     a.faction = f.id; a.member = r.member;
   }
+  // The owner of account a is connected under the identity of account b, which holds nothing: a takes that identity and its place in the game.
+  adopt(w, a, b) {
+    w.accounts.delete(a.uid); w.accounts.delete(b.uid);
+    Object.assign(a, { uid: b.uid, online: b.online, session: b.session, pos: b.pos, site: b.site }); w.accounts.set(a.uid, a);
+    this.#presence(w, a, a.online);
+  }
   swap(w, before, now) { this.#presence(w, before, false); this.#presence(w, now, true); } // the player changed character
 
   // ── helpers ──

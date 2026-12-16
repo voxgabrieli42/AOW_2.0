@@ -93,6 +93,69 @@ test('a player name belongs to the first key that plays with it, until the admin
   assert.equal(players.play(T2, { name: 'Cao', character: 1 }).character.name, 'Mine');
 });
 
+// A Meitou server knows its players by the identity their game's key proves (key_…, steam_…); the name is only what they are called.
+const A = 'key_' + 'a'.repeat(32), B = 'key_' + 'b'.repeat(32), STEAM = 'steam_76561198000000001';
+
+test('identities: two players of one name are two, and the name belongs to the first who plays', () => {
+  const { players, say, ref } = setup(), join = (uid, name) => say({ t: 'player_join', uid, name, x: 0, z: 0 });
+  join(A, 'Cao'); say({ t: 'player_leave', uid: A }); join(B, 'Cao'); // somebody who looked in once and never chose a character, then another
+  assert.equal(players.me('Cao', T1).player.online, true, 'the one who is there now');
+  players.play(T1, { name: 'Cao', newName: 'Liu Bei' });
+  assert.equal(ref.w.accounts.get(B).characters.length, 1); assert.equal(ref.w.accounts.get(A).characters, undefined);
+  join(A, 'Cao');
+  assert.throws(() => players.me('Cao', T2), code('name_owned'), 'the other one needs a name of their own');
+  assert.equal(players.me('Cao', T1).characters[0].name, 'Liu Bei');
+  join(A, 'Meng'); players.play(T2, { name: 'Meng', newName: 'Cao Cao' }); // and gets one by joining under another name
+  assert.equal(ref.w.accounts.get(A).name, 'Meng'); assert.equal(ref.w.accounts.size, 2);
+});
+
+test('identities: the owner of a name who comes back as somebody new gets their characters and nation back', () => {
+  const { players, say, ref } = setup(), join = (uid, name) => say({ t: 'player_join', uid, name, x: 0, z: 0 }), leave = (uid) => say({ t: 'player_leave', uid });
+  join('kmp:Cao', 'Cao'); // an account from a game server that knew its players by name
+  const { character } = players.play(T1, { name: 'Cao', newName: 'Liu Bei', faction: { choice: 'found', name: 'Shu' } }), f = ref.w.factions.get(character.faction.id);
+  leave('kmp:Cao'); assert.equal(f.online, false);
+  assert.throws(() => players.realm('Cao', T1), code('offline'));
+
+  for (const uid of [A, STEAM]) { // now over Meitou, then over Steam
+    join(uid, 'Cao');
+    const me = players.me('Cao', T1); assert.equal(me.player.online, true); assert.deepEqual(me.characters.map((c) => c.name), ['Liu Bei']); assert.equal(me.you, null);
+    assert.throws(() => players.realm('Cao', T1), code('no_character'), 'they say who they play first');
+    assert.equal(players.play(T1, { name: 'Cao', character: character.id }).character.faction.id, f.id);
+    assert.deepEqual([...ref.w.accounts.keys()], [uid], 'one player, one account'); assert.equal(f.online, true);
+    assert.ok(players.realm('Cao', T1)); assert.ok(players.me('Cao', T1).you);
+    leave(uid); assert.equal(f.online, false, 'and the game server can tell them apart afterwards');
+  }
+  join(A, 'Cao'); assert.throws(() => players.play(T2, { name: 'Cao', newName: 'Thief' }), code('name_owned'));
+});
+
+test('identities: with two newcomers under the owner\'s name, neither is taken for the owner', () => {
+  const { players, say, ref } = setup(), join = (uid, name) => say({ t: 'player_join', uid, name, x: 0, z: 0 });
+  join('kmp:Cao', 'Cao'); const { character } = players.play(T1, { name: 'Cao', newName: 'Liu Bei' }); say({ t: 'player_leave', uid: 'kmp:Cao' });
+  join(A, 'Cao'); join(B, 'Cao'); // one of them is the owner, and nothing tells which
+  assert.equal(players.me('Cao', T1).player.online, false); assert.throws(() => players.play(T1, { name: 'Cao', character: character.id }), code('offline'));
+  assert.deepEqual([...ref.w.accounts.keys()], ['kmp:Cao', A, B]);
+  say({ t: 'player_leave', uid: A });
+  assert.equal(players.play(T1, { name: 'Cao', character: character.id }).character.id, character.id); assert.equal(ref.w.accounts.get(B).character, character.id);
+});
+
+test('identities: a name the bridge had to shorten or clean is still the player\'s', () => {
+  const { players, say } = setup();
+  for (const [i, name] of ['Zhuge Liang, the Sleeping Dragon', 'Cao <Wei>', ' Sun Wu '].entries()) {
+    say({ t: 'player_join', uid: `key_${i}`, name, x: 0, z: 0 });
+    const key = String(i + 3).repeat(64); assert.equal(players.me(name, key).player.online, true, name);
+    players.play(key, { name, newName: `General ${'ABC'[i]}` }); assert.equal(players.me(name, key).characters.length, 1);
+  }
+  assert.equal(players.me('<>', T1).player.online, false, 'a name with nothing left is nobody');
+});
+
+test('identities: somebody else under your name who already plays is not you', () => {
+  const { players, say, ref } = setup(), join = (uid, name) => say({ t: 'player_join', uid, name, x: 0, z: 0 });
+  join(A, 'Cao'); players.play(T1, { name: 'Cao', newName: 'Liu Bei' }); say({ t: 'player_leave', uid: A });
+  join(B, 'Wei'); players.play(T2, { name: 'Wei', newName: 'Cao Pi' }); join(B, 'Cao'); // an owner of another account takes your name
+  assert.equal(players.me('Cao', T1).player.online, false); assert.throws(() => players.play(T1, { name: 'Cao', newName: 'Two' }), code('offline'));
+  assert.equal(players.me('Cao', T2).characters[0].name, 'Cao Pi'); assert.equal(ref.w.accounts.size, 2);
+});
+
 test('an account from before characters becomes one character, and chat commands keep working', () => {
   const { players, join, say, ref } = setup(); join('Cao');
   say({ t: 'found_faction', uid: 'kmp:Cao', name: 'Old Banner', x: 0, z: 0 });

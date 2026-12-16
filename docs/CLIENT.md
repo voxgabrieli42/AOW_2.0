@@ -7,14 +7,19 @@
 
 | Page | What it does |
 |---|---|
-| 大殿 Hall | Your banner (character, nation, rank, place, from `/v1/me`), the realm (season, day, wars, from `/v1/map`), and **出征 Take the field**: starts Meitou as a client of the game server (`MeitouClient --connect <game> --player-id <name>`) |
+| 大殿 Hall | Your banner (character, nation, rank, place, from `/v1/me`); once the game server has reported you, who you are in the war: a new or existing character and a nation that takes recruits, those with an army in the field first (`/v1/play`); the realm (season, day, wars, from `/v1/map`), and **出征 Take the field**: starts Meitou as a client of the game server (`MeitouClient --connect <game> --player-id <name>`) |
 | 沙盘 War Table | The tables of your nation's and your allies' armies (`/v1/table`). The map is Kenshi's own `GUI_Map.dds`, read from the Kenshi install; the iron pieces stand on it in each nation's flag colour. Set down squads, vehicles, camps, forts, cities and bridges; draw roads, marches, front lines and occupied ground; drag your own pieces, label them, take them off. Other officers' changes appear within three seconds |
 | 名刀 Meitou | The Meitou in use, the newest release, its notes; stable or nightly; update now |
 | 軍令 Settings | Player name, the Art of War server (map API, `host:4043`), the Meitou game server (`host:27015`), the Kenshi folder, the map picture and what it covers, whose Meitou releases |
 
 Run it from the source: `cd client/desktop && npm install && npm start`. Tests: `npm test` (unit), `node scripts/e2e.mjs [outDir]`
 (end to end: a throwaway strategic server, two officers online over the bridge, a stand-in GitHub serving a Meitou release, a fake Kenshi
-with a `GUI_Map.dds`; the client installs Meitou by itself, opens a table from an `artofwar://` link, presses Play and screenshots every page).
+with a `GUI_Map.dds`; an officer chooses their character and nation in the Hall, then the client installs Meitou by itself, opens a table from an
+`artofwar://` link, presses Play and screenshots every page; ports 4080 to 4083, or four from `AOW_E2E_PORT`). Electron needs Node 22 or later.
+
+**To reach the War Table** a player takes the field, chooses a character and a nation in the Hall, and needs an army of that nation or an ally in
+the field: the table stands in its tent. Founding a nation is not offered here: it takes a town of your own, which a Meitou server does not
+report yet.
 
 ## Meitou updates
 

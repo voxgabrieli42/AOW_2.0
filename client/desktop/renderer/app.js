@@ -10,7 +10,8 @@
   // Plain-words answers to the server's refusals (strategic-server/src/players.js, wartable.js)
   const WHY = {
     offline: 'Join the game server first: the table stands in your army\'s tent, and only an officer in the field can reach it.',
-    no_character: 'Choose a character and a nation in the game first.',
+    no_character: 'Choose your character and nation in the Hall first.',
+    no_faction: 'You belong to no nation yet: join one in the Hall.',
     name_owned: 'That player name belongs to somebody else on this server.',
     no_name: 'Write your player name in Settings first.',
     table_lost: 'This headquarters is gone: the army fell, and its tent and table with it.',
@@ -36,7 +37,7 @@
   // ── the Hall ──
   $('#playBtn').addEventListener('click', async () => {
     const note = $('#playNote');
-    try { const r = await aow.play(); note.textContent = `Meitou is starting, bound for ${settings.game}.`; console.log('launched', r); }
+    try { const r = await aow.play(); note.textContent = `Meitou is starting, bound for ${settings.game}.`; console.log('launched', r); expecting = Date.now() + 10 * 60000; }
     catch (e) { note.textContent = e.message; }
   });
 
@@ -54,17 +55,62 @@
       setServer(false, e);
       $('#realmCard').innerHTML = `<span class="muted">${esc(e.message)}</span>`;
     }
-    if (!settings.name) { $('#meCard').innerHTML = 'Write your player name in <a href="#" data-go="settings">Settings</a>.'; return; }
+    await refreshMe();
+  }
+
+  let expecting = 0, online = false, choosing = false, offered = ''; // expecting: until when a player who pressed Play is looked for often
+  async function refreshMe() {
+    if (!settings.name) { $('#meCard').innerHTML = 'Write your player name in <a href="#" data-go="settings">Settings</a>.'; showWho(null); return; }
     try {
       const me = await aow.api('me'), you = me.you;
+      online = !!me.player?.online;
       $('#meCard').classList.remove('muted');
       $('#meCard').innerHTML = `<div class="kv"><span>Player</span><span><b>${esc(settings.name)}</b> ${me.player?.online ? '<span style="color:var(--jade)">· in the field</span>' : '· away'}</span>`
         + `<span>Character</span><span>${esc(you?.name ?? (me.characters?.length ? `${me.characters.length} chosen` : 'none yet'))}</span>`
         + `<span>Nation</span><span>${you?.faction ? flag(board.colour(you.faction.id)) + esc(you.faction.name) : '—'}</span>`
         + `<span>Rank</span><span>${esc(you?.role ?? '—')}</span>`
-        + `<span>Where</span><span>${esc(you?.place?.name ?? '—')}</span></div>`;
-    } catch (e) { $('#meCard').innerHTML = `<span class="muted">${esc(why(e))}</span>`; }
+        + `<span>Where</span><span>${esc(you?.place?.name ?? '—')}</span></div>`
+        + (online || you ? '' : '<div class="hint mt">Take the field, and choose here who you are once you stand in it.</div>');
+      showWho(AowWho.offer(me, mapDoc));
+    } catch (e) { online = false; $('#meCard').innerHTML = `<span class="muted">${esc(why(e))}</span>`; showWho(null); }
   }
+
+  // Who to be, and for which nation. Filled again only when what is offered changes, so a refresh does not undo what the player is choosing.
+  const who = $('#whoForm'), NEW = 'new';
+  let offerNow = null;
+  function showWho(o) {
+    offerNow = o;
+    if (!o) choosing = false;
+    $('#whoOther').hidden = !o?.settled || choosing;
+    who.hidden = !o || (o.settled && !choosing);
+    const key = JSON.stringify(o && [o.characters, o.nations.map((n) => [n.id, n.name, n.armies > 0]), o.canCreate, o.now]);
+    if (o && key !== offered) {
+      const had = { character: who.elements.character.value, nation: who.elements.nation.value };
+      const options = (list) => list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+      who.elements.character.innerHTML = options([...o.characters.map((c) => [c.id, c.faction ? `${c.name}, of ${c.faction.name}` : c.name]), ...(o.canCreate ? [[NEW, 'A new character']] : [])]);
+      who.elements.nation.innerHTML = options([['', 'No nation yet'], ...o.nations.map((n) => [n.id, AowWho.about(n)])]);
+      const keep = (select, v) => { if ([...select.options].some((x) => x.value === v)) select.value = v; };
+      keep(who.elements.character, String(o.last ?? '')); keep(who.elements.character, had.character); keep(who.elements.nation, had.nation);
+      if (!who.elements.newName.value && !o.characters.length) who.elements.newName.value = settings.name.slice(0, 24);
+    }
+    offered = o ? key : '';
+    whoFields();
+  }
+  function whoFields() { // a new character needs a name, and one who serves a nation already cannot join another
+    const v = who.elements.character.value, c = offerNow?.characters.find((x) => String(x.id) === v);
+    $('#whoChar').hidden = !offerNow?.characters.length; $('#whoName').hidden = v !== NEW; $('#whoNation').hidden = !!c?.faction;
+  }
+  who.elements.character.addEventListener('change', whoFields);
+  $('#whoOther').addEventListener('click', (e) => { e.preventDefault(); choosing = true; showWho(offerNow); });
+  who.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = who.elements.character.value, c = offerNow?.characters.find((x) => String(x.id) === v), nation = c?.faction ? '' : who.elements.nation.value, button = who.querySelector('button');
+    button.disabled = true; $('#whoMsg').textContent = '';
+    try { await aow.api('play', AowWho.choice({ character: c?.id ?? null, newName: who.elements.newName.value, nation: nation ? Number(nation) : null })); choosing = false; who.elements.newName.value = ''; who.elements.character.value = ''; }
+    catch (err) { $('#whoMsg').textContent = why(err); }
+    finally { button.disabled = false; }
+    await refreshMe();
+  });
   document.addEventListener('click', (e) => { const go = e.target.closest('[data-go]'); if (go) { e.preventDefault(); show(go.dataset.go); } });
 
   function setServer(ok, e) {
@@ -223,6 +269,7 @@
     showMeitou(await aow.meitou.state());
     findKenshi(); loadMapImage(); refreshHall();
     setInterval(() => { if (page === 'hall') refreshHall(); }, 30000);
+    setInterval(() => { if (page === 'hall' && !online && Date.now() < expecting) refreshMe(); }, 4000); // just pressed Play: show it soon after they arrive
     aow.onOpenTable((a) => { if (a != null) army = a; show('table'); }); // from the tent in the game
   })();
 })();
