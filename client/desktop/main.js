@@ -33,6 +33,7 @@ async function autoUpdate() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 1024, minHeight: 680, frame: false, backgroundColor: '#15100c', title: 'Kenshi: Art Of War Online',
+    icon: path.join(__dirname, 'icons', 'icon.png'), // the 名刀 seal in the taskbar and window list (Linux; Windows takes the .exe icon)
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });

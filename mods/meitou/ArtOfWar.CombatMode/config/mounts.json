@@ -1,0 +1,14 @@
+// What can be ridden. A player-owned animal whose race name contains "race" (any case) can be mounted. "bone" is the bone the rider sits on,
+// "offset" moves the seat in that bone's frame (x, y, z, world units: 10 a metre), "riderClip" is the clip the rider plays while mounted (empty:
+// the rider's own idle), "saddleMesh" is a rigid mesh hung on the same bone (empty: none) and "saddleOffset" where it hangs in that frame.
+// "Horse" matches the War Horse race config/horses.json makes (the pipeline's aow_warhorse: rider bone Bip01 Spine1, seat 2.35 above it, saddle
+// 1.7 above it); bulls and garrus stay rideable too.
+{
+  // The mesh arrows shot from the saddle fly as (assets/; empty: the game's crossbow bolt).
+  "arrowMesh": "aow_ammo_arrow.mesh",
+  "mounts": [
+    { "race": "Horse", "bone": "Bip01 Spine1", "offset": [0, 2.35, 0], "riderClip": "", "saddleMesh": "aow_warhorse_saddle.mesh", "saddleOffset": [0, 1.7, 0] },
+    { "race": "Bull", "bone": "Bip01 Spine1", "offset": [0, 7, 0], "riderClip": "", "saddleMesh": "aow_warhorse_saddle.mesh" },
+    { "race": "Garru", "bone": "Bip01 Spine1", "offset": [0, 6, 0], "riderClip": "", "saddleMesh": "" }
+  ]
+}
