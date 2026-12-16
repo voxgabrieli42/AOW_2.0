@@ -103,7 +103,7 @@ test('the catalogue credits everybody, and installs only what its creators publi
   }
   for (const p of all) {
     const m = CATALOGUE.mods.find((x) => x.id === p.mod); assert.match(p.sha256, /^[0-9a-f]{64}$/); assert.ok(p.size > 0);
-    assert.ok(p.url.startsWith(`https://github.com/${m.page.split('/')[3]}/`), `${p.id} comes from its creator`); assert.ok(CATALOGUE.order.includes(p.id), p.id); for (const n of p.needs ?? []) assert.ok(ids.has(n));
+    assert.ok(p.url.startsWith(`https://github.com/${m.page.split('/')[3]}/`) || p.built?.startsWith(`${m.page}/tree/`), `${p.id} comes from its creator, or is built from their source`); assert.ok(CATALOGUE.order.includes(p.id), p.id); for (const n of p.needs ?? []) assert.ok(ids.has(n));
   }
   const order = plan(CATALOGUE.mods.filter((m) => m.packages.length).map((m) => m.id)).map((x) => x.id); // whatever needs another comes after it
   for (const p of all) for (const n of p.needs ?? []) assert.ok(order.indexOf(n) < order.indexOf(p.id), `${n} before ${p.id}`);
@@ -113,7 +113,7 @@ test('the page says whose work the server plays with, and lists everybody once',
   const AowMods = require('../renderer/mods'), s = { catalogue: CATALOGUE.mods, server: [], toFetch: 0, progress: null, problem: null, unread: false };
   assert.match(AowMods.state(s)[1], /without mods/); assert.equal(AowMods.groups(s).some((g) => g.key === 'on'), false);
   const on = { ...s, server: plan(['building-variety', 'storage', 'kenzzz']), toFetch: 5 << 20 }; assert.deepEqual(AowMods.credits(on), { mods: 3, names: 'teppuM and TheIvoryDisaster' });
-  assert.deepEqual(AowMods.groups(on)[0].mods.map((m) => m.id), ['building-variety', 'storage', 'kenzzz']); assert.equal(AowMods.groups(on).flatMap((g) => g.mods).length, CATALOGUE.mods.length);
+  assert.deepEqual(AowMods.groups(on)[0].mods.map((m) => m.id), ['building-variety', 'storage', 'kenzzz']); assert.deepEqual(AowMods.groups(on)[1].mods.map((m) => m.id), ['together', 'art-of-war']); assert.equal(AowMods.groups(on).flatMap((g) => g.mods).length, CATALOGUE.mods.length);
   const html = AowMods.page(on); for (const m of CATALOGUE.mods) assert.ok(html.includes(`data-open="${m.link}"`) && html.includes(`data-open="${m.page}"`), `${m.id} is credited`);
   assert.match(AowMods.state(on)[1], /5 MB are still to come/); assert.match(AowMods.state({ ...on, unread: true })[1], /updates itself/);
   const bad = AowMods.page({ ...s, catalogue: [{ id: 'x', name: '<img src=x onerror=1>', creator: 'a"b', link: 'https://github.com/a', page: 'https://github.com/a/b', what: '<b>', meets: '&', use: 'yes', packages: [] }], problem: '<script>' });

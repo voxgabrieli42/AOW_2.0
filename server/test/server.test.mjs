@@ -86,7 +86,7 @@ import fs from 'node:fs'; import net from 'node:net'; import path from 'node:pat
 import { packet, packets } from ${JSON.stringify(new URL('../../strategic-server/src/rcon.js', import.meta.url).href)};
 const dir = process.env.MEITOU_DATA_DIR, arg = (n) => process.argv[process.argv.indexOf(n) + 1], note = (o) => fs.appendFileSync(path.join(dir, 'lives.jsonl'), JSON.stringify(o) + '\\n');
 if (process.argv.includes('--load') && fs.readFileSync(path.join(arg('--load'), 'quick.save'), 'utf8') === 'torn') { note({ torn: path.basename(arg('--load')) }); process.exit(1); }
-note({ args: process.argv.slice(2), kenshi: process.env.KENSHI_PATH, heap: process.env.DOTNET_GCHeapHardLimit, mods: fs.readFileSync(arg('--mods-cfg'), 'utf8') });
+note({ args: process.argv.slice(2), kenshi: process.env.KENSHI_PATH, map: process.env.AOW_MAP_URL, heap: process.env.DOTNET_GCHeapHardLimit, mods: fs.readFileSync(arg('--mods-cfg'), 'utf8') });
 net.createServer((s) => { const feed = packets(); s.on('error', () => {}); s.on('data', (d) => { for (const p of feed(d)) {
   if (p.type === 3) { s.write(packet(p.text === process.env.MEITOU_RCON_PASSWORD ? p.id : -1, 2, '')); continue; }
   if (p.type === 0) { s.write(packet(p.id, 0, '')); continue; }
@@ -150,10 +150,10 @@ test('keeper: the mods beta.json names are installed beside the copy of Kenshi, 
   fs.writeFileSync(exe, FAKE, { mode: 0o755 }); fs.mkdirSync(path.join(kenshi, 'data'), { recursive: true }); fs.writeFileSync(path.join(kenshi, 'data', 'gamedata.base'), 'base');
   const probe = await listenSomewhere((p) => net.createServer().listen(p, '127.0.0.1')), rcon = portOf(probe); probe.close(); await once(probe, 'close');
   const files = { rcon: path.join(dir, 'r'), admin: path.join(dir, 'a'), game: path.join(dir, 'game.json'), saves: path.join(dir, 'game'), view: path.join(dir, 'view'), meitou: dir };
-  const keeper = new Keeper({ beta: modded, files, ports: { game: 4055, rcon }, ready: async () => kenshi, install: async () => exe, mods: (o) => readyMods({ ...o, catalogue, fetchImpl }), stopWithin: 5000, log: (l) => states.push(l) }), over = keeper.run();
+  const keeper = new Keeper({ beta: modded, files, ports: { game: 4055, rcon, map: 4053 }, ready: async () => kenshi, install: async () => exe, mods: (o) => readyMods({ ...o, catalogue, fetchImpl }), stopWithin: 5000, log: (l) => states.push(l) }), over = keeper.run();
   t.after(() => { keeper.leaving = true; keeper.child?.kill('SIGKILL'); });
   await until('up', () => fs.existsSync(files.game) && JSON.parse(fs.readFileSync(files.game, 'utf8')).state === 'up', 15000); keeper.leaving = true; await over;
-  const life = JSON.parse(fs.readFileSync(path.join(files.saves, 'lives.jsonl'), 'utf8').split('\n')[0]); assert.equal(life.kenshi, files.view); assert.equal(life.mods, 'Frame.mod\r\nHerd.mod\r\n');
+  const life = JSON.parse(fs.readFileSync(path.join(files.saves, 'lives.jsonl'), 'utf8').split('\n')[0]); assert.equal(life.kenshi, files.view); assert.equal(life.map, 'http://127.0.0.1:4053', 'where our mod reads the nations'); assert.equal(life.mods, 'Frame.mod\r\nHerd.mod\r\n');
   assert.equal(fs.readFileSync(path.join(files.view, 'data', 'gamedata.base'), 'utf8'), 'base'); assert.equal(fs.readFileSync(path.join(files.view, 'mods', 'Herd', 'art', 'a.dds'), 'utf8'), 'picture');
   assert.deepEqual(fs.readdirSync(kenshi), ['data']); assert.ok(states.some((s) => /installing Beasts \(1 of 2\)/.test(s)), 'the door tells the players what it is doing');
   assert.deepEqual(modsOf(modded, catalogue), [{ id: 'frame', version: '1.0.0' }, { id: 'herd', version: '1.0.0' }]);

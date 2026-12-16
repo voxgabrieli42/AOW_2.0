@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds the packages this project hosts itself, for the players' launchers and the server (client/desktop/lib/mods.js): our own game mods, and Sparring,
 # whose creator publishes its source but no download. Usage: tools/mods/pack.sh [version of the release, as in mods-v0.1.0]
-# They go to build/mods/*.zip with build/mods/own.json, what client/desktop/mods/catalogue.json says of them. Same source, same SDK: same bytes.
+# They go to build/mods/*.zip, to be published as they are in that release, and their size and SHA-256 to client/desktop/mods/catalogue.json. The same
+# source and SDK give the same bytes.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"; out="$root/build/mods"; release="${1:-mods-v0.1.0}"; work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 dotnet="${DOTNET:-$(command -v dotnet || echo "$HOME/.dotnet/dotnet")}"; export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
@@ -48,6 +49,9 @@ for folder in ("SparringMeitou", "ArtOfWarTogether", "ArtOfWar"):
     body = zip_.read_bytes()
     own.append({"id": manifest["id"], "version": manifest["version"], "folder": folder, "url": f"https://github.com/voxgabrieli42/AOW_2.0/releases/download/{release}/{zip_.name}", "size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
     print(f"{zip_.name}  {len(body)} bytes, {len(files)} files")
-(out / "own.json").write_text(json.dumps(own, indent=1) + "\n")
+catalogue = root / "client/desktop/mods/catalogue.json"; known = json.loads(catalogue.read_text("utf-8"))
+for mod in known["mods"]:
+    mod["packages"] = [{**p, **next((o for o in own if o["id"] == p["id"]), {})} for p in mod["packages"]]
+catalogue.write_text(json.dumps(known, indent=1, ensure_ascii=False) + "\n", "utf-8")
 PY
 echo "$out"

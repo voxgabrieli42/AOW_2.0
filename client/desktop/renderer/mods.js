@@ -7,9 +7,10 @@ const AowMods = (() => {
   const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
   const link = (to, text) => `<a href="#" data-open="${esc(to)}">${esc(text)}</a>`;
 
-  // [what the catalogue says of it, its title, what that means]; 'on' is not in the catalogue: the server says it
+  // [what the catalogue says of it, its title, what that means]; the first two are not its 'use': what the server plays with, and our own
   const GROUPS = [
     ['on', '用', 'On the server', 'You have these when you take the field.'],
+    ['own', '本', 'Ours', 'What ties them to Art of War and to each other.'],
     ['yes', '備', 'Ready', 'They work here. Whoever keeps the server chooses which are on it.'],
     ['later', '待', 'Not yet', 'Something is still to be done, here or at their creator\'s.'],
     ['permission', '請', 'For their creator to say', 'They have no licence, so only their creator may let others hand them out. Until then they are yours to get from the Steam Workshop.'],
@@ -19,7 +20,8 @@ const AowMods = (() => {
   ];
 
   const uses = (mod, server) => (mod.packages ?? []).some((p) => server.some((m) => m.id === p.id && m.version === p.version));
-  const groups = ({ catalogue, server }) => GROUPS.map(([key, han, title, means]) => ({ key, han, title, means, mods: catalogue.filter((m) => (uses(m, server) ? 'on' : m.use) === key) })).filter((g) => g.mods.length);
+  const built = (m) => (m.packages ?? []).find((p) => p.built)?.built;
+  const groups = ({ catalogue, server }) => GROUPS.map(([key, han, title, means]) => ({ key, han, title, means, mods: catalogue.filter((m) => (m.own ? 'own' : uses(m, server) ? 'on' : m.use) === key) })).filter((g) => g.mods.length);
 
   // Whose work the server plays with: "5 mods by TheIvoryDisaster and teppuM".
   function credits({ catalogue, server }) {
@@ -40,17 +42,17 @@ const AowMods = (() => {
     return `<article class="mod${on ? ' on' : ''}"><h4>${link(m.page, m.name)}${m.licence ? ` <span class="licence" title="Its licence">${esc(m.licence)}</span>` : ''}</h4>`
       + `<div class="by">by <b>${link(m.link, m.creator)}</b>${m.team ? `, ${esc(m.team)}` : ''}</div>`
       + `<p>${esc(m.what)}</p><p class="meets" title="What of Art of War it meets"><span class="han">兵法</span> ${esc(m.meets)}</p>${m.why ? `<p class="why">${esc(m.why)}</p>` : ''}`
-      + `<div class="foot">${[on && version ? `version ${esc(version)}` : '', link(m.page, 'its page'), m.workshop ? link(m.workshop, 'Steam Workshop') : ''].filter(Boolean).join(' · ')}</div></article>`;
+      + `<div class="foot">${[on && version ? `version ${esc(version)}` : '', link(m.page, 'its page'), m.workshop ? link(m.workshop, 'Steam Workshop') : '', built(m) ? link(built(m), 'built here from its source') : ''].filter(Boolean).join(' · ')}</div></article>`;
   }
 
   function page(s) {
     const c = credits(s), [kind, line] = state(s), p = s.progress;
     return `<h2><span class="han">百工</span> Mods</h2>`
       + `<p class="lead">${c.mods ? `The server plays with ${many(c.mods, 'mod')} by <b>${esc(c.names)}</b>. Thank you.` : 'Other people\'s work that Art Of War Online knows, and whose it is.'} `
-      + 'Everything below belongs to the people named with it, who gave it away. The client fetches it from their own pages and changes nothing in it.</p>'
+      + 'Everything below belongs to the people named with it, who gave it away. The client fetches it as they published it and changes nothing in it.</p>'
       + `<div class="panel modstate ${kind}"><div>${esc(line)}</div>${p ? `<div class="progress"><div class="bar" style="width:${p.total ? Math.round((p.done / p.total) * 100) : 0}%"></div><span></span></div>` : ''}`
       + (s.server.length ? '<div class="muted small">A mod can be a program, and a program can do on your computer what you can. These are fixed versions, tried here before they were chosen: the client refuses any file that is not exactly the one that was tried. Your Kenshi folder is left as it is.</div>' : '') + '</div>'
-      + groups(s).map((g) => `<h3><span class="han">${g.han}</span> ${esc(g.title)}</h3>${g.means ? `<div class="hint modhint">${esc(g.means)}</div>` : ''}<div class="mods">${g.mods.map((m) => card(m, g.key === 'on')).join('')}</div>`).join('');
+      + groups(s).map((g) => `<h3><span class="han">${g.han}</span> ${esc(g.title)}</h3>${g.means ? `<div class="hint modhint">${esc(g.means)}</div>` : ''}<div class="mods">${g.mods.map((m) => card(m, uses(m, s.server))).join('')}</div>`).join('');
   }
   return { page, state, groups, credits, uses };
 })();
