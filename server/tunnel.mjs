@@ -6,8 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
-import { BETA, FILES, PORTS, sleep, writeJson } from './config.mjs';
+import { BETA, FILES, PORTS, isMain, sleep, writeJson } from './config.mjs';
 
 const URL_LINE = /https:\/\/[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com/;
 
@@ -73,7 +72,7 @@ export function cloudflared(env = process.env) {
   const own = path.join(os.homedir(), '.local', 'bin', 'cloudflared'); return fs.existsSync(own) ? own : 'cloudflared';
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const t = new Tunnel(); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => t.stop());
   t.run().then(() => process.exit(0));
 }

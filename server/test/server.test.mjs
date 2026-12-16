@@ -5,7 +5,9 @@ import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { pathToFileURL } from 'node:url';
 import WebSocket from 'ws';
 import { listenSomewhere } from '../../strategic-server/test/ports.js';
 import { startGate } from '../gate.mjs';
@@ -136,6 +138,17 @@ test('tunnel: the address is told once it works from outside, published, and mad
   alive = false; await until('it noticed', () => log.some((l) => /a new one is made/.test(l))); alive = true;
   await until('a new address', () => sent.length === 2, 20000); assert.equal(sent[1][1], 'https://first-second-2.trycloudflare.com');
   t.stop(); await over;
+});
+
+test('the programs run when they are started, also by pm2, which does it through a module of its own', async () => {
+  const dir = tmp(), gate = fs.realpathSync(new URL('../gate.mjs', import.meta.url)), env = { ...process.env, AOW_SERVER_HOME: dir, AOW_MAP_PORT: '1', AOW_GAME_PORT: '1' }; delete env.pm_exec_path;
+  fs.writeFileSync(path.join(dir, 'container.cjs'), `import(${JSON.stringify(pathToFileURL(gate).href)});`);
+  for (const [args, more] of [[[gate], {}], [[path.join(dir, 'container.cjs')], { pm_exec_path: gate }]]) {
+    const probe = await listenSomewhere((p) => net.createServer().listen(p, '127.0.0.1')), port = portOf(probe); probe.close(); await once(probe, 'close');
+    const c = spawn(process.execPath, args, { env: { ...env, ...more, AOW_GATE_PORT: String(port) }, stdio: 'ignore' });
+    try { await until('its door', async () => (await fetch(`http://127.0.0.1:${port}/server.json`).catch(() => null))?.ok); } finally { c.kill(); }
+  }
+  const c = spawn(process.execPath, [path.join(dir, 'container.cjs')], { env, stdio: 'ignore' }); assert.deepEqual(await once(c, 'exit'), [0, null], 'only read by another, it starts nothing');
 });
 
 test('publishing: a release of its own, a pre-release, made the first time and changed afterwards', () => {

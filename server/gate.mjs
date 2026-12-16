@@ -7,9 +7,8 @@
 // restart of the strategic server does not throw anybody out of the game.
 import http from 'node:http';
 import net from 'node:net';
-import { pathToFileURL } from 'node:url';
 import { WebSocketServer, createWebSocketStream } from 'ws';
-import { BETA, FILES, PORTS, readJson } from './config.mjs';
+import { BETA, FILES, PORTS, isMain, readJson } from './config.mjs';
 
 const PASS = ['authorization', 'content-type', 'content-length', 'accept', 'if-none-match', 'user-agent']; // the headers the map API reads
 
@@ -57,4 +56,4 @@ export function startGate({ port = PORTS.gate, map = PORTS.map, game = PORTS.gam
   return server;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) startGate();
+if (isMain(import.meta.url)) startGate();

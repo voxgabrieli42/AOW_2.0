@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 export const BETA = JSON.parse(fs.readFileSync(process.env.AOW_BETA_FILE || path.join(here, 'beta.json'), 'utf8')); // which server this is, and the Meitou version it runs: every player's client installs that one
@@ -22,6 +23,9 @@ export const FILES = {
   address: path.join(HOME, 'data', 'server.json'),  // where the players find this server now
   saves: path.join(HOME, 'game'), meitou: path.join(HOME, 'meitou'),
 };
+
+// Whether a module is the program being run. pm2 starts programs through a module of its own, and says which one it is in pm_exec_path.
+export const isMain = (url) => [process.argv[1], process.env.pm_exec_path].some((p) => { try { return pathToFileURL(fs.realpathSync(p)).href === url; } catch { return false; } });
 
 export function writeJson(file, value) { // write then rename, so a reader never sees half a file
   fs.mkdirSync(path.dirname(file), { recursive: true });

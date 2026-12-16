@@ -6,9 +6,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { Rcon } from '../strategic-server/src/rcon.js';
-import { BETA, FILES, PORTS, sleep, writeJson } from './config.mjs';
+import { BETA, FILES, PORTS, isMain, sleep, writeJson } from './config.mjs';
 import { whenReady } from './kenshi.mjs';
 import { installMeitou } from './meitou.mjs';
 
@@ -88,7 +87,7 @@ export class Keeper {
 }
 const memoryOf = (pid) => { try { return Number(/^VmRSS:\s+(\d+) kB/m.exec(fs.readFileSync(`/proc/${pid}/status`, 'utf8'))?.[1] ?? 0) * 1024; } catch { return 0; } };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const keeper = new Keeper();
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { keeper.leaving = true; });
   keeper.run().then(() => process.exit(0));
