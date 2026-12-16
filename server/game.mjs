@@ -31,7 +31,7 @@ export function gameArgs({ beta = BETA, ports = PORTS, save = null, modsCfg }) {
 }
 
 export class Keeper {
-  constructor({ beta = BETA, ports = PORTS, files = FILES, ready = whenReady, install = installMeitou, env = process.env, saveEvery = 5 * 60000, stopWithin = 60000, mostMemory = 9 * 2 ** 30, log = console.log } = {}) {
+  constructor({ beta = BETA, ports = PORTS, files = FILES, ready = whenReady, install = installMeitou, env = process.env, saveEvery = 5 * 60000, stopWithin = 60000, mostMemory = 7 * 2 ** 30, log = console.log } = {}) {
     Object.assign(this, { beta, ports, files, ready, install, env, saveEvery, stopWithin, mostMemory, log }); this.child = null; this.leaving = false; this.last = ''; this.bad = new Set(); // bad: saves that did not load
     this.rcon = new Rcon({ port: ports.rcon, password: () => secret(files.rcon) });
   }
@@ -60,7 +60,7 @@ export class Keeper {
     const args = gameArgs({ beta: this.beta, ports: this.ports, save, modsCfg }), started = Date.now();
     this.tell({ state: 'starting', kenshi, from: save ? path.basename(save) : 'a new world' }); let up = false;
     const child = this.child = spawn(exe, args, { cwd: this.files.saves, stdio: ['ignore', 'inherit', 'inherit'], env: { ...this.env, KENSHI_PATH: kenshi, MEITOU_DATA_DIR: this.files.saves,
-      MEITOU_RCON_PASSWORD: secret(this.files.rcon), MEITOU_ADMIN_PASSWORD: secret(this.files.admin), DOTNET_GCHeapHardLimit: (6 * 2 ** 30).toString(16) } }); // .NET reads it in hexadecimal
+      MEITOU_RCON_PASSWORD: secret(this.files.rcon), MEITOU_ADMIN_PASSWORD: secret(this.files.admin), DOTNET_GCHeapHardLimit: (5 * 2 ** 30).toString(16) } }); // .NET reads it in hexadecimal
     const over = new Promise((resolve) => { child.once('error', (e) => resolve(e.message)); child.once('exit', (code, signal) => resolve(signal ?? `code ${code}`)); });
     let saved = Date.now(), done = false; over.then(() => { done = true; });
     while (!done && !this.leaving) {

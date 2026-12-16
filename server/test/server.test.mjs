@@ -105,7 +105,7 @@ test('keeper: starts without mods, saves now and then, stops by saving, goes on 
 
   let keeper = make(), over = keeper.run();
   await until('up', () => fs.existsSync(files.game) && state().state === 'up', 15000); assert.equal(state().players, 1); assert.equal(state().meitou, '1.2.3');
-  const first = lives()[0]; assert.equal(first.kenshi, '/the/kenshi'); assert.equal(first.mods, '', 'no mods, whatever that copy of Kenshi has enabled'); assert.equal(first.heap, '180000000');
+  const first = lives()[0]; assert.equal(first.kenshi, '/the/kenshi'); assert.equal(first.mods, '', 'no mods, whatever that copy of Kenshi has enabled'); assert.equal(first.heap, '140000000');
   for (const [a, b] of [['--transport', 'tcp'], ['--listen', '4055'], ['--max-players', '8'], ['--motd', 'hello there'], ['--nav-prebake', 'none']]) assert.equal(first.args[first.args.indexOf(a) + 1], b);
   assert.ok(first.args.includes('--new-game')); await until('a save', () => lives().some((l) => l.saved === 'save beta'), 15000);
   keeper.leaving = true; await over; assert.ok(lives().some((l) => l.stopped) && !lives().some((l) => l.killed), 'told to stop through its console, not killed'); assert.equal(state().state, 'down');

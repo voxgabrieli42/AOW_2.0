@@ -68,7 +68,7 @@ pm2 stop aow-game aow-gate aow-tunnel aow-strategic   # stop it all; aow-game sa
 - **Another Meitou version**: change `meitou` in `beta.json` and run `server/start.sh`. Players' clients install the same one by themselves.
 - **It goes on from its own newest save.** One that does not load is passed over for the one before it, and it never begins a new world over an old one:
   if none loads, it says so and waits. The saves are in `~/aow-server/game/save`.
-- **Memory**: Meitou's documentation measures 1.9 GB for a server started this way. Its heap may grow to 6 GB, and past 9 GB in all it is saved and started again.
+- **Memory**: Meitou's documentation measures 1.9 GB for a server started this way. Its heap may grow to 5 GB, and past 7 GB in all it is saved and started again.
 - **After a reboot** pm2 brings it back if `pm2 startup` was ever set up for the user.
 
 ## What is missing
