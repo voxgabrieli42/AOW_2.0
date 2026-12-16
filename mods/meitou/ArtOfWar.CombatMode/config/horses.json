@@ -1,0 +1,62 @@
+// Horses. The data phase makes the War Horse race and animal as copies of the first vanilla "template" found (by name or id), drawn with the
+// pipeline's stand-in horse (assets/aow_warhorse.*); swap the art by changing "files", the ids stay so saves keep their horses.
+// Where horses come from:
+//   - "herd": wild herds (Wildlife's) added to the roaming spawns of every biome where a squad of "besideAnimals" already roams, plus "biomes".
+//     Wild horses can be tamed (right-click, "Tame"): Beast Taming against the horse's fear.
+//   - "traders": livestock caravans that lead horses in their string, sold through their trader's "Buying animals" window.
+//   - "stable": a horse traders' squad copied from a caravan: it roams where that caravan roams and stays as residents (the stable) in "towns".
+// "tuning" overrides the horse formulas (Rules/HorseRules.cs, HorseTuning): age curves, experience, fear, panic, Beast Taming.
+{
+  "race": {
+    "id": "aow_warhorse",
+    "name": "War Horse",
+    "template": ["Bull", "Garru"],
+    "files": {
+      "male mesh": "aow_warhorse.mesh",
+      "female mesh": "aow_warhorse.mesh",
+      "body texture male": "aow_standin_palette.dds",
+      "body texture female": "aow_standin_palette.dds",
+      "nm male": "aow_standin_normal.dds",
+      "nm female": "aow_standin_normal.dds"
+    },
+    // Run speed at athletics 0 and 100 (a human's race has 70 and 120); each horse's own speed moves its athletics.
+    "floats": { "speed min skill": 90, "speed max skill": 190 },
+    // A bull's fur and linked clip files are made for the bull's skeleton; the horse plays the clips in its own aow_warhorse.skeleton.
+    "clearReferences": ["hairs", "animation files"]
+  },
+  "animal": {
+    "id": "aow_warhorse_animal",
+    "name": "War Horse",
+    "template": ["Bull", "Pack Bull", "Garru"],
+    "floats": { "scale min": 0.55, "scale max": 1.0 }
+  },
+  "barding": {
+    "id": "aow_warhorse_barding",
+    "name": "Lamellar Barding",
+    "description": "Lacquered lamellar over quilted cloth, laced to a horse's chest and flanks.",
+    "template": ["Bull Backpack", "Garru Backpack"],
+    "files": { "mesh": "aow_warhorse_barding.mesh" }
+  },
+  "herd": {
+    "id": "aow_wild_horse_herd",
+    "name": "Wild Horses",
+    "horses": { "min": 3, "max": 7, "ageBase": 10 },
+    "ageRandom": 1.2,
+    "weightShare": 0.6,
+    "biomes": [],
+    "besideAnimals": ["Goat", "Bull", "Garru"]
+  },
+  "traders": {
+    "addTo": ["Merchant Nomads"],
+    "horses": { "min": 1, "max": 3, "ageBase": 40 }
+  },
+  "stable": {
+    "id": "aow_horse_traders",
+    "name": "Horse Traders",
+    "template": ["Merchant Nomads"],
+    "horses": { "min": 3, "max": 6, "ageBase": 30 },
+    "ageRandom": 0.9,
+    "towns": ["The Hub", "Squin", "Stack", "Admag", "Shark", "World's End"]
+  },
+  "tuning": {}
+}

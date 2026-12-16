@@ -2,7 +2,8 @@
 // mouse or a controller: light and heavy attacks, block, parry, riposte and dodge, paid for in stamina, and poise that decides who staggers.
 // Stamina and poise come from the character's main stats (athletics, toughness, strength, dexterity, melee defence). NPCs near a combat-mode
 // player fight with Lua brains (lua/brains/*.lua). Stand-in gear (config/stand-ins.json) puts combat mode's items in the game until the real art lands.
-// Design and status: docs/COMBAT-MODE.md.
+// Horses (config/horses.json) roam wild, are sold by livestock caravans and stables, and carry their own speed, strength and fear; the Beast
+// Taming skill calms and tames them. Design and status: docs/COMBAT-MODE.md.
 using ArtOfWar.CombatMode.Host;
 using ArtOfWar.CombatMode.Rules;
 using ArtOfWar.CombatMode.Sim;
@@ -10,6 +11,7 @@ using Meitou.Game.Host.Input;
 using Meitou.Game.Ui;
 using Meitou.Modding;
 using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
 
 namespace ArtOfWar.CombatMode;
 
@@ -18,14 +20,31 @@ namespace ArtOfWar.CombatMode;
 /// </summary>
 public sealed class CombatModeMod : IMod, IModDataPhase
 {
-    public void EditData(ModDataContext context) =>
+    public void EditData(ModDataContext context)
+    {
         StandIns.Load(Path.Combine(context.Folder, "config", "stand-ins.json"), context.LogError).AddTo(context);
+        HorseConfig.Load(Path.Combine(context.Folder, "config", "horses.json"), context.LogError).AddTo(context);
+    }
+
+    /// <summary>
+    /// The Beast Taming skill: how well a character calms a horse it rides and tames wild ones.
+    /// </summary>
+    static ModSkill BeastTaming(ModContext context) => context.AddSkill(new ModSkill("artofwar.beasttaming", "Beast Taming", SkillColumn.Thievery)
+    {
+        Description = "Handling animals: calming a horse under fire and taming wild ones.",
+        Affects = ["A ridden horse's fear (up to 75% less at 100)", "Chance a panicked horse throws you", "Taming chance and time"],
+        Training = ["Taming wild horses (more when it works)", "Riding through danger"],
+        Start = 1,
+        Group = "Riding",
+    });
 
     public void Initialize(ModContext context)
     {
         var tuning = CombatTuning.Load(Path.Combine(context.Folder, "config", "tuning.json"), context.LogError);
         var standIns = StandIns.Load(Path.Combine(context.Folder, "config", "stand-ins.json"), context.LogError);
         var mounts = MountList.Load(Path.Combine(context.Folder, "config", "mounts.json"), context.LogError);
+        var horseConfig = HorseConfig.Load(Path.Combine(context.Folder, "config", "horses.json"), context.LogError);
+        var horses = new HorseSetup(horseConfig, new HorseRules(horseConfig.Tuning), BeastTaming(context), context.Population);
         var rules = new CombatRules(tuning);
         var view = new CombatModeView();
         string brains = Path.Combine(context.Folder, "lua", "brains");
@@ -33,9 +52,10 @@ public sealed class CombatModeMod : IMod, IModDataPhase
         context.RegisterCommand("set", new CombatModeSetCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
         context.RegisterCommand("intent", new CombatIntentCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
         context.RegisterCommand("mount", new CombatMountToggleCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
+        context.RegisterCommand("tame", new HorseTameCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
         var carrier = context.Carrier(1);
         context.AddSystem(CombatModeSystem.Name,
-            _ => new CombatModeSystem(rules, standIns, mounts, carrier, mounts.ArrowMesh, brains, view, context.Log),
+            _ => new CombatModeSystem(rules, standIns, mounts, carrier, mounts.ArrowMesh, brains, horses, view, context.Log),
             SystemAnchor.Before(StandardParts.Combat));
 
         foreach (var item in standIns.Items.Where(i => i.RestoreStamina > 0))
@@ -88,7 +108,41 @@ sealed class CombatHud(CombatModeView view, CombatController controller) : IUiEx
             ];
         });
 
+        registration.AddCharacterPanelLines(context =>
+            view.Horses.TryGetValue(context.Character.Id, out var horse) ? HorseLines(horse) : []);
+
+        // "Tame" on a wild horse, for the first selected character.
+        registration.AddCharacterMenuVerbs(context =>
+        {
+            if (context.Selected.Count == 0 || !view.Horses.TryGetValue(context.Target.Id, out var horse) || !horse.Wild) return [];
+
+            var tamer = context.Selected[0];
+            var target = context.Target.Id;
+            return [new UiMenuVerb("Tame", () => context.Enqueue(new HorseTame(tamer, target) { Tick = context.Tick }))];
+        });
+
         registration.AddKeyInput(input => controller.Active && input.Kind == UiKeyInputKind.Down && Taken.Contains(input.Key));
+    }
+
+    static IEnumerable<UiCharacterLine> HorseLines(HorseView h)
+    {
+        var p = h.Profile;
+        string fear = p.Fear switch { < 0.45f => "steady", < 0.8f => "calm", < 1.1f => "wary", < 1.4f => "skittish", _ => "flighty" };
+        string age = h.Age switch { < 0.4f => "foal", < 0.8f => "young", < 1.15f => "prime", < 1.35f => "mature", _ => "old" };
+        string state = h.Bolting ? " (bolting!)" : h.Wild ? " (wild: right-click to tame)" : "";
+        return
+        [
+            new UiCharacterLine("Horse", $"{age} ({h.Age * 100:0}){state}",
+                Tooltip: "A horse's speed, strength and fear come from its age, how young it still is, its battles and its breed."),
+            new UiCharacterLine("Speed", $"x{p.Speed:0.00}", Bar: Math.Clamp(p.Speed / 1.4f, 0, 1),
+                Tooltip: $"Running speed against a grown average horse (breed x{h.Breed.Speed:0.00}). Quickest just after it grows up."),
+            new UiCharacterLine("Strength", $"x{p.Strength:0.00}", Bar: Math.Clamp(p.Strength / 1.4f, 0, 1),
+                Tooltip: $"Strength and carrying against a grown average horse (breed x{h.Breed.Strength:0.00}). Grows with age, fades when old."),
+            new UiCharacterLine("Fear", $"{fear} ({p.Fear:0.00})", Bar: Math.Clamp(p.Fear / 1.6f, 0, 1),
+                Tooltip: "How easily it panics and bolts or throws its rider. Young horses are flighty; battles and age steady it; Beast Taming calms it."),
+            new UiCharacterLine("Battles", $"{h.Experience:0.0} ({p.Seasoned * 100:0}% seasoned)", Bar: p.Seasoned,
+                Tooltip: "Combat experience: time under danger and hits taken. A seasoned horse is calmer, a little stronger and faster."),
+        ];
     }
 
     static float Fill(float value, float max) => max > 0 ? Math.Clamp(value / max, 0, 1) : 0;

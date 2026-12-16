@@ -22,6 +22,8 @@
     <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="lua/**/*.lua" CopyToOutputDirectory="PreserveNewest" />
     <None Include="config/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Stand-in art from the Three Kingdoms pipeline: Kenshi meshes and textures, found by bare name from the mod's folder. -->
+    <None Include="assets/*.mesh;assets/*.skeleton;assets/*.dds;assets/*.material" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ArtOfWar.CombatMode.Tests" />
