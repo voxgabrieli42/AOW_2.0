@@ -78,6 +78,9 @@ applies every frame. Meitou already does what §11.2 recommended: updates by zon
 - **The map API moves next to the server.** The desktop client and the web map read `/v1/map`, `/v1/table` and `/v1/me` from the Node server
   today. On the one-world server they must come from the world the mod runs. Two ways, to decide when we get there: the mod serves them itself,
   or it writes the view where a small `ArtOfWar.Server` process serves it. The Node server stays the reference for the port until then.
+- **Until then the strategic world stays on the Node server**, and the Meitou server's mod only tells it who plays
+  ([BRIDGE.md](BRIDGE.md#a-meitou-servers-side)). Such a server runs no strategic world of its own, so there is still only one. The Hall and the War
+  Table work against it; the nations are not on the game's map.
 - **Mod parity is a release rule.** The server and every player must run the same build of `ArtOfWar.Meitou` and the same `mods.cfg`. The
   setup and the desktop client install the `mod-v<version>` that the server runs; the server's version is published with its address.
 

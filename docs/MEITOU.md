@@ -13,6 +13,7 @@ characters; their places, armies and battles are on the world map, and the news 
 | The state hash | the same system (`IStateHashed`) | The strategic day, the generator's state and a few counts enter the game's state hash, so the game's determinism checks see the strategic world. |
 | The map | `WarMap` (`AddMapMarkers`) | Every place in its nation's colour (towns, villages, outposts, camps), the armies (marching or camped, from the first zoom level) and the battles being fought, with names and tooltips. |
 | The news | `Notices` (`AddFrame`) | The notable events (wars, peace, empires, collapses, captures, battles won...: `notices`) on the notice line as they happen, at most three a frame. A new game or a load does not announce the past. |
+| Who is online | `PresenceSystem` and `src/ArtOfWar.Bridge`, only on a dedicated server whose environment names a bridge key | Tells the strategic server who is at the server's seats and where they stand, once a second, so the desktop client's Hall and War Table open to them ([BRIDGE.md](BRIDGE.md#a-meitou-servers-side)). It only reads the world. That server then runs no strategic world of its own: the one the players see in the client is the strategic server's. |
 | The report | key action "Art of War: the nations" (N by default, rebound on the Controls page) | The day, the number of nations and wars and the three largest nations. |
 
 The view the map and the notices read is made on the tick's thread once a strategic day and published with each snapshot
@@ -31,9 +32,11 @@ tools/meitou/pack.sh     # builds build/ArtOfWar/
 ```
 
 Copy `build/ArtOfWar/` into the game's `mods` folder and enable it in the launcher. The folder holds `meitou.json`, `ArtOfWar.Core.dll`,
-`ArtOfWar.Meitou.dll`, `artofwar.json` (the settings) and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
+`ArtOfWar.Bridge.dll`, `ArtOfWar.Meitou.dll`, `artofwar.json` (the settings) and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
 against `Meitou.References` 0.28.2 (code-mod API 6; the town building damage API came in 0.28.0) and uses no internals; `gameVersion` in `meitou.json` is `>=0.28.0` (a bare `0.28.0` would
 be refused by every later release, nightlies included).
+
+On a server, every player needs the same build of the mod: Meitou refuses a game whose mods differ.
 
 ## Settings (`artofwar.json`)
 
@@ -64,6 +67,13 @@ An unknown setting or a value out of range stops the mod at start with the reaso
   dotnet run --project tools/meitou/Smoke -p:MeitouLib=/path/to/MeitouClient/src/Meitou.Game/bin/Debug/net11.0
   ```
 
+- `ArtOfWar.Bridge.Tests` check the link to the strategic server against a stand-in (its proof, who is told of what, reconnecting, what is
+  logged) and against the real Node server, asked as the desktop client asks it: offline, then online, a character and a nation chosen, the war
+  table open, offline again. They need Node and `npm ci` in `strategic-server`, and are skipped without.
+- `tools/meitou/presence.sh <folder with MeitouClient.dll>` runs the smoke test beside a throwaway strategic server: players at the seats of a
+  Meitou server's world are online there. A release's zip, unpacked, will do as the folder (0.31.1 on 2026-12-16). Run by hand the same day with
+  Meitou's own hub: players who join with their game's key, drop, return, share a name or change it.
+
 Not checked here: the mod inside the running game (no GPU and no Kenshi data on the build host), so the markers' look, the notices and the key
 have not been seen on screen.
 
@@ -73,7 +83,7 @@ have not been seen on screen.
   The orders themselves are ported and checked (`Hierarchy.IssueOrder`); what is missing is the interface (`AddUi` controls) and a way to
   tie the player's characters to a member of a nation.
 - Multiplayer: Meitou now has a dedicated server; the plan to run this mod on it as one world for every player is
-  [ONE-WORLD.md](ONE-WORLD.md). Until then the Node server, its map API and its bridge stay as they are.
+  [ONE-WORLD.md](ONE-WORLD.md). Until then the Node server holds the strategic world, and the mod tells it who plays on the Meitou server.
 - The players' market (`trade.js`): a save holding one is refused with a log line.
 - Real places: the strategic map is laid over the game's world map as a square (less the inset), so a strategic town is drawn where its
   abstract position falls, not on one of Kenshi's towns. The Node server knows real positions (a nation's `home`, where its founder stood, and

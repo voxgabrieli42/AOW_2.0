@@ -59,10 +59,10 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | Part | State |
 |---|---|
 | Strategic simulation in C# (`src/ArtOfWar.Core`) | Done: the whole simulation and its saves, checked against the Node server day by day ([docs/PORT.md](docs/PORT.md)) |
-| Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the War table button, siege damage that breaches walls into ruins; single player only, built against Meitou 0.28 ([docs/MEITOU.md](docs/MEITOU.md), [docs/SIEGE.md](docs/SIEGE.md)) |
-| Desktop client (`client/desktop`) and setup (`client/setup`) | Hall, War Table, Meitou updates, Play joins a Meitou server ([docs/CLIENT.md](docs/CLIENT.md)) |
+| Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the War table button, siege damage that breaches walls into ruins; on a server, tells the strategic server who is online; built against Meitou 0.28 ([docs/MEITOU.md](docs/MEITOU.md), [docs/SIEGE.md](docs/SIEGE.md)) |
+| Desktop client (`client/desktop`) and setup (`client/setup`) | Hall (your character and nation), War Table, Meitou updates, Play joins a Meitou server ([docs/CLIENT.md](docs/CLIENT.md)) |
 | One-world server | Planned: the mod on Meitou's mod API 9, the strategic view shared with every player, orders as networked commands, a supervised and backed-up server ([docs/ONE-WORLD.md](docs/ONE-WORLD.md#plan-in-order-of-risk)) |
-| Node strategic server (`strategic-server`) | Still runs the live map API and is the reference for the port; replaced by the server mod step by step |
+| Node strategic server (`strategic-server`) | Still runs the strategic world the players see and its map API, told by the game server who plays ([docs/BRIDGE.md](docs/BRIDGE.md)); the reference for the port; replaced by the server mod step by step |
 | Legacy client (`client/rekenshi`) | The first edition's RE_Kenshi plugin, kept for players on unmodified Kenshi; no new features |
 
 ## Rules
@@ -81,9 +81,11 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `ArtOfWar.slnx` | Solution for the C# projects |
 | `src/ArtOfWar.Core` | The strategic simulation (`Js/` holds the JavaScript semantics it relies on; `Hosting/` runs a world inside a game) |
 | `src/ArtOfWar.Meitou` | The MeitouClient code mod (`mod/` holds its manifest and settings) |
+| `src/ArtOfWar.Bridge` | The game server's side of the bridge: tells the strategic server who plays |
+| `test/ArtOfWar.Bridge.Tests` | xUnit tests of the bridge, also against the real strategic server |
 | `test/ArtOfWar.Core.Tests` | xUnit tests; `golden/` holds the values the Node server produced (`golden/COMMIT` says from which commit) |
 | `tools/fixtures.sh`, `tools/trace/`, `tools/parity/` | Regenerate the goldens from the Node server; find where C# and Node part ways |
-| `tools/meitou/` | `pack.sh` builds the mod folder; `Smoke/` runs the mod's system in a real Meitou world |
+| `tools/meitou/` | `pack.sh` builds the mod folder; `Smoke/` runs the mod's system in a real Meitou world; `presence.sh` runs it beside a strategic server |
 | `client/desktop/` | Kenshi: Art Of War Online, the desktop client (Electron) |
 | `client/setup/` | The Windows setup (one exe) |
 | `client/rekenshi/` | Legacy: the RE_Kenshi plugin (C++), its Linux and Windows installers |
@@ -113,11 +115,24 @@ The other parts keep their own tests: `cd strategic-server && npm test`, `cd cli
 Not ready for players yet (see [where it stands](#where-it-stands)). The shape it will take, on a Linux machine with a copy of Kenshi:
 
 ```bash
+# 1. The strategic server: the nations, and the map API the players' clients read (TCP 4043)
+cd strategic-server && npm ci && npm run build && MAP_HOST=0.0.0.0 DATA_DIR=/srv/aow/strategic node src/server.js   # under your service manager
+sudo install -o 1000 -m 400 /srv/aow/strategic/bridge.key /srv/aow/game-bridge.key   # for the game server: its container runs as uid 1000
+
+# 2. The game server (UDP 27015)
 tools/meitou/pack.sh                                   # the mod, copied into the Kenshi install's mods and enabled in mods.cfg
-docker run -d --name aow --restart unless-stopped -p 27015:27015/udp \
-  -v /srv/kenshi:/kenshi:ro -v aow-data:/data -e MEITOU_ADMIN_PASSWORD=... -e MEITOU_RCON_PASSWORD=... \
+docker run -d --name aow --restart unless-stopped --network host \
+  -v /srv/kenshi:/kenshi:ro -v aow-data:/data -v /srv/aow/game-bridge.key:/run/aow.key:ro -e AOW_BRIDGE_KEYFILE=/run/aow.key \
+  -e MEITOU_ADMIN_PASSWORD=... -e MEITOU_RCON_PASSWORD=... \
   ghcr.io/vlcekm/meitou-server:<version> --player-mode clans --max-players 200 --freeze-offline --no-offline-raids --rcon-port 27016
 ```
+
+`--network host` is what lets the game server reach the bridge, which listens on this machine only. Only TCP 4043 and UDP 27015 are for players: the
+strategic server's dashboard (4040) has controls and no login, and its bridge (4042) is for game servers. The map API is plain HTTP, so the
+players' keys cross the network in the clear: put it behind TLS or on a private network.
+
+Without Docker: unpack the release's `Meitou-<version>-linux-x64.zip` and run
+`KENSHI_PATH=/srv/kenshi MEITOU_DATA_DIR=/srv/aow/meitou ./MeitouClient --server --no-gpu --listen 27015 ...` with the same variables.
 
 Stop it with RCON `stop`, which saves first; `docker stop` alone loses the play since the last autosave.
 
