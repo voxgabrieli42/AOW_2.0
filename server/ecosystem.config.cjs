@@ -21,7 +21,8 @@ module.exports = {
       },
     }),
     app('aow-gate', { cwd: here, script: 'gate.mjs', max_memory_restart: '400M' }),                           // the one door
-    app('aow-game', { cwd: here, script: 'game.mjs', kill_timeout: 150000, env: given('KENSHI_PATH') }),  // the Meitou server; it saves before it stops
+    // The Meitou server. Only its keeper is told to stop (treekill: false), and it saves first: Meitou itself leaves at once on a signal, without saving.
+    app('aow-game', { cwd: here, script: 'game.mjs', kill_timeout: 150000, treekill: false, env: given('KENSHI_PATH') }),
     app('aow-tunnel', { cwd: here, script: 'tunnel.mjs', kill_timeout: 5000, env: given('AOW_PUBLISH') }),
   ],
 };

@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import WebSocket from 'ws';
 import { listenSomewhere } from '../../strategic-server/test/ports.js';
@@ -160,6 +161,11 @@ test('the programs run when they are started, also by pm2, which does it through
     try { await until('its door', async () => (await fetch(`http://127.0.0.1:${port}/server.json`).catch(() => null))?.ok); } finally { c.kill(); }
   }
   const c = spawn(process.execPath, [path.join(dir, 'container.cjs')], { env, stdio: 'ignore' }); assert.deepEqual(await once(c, 'exit'), [0, null], 'only read by another, it starts nothing');
+});
+
+test('pm2 tells only the keeper to stop, not the game server under it, which would leave without saving', () => {
+  const { apps } = createRequire(import.meta.url)('../ecosystem.config.cjs'), game = apps.find((a) => a.name === 'aow-game');
+  assert.equal(game.treekill, false); assert.ok(game.kill_timeout >= 120000); // time for a save
 });
 
 test('publishing: a release of its own, a pre-release, made the first time and changed afterwards', () => {
