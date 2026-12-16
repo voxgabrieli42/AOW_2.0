@@ -1,0 +1,31 @@
+// What the beta server's programs share: where they keep their things and which ports they use. Everything has a default, so a
+// machine needs no configuration; the environment overrides it (tests, a second server on one machine).
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const here = path.dirname(new URL(import.meta.url).pathname);
+export const BETA = JSON.parse(fs.readFileSync(process.env.AOW_BETA_FILE || path.join(here, 'beta.json'), 'utf8')); // which server this is, and the Meitou version it runs: every player's client installs that one
+
+export const HOME = process.env.AOW_SERVER_HOME || path.join(os.homedir(), 'aow-server');
+const port = (name, n) => Number(process.env[name] || n);
+export const PORTS = {
+  dashboard: port('AOW_DASHBOARD_PORT', 4050), bridge: port('AOW_BRIDGE_PORT', 4052), map: port('AOW_MAP_PORT', 4053), // the strategic server
+  gate: port('AOW_GATE_PORT', 4054),                                  // the one door; only the tunnel leads to it
+  game: port('AOW_GAME_PORT', 4055), rcon: port('AOW_RCON_PORT', 4056), // Meitou
+  metrics: port('AOW_METRICS_PORT', 4057),                            // cloudflared's own
+};
+export const FILES = {
+  data: path.join(HOME, 'data'),
+  rcon: path.join(HOME, 'data', 'rcon.password'), admin: path.join(HOME, 'data', 'admin.password'), // made on the first start, readable by this user only
+  game: path.join(HOME, 'data', 'game.json'),       // what the game server is doing, for the door to tell the players
+  address: path.join(HOME, 'data', 'server.json'),  // where the players find this server now
+  saves: path.join(HOME, 'game'), meitou: path.join(HOME, 'meitou'),
+};
+
+export function writeJson(file, value) { // write then rename, so a reader never sees half a file
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(`${file}.${process.pid}.tmp`, JSON.stringify(value, null, 2)); fs.renameSync(`${file}.${process.pid}.tmp`, file);
+}
+export function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

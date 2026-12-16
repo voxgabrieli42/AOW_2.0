@@ -1,0 +1,141 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { once } from 'node:events';
+import WebSocket from 'ws';
+import { listenSomewhere } from '../../strategic-server/test/ports.js';
+import { startGate } from '../gate.mjs';
+import { findKenshi, survey, whenReady } from '../kenshi.mjs';
+import { Keeper, gameArgs, secret } from '../game.mjs';
+import { Tunnel, addressOf, publish } from '../tunnel.mjs';
+
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'aow-server-')), quiet = () => {}, portOf = (s) => s.address().port;
+const beta = { id: 'beta', name: 'Test', meitou: '1.2.3', maxPlayers: 8, motd: 'hello there' };
+const until = async (what, test, ms = 8000) => { for (const t = Date.now(); Date.now() - t < ms; ) { const v = await test(); if (v) return v; await new Promise((r) => setTimeout(r, 25)); } throw new Error(`never: ${what}`); };
+
+async function door(more = {}) {
+  const asked = [], api = await listenSomewhere((p) => http.createServer((req, res) => { let body = ''; req.on('data', (d) => { body += d; }); req.on('end', () => { asked.push({ method: req.method, url: req.url, headers: req.headers, body }); res.writeHead(req.url.includes('tag') ? 304 : 200, { etag: '"x"', 'content-type': 'application/json' }); res.end(req.url.includes('tag') ? undefined : '{"day":7}'); }); }).listen(p, '127.0.0.1'));
+  const players = new Set(), game = await listenSomewhere((p) => net.createServer((s) => { players.add(s); s.on('close', () => players.delete(s)); s.on('error', quiet); s.on('data', (d) => s.write(d)); }).listen(p, '127.0.0.1'));
+  const gate = await listenSomewhere((port) => startGate({ port, map: portOf(api), game: portOf(game), beta, log: quiet, state: () => ({ state: 'up' }), ...more }));
+  return { asked, players, api, game, gate, at: `127.0.0.1:${portOf(gate)}`, close: () => { for (const s of players) s.destroy(); for (const s of [api, game, gate]) { s.close(); s.closeAllConnections?.(); } } };
+}
+
+test('door: the map API passes, with the player\'s address and key, and nothing else of the machine does', async () => {
+  const d = await door();
+  try {
+    const r = await fetch(`http://${d.at}/v1/table?name=Cao`, { headers: { authorization: 'Bearer k', 'cf-connecting-ip': '203.0.113.7', 'x-forwarded-for': '1.1.1.1', cookie: 'no' } });
+    assert.deepEqual(await r.json(), { day: 7 }); assert.equal(d.asked[0].url, '/v1/table?name=Cao');
+    assert.equal(d.asked[0].headers.authorization, 'Bearer k'); assert.equal(d.asked[0].headers['x-forwarded-for'], '203.0.113.7'); assert.equal(d.asked[0].headers.cookie, undefined);
+    await fetch(`http://${d.at}/v1/play`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"name":"Cao"}' }); assert.equal(d.asked[1].body, '{"name":"Cao"}');
+    assert.equal((await fetch(`http://${d.at}/v1/map?tag`, { headers: { 'if-none-match': '"x"' } })).status, 304);
+    for (const p of ['/', '/api/state', '/api/wipe', '/v1', '/../v1/map']) assert.equal((await fetch(`http://${d.at}${p}`)).status, p === '/../v1/map' ? 200 : 404, p);
+    assert.equal((await fetch(`http://${d.at}/v1/map`, { method: 'DELETE' })).status, 404);
+    const s = await (await fetch(`http://${d.at}/server.json`)).json(); assert.equal(s.id, 'beta'); assert.equal(s.meitou, '1.2.3'); assert.deepEqual(s.game, { up: true, state: 'up', players: 0, most: 8 });
+    d.api.close(); d.api.closeAllConnections?.(); const gone = await fetch(`http://${d.at}/v1/map`); assert.equal(gone.status, 502); assert.equal((await gone.json()).code, 'restarting');
+  } finally { d.close(); }
+});
+
+test('door: the game goes through both ways, whole and in order, and ends on both sides', async () => {
+  const d = await door();
+  try {
+    const ws = new WebSocket(`ws://${d.at}/play`, { perMessageDeflate: false }); await once(ws, 'open');
+    const sent = Buffer.alloc(3 << 20, 0).map((_, i) => (i * 31 + (i >> 8)) & 255), back = []; let got = 0; ws.on('message', (m, binary) => { assert.ok(binary); back.push(m); got += m.length; });
+    for (let i = 0; i < sent.length; i += 50000) ws.send(sent.subarray(i, i + 50000));
+    await until('all of it back', () => got === sent.length); assert.ok(Buffer.concat(back).equals(sent));
+    assert.equal((await (await fetch(`http://${d.at}/server.json`)).json()).game.players, 1);
+    ws.close(); await until('the game saw them leave', () => d.players.size === 0); assert.equal((await (await fetch(`http://${d.at}/server.json`)).json()).game.players, 0);
+    const other = new WebSocket(`ws://${d.at}/play`); await once(other, 'open'); await until('joined', () => d.players.size === 1); for (const s of d.players) s.destroy();
+    await once(other, 'close');
+  } finally { d.close(); }
+});
+
+test('door: refuses the game when there is none, too many at once, and any other path', async () => {
+  const d = await door({ mostEach: 2 }), open = [];
+  const answer = (p, who) => new Promise((resolve) => { const ws = new WebSocket(`ws://${d.at}${p}`, { headers: who ? { 'cf-connecting-ip': who } : {} }); ws.on('open', () => { open.push(ws); resolve(101); }); ws.on('unexpected-response', (_q, r) => resolve(r.statusCode)); ws.on('error', quiet); });
+  try {
+    assert.equal(await answer('/play', 'a'), 101); assert.equal(await answer('/play', 'a'), 101); assert.equal(await answer('/play', 'a'), 503); assert.equal(await answer('/play', 'b'), 101);
+    assert.equal(await answer('/v1/map'), 404); assert.equal(await answer('/console'), 404);
+    for (const s of d.players) s.destroy(); d.game.close(); await until('closed', () => !d.game.listening); assert.equal(await answer('/play', 'c'), 502);
+  } finally { for (const w of open) w.terminate(); d.close(); }
+});
+
+test('kenshi: found where it is copied to, and not used before it is all there', async () => {
+  const home = tmp(), put = (f, size = 1) => { fs.mkdirSync(path.dirname(path.join(home, f)), { recursive: true }); fs.writeFileSync(path.join(home, f), Buffer.alloc(size)); };
+  assert.equal(findKenshi({}, home), null); put('kenshi/Kenshi/data/gamedata.base'); assert.equal(findKenshi({}, home), path.join(home, 'kenshi', 'Kenshi'), 'scp -r into a folder that was there');
+  const dir = path.join(home, 'kenshi', 'Kenshi'); assert.deepEqual(survey(dir).missing, ['newwworld.mod', 'dialogue.mod', 'rebirth.mod']);
+  for (const f of ['Newwworld.mod', 'Dialogue.mod', 'rebirth.mod', '.big.dds.A1b2C3']) put(`kenshi/Kenshi/data/${f}`);
+  assert.equal(survey(dir).partial, true, 'rsync is in the middle of a file');
+  const told = []; let n = 0; const steps = [() => fs.rmSync(path.join(dir, 'data', '.big.dds.A1b2C3')), () => put('kenshi/Kenshi/data/more', 10)];
+  const ready = await whenReady({ find: () => findKenshi({}, home), still: 60, every: 25, tell: (s) => told.push(s.state), sleep: async (ms) => { steps[n++]?.(); await new Promise((r) => setTimeout(r, ms)); } });
+  assert.equal(ready, dir); assert.ok(told.length >= 3 && told.every((s) => s === 'receiving Kenshi'));
+  assert.equal(await whenReady({ find: () => null, every: 1, stop: (() => { let i = 0; return () => i++ > 2; })() }), null, 'told to stop while it waits');
+});
+
+// A Meitou that has only a console: it notes how it was started, and saves when it is told to stop.
+const FAKE = `#!/usr/bin/env node
+import fs from 'node:fs'; import net from 'node:net'; import path from 'node:path';
+import { packet, packets } from ${JSON.stringify(new URL('../../strategic-server/src/rcon.js', import.meta.url).href)};
+const dir = process.env.MEITOU_DATA_DIR, arg = (n) => process.argv[process.argv.indexOf(n) + 1], note = (o) => fs.appendFileSync(path.join(dir, 'lives.jsonl'), JSON.stringify(o) + '\\n');
+note({ args: process.argv.slice(2), kenshi: process.env.KENSHI_PATH, heap: process.env.DOTNET_GCHeapHardLimit, mods: fs.readFileSync(arg('--mods-cfg'), 'utf8') });
+net.createServer((s) => { const feed = packets(); s.on('error', () => {}); s.on('data', (d) => { for (const p of feed(d)) {
+  if (p.type === 3) { s.write(packet(p.text === process.env.MEITOU_RCON_PASSWORD ? p.id : -1, 2, '')); continue; }
+  if (p.type === 0) { s.write(packet(p.id, 0, '')); continue; }
+  if (p.text === 'status --json') s.write(packet(p.id, 0, JSON.stringify({ players: ['Cao'] })));
+  else if (p.text.startsWith('save')) { note({ saved: p.text }); s.write(packet(p.id, 0, 'saved')); }
+  else if (p.text === 'stop') { fs.mkdirSync(path.join(dir, 'save', 'beta'), { recursive: true }); note({ stopped: true }); s.write(packet(p.id, 0, 'saved, stopping')); setTimeout(() => process.exit(0), 50); }
+} }); }).listen(Number(arg('--rcon-port')), '127.0.0.1');
+process.on('SIGTERM', () => { note({ killed: true }); process.exit(143); });
+`;
+
+test('keeper: starts without mods, saves now and then, stops by saving, goes on from the save, and starts again after a fall', async () => {
+  const dir = tmp(), exe = path.join(dir, 'MeitouClient.mjs'); fs.writeFileSync(exe, FAKE, { mode: 0o755 });
+  const probe = await listenSomewhere((p) => net.createServer().listen(p, '127.0.0.1')), rcon = portOf(probe); probe.close(); await once(probe, 'close');
+  const files = { rcon: path.join(dir, 'data', 'rcon.password'), admin: path.join(dir, 'data', 'admin.password'), game: path.join(dir, 'data', 'game.json'), saves: path.join(dir, 'game'), meitou: dir };
+  const make = () => new Keeper({ beta, files, ports: { game: 4055, rcon }, ready: async () => '/the/kenshi', install: async () => exe, saveEvery: 1, stopWithin: 5000, log: quiet });
+  const lives = () => fs.readFileSync(path.join(files.saves, 'lives.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)), state = () => JSON.parse(fs.readFileSync(files.game, 'utf8'));
+  assert.equal(secret(files.rcon), secret(files.rcon)); assert.equal(fs.statSync(files.rcon).mode & 0o777, 0o600);
+
+  let keeper = make(), over = keeper.run();
+  await until('up', () => fs.existsSync(files.game) && state().state === 'up', 15000); assert.equal(state().players, 1); assert.equal(state().meitou, '1.2.3');
+  const first = lives()[0]; assert.equal(first.kenshi, '/the/kenshi'); assert.equal(first.mods, '', 'no mods, whatever that copy of Kenshi has enabled'); assert.equal(first.heap, '180000000');
+  for (const [a, b] of [['--transport', 'tcp'], ['--listen', '4055'], ['--max-players', '8'], ['--motd', 'hello there'], ['--nav-prebake', 'none']]) assert.equal(first.args[first.args.indexOf(a) + 1], b);
+  assert.ok(first.args.includes('--new-game')); await until('a save', () => lives().some((l) => l.saved === 'save beta'), 15000);
+  keeper.leaving = true; await over; assert.ok(lives().some((l) => l.stopped) && !lives().some((l) => l.killed), 'told to stop through its console, not killed'); assert.equal(state().state, 'down');
+
+  keeper = make(); over = keeper.run(); await until('up again', () => state().state === 'up', 15000); assert.ok(lives().filter((l) => l.args).at(-1).args.includes('--continue'));
+  keeper.child.kill('SIGKILL'); await until('it noticed', () => state().state === 'down' && /in 10 s/.test(state().again), 15000); await until('and started it again', () => lives().filter((l) => l.args).length === 3, 20000);
+  keeper.leaving = true; await over;
+});
+
+test('keeper: what cannot start is told, and tried again later', async () => {
+  const dir = tmp(), files = { rcon: path.join(dir, 'r'), admin: path.join(dir, 'a'), game: path.join(dir, 'game.json'), saves: path.join(dir, 'game'), meitou: dir };
+  const keeper = new Keeper({ beta, files, ports: { game: 1, rcon: 1 }, ready: async () => '/k', install: async () => { throw new Error('GitHub answered 404'); }, log: quiet }), over = keeper.run();
+  const s = await until('told', () => fs.existsSync(files.game) && JSON.parse(fs.readFileSync(files.game, 'utf8')).why && JSON.parse(fs.readFileSync(files.game, 'utf8'))); assert.equal(s.state, 'down'); assert.equal(s.why, 'GitHub answered 404');
+  keeper.leaving = true; await over; assert.deepEqual(gameArgs({ beta: { ...beta, motd: '' }, ports: { game: 1, rcon: 2 }, saves: dir, modsCfg: 'm' }).includes('--motd'), false);
+});
+
+test('tunnel: the address is told once it works from outside, published, and made again when it dies', async () => {
+  const dir = tmp(), bin = path.join(dir, 'cloudflared'), file = path.join(dir, 'server.json'), sent = [], log = []; let alive = true, refuse = 1;
+  fs.writeFileSync(bin, `#!/bin/sh\necho "$@" >> "${dir}/args"; n=$(wc -l < "${dir}/args"); echo "INF |  https://api.trycloudflare.com is asked" >&2; echo "INF |  https://first-second-$n.trycloudflare.com  |" >&2; exec sleep 60\n`, { mode: 0o755 });
+  const t = new Tunnel({ bin, gate: 4054, metrics: 4057, repository: 'o/r', file, log: (l) => log.push(l), every: 50, patience: 2, checks: { resolves: async () => true, answers: async () => alive }, send: (repo, f) => { if (refuse-- > 0) throw new Error('gh: no network'); sent.push([repo, JSON.parse(fs.readFileSync(f, 'utf8')).map]); } });
+  const over = t.run();
+  await until('published', () => sent.length === 1); assert.deepEqual(sent[0], ['o/r', 'https://first-second-1.trycloudflare.com']); assert.ok(log.some((l) => /not published yet: gh: no network/.test(l)));
+  const a = JSON.parse(fs.readFileSync(file, 'utf8')); assert.equal(a.game, 'wss://first-second-1.trycloudflare.com/play'); assert.equal(a.id, 'beta');
+  assert.match(fs.readFileSync(path.join(dir, 'args'), 'utf8'), /--metrics 127\.0\.0\.1:4057 --url http:\/\/127\.0\.0\.1:4054/);
+  alive = false; await until('it noticed', () => log.some((l) => /a new one is made/.test(l))); alive = true;
+  await until('a new address', () => sent.length === 2, 20000); assert.equal(sent[1][1], 'https://first-second-2.trycloudflare.com');
+  t.stop(); await over;
+});
+
+test('publishing: a release of its own, a pre-release, made the first time and changed afterwards', () => {
+  for (const there of [false, true]) {
+    const calls = []; publish('o/r', '/x/server.json', { run: (args) => { calls.push(args); return { status: args[1] === 'view' && !there ? 1 : 0 }; } });
+    assert.deepEqual(calls[1].slice(0, 4), ['release', there ? 'upload' : 'create', 'beta-server', '/x/server.json']); assert.equal(calls[1].includes('--prerelease'), !there); assert.equal(calls[1].includes('--clobber'), there);
+  }
+  assert.throws(() => publish('o/r', '/x', { run: (a) => ({ status: 1, stderr: 'HTTP 403: no\nmore' }) }), /^Error: gh: HTTP 403: no$/);
+  assert.equal(addressOf('https://a-b.trycloudflare.com', beta).game, 'wss://a-b.trycloudflare.com/play');
+});
