@@ -38,7 +38,14 @@ test('battle: before the fight the leader may offer terms, with the odds of it',
 test('battle: a day of a duel is told blow by blow, and the marks go with it', async () => {
   const t = await field(); t.click('call', { target: String(t.them.id), member: String(t.me.id) }); const d = t.bt.duel; assert.equal(d.answer, true); d.wills = ['stand', 'stand']; d.plans = ['g', 'g']; t.look(); t.w.tick++; t.duel.stepDuel(t.w, t.bt);
   const n = d.blows.length, first = text(t.look()); assert.ok(n >= 1); assert.match(first, /They charged, and .+ threw .+ from the saddle/); assert.equal((t.look().match(/<li><b>\d+<\/b>/g) ?? []).length, Math.min(2, n), 'one more each time');
-  const end = t.bt.duel.end && /felled|Night fell/; if (end && n > 2) assert.doesNotMatch(first, end, 'the end is not given away'); for (let i = 0; i < 10; i++) t.look(); if (end) assert.match(text(t.look()), end); const r = t.view(), told = Battle.told(r.battles[0], t.ui); assert.equal(told.n, n); assert.equal(told.more, false); assert.deepEqual(told.marks, r.battles[0].duel.fight.marks); assert.equal(told.drum, r.battles[0].duel.fight.drum);
+  const end = t.bt.duel.end && /felled|Night fell/; if (end && n > 2) assert.doesNotMatch(first, end, 'the end is not given away'); for (let i = 0; i < 10; i++) t.look(); if (end) assert.match(text(t.look()), end); const r = t.view(), told = Battle.told(r.battles[0], t.ui); assert.equal(told.n, n); assert.equal(told.more, false); assert.deepEqual(told.marks, r.battles[0].duel.fight.marks); assert.equal(told.drum, Math.max(0, t.duel.DRUM - n));
+});
+
+test('battle: the drum is counted as the blows are told, and a duel fought before this page existed still says how it ended', async () => {
+  const blows = Array.from({ length: 10 }, () => [null, 0, 'g', 'g']), b = { id: 1, duel: { day: 1, from: 1, fight: { exchange: 10, most: 10, drum: 7, full: [4, 4], marks: [4, 4], blows } } }, ui = Battle.fresh();
+  for (const [n, left] of [[0, 7], [6, 1], [7, 0], [10, 0]]) { ui.shown.set(Battle.key(b), n); assert.equal(Battle.told(b, ui).drum, left, `after ${n}`); }
+  const t = await field(), by = t.bt.sides.findIndex((s) => s.faction === t.a.id); t.bt.duel = { by, from: t.me.id, to: t.them.id, answer: 'fought', day: t.w.tick - 5, winner: t.me.id, loser: t.them.id, fate: 'maimed', kept: false };
+  assert.match(text(t.look()), /Guan Yu felled Hua Xiong, who was carried off the field\. Their side broke the terms and fought on\./); t.bt.duel = { by, from: t.me.id, to: t.them.id, answer: false, day: t.w.tick - 5 }; assert.match(text(t.look()), /Hua Xiong refused\./);
 });
 
 test('battle: called out, the player sees the odds and what refusing costs, and answers', async () => {

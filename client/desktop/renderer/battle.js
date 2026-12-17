@@ -23,7 +23,7 @@ const AowBattle = (() => {
     const f = b.duel?.fight; if (!f) return null;
     const n = Math.min(ui.shown.get(key(b)) ?? f.blows.length, f.blows.length), marks = [...f.full];
     for (const [by, hit] of f.blows.slice(0, n)) if (by != null) marks[1 - by] -= hit;
-    return { n, marks: marks.map((x) => Math.max(0, x)), more: n < f.blows.length, drum: Math.max(0, f.exchange - f.blows.length + f.drum + (f.blows.length - n)) };
+    return { n, marks: marks.map((x) => Math.max(0, x)), more: n < f.blows.length, drum: Math.max(0, f.drum - n) };
   }
   // A duel seen for the first time is told at once as far as it has gone; what comes later, blow by blow. True while there is something left to tell.
   function tell(realm, ui) {

@@ -966,9 +966,10 @@ public static class Duels
         return new JObj()
             .Add("by", b.Sides[d.By].Faction).Add("from", d.From).Add("to", d.To).Add("answer", AnswerJson(d.Answer)).Add("winner", N(d.Winner)).Add("fate", S(d.Fate)).Add("kept", B(d.Kept))
             .Add("names", new JArr([S(NameAt(w, b, d, 0)), S(NameAt(w, b, d, 1))])).Add("amid", d.Amid == true).Add("day", d.Day)
-            .Add("until", N(d.Answer == DuelAnswer.None && d.Over is null ? d.Until : null)).Add("end", S(d.End))
+            .Add("until", N(d.Answer == DuelAnswer.None && d.Over is null ? d.Until : null))
+            .Add("end", S(d.End ?? d.Answer switch { DuelAnswer.Fought => "fall", DuelAnswer.No => "refused", _ => null })) // a duel of an older save has no end written down
             .Add("fight", d.Exchange is int n
-                ? new JObj().Add("exchange", n).Add("most", Most).Add("drum", Math.Max(0, Drum - n)).Add("marks", Pair(d.Marks!, x => N(Math.Max(0, x)))).Add("full", Pair(d.Full!, x => N(x)))
+                ? new JObj().Add("exchange", n).Add("most", Most).Add("drum", Drum).Add("marks", Pair(d.Marks!, x => N(Math.Max(0, x)))).Add("full", Pair(d.Full!, x => N(x)))
                     .Add("mounted", d.Mounted == true).Add("thrown", N(d.Thrown)).Add("weaker", N(d.Weaker)).Add("blows", new JArr([.. d.Blows!.Select(BlowJson)]))
                 : JNull.Instance);
     }
