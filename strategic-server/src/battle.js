@@ -8,7 +8,7 @@ import { memberOf } from './hierarchy.js';
 import { unitsOf, TRAINING, trainOf, TRAIN_LADDER } from './units.js';
 import { personName } from './names.js';
 import { GROUND, groundOf } from './ground.js';
-import { agreed, awayFrom, begin as startDuel, breakOff, daring, DUEL_COMMANDS, fightersOf, MOST, offer, PER_DAY, running, seekDuel, showDuel, stepDuel, unanswered } from './duel.js';
+import { agreed, awayFrom, begin as startDuel, breakOff, daring, fightersOf, MOST, offer, PER_DAY, running, seekDuel, showDuel, stepDuel, unanswered } from './duel.js';
 
 const fail = (reason) => ({ ok: false, reason });
 const R1 = (v) => Math.round(v * 10) / 10;
@@ -228,7 +228,6 @@ function end(w, b, winner, here) {
 // ── orders a commander gives in a battle ──
 const ownArmy = (w, f, id) => { const a = w.armies.get(id); return a && a.faction === f.id ? a : null; };
 export const BATTLE_COMMANDS = {
-  ...DUEL_COMMANDS,
   war_cry: (w, f, m, o) => {
     const a = ownArmy(w, f, o.army); const b = a && battleAt(w, a.site); if (!b || b.stage !== 'fight') return fail('there is no fight here');
     const i = sideOf(b, f.id), g = a.general != null ? memberOf(f, a.general) : null; if (!g || (g.id !== m.id && m.rank !== 'ruler')) return fail('only the army\'s general gives its war cry');

@@ -68,7 +68,7 @@ export function fightersOf(w, b, i) {
   }
   return out;
 }
-const stationOf = (x) => (x.m.rank === 'ruler' ? 3 : x.as === 'general' || RANK_LEVEL[x.m.rank] >= 3 ? 2 : x.as === 'leader' ? 1 : 0);
+const stationOf = (x) => (x.m.rank === 'ruler' ? 3 : (x.as === 'general' && !x.army.detached) || RANK_LEVEL[x.m.rank] >= 3 ? 2 : x.as === 'soldier' ? 0 : 1); // whoever leads a detachment leads a unit
 const marksOf = (w, b, i, m) => Math.max(2, MARKS - (fallenAs(b, i, m)?.wounds.length ?? 0) - (m.hurt > w.tick ? 1 : 0)); // wounds of this battle, and an old one not healed
 const ridden = (w, b, x, y) => groundOf(w.sites[b.site]).beasts >= 0.8 && x.as !== 'soldier' && y.as !== 'soldier'; // both have horses, and the ground lets them charge
 const odds = (w, b, i, x, y) => chances(might(x.m) - might(y.m), [marksOf(w, b, i, x.m), marksOf(w, b, 1 - i, y.m)], ridden(w, b, x, y)); // x of side i against y of the other
@@ -78,6 +78,7 @@ const sideAt = (d, k) => (k === 0 ? d.by : 1 - d.by), idAt = (d, k) => (k === 0 
 export const running = (d) => !!d && d.answer === true && d.exchange != null && d.over == null; // being fought
 export const agreed = (d) => !!d && d.answer === true && d.exchange == null && d.over == null; // in the parley, for when the orders are given
 const open = (d) => !!d && d.over == null && (d.answer == null || d.answer === true);
+const both = (w, b, d) => [0, 1].map((k) => fightersOf(w, b, sideAt(d, k)).find((x) => x.m.id === idAt(d, k))); // undefined: not there any more
 const nationAt = (w, b, d, k) => w.factions.get(b.sides[sideAt(d, k)].faction);
 const nameAt = (w, b, d, k) => { const f = nationAt(w, b, d, k); return d.names?.[k] ?? (f && memberOf(f, idAt(d, k))?.name) ?? b.fallen.find((x) => x.id === idAt(d, k) && x.faction === b.sides[sideAt(d, k)].faction)?.name ?? null; };
 
@@ -129,7 +130,7 @@ export function unanswered(w, b) {
 
 // ── the fight ──
 export function begin(w, b) {
-  const d = b.duel, two = [0, 1].map((k) => fightersOf(w, b, sideAt(d, k)).find((x) => x.m.id === idAt(d, k))); if (!two[0] || !two[1]) return part(w, b, 'broken off');
+  const d = b.duel, two = both(w, b, d); if (!two[0] || !two[1]) return part(w, b, 'broken off');
   const full = two.map((x, k) => marksOf(w, b, sideAt(d, k), x.m)), mounted = ridden(w, b, two[0], two[1]), q = fair(chances(might(two[0].m) - might(two[1].m), full, mounted));
   d.exchange = 0; d.began = w.tick; d.full = full; d.marks = [...full]; d.mounted = mounted; d.weaker = q < 0.4 ? 0 : q > 0.6 ? 1 : null; d.blows = [];
   d.plans ||= [null, null]; d.wills ||= [null, null]; d.mercies ||= [null, null]; d.cheers = [null, null];
@@ -162,7 +163,7 @@ export function stepDuel(w, b) {
   const d = b.duel; if (!open(d)) return;
   if (d.answer == null) { if (d.until == null ? b.stage === 'fight' : w.tick >= d.until) unanswered(w, b); return; } // terms nobody answered lapse when the fight begins
   if (d.exchange == null) return;
-  const two = [0, 1].map((k) => fightersOf(w, b, sideAt(d, k)).find((x) => x.m.id === idAt(d, k))); if (!two[0] || !two[1]) return part(w, b, 'broken off'); // an army left, or somebody was taken away
+  const two = both(w, b, d); if (!two[0] || !two[1]) return part(w, b, 'broken off'); // an army was routed, or somebody was taken away
   for (const k of [0, 1]) {
     const f = nationAt(w, b, d, k), desperate = f.ai && two[k].m.kind !== 'player' && d.marks[k] <= 1 && d.marks[k] < d.marks[1 - k];
     if (d.strike === k || (desperate && w.rng.chance((1 - (HONOUR[f.archetype] ?? 0.8)) * 0.35))) return breakIn(w, b, k, two);
@@ -200,6 +201,16 @@ function withdraw(w, b, k, two) {
   note(w, b, `${me.m.name} turned and fled from ${them.m.name}; both armies saw it`);
   settle(w, b, 1 - k, `${me.m.name} fled from single combat with ${them.m.name}`);
 }
+// The duel in which somebody of a nation who passes the test is now: the battle, which of the two they are, and the two.
+export function duelOf(w, f, test) {
+  for (const b of w.battles?.values() ?? []) if (running(b.duel)) for (const k of [0, 1]) {
+    if (b.sides[sideAt(b.duel, k)].faction !== f.id) continue; const two = both(w, b, b.duel); if (two[0] && two[1] && test(two[k])) return { b, k, two };
+  }
+  return null;
+}
+export const BUSY = 'not in the middle of a duel'; // nobody gives a fighter another post before it is over
+// Whoever is told to lead the troops away, or leaves them, in the middle of a duel leaves the duel: at: what duelOf found.
+export const forsake = (w, at) => { if (at) withdraw(w, at.b, at.k, at.two); };
 function nightfall(w, b, two) {
   const d = b.duel; for (const q of [0, 1]) bindUp(w, b, sideAt(d, q), two[q].m, d.full[q] - d.marks[q], 0);
   close(w, d, 'night'); note(w, b, `Night fell and the gongs called both back: neither ${two[0].m.name} nor ${two[1].m.name} had yielded`);

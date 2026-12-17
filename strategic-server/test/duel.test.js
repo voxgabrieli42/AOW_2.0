@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { createWorld, declareWar, issueOrder, raiseArmy, retreatArmy, rulerOf } from '../src/sim.js';
 import { stepArmies } from '../src/armies.js';
 import { addMember } from '../src/hierarchy.js';
+import { stepCommanders } from '../src/units.js';
 import { battleAt, casualties } from '../src/battle.js';
 import { awayFrom, chances, DRUM, fervour, fightersOf, MARKS, might, MOST, PER_DAY, stepDuel } from '../src/duel.js';
 import { realmOf, mayGive } from '../src/realm.js';
 import { mapDocument } from '../src/mapapi.js';
-import { cleanOrder } from '../src/bridge.js';
+import { Bridge, cleanOrder, PROTOCOL, proofFor } from '../src/bridge.js';
 import { serialize, deserialize } from '../src/persist.js';
 
 const day = (w) => { w.tick++; stepArmies(w); };
@@ -159,6 +160,30 @@ test('a world saved in the middle of a duel goes on the same, and duels of older
   const old = field({ fight: false }); old.bt.duel = { by: old.ia, from: old.ga.id, to: old.gb.id, answer: true, day: old.w.tick }; while (old.bt.stage !== 'fight') day(old.w); assert.equal(old.bt.duel.answer, 'fought'); assert.ok(old.bt.duel.exchange > 0);
   const mute = field(); mute.bt.duel = { by: mute.ia, from: mute.ga.id, to: mute.gb.id, answer: null, day: mute.w.tick - 2 }; day(mute.w); assert.equal(mute.bt.duel.end, 'unanswered', 'a challenge nobody answered does not bar the next one');
   const past = field(); past.bt.duel = { by: past.ib, from: past.gb.id, to: past.ga.id, answer: 'fought', day: past.w.tick - 4, winner: past.ga.id, loser: past.gb.id, fate: 'maimed', kept: false }; past.gb.temper = 1; const shown = mapDocument(past.w).battles[0].duel; assert.deepEqual(shown.names, [past.gb.name, past.ga.name]); assert.equal(shown.end, 'fall'); assert.ok(call(past).ok); assert.equal(past.bt.duels[0].winner, past.ga.id);
+});
+
+test('nobody slips out of a duel: to lead the troops away is to leave it, and a fighter gets no other post before it is over', () => {
+  // a soldier who leaves the ranks, or is sent elsewhere
+  const t = field({ kind: { a: 'player' } }), man = Object.assign(addMember(t.w, t.a, { rank: 'member', site: t.a.capital, kind: 'player' }), { skill: 0.5 }); assert.ok(order(t, t.a, man, 'serve_unit').ok); assert.ok(order(t, t.a, t.ga, 'duel_leave', { on: true }).ok);
+  t.gb.temper = 1; assert.ok(order(t, t.a, man, 'duel', { target: t.gb.id }).ok); assert.equal(t.bt.duel.answer, true); const unit = t.A.units.find((u) => u.men?.includes(man.id)), busy = 'not in the middle of a duel';
+  for (const [who, type, more] of [[man, 'serve_unit', { on: false }], [man, 'serve_unit', {}], [t.ga, 'lead_unit', { unit: t.A.units[0].id, member: man.id }], [t.ga, 'detach_unit', { unit: unit.id }]]) assert.equal(order(t, t.a, who, type, more).reason, busy, type);
+  const other = t.A.units.find((u) => u !== unit && u.leader.member == null), led = Object.assign(addMember(t.w, t.a, { rank: 'officer', site: t.a.capital }), { skill: 0.5 }); other.leader = { ...other.leader, member: led.id }; assert.ok(order(t, t.a, t.ga, 'merge_units', { unit: unit.id, with: other.id }).ok, 'units of people who fight no duel still join');
+  // their army led away: a flight before the drum falls silent, and no disgrace for the weaker after it
+  for (const [type, more] of [['retreat_army', {}], ['march_army', (x) => ({ to: x.from.neighbors.find((n) => x.w.sites[n].owner === x.a.id) ?? x.from.neighbors[0] })], ['disband_army', {}]]) for (const late of [false, true]) {
+    const x = started({ sa: 0.45, sb: 0.7 }, ['stand', 'stand']), was = x.B.morale; assert.equal(x.d.weaker, 0); if (late) x.d.exchange = DRUM; assert.ok(order(x, x.a, x.ga, type, typeof more === 'function' ? more(x) : more).ok, type);
+    assert.equal(x.d.end, late ? 'honour' : 'fled', type); assert.equal(!!x.bt.sides[x.ia].out?.includes(x.ga.id), !late); assert.equal(x.B.morale, late ? was : Math.min(100, was + 4)); day(x.w);
+  }
+  const no = started(); assert.equal(order(no, no.a, no.ga, 'march_army', { to: no.from.id }).ok, false); assert.equal(no.d.over, undefined, 'an order that is refused ends nothing');
+  // another commander takes over when it is over
+  const c = started({}, ['stand', 'stand']), chief = Object.assign(addMember(c.w, c.a, { rank: 'marshal', site: c.a.capital }), { skill: 0.9 }); c.A.incoming = { member: chief.id, at: c.w.tick }; stepCommanders(c.w); assert.equal(c.A.general, c.ga.id); assert.ok(c.A.incoming); while (c.d.over == null) day(c.w); stepCommanders(c.w); assert.equal(c.A.general, chief.id); assert.equal(c.A.incoming, undefined);
+  // whoever leaves their nation
+  const l = field(), me = Object.assign(addMember(l.w, l.a, { rank: 'member', site: l.a.capital, kind: 'player' }), { skill: 0.5 }), sent = []; l.w.accounts = new Map([['kmp:Ana', { uid: 'kmp:Ana', name: 'Ana', online: true, faction: l.a.id, member: me.id }]]); order(l, l.a, me, 'serve_unit'); l.ga.kind = 'player'; order(l, l.a, l.ga, 'duel_leave', { on: true }); l.gb.temper = 1; assert.ok(order(l, l.a, me, 'duel', { target: l.gb.id }).ok);
+  const bridge = new Bridge({ getWorld: () => l.w, key: 'ab'.repeat(32) }), s = bridge.connect({ send: (m) => sent.push(m), close: () => {} }); bridge.receive(s, { t: 'auth', v: PROTOCOL, id: 'g', proof: proofFor('ab'.repeat(32), sent[0].nonce, 'g') }); bridge.receive(s, { t: 'player_join', uid: 'kmp:Ana', name: 'Ana', x: 0, z: 0, id: 1 }); bridge.receive(s, { t: 'leave_faction', uid: 'kmp:Ana', id: 2 });
+  assert.ok(!l.a.members.includes(me), JSON.stringify(sent.at(-1))); assert.equal(l.bt.duel.end, 'fled');
+});
+
+test('whoever leads a detachment is no equal of a general', () => {
+  for (const [detached, morale] of [[false, 4], [true, 0]]) { const t = field({ kind: { b: 'player' } }); if (detached) t.A.detached = true; t.ga.rank = 'officer'; assert.ok(call(t).ok); const was = t.B.morale; assert.ok(order(t, t.b, t.gb, 'answer_duel', { on: false }).ok); assert.equal(was - t.B.morale, morale); }
 });
 
 test('generals whom nobody plays look for duels by themselves, and break in only now and then', () => {
