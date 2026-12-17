@@ -98,17 +98,17 @@ With the final rules, by scripts that fight the real code (thousands of duels; b
 
   | | Before | With duels |
   |---|---|---|
-  | Wars | 25,657 | 25,842 |
+  | Wars | 25,657 | 25,408 |
   | Empires proclaimed | 362 | 364 |
-  | Nations that collapse | 129 | 135 |
-  | Armies routed | 18,615 | 18,811 |
+  | Nations that collapse | 129 | 124 |
+  | Armies routed | 18,615 | 19,177 |
   | Days of a battle between two leaders, mean | 6.1 | 7.0 |
-  | Duels fought, and people killed in them | 2,008, 1,107 | 2,428, 858 |
-  | Terms broken | 525 | 184 |
+  | Duels fought, and people killed in them | 2,008, 1,107 | 2,470, 879 |
+  | Terms broken | 525 | 188 |
 
-  The first four differ by less than chance does from one world to the next. A third of the battles between two leaders see a duel. Of the 2,428, 843 ended in a
-  death, 269 with the fallen spared and 270 with them taken; 246 times somebody left with honour and 168 times fled; 60 lasted until night, 54 were broken into (15
-  killed there), and 518 ended because the battle did or an army left it.
+  The first four differ by less than chance does from one world to the next. A third of the battles between two leaders see a duel. Of the 2,470, 862 ended in a
+  death, 270 with the fallen spared and 295 with them taken; 232 times somebody left with honour and 177 times fled; 55 lasted until night, 55 were broken into (17
+  killed there), and 524 ended because the battle did or an army left it.
 
 ## Playing it
 
