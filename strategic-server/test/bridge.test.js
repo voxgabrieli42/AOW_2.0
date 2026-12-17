@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
-import { createWorld, run, step, NEWCOMER_DAYS, declareWar, makePeace, placeBounty, recruitSpy, raiseArmy, disbandArmy, rulerOf } from '../src/sim.js';
+import { createWorld, run, step, NEWCOMER_DAYS, declareWar, makePeace, placeBounty, recruitSpy, raiseArmy, disbandArmy, rulerOf, issueOrder } from '../src/sim.js';
 import { Bridge, BridgeError, cleanOrder, parseMap, normalizeMap, suggestMap, proofFor, loadOrCreateKey, markEveryoneOffline, PROTOCOL } from '../src/bridge.js';
 import { startBridgeServer } from '../src/bridge-tcp.js';
 import { serialize, deserialize } from '../src/persist.js';
@@ -164,6 +164,13 @@ test('players can join non-player nations, but not player-led ones, and only whi
   assert.equal(ask(b, c, { t: 'join_faction', uid: 'p3', faction: 99999 }).code, 'no_such_faction');
   let refused = null; for (let i = 0; i < 60 && !refused; i++) { const uid = `bulk${i}`; ask(b, c, { t: 'player_join', uid, name: uid }); const x = ask(b, c, { t: 'join_faction', uid, faction: f1.id }); if (x.t === 'error') refused = x; }
   assert.ok(refused && refused.code === 'refused' && /limit/.test(refused.message), 'a full nation turns recruits away');
+});
+
+test('a nation full of its own people still takes a player, and nobody orders a player into being', () => {
+  const { b, w, f1 } = setup(); const c = open(b, 'r1', 'game1'); const ruler = rulerOf(f1).id, grow = (o) => issueOrder(w, f1.id, { type: 'recruit', ...o });
+  while (grow({ actor: ruler }).ok); const n = f1.members.length; assert.match(grow({ actor: ruler, kind: 'player' }).reason, /limit/);
+  ask(b, c, { t: 'player_join', uid: 'p1', name: 'Joiner' }); assert.equal(ask(b, c, { t: 'join_faction', uid: 'p1', faction: f1.id }).ok, true); assert.equal(f1.members.length, n + 1);
+  f1.members.pop(); f1.members.pop(); const r = grow({ actor: ruler, kind: 'player' }); assert.equal(f1.members.find((m) => m.id === r.member).kind, 'npc');
 });
 
 test('members can leave, rulers cannot simply walk out', () => {

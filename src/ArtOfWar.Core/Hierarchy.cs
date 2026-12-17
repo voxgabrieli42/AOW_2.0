@@ -587,8 +587,10 @@ public static class Hierarchy
             case "recruit":
             {
                 if ((err = Allowed(f, actorM, "recruit", null)) is not null) return OrderResult.Fail(err);
-                if (f.Members.Count >= MemberCap(w, f)) return OrderResult.Fail("the faction is at its member limit");
-                string kind = order.Kind == "player" ? "player" : "npc";
+                string kind = order.Kind == "player" && order.Actor is null ? "player" : "npc"; // only the server brings a player in, never somebody's order
+                // A nation fills with its own people within days: a player needs a place among the players only.
+                int held = kind == "player" ? f.Members.Count(x => x.Kind == "player") : f.Members.Count;
+                if (held >= MemberCap(w, f)) return OrderResult.Fail("the faction is at its member limit");
                 string? name = string.IsNullOrEmpty(order.Name) ? null : order.Name.Length > 30 ? order.Name[..30] : order.Name;
                 var m = AddMember(w, f, rank: "member", name: name, kind: kind, loyalty: 70, job: "unassigned");
                 Log(w, "court", $"{m.Name} ({(kind == "player" ? "a player" : "a recruit")}) joined {f.Name}", new(Faction: f.Id));

@@ -311,8 +311,9 @@ export function issueOrder(w, factionId, order = {}) {
     }
     case 'recruit': {
       if ((err = allowed(w, f, actorM, 'recruit'))) return fail(err);
-      if (f.members.length >= memberCap(w, f)) return fail('the faction is at its member limit');
-      const kind = order.kind === 'player' ? 'player' : 'npc';
+      const kind = order.kind === 'player' && order.actor == null ? 'player' : 'npc'; // only the server brings a player in, never somebody's order
+      const held = kind === 'player' ? f.members.filter((x) => x.kind === 'player').length : f.members.length; // a nation fills with its own people within days: a player needs a place among the players only
+      if (held >= memberCap(w, f)) return fail('the faction is at its member limit');
       const m = newMember(w, f, { rank: 'member', name: order.name ? String(order.name).slice(0, 30) : undefined, kind, loyalty: 70, job: 'unassigned' });
       log(w, 'court', `${m.name} (${kind === 'player' ? 'a player' : 'a recruit'}) joined ${f.name}`, { faction: f.id });
       return { ok: true, member: m.id };
