@@ -25,7 +25,7 @@ export function startGate({ port = PORTS.gate, map = PORTS.map, game = PORTS.gam
     if (!path.startsWith('/v1/') || !['GET', 'POST'].includes(req.method)) return say(res, 404, { error: 'not found' });
     const headers = { 'x-forwarded-for': visitor(req) }; for (const h of PASS) if (req.headers[h]) headers[h] = req.headers[h];
     const up = http.request({ host: '127.0.0.1', port: map, method: req.method, path: req.url, headers, agent }, (answer) => { res.writeHead(answer.statusCode, answer.headers); answer.pipe(res); });
-    up.on('error', () => (res.headersSent ? res.destroy() : say(res, 502, { error: 'the strategic server does not answer; try again in a moment', code: 'restarting' })));
+    up.on('error', () => (res.headersSent ? res.destroy() : say(res, 502, { error: 'the nations do not answer: the server is starting again. Try again in a few minutes', code: 'restarting' })));
     res.on('close', () => { if (!res.writableFinished) up.destroy(); }); req.pipe(up); // the player went away halfway
   });
 
