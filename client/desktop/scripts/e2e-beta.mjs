@@ -3,7 +3,8 @@
 // stand-ins only for GitHub, Kenshi's game and its server: the Art of War server is the real one, and so is the door in front of it (server/gate.mjs).
 // The client is driven through Chromium's debugging port, with clicks on what a player sees. It has to find the server, take the Meitou that server
 // runs, let the player in at the council, carry the game, stay on while the game runs, and replace itself by a newer version (and not by a broken one).
-// Then the server begins to play with a mod that only the newer version knows: the old one says so, and the new one fetches it and plays with it.
+// Then the server begins to play with a mod that only the newer version knows: the old one says so, and the new one fetches it and plays with it. It
+// takes up another while that client is open, which fetches it with no button pressed.
 //   node scripts/e2e-beta.mjs [outDir]      (Linux, with Xvfb; npm install done in strategic-server and server; AOW_E2E_PORT: the first of its 14 ports)
 import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -42,9 +43,11 @@ async function clientRelease(v, change = () => {}) { // the same client under an
   return publish('ArtOfWarOnline', v, [{ name: `${top}/` }, ...files(packed, top).map((e) => (e.name === `${top}/resources/app.asar` ? { ...e, data: fs.readFileSync(app) } : e))]);
 }
 // a mod as its creator publishes it, which only the newer client has in its catalogue
-const herd = makeZip([{ name: 'Herd/Herd.mod', data: 'herd' }, { name: 'Herd/art/a.dds', data: 'a picture' }]), served = []; zips.set('herd.zip', herd);
-const herdFile = { id: 'test.herd', version: '1.0.0', folder: 'Herd', url: `http://127.0.0.1:${P.gh}/dl/herd.zip`, size: herd.length, sha256: crypto.createHash('sha256').update(herd).digest('hex') };
-const knowing = (src) => { const at = path.join(src, 'mods', 'catalogue.json'), c = json(at); c.order.push(herdFile.id); c.mods.unshift({ id: 'herd', name: 'A Herd', creator: 'Somebody', link: 'https://github.com/somebody', page: 'https://github.com/somebody/herd', licence: 'MIT', use: 'yes', what: 'A herd.', meets: 'Nothing.', packages: [herdFile] }); fs.writeFileSync(at, JSON.stringify(c)); };
+const served = [], modOf = (folder, files) => { const zip = makeZip(Object.entries(files).map(([name, data]) => ({ name: `${folder}/${name}`, data }))); zips.set(`${folder}.zip`, zip);
+  return { id: `test.${folder.toLowerCase()}`, version: '1.0.0', folder, url: `http://127.0.0.1:${P.gh}/dl/${folder}.zip`, size: zip.length, sha256: crypto.createHash('sha256').update(zip).digest('hex') }; };
+const herdFile = modOf('Herd', { 'Herd.mod': 'herd', 'art/a.dds': 'a picture' }), flockFile = modOf('Flock', { 'Flock.mod': 'flock' }), serve = (p) => served.push({ id: p.id, version: p.version, file: p.sha256.slice(0, 12) });
+const knowing = (src) => { const at = path.join(src, 'mods', 'catalogue.json'), c = json(at); for (const p of [herdFile, flockFile]) { c.order.push(p.id);
+  c.mods.unshift({ id: p.folder.toLowerCase(), name: `A ${p.folder}`, creator: 'Somebody', link: 'https://github.com/somebody', page: 'https://github.com/somebody/herd', licence: 'MIT', use: 'yes', what: 'Animals.', meets: 'Nothing.', packages: [p] }); } fs.writeFileSync(at, JSON.stringify(c)); };
 const kenshi = path.join(WORK, 'Kenshi de Ana'); fs.mkdirSync(path.join(kenshi, 'data'), { recursive: true }); fs.mkdirSync(path.join(kenshi, 'mods', 'Hers'), { recursive: true }); for (const f of ['data/gamedata.base', 'data/mods.cfg', 'mods/Hers/Hers.mod', 'settings.cfg']) fs.writeFileSync(path.join(kenshi, f), f);
 const asItWas = () => fs.readdirSync(kenshi, { recursive: true }).sort().filter((f) => fs.statSync(path.join(kenshi, f)).isFile()).map((f) => `${f}=${read(path.join(kenshi, f))}`).join('\n'), before = asItWas();
 
@@ -116,7 +119,7 @@ page.close(); await page.js('aow.win("close")').catch(() => {}); await sleep(150
 start(); await attach(); check('started again, it shows its window, with the game still running', await page.js("document.getElementById('playBtn').disabled"));
 players.get('Ana Ñ').resetAndDestroy(); check(`a lost link is told (${await see('#playNote', /lost/)})`, true); await page.shot('4-link-lost');
 
-served.push({ id: herdFile.id, version: herdFile.version, file: herdFile.sha256.slice(0, 12) }); // the server's keeper has just given it a mod
+serve(herdFile); // the server's keeper has just given it a mod
 await page.click('#playBtn'); check(`a client that does not know the server's mods says so (${await see('#playNote', /does not know yet/)})`, players.size === 0);
 
 clients.unshift(broken); // what the new version will find when it starts
@@ -124,9 +127,11 @@ await until('the new version to be ready', () => page.shown('#clientRestart'), 6
 await attach(); check(`one click, and version ${V2} runs (was ${V1})`, (await page.js('aow.info()')).value.version === V2); await until('the old one to go', () => !fs.existsSync(`${installed}.old`)); check('it is where the shortcuts look, and the old one is gone', read(path.join(installed, '.aow-version')).trim() === V2);
 await see('#statusServer', /beta · day/); await see('#meCard', /Liu Bei/); await page.shot('6-updated'); check('the player, their character and the Meitou are as they were', json(path.join(HOME, 'meitou', 'current.json')).version === OURS);
 await until('the mod', () => read(path.join(`${HOME}-Game`, 'mods', 'Herd', 'art', 'a.dds'))); check('the new version knows the mod and fetched it by itself', json(path.join(`${HOME}-Game`, 'mods.json')).Herd.sha256 === herdFile.sha256);
-await page.click('[data-page="mods"]'); await see('#modsPage', /plays with 1 mod by Somebody/); await see('#modsPage', /All of them are in place/); await page.shot('6-mods'); await page.click('[data-page="hall"]');
+await page.click('[data-page="mods"]'); await see('#modsPage', /plays with 1 mod by Somebody/); await see('#modsPage', /All of them are in place/); await page.shot('6-mods');
+serve(flockFile); await until('the second mod', () => read(path.join(`${HOME}-Game`, 'mods', 'Flock', 'Flock.mod')), 50000); check('the server took up another mod, and the open client fetched it with nothing pressed', /plays with 2 mods/.test(await see('#modsPage', /plays with 2 mods by Somebody/)));
+check(`its foot says so on that page too (${(await see('#statusServer', /2 mods/)).trim()})`, true); await page.click('[data-page="hall"]');
 await page.click('#playBtn'); await until('the player in the game again', () => players.has('Ana Ñ')); const g2 = json(path.join(WORK, 'games.jsonl')) ?? JSON.parse(read(path.join(WORK, 'games.jsonl')).trim().split('\n').at(-1));
-check('Play started the game with it, in a folder that stands for her Kenshi', g2.mods === 'Herd.mod\r\n' && g2.kenshi === `${HOME}-Game` && read(path.join(g2.kenshi, 'data', 'gamedata.base')) === 'data/gamedata.base'); check('her own Kenshi and her own mods are as they were', asItWas() === before);
+check('Play started the game with both, in a folder that stands for her Kenshi', g2.mods === 'Herd.mod\r\nFlock.mod\r\n' && g2.kenshi === `${HOME}-Game` && read(path.join(g2.kenshi, 'data', 'gamedata.base')) === 'data/gamedata.base'); check('her own Kenshi and her own mods are as they were', asItWas() === before);
 players.get('Ana Ñ').resetAndDestroy(); await see('#playNote', /lost/);
 
 await until('the broken version to be ready', () => page.shown('#clientRestart'), 60000); await page.js('aow.win("close")').catch(() => {}); page.close(); await until('closed', () => running().length === 0);

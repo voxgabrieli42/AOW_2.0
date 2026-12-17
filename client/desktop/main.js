@@ -138,7 +138,13 @@ handle('api', async (op, ...args) => {
     return api()[op](...args);
   }
 });
-handle('server:state', async () => { const s = await finder.look(); return { name: s?.name ?? null, own: !!s?.own, problem: finder.problem, field: await finder.field(), playing: !!game }; });
+let ran = null; // the Meitou and the mods the server had when the window last asked
+handle('server:state', async () => {
+  const s = await finder.look(), field = await finder.field(), now = finder.current(), runs = field && JSON.stringify([now.meitou, now.mods]);
+  if (ran && runs && runs !== ran && !process.env.AOW_NO_UPDATE) autoUpdate(); // it changed while this client was open: what it takes now is here before Play asks for it
+  ran = runs ?? ran;
+  return { name: s?.name ?? null, own: !!s?.own, problem: finder.problem, field, playing: !!game };
+});
 
 // Play. Meitou is started as a client of the game server; for the beta server that is the version it runs, with its mods and no others, through the relay,
 // so this client stays on (without a window, if the player closes it) until the game ends.
