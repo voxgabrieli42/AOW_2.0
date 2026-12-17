@@ -232,7 +232,7 @@
      "id": "SparringMeitou",
      "version": "0.4.0",
      "folder": "SparringMeitou",
-     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.1.0/SparringMeitou-0.4.0.zip",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.2.0/SparringMeitou-0.4.0.zip",
      "size": 67922,
      "sha256": "fe7350930b23f7620ff0d376a49db1bbb5d7200b81abe63f5af00686393f8969",
      "built": "https://github.com/Xillcy2/SparringMeitou/tree/ff0f60879714d30002e5d0dc315fdc51c44e414d"
@@ -460,7 +460,7 @@
    "creator": "Art Of War Online",
    "own": true,
    "link": "https://github.com/voxgabrieli42/AOW_2.0",
-   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.1.0/mods/meitou/ArtOfWar.Together",
+   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.2.0/mods/meitou/ArtOfWar.Together",
    "licence": "GPL-3.0",
    "use": "yes",
    "what": "Those mods were written for a game with one player. This one lets every clan on a server use them: it takes what you do in them to the server, and brings back what their windows show.",
@@ -470,9 +470,9 @@
      "id": "artofwar.together",
      "version": "0.1.0",
      "folder": "ArtOfWarTogether",
-     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.1.0/ArtOfWarTogether-0.1.0.zip",
-     "size": 44990,
-     "sha256": "0aa97ac0bf383c460d7862ef2d443f398ef097769e4003c833d465a62f7c2d95"
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.2.0/ArtOfWarTogether-0.1.0.zip",
+     "size": 44989,
+     "sha256": "4a3f368d3606dace5bfcf305fa31ddbb2594cacbaf9080e9442ccfec52baadab"
     }
    ]
   },
@@ -482,7 +482,7 @@
    "creator": "Art Of War Online",
    "own": true,
    "link": "https://github.com/voxgabrieli42/AOW_2.0",
-   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.1.0/src/ArtOfWar.Meitou",
+   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.2.0/src/ArtOfWar.Meitou",
    "licence": "GPL-3.0",
    "use": "yes",
    "what": "The nations, their armies and their battles on the game's own map (M), the news of the wars as you play, and how the world stands (U).",
@@ -490,11 +490,11 @@
    "packages": [
     {
      "id": "art-of-war",
-     "version": "0.4.0",
+     "version": "0.5.0",
      "folder": "ArtOfWar",
-     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.1.0/ArtOfWar-0.4.0.zip",
-     "size": 259319,
-     "sha256": "33e6a68d6d7b4a1cd5b2caccf747c20f00888c905461a258250c365909cb2edf"
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.2.0/ArtOfWar-0.5.0.zip",
+     "size": 307937,
+     "sha256": "816bcb534a4152260c79429196270482a100bf22c1cddd2be8e11a888d9546d2"
     }
    ]
   }

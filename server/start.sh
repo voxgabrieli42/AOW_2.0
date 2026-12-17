@@ -30,7 +30,7 @@ started="$(date +%s)"
 for app in aow-tunnel aow-gate aow-game aow-strategic; do pm2 delete "$app" > /dev/null 2>&1 || true; done # a restart would keep the old options
 pm2 start ecosystem.config.cjs > /dev/null
 pm2 save > /dev/null
-echo "started: aow-strategic, aow-gate, aow-game, aow-tunnel (pm2 logs <name>)"
+echo "started: $(node -p 'require("./ecosystem.config.cjs").apps.map((a) => a.name).join(", ")') (pm2 logs <name>)"
 for _ in $(seq 150); do
   [ -f "$data/server.json" ] && [ "$(stat -c %Y "$data/server.json")" -ge "$started" ] && break; sleep 1
 done

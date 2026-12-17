@@ -31,6 +31,14 @@ export function gameArgs({ beta = BETA, ports = PORTS, save = null, modsCfg }) {
     '--pause-when-empty', '--freeze-offline', '--no-offline-raids', ...(beta.motd ? ['--motd', beta.motd] : []), ...(save ? ['--load', save] : ['--new-game'])];
 }
 
+// Whose the nations are. "mod": they live in the game, beside the Kenshi world and in its save, and the mod answers the players' clients where the
+// strategic server would. Its first world is the one that server kept, so nobody loses their nation. Otherwise they are the strategic server's, and the
+// mod shows them.
+export function nationsEnv({ beta = BETA, ports = PORTS, files = FILES }) {
+  if (beta.world !== 'mod') return { AOW_MAP_URL: `http://127.0.0.1:${ports.map}` };
+  const kept = path.join(files.data, 'world.json'); return { AOW_MAP_LISTEN: String(ports.map), ...(fs.existsSync(kept) ? { AOW_WORLD_FROM: kept } : {}) };
+}
+
 export class Keeper {
   constructor({ beta = BETA, ports = PORTS, files = FILES, ready = whenReady, install = installMeitou, mods = readyMods, env = process.env, saveEvery = 5 * 60000, checkEvery = 2 * 60000, stopWithin = 60000, mostMemory = 7 * 2 ** 30, log = console.log } = {}) {
     Object.assign(this, { beta, ports, files, ready, install, mods, env, saveEvery, checkEvery, stopWithin, mostMemory, log }); this.child = null; this.leaving = false; this.last = ''; this.bad = new Set(); // bad: saves that did not load
@@ -63,7 +71,7 @@ export class Keeper {
     const args = gameArgs({ beta: this.beta, ports: this.ports, save, modsCfg }), started = Date.now();
     this.tell({ state: 'starting', kenshi, from: save ? path.basename(save) : 'a new world' }); let up = false;
     const copy = () => { const s = survey(kenshi); return `${s.files} ${s.bytes} ${s.partial}`; }, whole = copy(); let checked = Date.now();
-    const child = this.child = spawn(exe, args, { cwd: this.files.saves, stdio: ['ignore', 'inherit', 'inherit'], env: { ...this.env, KENSHI_PATH: shown, AOW_MAP_URL: `http://127.0.0.1:${this.ports.map}`, MEITOU_DATA_DIR: this.files.saves,
+    const child = this.child = spawn(exe, args, { cwd: this.files.saves, stdio: ['ignore', 'inherit', 'inherit'], env: { ...this.env, KENSHI_PATH: shown, ...nationsEnv(this), MEITOU_DATA_DIR: this.files.saves,
       MEITOU_RCON_PASSWORD: secret(this.files.rcon), MEITOU_ADMIN_PASSWORD: secret(this.files.admin), DOTNET_GCHeapHardLimit: (5 * 2 ** 30).toString(16) } }); // .NET reads it in hexadecimal
     const over = new Promise((resolve) => { child.once('error', (e) => resolve(e.message)); child.once('exit', (code, signal) => resolve(signal ?? `code ${code}`)); });
     let saved = Date.now(), done = false; over.then(() => { done = true; });

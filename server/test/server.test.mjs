@@ -14,7 +14,7 @@ import WebSocket from 'ws';
 import { listenSomewhere } from '../../strategic-server/test/ports.js';
 import { startGate } from '../gate.mjs';
 import { findKenshi, survey, whenReady } from '../kenshi.mjs';
-import { Keeper, gameArgs, ownSaves, secret } from '../game.mjs';
+import { Keeper, gameArgs, nationsEnv, ownSaves, secret } from '../game.mjs';
 import { modsOf, readyMods } from '../mods.mjs';
 import { Tunnel, addressOf, publish } from '../tunnel.mjs';
 
@@ -163,6 +163,15 @@ test('the mods in beta.json are in the catalogue, and the door and the published
   const own = JSON.parse(fs.readFileSync(new URL('../beta.json', import.meta.url), 'utf8')); assert.ok(Array.isArray(own.mods)); assert.ok(modsOf(own).length >= own.mods.length);
   assert.deepEqual(addressOf('https://a.trycloudflare.com', own).mods, modsOf(own)); assert.deepEqual(addressOf('https://a.trycloudflare.com', beta).mods, []);
   const d = await door(); try { assert.deepEqual((await (await fetch(`http://${d.at}/server.json`)).json()).mods, []); } finally { d.close(); }
+});
+
+test('the nations live in the game when beta.json says so, and begin as the strategic server left them', () => {
+  const dir = tmp(), files = { data: dir }, ports = { map: 4053 }, mod = { ...beta, world: 'mod' };
+  assert.deepEqual(nationsEnv({ beta, ports, files }), { AOW_MAP_URL: 'http://127.0.0.1:4053' });
+  assert.deepEqual(nationsEnv({ beta: mod, ports, files }), { AOW_MAP_LISTEN: '4053' }, 'a server that never had another world');
+  fs.writeFileSync(path.join(dir, 'world.json'), '{}'); assert.deepEqual(nationsEnv({ beta: mod, ports, files }), { AOW_MAP_LISTEN: '4053', AOW_WORLD_FROM: path.join(dir, 'world.json') });
+  const programs = (b) => { const f = path.join(dir, 'beta.json'); fs.writeFileSync(f, JSON.stringify(b)); const r = spawnSync(process.execPath, ['-p', `require(${JSON.stringify(new URL('../ecosystem.config.cjs', import.meta.url).pathname)}).apps.map((a) => a.name).join()`], { env: { ...process.env, AOW_BETA_FILE: f }, encoding: 'utf8' }); return r.stdout.trim(); };
+  assert.equal(programs(beta), 'aow-strategic,aow-gate,aow-game,aow-tunnel'); assert.equal(programs(mod), 'aow-gate,aow-game,aow-tunnel', 'no second world beside it');
 });
 
 test('keeper: what cannot start is told, and tried again later', async () => {
