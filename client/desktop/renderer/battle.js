@@ -87,7 +87,7 @@ const AowBattle = (() => {
   // Whom to call out: one of ours, then theirs, each with the meter of that fight.
   function callPanel(b, realm, ui) {
     const r = b.room, may = realm.you.may, before = ['parley', 'orders'].includes(b.stage), leads = before && b.sides.find((s) => s.ours)?.leader?.id === realm.you.member, can = r.ours.filter((x) => x.may);
-    if (!may.includes('duel') || !can.length || b.duel && (before || !r.ready && !b.duel.end)) return '';
+    if (!may.includes('duel') || !can.length || told(b, ui)?.more || b.duel && (before || !r.ready && !b.duel.end)) return ''; // not while one is fought, nor while its end is still to be told
     if (before && !leads) return '';
     const me = can.find((x) => x.id === ui.me) ?? can.find((x) => x.you) ?? can[0], head = before ? b.sides.find((s) => !s.ours)?.leader?.id : null, foes = before ? r.theirs.filter((x) => x.id === head) : r.theirs;
     const line = (x) => {
@@ -97,7 +97,7 @@ const AowBattle = (() => {
     };
     return `<div class="panel"><h3><span class="han">搦戰</span> Call somebody out</h3>${before ? '<p class="small">Before the fight the leaders may fight for both armies: the army of whoever falls withdraws, if their side keeps its word.</p>' : ''}`
       + (can.length > 1 && !before ? `<div class="who-fights">${can.map((x) => `<button class="${x.id === me.id ? 'lacquer' : 'ghost'} small" data-do="me" data-id="${x.id}">${esc(x.name)}${x.you ? ' (you)' : ''}</button>`).join('')}</div>` : `<p class="small">${me.you ? 'You fight' : `${esc(me.name)} fights`}: ${pips(me.marks, 4)}</p>`)
-      + (foes.length ? `<ul class="foes">${foes.map(line).join('')}</ul>` : '<p class="muted">Nobody on their side can fight alone.</p>') + (!before && !r.ready && !b.duel?.fight ? '<div class="hint">The lines have only just closed after the last duel: wait a day.</div>' : '') + '</div>';
+      + (foes.length ? `<ul class="foes">${foes.map(line).join('')}</ul>` : '<p class="muted">Nobody on their side can fight alone.</p>') + (!before && !r.ready ? '<div class="hint">The lines have only just closed after the last duel: wait a day.</div>' : '') + '</div>';
   }
 
   function battlePanel(b, realm) {

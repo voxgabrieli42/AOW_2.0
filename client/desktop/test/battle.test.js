@@ -38,7 +38,7 @@ test('battle: before the fight the leader may offer terms, with the odds of it',
 test('battle: a day of a duel is told blow by blow, and the marks go with it', async () => {
   const t = await field(); t.click('call', { target: String(t.them.id), member: String(t.me.id) }); const d = t.bt.duel; assert.equal(d.answer, true); d.wills = ['stand', 'stand']; d.plans = ['g', 'g']; t.look(); t.w.tick++; t.duel.stepDuel(t.w, t.bt);
   const n = d.blows.length, first = text(t.look()); assert.ok(n >= 1); assert.match(first, /They charged, and .+ threw .+ from the saddle/); assert.equal((t.look().match(/<li><b>\d+<\/b>/g) ?? []).length, Math.min(2, n), 'one more each time');
-  const end = t.bt.duel.end && /felled|Night fell/; if (end && n > 2) assert.doesNotMatch(first, end, 'the end is not given away'); for (let i = 0; i < 10; i++) t.look(); if (end) assert.match(text(t.look()), end); const r = t.view(), told = Battle.told(r.battles[0], t.ui); assert.equal(told.n, n); assert.equal(told.more, false); assert.deepEqual(told.marks, r.battles[0].duel.fight.marks); assert.equal(told.drum, Math.max(0, t.duel.DRUM - n));
+  const end = t.bt.duel.end && /felled|Night fell/; if (end && n > 2) assert.doesNotMatch(first, new RegExp(`${end.source}|Call somebody out`), 'the end is not given away'); for (let i = 0; i < 10; i++) t.look(); if (end) assert.match(text(t.look()), end); const r = t.view(), told = Battle.told(r.battles[0], t.ui); assert.equal(told.n, n); assert.equal(told.more, false); assert.deepEqual(told.marks, r.battles[0].duel.fight.marks); assert.equal(told.drum, Math.max(0, t.duel.DRUM - n));
 });
 
 test('battle: the drum is counted as the blows are told, and a duel fought before this page existed still says how it ended', async () => {
@@ -65,7 +65,7 @@ test('battle: the troops cheer, and break in at the second press', async () => {
   const t = await field(); t.them.temper = 0.5; const led = Object.assign((await src('hierarchy')).addMember(t.w, t.a, { rank: 'officer', site: t.a.capital, name: 'Zhou Cang' }), { skill: 0.6 }), unit = (await src('units')).unitsOf(t.A)[0]; unit.leader = { ...unit.leader, member: led.id }; t.them.temper = 1;
   assert.equal(t.click('call', { target: String(t.them.id), member: String(led.id) }).ok, true, 'somebody they command fights'); assert.equal(t.bt.duel.from, led.id); t.bt.duel.wills = ['stand', 'stand']; assert.match(text(t.look()), /How Zhou Cang fights.*Have the troops cheer.*Break in/);
   assert.deepEqual(t.click('cheer'), { ok: true }); assert.doesNotMatch(text(t.look()), /Have the troops cheer/, 'once'); const was = t.A.morale; assert.equal(t.click('strike'), null); assert.equal(t.bt.duel.strike, undefined); assert.match(text(t.look()), /Yes, break the duel/);
-  assert.deepEqual(t.click('strike'), { ok: true }); t.duel.stepDuel(t.w, t.bt); assert.equal(t.bt.duel.end, 'broken in'); assert.equal(t.A.morale, was - 25); for (let i = 0; i < 3; i++) t.look(); assert.match(text(t.look()), /Nobody takes .+'s word until day \d+.*Troops broke into the duel of Zhou Cang and Hua Xiong/);
+  assert.deepEqual(t.click('strike'), { ok: true }); t.duel.stepDuel(t.w, t.bt); assert.equal(t.bt.duel.end, 'broken in'); assert.equal(t.A.morale, was - 25); for (let i = 0; i < 3; i++) t.look(); assert.match(text(t.look()), /Nobody takes .+'s word until day \d+.*Troops broke into the duel of Zhou Cang and Hua Xiong.*Call somebody out.*The lines have only just closed after the last duel: wait a day/);
 });
 
 test('battle: a soldier joins the ranks and fights with the general\'s leave', async () => {
