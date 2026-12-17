@@ -635,9 +635,10 @@ public static class Hierarchy
                     return Armies.RaiseArmy(w, f.Id, order.From, order.Amount, order.General, escort: order.On == true, kit: order.Kit, levy: order.Levy == true);
                 }
                 if (!mine) return OrderResult.Fail("not one of your armies");
-                if (t == "march_army") return Armies.MarchArmy(w, army!.Id, order.To);
-                if (t == "retreat_army") return Armies.RetreatArmy(w, army!.Id);
-                return Armies.DisbandArmy(w, army!.Id);
+                var duel = Duels.DuelOf(w, f, x => x.Army == army);
+                var done = t == "march_army" ? Armies.MarchArmy(w, army!.Id, order.To) : t == "retreat_army" ? Armies.RetreatArmy(w, army!.Id) : Armies.DisbandArmy(w, army!.Id);
+                if (done.Ok) Duels.Forsake(w, duel);
+                return done;
             }
             default:
             {

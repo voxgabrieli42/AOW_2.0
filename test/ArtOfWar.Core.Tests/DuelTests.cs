@@ -62,6 +62,7 @@ public class DuelTests
                     else
                     {
                         w.Tick++;
+                        Units.StepCommanders(w);
                         Armies.StepArmies(w);
                     }
                     Assert.True(e.GetProperty("hash").GetString() == WorldJson.Hash(WorldJson.DayText(w, last)), $"{at}: the day differs from Node's");
@@ -87,6 +88,14 @@ public class DuelTests
                 {
                     w.Armies.Get(e.GetProperty("army").GetInt32())!.General = general.GetInt32();
                 }
+                else if (e.TryGetProperty("incoming", out var sent)) // another is on the way to take over
+                {
+                    w.Armies.Get(e.GetProperty("army").GetInt32())!.Incoming = new(sent.GetInt32(), w.Tick + 1);
+                }
+                else if (e.TryGetProperty("shaken", out var shaken))
+                {
+                    w.Armies.Get(shaken.GetInt32())!.Morale = 1;
+                }
                 else if (e.TryGetProperty("field", out var site)) // they meet again
                 {
                     foreach (int id in armies)
@@ -109,10 +118,9 @@ public class DuelTests
     }
 
     /// <summary>
-    /// In the game: a player whom somebody calls out hears of it apart, and answers, plans and leaves in a few words, without naming their army.
+    /// A battle of the trace in its fight, where a player leads one side and a general of the other calls them out.
     /// </summary>
-    [Fact]
-    public void A_challenged_player_hears_of_it_and_answers_in_a_few_words()
+    static (World World, Battle Battle, Account Ana, Fighter Me, Fighter Them) CalledOut()
     {
         var w = Unpack(Trace.GetProperty("battles")[1].GetProperty("save"));
         while (w.Battles is not { Size: > 0 } || w.Battles.Values.First().Stage != "fight")
@@ -125,23 +133,45 @@ public class DuelTests
         me.M.Kind = "player";
         var ana = Citizens.Join(w, "key_0123456789abcdef0123456789abcdef", "Ana");
         (ana.Faction, ana.Member) = (b.Sides[0].Faction, me.M.Id);
-        (int, Account)[] here = [(4, ana)];
-        Assert.Empty(CitizenDesk.Calls(w, here));
+        Assert.Empty(CitizenDesk.Calls(w, [(4, ana)]));
         b.Duel = null;
         Assert.True(Duels.Offer(w, b, 1, them, me, true).Ok);
-        var (seat, challenge, text) = Assert.Single(CitizenDesk.Calls(w, here));
+        return (w, b, ana, me, them);
+    }
+
+    /// <summary>
+    /// In the game: a player whom somebody calls out hears of it apart, and answers, plans and leaves in a few words, without naming their army.
+    /// </summary>
+    [Fact]
+    public void A_challenged_player_hears_of_it_and_answers_in_a_few_words()
+    {
+        var (w, b, ana, me, them) = CalledOut();
+        var (seat, challenge, text) = Assert.Single(CitizenDesk.Calls(w, [(4, ana)]));
         Assert.Equal((4, $"{b.Id}:{w.Tick}:{them.M.Id}"), (seat, challenge));
         Assert.StartsWith($"{them.M.Name} calls you to single combat at {w.Sites[b.Site].Name}. ", text);
 
         OrderResult Say(string json) => Citizens.Order(w, ana, JsonNode.Parse(json));
         Assert.True(Say("""{"type":"answer_duel","on":true}""").Ok);
-        Assert.Empty(CitizenDesk.Calls(w, here));
+        Assert.Empty(CitizenDesk.Calls(w, [(4, ana)]));
         Assert.True(Say("""{"type":"duel_plan","order":"ggp","as":"honour","method":"spare"}""").Ok);
         Assert.Equal(("ggp", "honour", "spare"), (b.Duel!.Plans![1], b.Duel.Wills![1], b.Duel.Mercies![1]));
         Assert.Equal("""{"ok":true,"honour":false}""", Say("""{"type":"duel_withdraw"}""").ToJson());
         Duels.StepDuel(w, b);
         Assert.Equal("fled", b.Duel.End);
         Assert.True(Duels.AwayFrom(b, me.Army, me.M.Id));
+    }
+
+    [Fact]
+    public void Whoever_leaves_their_nation_in_the_middle_of_a_duel_leaves_the_duel()
+    {
+        var (w, b, ana, me, _) = CalledOut();
+        if (me.M.Rank == "ruler") me.M.Rank = "marshal";
+        Assert.True(Citizens.Order(w, ana, JsonNode.Parse("""{"type":"answer_duel","on":true}""")).Ok);
+        double morale = me.Army.Morale;
+        Citizens.Resign(w, ana);
+        Assert.Equal("fled", b.Duel!.End);
+        Assert.Equal(Math.Max(0, morale - 8), me.Army.Morale);
+        Assert.Null(Hierarchy.MemberOf(w.Factions.Get(b.Sides[0].Faction)!, me.M.Id));
     }
 
     /// <summary>

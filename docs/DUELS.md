@@ -55,12 +55,13 @@ every number here is our own. The research, with what could not be checked, is i
    or no to everybody (`duel_leave`). **H**: Wu Qi beheaded a man who ran ahead of the line and brought back two heads: "a picked man, yes; but it was not my
    order" ([Wei Liaozi][wei]). The Jin command refused Wei Qi ([Zuozhuan, Xuan 12][xuan12]); Manlius asked his general first, and Torquatus had his own son
    killed for a victory without leave ([Livy][livy] 7.10, 8.7); for most jurists it needs the emir's ([al-Mughnī][mughni]).
-2. **Equals meet equals.** To refuse an equal before your own troops costs your army 4 morale. It costs nothing to refuse somebody of a lower station,
-   somebody far better (who would win 65 of every 100 decided), or somebody whose nation broke into a duel; nor does it cost a ruler anything. **B**: Crispinus was shamed
+2. **Equals meet equals.** To refuse an equal before your own troops costs your army 4 morale. It costs nothing to refuse somebody of a lower station (a soldier is below
+   whoever leads a unit or a detachment, and they below a general or a high officer), somebody far better (who would win 65 of every 100 decided), or somebody whose nation broke into a duel; nor does it cost a ruler anything. **B**: Crispinus was shamed
    by his own riders into fighting ([Livy][livy] 25.18), and that is not Chinese: nobody blamed Liu Bang, who would "rather contend in wits than in strength"
    ([Shiji 7][shiji]), and Li Guangbi held that it was "not for a senior general" ([Jiu Tangshu 109][jiu109]). A player who is away loses nothing by silence.
 3. **While two fight, nobody else does**, and **help without a blow is allowed**: above.
-4. **To leave while the drum beats is to flee.** **G**, above.
+4. **To leave while the drum beats is to flee**, and so it is to march the troops away, to disband them or to leave the nation in the middle of a duel. Until it is over
+   nobody can give a fighter another post, and a commander sent to take over waits. **G**, above.
 5. **Night parts them.** Neither has lost. **B**: a custom of epics ([Iliad 7][iliad]). It is not European law: Muzio gives the day for the proof, and no draw.
 6. **The fallen lie at the winner's mercy.** Each fighter says beforehand what they will do. To kill somebody who lies beaten is a grudge for their nation. **H**
    for the three fates, **G** for the grudge.
@@ -93,21 +94,21 @@ With the final rules, by scripts that fight the real code (thousands of duels; b
 - **What it is worth**, as how many more enemies the army can then match: felling their general +21 %; having yours felled, the same for them; fleeing −17 %; breaking in
   −10 %; the weaker leaving with honour +2 %. A general of skill 0.8 who calls out one of 0.5 gains 7 %. The weaker of those two who calls out and stands loses
   6 %, and who guards and leaves with honour gains 7 %: a duel can save a weaker army, at a risk.
-- **Worlds nobody plays** (ten, 2,500 days each), before and after:
+- **Worlds nobody plays**, thirty of 2,500 days each, before and after:
 
   | | Before | With duels |
   |---|---|---|
-  | Wars | 8,618 | 8,949 |
-  | Empires proclaimed | 127 | 114 |
-  | Nations that collapse | 43 | 49 |
-  | Armies routed | 6,222 | 6,789 |
-  | Days of a battle between two leaders, median | 4 | 5 |
-  | Duels fought, and killed in them | 669, 376 | 929, 317 |
-  | Terms broken | 176 | 73 |
+  | Wars | 25,657 | 25,842 |
+  | Empires proclaimed | 362 | 364 |
+  | Nations that collapse | 129 | 135 |
+  | Armies routed | 18,615 | 18,811 |
+  | Days of a battle between two leaders, mean | 6.1 | 7.0 |
+  | Duels fought, and people killed in them | 2,008, 1,107 | 2,428, 858 |
+  | Terms broken | 525 | 184 |
 
-  Of the 929: 308 ended in a death, 103 with the fallen spared and 102 with them taken; 87 times somebody left with honour and 62 times fled; 13 lasted until night,
-  21 were broken into (9 killed there), and 233 ended because the battle did or an army left it. Ten worlds are too few to tell the differences in empires and
-  collapses from chance.
+  The first four differ by less than chance does from one world to the next. A third of the battles between two leaders see a duel. Of the 2,428, 843 ended in a
+  death, 269 with the fallen spared and 270 with them taken; 246 times somebody left with honour and 168 times fled; 60 lasted until night, 54 were broken into (15
+  killed there), and 518 ended because the battle did or an army left it.
 
 ## Playing it
 

@@ -206,7 +206,8 @@ public static class Duels
         return res;
     }
 
-    static int StationOf(Fighter x) => x.M.Rank == "ruler" ? 3 : x.As == "general" || Hierarchy.RankLevel[x.M.Rank] >= 3 ? 2 : x.As == "leader" ? 1 : 0;
+    static int StationOf(Fighter x) =>
+        x.M.Rank == "ruler" ? 3 : (x.As == "general" && x.Army.Detached != true) || Hierarchy.RankLevel[x.M.Rank] >= 3 ? 2 : x.As == "soldier" ? 0 : 1; // whoever leads a detachment leads a unit
 
     /// <summary>
     /// What somebody can take: less the wounds of this battle, and an old one not healed.
@@ -488,7 +489,7 @@ public static class Duels
         if (d.Exchange is null) return;
 
         Fighter?[] found = [At(w, b, d, 0), At(w, b, d, 1)];
-        if (found[0] is null || found[1] is null) // an army left, or somebody was taken away
+        if (found[0] is null || found[1] is null) // an army was routed, or somebody was taken away
         {
             Part(w, b, "broken off");
             return;
@@ -571,6 +572,35 @@ public static class Duels
     }
 
     static void LeaveField(Battle b, int i, int id) => (b.Sides[i].Out ??= []).Add(id);
+
+    /// <summary>
+    /// Why nobody gives a fighter another post before it is over.
+    /// </summary>
+    internal const string Busy = "not in the middle of a duel";
+
+    /// <summary>
+    /// The duel in which somebody of a nation who passes the test is now: the battle, which of the two they are, and the two.
+    /// </summary>
+    internal static (Battle B, int K, Fighter[] Two)? DuelOf(World w, Faction f, Func<Fighter, bool> test)
+    {
+        foreach (var b in w.Battles?.Values ?? Enumerable.Empty<Battle>())
+        {
+            if (!Running(b.Duel)) continue;
+            for (int k = 0; k < 2; k++)
+            {
+                if (b.Sides[SideAt(b.Duel!, k)].Faction == f.Id && At(w, b, b.Duel!, 0) is { } one && At(w, b, b.Duel!, 1) is { } other && test(k == 0 ? one : other)) return (b, k, [one, other]);
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Whoever is told to lead the troops away, or leaves them, in the middle of a duel leaves the duel: <paramref name="at"/> is what <see cref="DuelOf"/> found.
+    /// </summary>
+    internal static void Forsake(World w, (Battle B, int K, Fighter[] Two)? at)
+    {
+        if (at is { } x) Withdraw(w, x.B, x.K, x.Two);
+    }
 
     static void Withdraw(World w, Battle b, int k, Fighter[] two)
     {
