@@ -17,16 +17,24 @@ public sealed class MapServer : IDisposable
 
     const int PerMinute = 600, MostVisitors = 10_000;
 
-    readonly HttpListener _listener = new() { IgnoreWriteExceptions = true };
+    readonly int _port;
+    readonly CancellationTokenSource _stop = new();
+    HttpListener _listener = null!;
     readonly MapApi _api;
     readonly Action<string> _logError;
     readonly Dictionary<string, (long Start, int Count)> _hits = [];
 
     public MapServer(int port, MapApi api, Action<string> logError)
     {
-        (_api, _logError) = (api, logError);
-        _listener.Prefixes.Add($"http://127.0.0.1:{port}/");
-        _listener.TimeoutManager.IdleConnection = TimeSpan.FromMinutes(2);
+        (_api, _logError, _port) = (api, logError, port);
+    }
+
+    HttpListener Listener()
+    {
+        var listener = new HttpListener { IgnoreWriteExceptions = true };
+        listener.Prefixes.Add($"http://127.0.0.1:{_port}/");
+        listener.TimeoutManager.IdleConnection = TimeSpan.FromMinutes(2);
+        return listener;
     }
 
     /// <summary>
@@ -41,26 +49,66 @@ public sealed class MapServer : IDisposable
     }
 
     /// <summary>
-    /// Begins to answer. A port that is taken throws <see cref="HttpListenerException"/>.
+    /// Begins to answer, at once if it can, else in a moment, until it can: the game goes on meanwhile.
     /// </summary>
+    /// <remarks>
+    /// .NET's <see cref="HttpListener"/> throws an <see cref="ArgumentNullException"/> from <c>Start</c> when a request is already waiting at the
+    /// port, which is so whenever the server starts again while players ask for the map (seen on the beta, 2026-12-17). A port that another
+    /// program holds is tried again too.
+    /// </remarks>
     public void Start()
     {
-        _listener.Start();
+        if (TryStart(out string? why)) return;
+
+        _logError($"the map API could not start on port {_port} ({why}); it is tried again every few seconds");
+        _ = Task.Run(async () =>
+        {
+            for (int tries = 1; !_stop.IsCancellationRequested; tries++)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(Math.Min(10, tries)), _stop.Token).ConfigureAwait(false);
+                if (TryStart(out _)) return;
+            }
+        });
+    }
+
+    bool TryStart(out string? why)
+    {
+        var listener = Listener();
+        try
+        {
+            listener.Start();
+        }
+        catch (Exception e) when (e is HttpListenerException or ArgumentNullException or ObjectDisposedException or InvalidOperationException)
+        {
+            listener.Close();
+            why = e.Message;
+            return false;
+        }
+        if (_stop.IsCancellationRequested)
+        {
+            listener.Close();
+            why = "closed";
+            return false;
+        }
+        _listener = listener;
         _ = Task.Run(Run);
+        why = null;
+        return true;
     }
 
     async Task Run()
     {
-        while (_listener.IsListening)
+        var listener = _listener;
+        while (listener.IsListening)
         {
             HttpListenerContext context;
             try
             {
-                context = await _listener.GetContextAsync();
+                context = await listener.GetContextAsync();
             }
             catch (Exception e) when (e is HttpListenerException or ObjectDisposedException or InvalidOperationException)
             {
-                if (!_listener.IsListening) return;
+                if (!listener.IsListening) return;
                 continue;
             }
             _ = Task.Run(() => Serve(context));
@@ -151,5 +199,9 @@ public sealed class MapServer : IDisposable
         }
     }
 
-    public void Dispose() => _listener.Close();
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _listener?.Close();
+    }
 }

@@ -47,6 +47,29 @@ public class MapServerTests
         Assert.Empty(errors);
     }
 
+    [Fact]
+    public async Task A_port_that_is_taken_is_tried_again_until_it_is_free()
+    {
+        var stop = TestContext.Current.CancellationToken;
+        var host = new StrategicHost(new HostSettings { Seed = 7 });
+        host.Advance(0, 1);
+        var errors = new List<string>();
+        int port = Ports.Free(1)[0];
+        var holder = new System.Net.Sockets.TcpListener(IPAddress.Loopback, port);
+        holder.Start();
+        using var server = new MapServer(port, new MapApi(() => host, () => { }, () => 0, errors.Add), errors.Add);
+        server.Start();
+        Assert.Contains(errors, e => e.Contains("tried again"));
+        holder.Stop();
+        using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}") };
+        for (int i = 0; ; i++)
+        {
+            if ((await http.GetAsync("/v1/season", stop).ContinueWith(t => t.IsCompletedSuccessfully ? t.Result.StatusCode : default, stop)) == HttpStatusCode.OK) break;
+            Assert.True(i < 40, "it never began to answer");
+            await Task.Delay(250, stop);
+        }
+    }
+
     [Theory]
     [InlineData(null, null)]
     [InlineData(" ", null)]
