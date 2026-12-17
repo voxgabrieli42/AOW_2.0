@@ -99,7 +99,7 @@ public static class CitizenDesk
             switch (request.Act)
             {
                 case CitizenAct.Enlist:
-                    Citizens.Enlist(w, account, request.Nation, account.Name);
+                    Citizens.Enlist(w, account, request.Nation, Players.HeroOf(account));
                     host.Changed();
                     return $"You now serve {w.Factions.Get(request.Nation)!.Name}.";
 
@@ -111,7 +111,7 @@ public static class CitizenDesk
                             + $"(now {town?.Buildings ?? 0} and {town?.People ?? 0}).";
                     }
                     var (x, y) = StrategicHost.WorldPoint(w, town.MapX, town.MapY, host.Settings.MapInset);
-                    var f = Citizens.Found(w, account, request.Text, account.Name, x, y);
+                    var f = Citizens.Found(w, account, request.Text, Players.HeroOf(account), x, y);
                     host.Changed();
                     return $"{f.Name} is founded. You rule it.";
 

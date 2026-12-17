@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Nodes;
 using ArtOfWar.Core;
 using ArtOfWar.Core.Hosting;
 using Meitou.Simulation;
@@ -12,7 +13,7 @@ namespace ArtOfWar.MeitouMod;
 /// its player asks (<see cref="CitizenCommand"/>) is done here, in the tick's serial input phase, and answered to their clan alone. Everybody is told
 /// who serves which nation (<see cref="CitizensView"/>).
 /// </summary>
-public sealed class CitizenSystem(Action<string> logError) : ISnapshotSource
+public sealed class CitizenSystem(Action<string> logError, ServedNations? nations = null) : ISnapshotSource, IWorldReady
 {
     /// <summary>
     /// The account of the player of a game of their own, whose seat has no identity.
@@ -69,9 +70,14 @@ public sealed class CitizenSystem(Action<string> logError) : ISnapshotSource
 
         try
         {
-            if (strategic.Host.World is not { } w) return "The nations are not here yet: ask again in a moment.";
-            var account = Citizens.Join(w, IdentityOf(world, seat)!, seat.Name);
-            return CitizenDesk.Do(strategic.Host, account, request, request.Act == CitizenAct.Found ? TownOf(world, seat.Faction) : null);
+            var town = request.Act == CitizenAct.Found ? TownOf(world, seat.Faction) : null;
+            lock (strategic.Host.Gate)
+            {
+                if (strategic.Host.World is not { } w) return "The nations are not here yet: ask again in a moment.";
+
+                var account = Citizens.Join(w, IdentityOf(world, seat)!, seat.Name);
+                return CitizenDesk.Do(strategic.Host, account, request, town);
+            }
         }
         catch (Exception e) // one player's request must not stop the world everybody is in
         {
@@ -116,45 +122,110 @@ public sealed class CitizenSystem(Action<string> logError) : ISnapshotSource
     }
 
     /// <summary>
-    /// Keeps the accounts' presence with the seats: a nation whose ruler is away is under protection.
+    /// A player at a seat: whether they are away is read from the seat itself, at the moment it matters.
     /// </summary>
+    sealed record Seated(PlayerSeat Seat, string Account, Vector3? Place);
+
+    /// <summary>
+    /// Ticks between two looks at where everybody is: a second at the game's normal speed.
+    /// </summary>
+    const int Every = 30;
+
+    volatile Seated[] _seated = [];
+    int _seats = -1;
+    bool _server;
+    StrategicSystem? _strategic;
+
+    /// <summary>
+    /// The host of the world these players live in, or null while another one is in charge or the game has none yet.
+    /// </summary>
+    internal StrategicHost? Host => _strategic?.Host;
+
+    public void Ready(World world, bool fromSave)
+    {
+        Look(world);
+        nations?.InCharge(this);
+    }
+
+    void Look(World world)
+    {
+        _strategic = world.SystemOf<StrategicSystem>() is { Standby: false } strategic ? strategic : null;
+        _server = world.Settings.Server is not null;
+        _seats = world.Players.Seats.Count;
+        _seated = [.. world.Players.Seats.Select(s => (Seat: s, Id: IdentityOf(world, s))).Where(s => s.Id is not null).Select(s => new Seated(s.Seat, s.Id!, _server ? SeatedPlayers.PlaceOf(world, s.Seat) : null))];
+    }
+
     public void SlowWorld(World world)
     {
-        if (world.SystemOf<StrategicSystem>() is not { Standby: false } strategic || strategic.Host.World is not { } w) return;
+        if (world.Players.Seats.Count != _seats || world.Tick % Every == 0 || _strategic is null) Look(world);
+        if (_strategic is null) return;
 
-        bool server = world.Settings.Server is not null;
-        if (_epoch != strategic.Host.Epoch)
+        lock (_strategic.Host.Gate) Settle();
+        nations?.InCharge(this);
+    }
+
+    /// <summary>
+    /// Keeps the accounts' presence with the seats: a nation whose ruler is away is under protection. With the world held; from any thread, so that a
+    /// server that stands still knows who has left.
+    /// </summary>
+    internal void Settle()
+    {
+        if (_strategic?.Host is not { World: { } w } host) return;
+
+        if (_epoch != host.Epoch)
         {
-            _epoch = strategic.Host.Epoch;
-            if (server) Citizens.EveryoneLeft(w); // a loaded world: those who are here come in below
+            _epoch = host.Epoch;
+            if (_server) Citizens.EveryoneLeft(w); // a loaded world: those who are here come in below
         }
-        foreach (var seat in world.Players.Seats)
+        foreach (var (seat, id, place) in _seated)
         {
-            if (IdentityOf(world, seat) is not { } id) continue;
-
             var account = w.Accounts.Get(id);
             if (seat.Away)
             {
                 if (account is null || !account.Online) continue;
                 Citizens.Leave(w, account);
             }
-            else if (server && (account is null || !account.Online)) Citizens.Join(w, id, seat.Name);
-            else continue;
-            strategic.Host.Changed();
+            else if (_server && account is not { Online: true }) account = Citizens.Join(w, id, seat.Name);
+            else
+            {
+                if (place is { } at && account is not null) account.Data["pos"] = new JsonObject { ["x"] = at.X, ["z"] = at.Z };
+                continue;
+            }
+            host.Changed();
             _asked = true;
         }
     }
 
     public object? Publish(World world)
     {
-        if (world.SystemOf<StrategicSystem>() is not { Standby: false } strategic || strategic.Host.World is not { } w) return null;
+        if (_strategic?.Host is not { } host) return null;
 
-        var view = strategic.Host.View();
-        if (_shown is not null && !_asked && ReferenceEquals(view, _seen)) return _shown;
+        lock (host.Gate)
+        {
+            if (host.World is not { } w) return null;
 
-        (_seen, _asked) = (view, false);
-        var now = CitizenDesk.Show(w, world.Players.Seats.Where(s => !s.Away)
-            .Select(s => (s.Id, Account: IdentityOf(world, s) is { } id ? w.Accounts.Get(id) : null)).Where(x => x.Account is not null).Select(x => (x.Id, x.Account!)));
-        return _shown = now.Same(_shown) ? _shown : now;
+            var view = host.View();
+            if (_shown is not null && !_asked && ReferenceEquals(view, _seen)) return _shown;
+
+            (_seen, _asked) = (view, false);
+            var now = CitizenDesk.Show(w, _seated.Where(s => !s.Seat.Away).Select(s => (s.Seat.Id, Account: w.Accounts.Get(s.Account))).Where(x => x.Account is not null).Select(x => (x.Id, x.Account!)));
+            return _shown = now.Same(_shown) ? _shown : now;
+        }
     }
+}
+
+/// <summary>
+/// The nations of this server, served to the desktop client. One for the whole run of the server: each world it loads brings new systems, which take
+/// over (<see cref="InCharge"/>).
+/// </summary>
+public sealed class ServedNations
+{
+    volatile CitizenSystem? _citizens;
+
+    public ServedNations(Action<string> logError) =>
+        Api = new MapApi(() => _citizens?.Host, () => _citizens?.Settle(), () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), logError);
+
+    public MapApi Api { get; }
+
+    internal void InCharge(CitizenSystem citizens) => _citizens = citizens;
 }

@@ -20,21 +20,24 @@ public sealed class ArtOfWarMod : IMod
         string file = Path.Combine(context.Folder, "artofwar.json");
         var settings = HostSettings.Load(file);
         var notices = new Notices(settings);
-        var players = PlayersAtSeats(context);
-        var (served, nations) = NationsElsewhere(context, settings);
+        var players = MapServer.PortFrom(Environment.GetEnvironmentVariable) is null ? PlayersAtSeats(context) : null; // nobody to tell: the nations are here
+        var here = NationsHere(context);
+        var (served, nations) = here is null ? NationsElsewhere(context, settings) : (false, null);
         nations?.Start();
         context.RegisterSnapshotExtra("nations", new ViewCodec());
         context.RegisterSnapshotExtra("citizens", new CitizensCodec());
         context.RegisterCommand("citizen", new CitizenCommandCodec(), CitizenSystem.Allows);
         context.AddConsoleCommand("nation", CitizenDesk.Usage, NationConsole.Help, NationConsole.Run);
-        context.AddSystem(SystemName, _ => new StrategicSystem(settings, context.LogError, standby: players is not null || served, elsewhere: () => nations?.View), SystemAnchor.End);
-        context.AddSystem($"{SystemName}.citizens", _ => new CitizenSystem(context.LogError), SystemAnchor.End);
+        context.AddSystem(SystemName, _ => new StrategicSystem(settings, context.LogError, standby: players is not null || served, elsewhere: () => nations?.View,
+            shared: here is not null, beginWith: here is not null ? BeginWith : null), SystemAnchor.End);
+        context.AddSystem($"{SystemName}.citizens", _ => new CitizenSystem(context.LogError, here), SystemAnchor.End);
         if (players is not null) context.AddSystem($"{SystemName}.presence", _ => new PresenceSystem(players), SystemAnchor.End);
         context.AddSystem($"{SystemName}.siege", _ => new SiegeSystem(context.Log), SystemAnchor.End);
         context.AddFrame(notices.Show);
         context.AddKeyAction("report", "Art of War: the nations", Report, Key.U); // N is taken by Storage, G by our Combat Mode (docs/MODS.md)
         context.AddUi(new WarMap(context.Id));
         context.AddUi(new WarTable($"{context.Id}.table"));
+        if (here is not null) context.Log($"the desktop client is answered on port {MapServer.PortFrom(Environment.GetEnvironmentVariable)}");
         context.Log(served ? "the nations are the strategic server's" : $"{settings.Sites} places, {settings.StartFactions} nations, {settings.DaysPerGameHour} days a game hour ({file})");
     }
 
@@ -72,6 +75,24 @@ public sealed class ArtOfWarMod : IMod
             context.LogError($"the nations of the strategic server are not shown: {e.Message}");
             return (true, null);
         }
+    }
+
+    /// <summary>
+    /// The world a server begins with the first time, as the Node server saved it; <see cref="StrategicHost.BeginWith"/>.
+    /// </summary>
+    static string? BeginWith => Environment.GetEnvironmentVariable("AOW_WORLD_FROM") is { Length: > 0 } file ? file : null;
+
+    /// <summary>
+    /// The nations of this game for the desktop client, on a server whose environment says so (<see cref="MapServer.Variable"/>). Here a fault stops the mod:
+    /// a server whose players cannot reach their nations should not look as if it ran.
+    /// </summary>
+    static ServedNations? NationsHere(ModContext context)
+    {
+        if (MapServer.PortFrom(Environment.GetEnvironmentVariable) is not int port) return null;
+
+        var here = new ServedNations(context.LogError);
+        new MapServer(port, here.Api, context.LogError).Start();
+        return here;
     }
 
     static void Report(ModKeyContext key)

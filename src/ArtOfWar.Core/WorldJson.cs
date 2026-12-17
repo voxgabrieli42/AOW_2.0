@@ -273,6 +273,11 @@ public static class WorldJson
         }
     }
 
+    /// <summary>
+    /// JSON the world keeps without knowing it, to be shown; null for none.
+    /// </summary>
+    internal static JNode? Kept(System.Text.Json.Nodes.JsonNode? n) => FromJson(n, "");
+
     static JObj WithExtra(JObj o, System.Text.Json.Nodes.JsonObject? extra)
     {
         if (extra is null) return o;

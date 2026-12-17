@@ -80,7 +80,7 @@ export function editTable(w, f, member, armyId, e, colourOf) {
     need(t.markers.filter((m) => m.faction === f.id).length < LIMITS.perNation, 409, 'table_full', 'your nation has placed all its pieces');
     t.markers.push({ id: t.nextId++, kind: e.kind, side, faction: f.id, author: member.id, by: member.name ?? null, label: label(e.label), day: w.tick, ...shape(w, e.kind, e) });
   } else if (e.op === 'move') {
-    const m = ours(e.id); delete m.at; delete m.path; Object.assign(m, shape(w, m.kind, e), { day: w.tick });
+    const m = ours(e.id), to = shape(w, m.kind, e); delete m.at; delete m.path; Object.assign(m, to, { day: w.tick }); // a move refused leaves the piece where it was
   } else if (e.op === 'label') {
     ours(e.id).label = label(e.label);
   } else if (e.op === 'remove') {

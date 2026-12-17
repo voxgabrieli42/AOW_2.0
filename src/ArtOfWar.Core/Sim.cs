@@ -1546,6 +1546,7 @@ public static class Sim
         Cleanup(w);
         StepCohesion(w);
         Cleanup(w);
+        WarTables.Sweep(w);
         if (w.Tick % 25 == 0) w.History.Add(Summarize(w));
     }
 

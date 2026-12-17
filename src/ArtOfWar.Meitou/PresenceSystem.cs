@@ -76,7 +76,7 @@ public sealed class SeatedPlayers
     /// <summary>
     /// Where a player is: the first selected character of their own faction, else what they look at (as the server's admin map marks them).
     /// </summary>
-    static Vector3? PlaceOf(World world, PlayerSeat seat)
+    internal static Vector3? PlaceOf(World world, PlayerSeat seat)
     {
         var table = world.Characters;
         foreach (var id in seat.Selection)

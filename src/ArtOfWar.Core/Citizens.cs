@@ -8,9 +8,14 @@ namespace ArtOfWar.Core;
 /// <summary>
 /// A player's request that cannot be carried out, with the server's code for it and the words the player reads (bridge.js <c>BridgeError</c>).
 /// </summary>
-public sealed class RequestException(string code, string message) : Exception(message)
+public sealed class RequestException(string code, string message, int? status = null) : Exception(message)
 {
     public string Code { get; } = code;
+
+    /// <summary>
+    /// What it means over HTTP, where the code alone does not say it.
+    /// </summary>
+    public int? Status { get; } = status;
 }
 
 /// <summary>
@@ -151,7 +156,7 @@ public static class Citizens
         a.Member = null;
     }
 
-    static void Presence(World w, Account a, bool online)
+    internal static void Presence(World w, Account a, bool online)
     {
         if (a.Faction is int id && w.Factions.Get(id) is { Kind: "player" } f && Hierarchy.RulerOf(f)?.Id == a.Member) Sim.SetPlayerOnline(w, f.Id, online);
     }

@@ -159,7 +159,7 @@ public static class Realm
             .Add("hold", x.Sway is { } sway && sway.By == f.Id ? Pct(Math.Max(0, sway.S)) : 0).Add("captive", x.Jail?.By == f.Id)));
     }
 
-    static JObj ShowBattle(World w, Battle b)
+    internal static JObj ShowBattle(World w, Battle b)
     {
         var site = w.Sites[b.Site];
         return new JObj()
@@ -184,7 +184,7 @@ public static class Realm
             .Add("notes", Arr(b.Notes.TakeLast(20), n => new JObj().Add("day", n.Day).Add("text", n.Text)));
     }
 
-    static JObj ShowPost(Post p) => new JObj()
+    internal static JObj ShowPost(Post p) => new JObj()
         .Add("as", p.As).Add("army", p.Army).Add("armyName", S(p.ArmyName)).Add("unit", N(p.Unit)).Add("name", S(p.Name)).Add("type", p.Type).Add("troops", p.Troops).Add("site", p.Site);
 
     /// <summary>
