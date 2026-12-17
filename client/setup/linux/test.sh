@@ -40,5 +40,6 @@ echo keep > "$d/client-settings.json"; cp -r "$d" "$t/once"
 check "running it again downloads nothing and changes nothing" 'run && grep -q "already installed" "$t/out" && diff -r "$t/once/meitou" "$d/meitou" && diff -r "$t/once/client" "$d/client" && [ "$(cat "$d/client-settings.json")" = keep ]' 'cat "$t/out"'
 kill $srv; sleep 0.3
 check "offline it fails with a plain message" '! run && grep -q "could not reach GitHub" "$t/out"' 'cat "$t/out"'
-check "uninstall removes it all but leaves Kenshi" 'run --uninstall && [ ! -e "$d" ] && [ ! -e "$H/.local/share/applications/art-of-war-online.desktop" ] && [ ! -e "$H/.local/bin/artofwar-online" ] && diff -r "$t/kenshi-before" "$k"' 'cat "$t/out"'
+mkdir -p "$d-Game/mods/Some"; echo x > "$d-Game/mods/Some/Some.mod"; ln -s "$k/data" "$d-Game/data" # what the client makes for a server with mods
+check "uninstall removes it all but leaves Kenshi" 'run --uninstall && [ ! -e "$d" ] && [ ! -e "$d-Game" ] && [ ! -e "$H/.local/share/applications/art-of-war-online.desktop" ] && [ ! -e "$H/.local/bin/artofwar-online" ] && diff -r "$t/kenshi-before" "$k"' 'cat "$t/out"'
 [ "$fail" = 0 ] && echo "all good" || exit 1

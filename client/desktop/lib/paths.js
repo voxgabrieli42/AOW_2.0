@@ -8,6 +8,8 @@
 //   meitou/current.json    { version, tag, rid, exe }: the one the client starts
 //   client-settings.json   the client's settings
 //   cache/                 the release list, the decoded table map
+// And beside it, ArtOfWarOnline-Game: what the game is shown on a server with mods (mods.js). It holds links to the player's Kenshi, so it is not in the
+// folder above, which an uninstaller of before deletes whole.
 const os = require('node:os');
 const path = require('node:path');
 
@@ -26,6 +28,7 @@ const paths = (base = root()) => ({
   settings: path.join(base, 'client-settings.json'),
   cache: path.join(base, 'cache'),
   keys: path.join(base, 'keys'),
+  view: `${base.replace(/[\\/]+$/, '')}-Game`,
 });
 
 module.exports = { root, paths };

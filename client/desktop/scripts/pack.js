@@ -3,12 +3,12 @@
 // Packs the client for one platform into dist/ArtOfWarOnline-<version>-<rid>/ and zips it as
 // dist/ArtOfWarOnline-<version>-<rid>.zip: one top folder holding ArtOfWarOnline(.exe). This is the release asset the
 // Art Of War Online setup downloads (client-v<version> releases of this repository; docs/NAMING.md).
-//   node scripts/pack.js win32 x64      (needs `zip` on PATH, or PowerShell on Windows)
+//   node scripts/pack.js win32 x64      (needs `zip` on PATH, or PowerShell on Windows; --no-zip: only the folder)
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const [platform = process.platform, arch = process.arch] = process.argv.slice(2);
+const [platform = process.platform, arch = process.arch] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const ROOT = path.resolve(__dirname, '..'), DIST = path.join(ROOT, 'dist');
 const { version } = require('../package.json');
 const rid = `${{ win32: 'win', linux: 'linux', darwin: 'osx' }[platform]}-${arch}`;
@@ -26,6 +26,7 @@ const name = `ArtOfWarOnline-${version}-${rid}`;
   const folder = path.join(DIST, name);
   fs.rmSync(folder, { recursive: true, force: true });
   fs.renameSync(out, folder);
+  if (process.argv.includes('--no-zip')) return console.log(folder);
   const zip = `${folder}.zip`; fs.rmSync(zip, { force: true });
   const r = process.platform === 'win32'
     ? spawnSync('powershell', ['-NoProfile', '-Command', `Compress-Archive -Path '${folder}' -DestinationPath '${zip}'`], { stdio: 'inherit' })

@@ -6,8 +6,9 @@ namespace ArtOfWar.Core.Hosting;
 /// </summary>
 /// <param name="Epoch">Changes whenever the host's world is another one (made, or loaded from a save), so a reader knows the news is not a
 /// continuation of what it saw.</param>
+/// <param name="Served">Made from a strategic server's map (<see cref="MapDocument"/>), where the days run by the server's clock and not the game's.</param>
 public sealed record StrategicView(int Epoch, int Day, IReadOnlyList<NationView> Nations, IReadOnlyList<PlaceView> Places, IReadOnlyList<ArmyView> Armies,
-    IReadOnlyList<BattleView> Battles, IReadOnlyList<NewsView> News, int LastSeq, int Wars, int Alliances)
+    IReadOnlyList<BattleView> Battles, IReadOnlyList<NewsView> News, int LastSeq, int Wars, int Alliances, bool Served = false)
 {
     public NationView? Nation(int? id) => id is int i ? Nations.FirstOrDefault(n => n.Id == i) : null;
 }
@@ -17,7 +18,8 @@ public sealed record NationView(int Id, string Name, string Leader, string Kind,
     double Cohesion, int Capital, int? Lord, (double R, double G, double B) Colour);
 
 /// <param name="Tier">The settlement's size: camp, outpost, village, town or city.</param>
-public sealed record PlaceView(int Id, string Name, double MapX, double MapY, string Tier, int? Owner, bool Capital, double People, double Garrison,
+/// <param name="People">Null when it is not told: a strategic server's map leaves it out.</param>
+public sealed record PlaceView(int Id, string Name, double MapX, double MapY, string Tier, int? Owner, bool Capital, double? People, double Garrison,
     string Terrain, string? Colony, bool Besieged);
 
 /// <param name="Mission">What the army is doing (the strategic world's word: idle, march, siege, raid...).</param>

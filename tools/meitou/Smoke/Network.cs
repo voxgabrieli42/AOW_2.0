@@ -28,7 +28,7 @@ static class Network
         world.RunTicks(2);
 
         var extras = new ModSnapshotExtras();
-        extras.Add(ModExtraType.Of("art-of-war", "strategic-view", new ViewCodec()));
+        extras.Add(ModExtraType.Of("art-of-war", "nations", new ViewCodec()));
         extras.Add(ModExtraType.Of("art-of-war", "citizens", new CitizensCodec()));
         var commands = new ModCommands();
         commands.Add(ModCommandType.Of<CitizenCommand>("art-of-war", "citizen", new CitizenCommandCodec(), CitizenSystem.Allows));

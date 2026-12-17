@@ -11,6 +11,9 @@ import { Caravan } from './caravan.js';
 import { botDoor } from './botdoor.js';
 import { createBattlemapProxy } from './battlemap.js';
 import { createFrontline } from './frontline.js';
+import { Council } from './council.js';
+import { MeitouWatch } from './meitou.js';
+import { Rcon } from './rcon.js';
 import { Players, discordFrom, ensureSeason, carryPlayers, announceEnd, SEASON_DAYS } from './players.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -52,14 +55,21 @@ if (process.env.BRIDGE !== '0') {
   bridge.mapFile = mapFile;
   startBridgeServer(bridge, { host: BRIDGE_HOST, port: BRIDGE_PORT }).on('listening', () => console.log(`bridge listening on ${BRIDGE_HOST}:${BRIDGE_PORT} (shared key: ${keyFile})`));
 }
-const players = bridge ? new Players({ getWorld: () => world, bridge, discord: discordFrom(path.join(path.dirname(SAVE_FILE), 'discord.json')) }) : null;
+// A beta (server/): players are let in by their client while no game server is connected, and a Meitou server without our mod is asked who plays on it.
+const council = bridge && process.env.COUNCIL === '1' ? new Council({ bridge, getWorld: () => world }) : null;
+if (council) setInterval(() => council.tick(), 5000).unref();
+if (bridge && process.env.RCON_PORT) {
+  const file = process.env.RCON_PASSWORD_FILE, password = () => { try { return fs.readFileSync(file, 'utf8').trim(); } catch { return null; } }; // the game server's keeper writes it
+  new MeitouWatch({ bridge, rcon: new Rcon({ host: process.env.RCON_HOST || '127.0.0.1', port: Number(process.env.RCON_PORT), password }) }).start();
+}
+const players = bridge ? new Players({ council, getWorld: () => world, bridge, discord: discordFrom(path.join(path.dirname(SAVE_FILE), 'discord.json')) }) : null;
 const caravan = players ? new Caravan({ getWorld: () => world, bridge, players, speed: () => (state.paused ? 0 : state.speed) }) : null;
 // Crimson Caravan's Discord bot (discord-bot/) comes in here, with its own key (data/bot.key).
 const bot = caravan ? botDoor({ caravan, getWorld: () => world, key: loadOrCreateKey(path.join(path.dirname(SAVE_FILE), 'bot.key')) }) : null;
 // The live map (/v1/...) that the in-game Battle Map reads. MAP_API=0 turns it off; MAP_HOST exposes it to players.
 if (process.env.MAP_API !== '0') {
   const host = process.env.MAP_HOST || '127.0.0.1', port = Number(process.env.MAP_PORT || 4043);
-  startMapServer({ getWorld: () => world, players, caravan, getOptions: () => ({ map: bridge?.map ?? null, speed: state.paused ? 0 : state.speed }), host, port })
+  startMapServer({ getWorld: () => world, players, caravan, getOptions: () => ({ map: bridge?.map ?? null, speed: state.paused ? 0 : state.speed }), host, port, behindProxy: process.env.BEHIND_PROXY === '1' })
     .on('listening', () => console.log(`live map API on http://${host}:${port}/v1/map`))
     .on('error', (e) => console.error(`live map API unavailable: ${e.message}`)); // the war goes on without it
 }

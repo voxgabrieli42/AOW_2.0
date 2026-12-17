@@ -5,6 +5,7 @@
 // - the game for a platform is the asset Meitou-<version>-<rid>.zip, with GitHub's digest sha256:<hex> when listed;
 // - the list comes from the REST API without a token (60 an hour per address), so page 1 is asked with the last ETag
 //   and an unchanged list (304) costs nothing.
+// This client's own releases are read the same way (kind 'client'): client-v<version>, ArtOfWarOnline-<version>-<rid>.zip.
 const fs = require('node:fs');
 const path = require('node:path');
 const { writeJson } = require('./settings');
@@ -38,17 +39,20 @@ function compare(a, b) {
   return 0;
 }
 
-const VERSION = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
+const KINDS = {
+  meitou: { tag: /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/, file: (version, platform) => `Meitou-${version}-${platform}.zip` },
+  client: { tag: /^client-v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/, file: (version, platform) => `ArtOfWarOnline-${version}-${platform}.zip` },
+};
 
-// GitHub's JSON array → game releases, newest first.
-function parse(list) {
+// GitHub's JSON array → the releases of one kind, newest first.
+function parse(list, kind = 'meitou') {
   const out = [];
   for (const r of Array.isArray(list) ? list : []) {
     if (!r || r.draft) continue;
-    const m = VERSION.exec(r.tag_name ?? '');
+    const m = KINDS[kind].tag.exec(r.tag_name ?? '');
     if (!m) continue; // launcher-v…, or anything else
     out.push({
-      tag: r.tag_name, version: m[1], title: r.name || r.tag_name, prerelease: !!r.prerelease,
+      kind, tag: r.tag_name, version: m[1], title: r.name || r.tag_name, prerelease: !!r.prerelease,
       published: r.published_at ?? null, notes: typeof r.body === 'string' ? r.body : '', page: r.html_url ?? null,
       assets: (r.assets ?? []).map((a) => ({ name: a.name, url: a.browser_download_url, size: a.size ?? 0, digest: a.digest ?? null })),
     });
@@ -56,7 +60,7 @@ function parse(list) {
   return out.sort((a, b) => compare(b.version, a.version));
 }
 
-const assetFor = (release, platform) => release.assets.find((a) => a.name === `Meitou-${release.version}-${platform}.zip`) ?? null;
+const assetFor = (release, platform) => release.assets.find((a) => a.name === KINDS[release.kind ?? 'meitou'].file(release.version, platform)) ?? null;
 
 // The newest release this platform can install on this channel.
 function newest(releases, { channel = 'stable', platform = rid() } = {}) {
@@ -68,8 +72,14 @@ function newest(releases, { channel = 'stable', platform = rid() } = {}) {
   return null;
 }
 
+// One version, whatever channel it came out on: a server's players all need its own.
+function exact(releases, version, platform = rid()) {
+  const r = releases.find((x) => x.version === version), asset = r && assetFor(r, platform);
+  return asset ? { ...r, asset } : null;
+}
+
 // Every page of the release list, with the ETag cache. fetchImpl is fetch (Node 18+ and Electron have it).
-async function fetchReleases({ repository, cacheFile, fetchImpl = fetch, userAgent = 'art-of-war-client', signal, api = process.env.AOW_GITHUB_API || 'https://api.github.com' }) { // AOW_GITHUB_API: a stand-in GitHub for tests
+async function fetchReleases({ repository, kind = 'meitou', cacheFile, fetchImpl = fetch, userAgent = 'art-of-war-client', signal, api = process.env.AOW_GITHUB_API || 'https://api.github.com' }) { // AOW_GITHUB_API: a stand-in GitHub for tests
   let cached = null;
   try { cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8')); } catch { /* first time */ }
   if (cached?.repository !== repository) cached = null;
@@ -95,7 +105,7 @@ async function fetchReleases({ repository, cacheFile, fetchImpl = fetch, userAge
   } catch (e) {
     problem = `GitHub not reachable (${e.message})${body ? '; showing the last list' : ''}`;
   }
-  return { releases: parse(body ?? []), problem };
+  return { releases: parse(body ?? [], kind), problem };
 }
 
-module.exports = { rid, compare, parse, newest, assetFor, fetchReleases };
+module.exports = { rid, compare, parse, newest, exact, assetFor, fetchReleases };

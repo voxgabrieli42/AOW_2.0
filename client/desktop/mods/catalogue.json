@@ -1,0 +1,502 @@
+{
+ "about": "The creators' mods Art of War knows (docs/MODS.md). The launcher and the server install from here and from nowhere else: each package is its creator's own download, pinned by its SHA-256. tools/mods/check.mjs compares it with GitHub.",
+ "order": [
+  "kenshi.animations",
+  "kenshi.races",
+  "kenshi.races.batfolk",
+  "kenshi.races.bunny",
+  "kenshi.races.inkol",
+  "kenshi.races.moonfang",
+  "kenshi.races.tiefling",
+  "kenshi.races.wolfkin",
+  "building-variety",
+  "animal.behaviors",
+  "husbandry",
+  "storage",
+  "kenzzz",
+  "SparringMeitou",
+  "artofwar.together",
+  "art-of-war"
+ ],
+ "mods": [
+  {
+   "id": "building-variety",
+   "name": "Building Variety",
+   "creator": "teppuM",
+   "link": "https://github.com/teppuM",
+   "page": "https://github.com/teppuM/BuildingVariety",
+   "licence": "Unlicense",
+   "use": "yes",
+   "what": "Almost a hundred new buildings to put up, modelled from scratch in five styles: swamp, ancient, hive, metal and desert, with walls, gates and everything to divide a hall into rooms.",
+   "meets": "On the war map the farms, markets and walls of a nation are numbers. These are buildings, which you put up and live in. Nothing overlaps.",
+   "packages": [
+    {
+     "id": "building-variety",
+     "version": "0.8.1",
+     "folder": "BuildingVariety",
+     "url": "https://github.com/teppuM/BuildingVariety/releases/download/v0.8.1/BuildingVariety-0.8.1-beta.zip",
+     "size": 88983549,
+     "sha256": "da50d974ac6b5620b86c8e4302a3c4cccc29d2f7cc7709dd7598545d7037b64d"
+    }
+   ]
+  },
+  {
+   "id": "kenshi-races",
+   "name": "Kenshi Races",
+   "creator": "TheIvoryDisaster",
+   "team": "Meitou Modding Ecosystem",
+   "link": "https://github.com/TheIvoryDisaster",
+   "page": "https://github.com/Meitou-Modding-Ecosystem/KenshiRaces",
+   "licence": "GPL-3.0",
+   "use": "yes",
+   "what": "New races to play, from the character editor: batfolk, lagoviera (a rabbit people), inkol, moonfang, tieflings and wolfkin, with a library of more than two hundred new animations.",
+   "meets": "A nation in Art of War is who you swear to, not what you were born: people of any race found one, join one and hold its offices.",
+   "packages": [
+    {
+     "id": "kenshi.animations",
+     "version": "0.22.6",
+     "folder": "KenshiAnimations",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/KenshiRaces/releases/download/kenshi-animations-v0.22.6/KenshiAnimations-0.22.6.zip",
+     "size": 17999352,
+     "sha256": "1e115a2629a580c949afc81ccc97f14d1073f3421b912765a05aec5a388ecff6"
+    },
+    {
+     "id": "kenshi.races",
+     "version": "0.24.19",
+     "folder": "KenshiRaces",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/KenshiRaces/releases/download/kenshi-races-v0.24.19/KenshiRaces-0.24.19.zip",
+     "size": 116816,
+     "sha256": "2ea38431fee4a09db42a2e6b70dec1c089bac98065fcb24150ca9e46bd3d6162",
+     "needs": [
+      "kenshi.animations"
+     ]
+    },
+    {
+     "id": "kenshi.races.batfolk",
+     "version": "0.24.4",
+     "folder": "KenshiRacesBatfolk",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/KenshiRaces/releases/download/kenshi-races-batfolk-v0.24.4/KenshiRacesBatfolk-0.24.4.zip",
+     "size": 16544687,
+     "sha256": "e78e16ddca88a660789ab47542be3d66b0dd0d277ea2f3d3995d6db9247d7845",
+     "needs": [
+      "kenshi.races"
+     ]
+    },
+    {
+     "id": "kenshi.races.bunny",
+     "version": "0.24.1",
+     "folder": "KenshiRacesBunny",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/KenshiRaces/releases/download/kenshi-races-bunny-v0.24.1/KenshiRacesBunny-0.24.1.zip",
+     "size": 22901159,
+     "sha256": "9261052cf97bdf2679470d96c352e25c8aa2c643cbc4437279b2e6b16ee68d45",
+     "needs": [
+      "kenshi.races"
+     ]
+    },
+    {
+     "id": "kenshi.races.inkol",
+     "version": "0.24.0",
+     "folder": "KenshiRacesInkol",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/KenshiRaces/releases/download/kenshi-races-inkol-v0.24.0/KenshiRacesInkol-0.24.0.zip",
+     "size": 6993996,
+     "sha256": "5b7fd670e8dc0cba52e253c2417a5dbab1bcbf50e7d1610c353155b9c95b659e",
+     "needs": [
+      "kenshi.races"
+     ]
+    },
+    {
+     "id": "kenshi.races.moonfang",
+     "version": "0.1.0",
+     "folder": "KenshiRacesMoonfang",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/KenshiRaces/releases/download/kenshi-races-moonfang-v0.1.0/KenshiRacesMoonfang-0.1.0.zip",
+     "size": 15278702,
+     "sha256": "2ea3351a0942b7fff35647c9d115fcdfc14b27e3315673292e9868bc6f759eed",
+     "needs": [
+      "kenshi.races"
+     ]
+    },
+    {
+     "id": "kenshi.races.tiefling",
+     "version": "0.24.5",
+     "folder": "KenshiRacesTiefling",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/KenshiRaces/releases/download/kenshi-races-tiefling-v0.24.5/KenshiRacesTiefling-0.24.5.zip",
+     "size": 26000424,
+     "sha256": "2efd5c72e05f8b3c9786be8b84fe70129546e39926ffd8ef5a7efdbf58df11dc",
+     "needs": [
+      "kenshi.races"
+     ]
+    },
+    {
+     "id": "kenshi.races.wolfkin",
+     "version": "0.24.4",
+     "folder": "KenshiRacesWolfkin",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/KenshiRaces/releases/download/kenshi-races-wolfkin-v0.24.4/KenshiRacesWolfkin-0.24.4.zip",
+     "size": 10095092,
+     "sha256": "6d891919c26e295a6e0893fafd8dab74cf4f4a9ec232bb9ad191e7860745f268",
+     "needs": [
+      "kenshi.races"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "husbandry",
+   "name": "Husbandry",
+   "creator": "TheIvoryDisaster",
+   "team": "Meitou Modding Ecosystem",
+   "link": "https://github.com/TheIvoryDisaster",
+   "page": "https://github.com/Meitou-Modding-Ecosystem/Husbandry",
+   "licence": "GPL-3.0",
+   "use": "yes",
+   "what": "Animals as a trade: hitching posts, breeding, training for the hunt, the guard and the fetch, and capsules to carry a beast in. Built on the same creator's Animal Behaviors.",
+   "meets": "Combat Mode, ours and still in the making, rides and tames war horses. Husbandry takes any animal, so those horses could be hitched, bred and trained as well: one is for riding into battle, the other for keeping them.",
+   "packages": [
+    {
+     "id": "animal.behaviors",
+     "version": "0.2.5",
+     "folder": "AnimalBehaviors",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/AnimalBehaviors/releases/download/animal-behaviors-v0.2.5/AnimalBehaviors-0.2.5.zip",
+     "size": 46883,
+     "sha256": "852fcf7b3f729b0d4e7dc3de188e6a3219290392ad89fa6191596b5d05c8f5bd"
+    },
+    {
+     "id": "husbandry",
+     "version": "0.11.34",
+     "folder": "Husbandry",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/Husbandry/releases/download/husbandry-v0.11.34/Husbandry-0.11.34.zip",
+     "size": 61083555,
+     "sha256": "e3fef8edd9f8be0095341232f5c151982299a47c3d74ee41871c2792b712d909",
+     "needs": [
+      "animal.behaviors"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "storage",
+   "name": "Storage",
+   "creator": "TheIvoryDisaster",
+   "team": "Meitou Modding Ecosystem",
+   "link": "https://github.com/TheIvoryDisaster",
+   "page": "https://github.com/Meitou-Modding-Ecosystem/Storage",
+   "licence": "GPL-3.0",
+   "use": "yes",
+   "what": "A granary storehouse with room for nearly everything, rules for what goes in, haulers who fill it, and a network that feeds the machines of a base.",
+   "meets": "Trade and caravans carry goods from nation to nation on the war map. Storage carries them from shelf to shelf inside your own walls.",
+   "packages": [
+    {
+     "id": "storage",
+     "version": "0.1.42",
+     "folder": "Storage",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/Storage/releases/download/storage-0.1.42-beta.3013477/Storage-0.1.42-beta.3013477.zip",
+     "size": 7098039,
+     "sha256": "64f9562ff905319044bf918e37182aa6e242f57bd59b227075afafd511fe5f25"
+    }
+   ]
+  },
+  {
+   "id": "kenzzz",
+   "name": "KenZzz",
+   "creator": "TheIvoryDisaster",
+   "team": "Meitou Modding Ecosystem",
+   "link": "https://github.com/TheIvoryDisaster",
+   "page": "https://github.com/Meitou-Modding-Ecosystem/KenZzz",
+   "licence": "GPL-3.0",
+   "use": "yes",
+   "what": "Your people need sleep. A bar on the medical panel empties while they are awake, faster if they run, work or fight, and fills in a bed.",
+   "meets": "On the war map an army wears out through its supplies and its morale. Here each person does. Combat Mode, ours and still in the making, has another stamina, for the blows of one fight, and it is back in seconds.",
+   "packages": [
+    {
+     "id": "kenzzz",
+     "version": "0.12.0",
+     "folder": "KenZzz",
+     "url": "https://github.com/Meitou-Modding-Ecosystem/KenZzz/releases/download/kenzzz-0.12.0-beta.9e79e1e/KenZzz-0.12.0-beta.9e79e1e.zip",
+     "size": 50841,
+     "sha256": "1620f218612f9a07af6a8068ff8c065333ea4ca348bce5f07f8f131e6619363d"
+    }
+   ]
+  },
+  {
+   "id": "sparring",
+   "name": "Sparring",
+   "creator": "Xillcy2",
+   "link": "https://github.com/Xillcy2",
+   "page": "https://github.com/Xillcy2/SparringMeitou",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3842016392",
+   "licence": "GPL-3.0",
+   "use": "yes",
+   "what": "Practice fights between your own people, one against one or team against team, with the blows held back, so that they learn without a war.",
+   "meets": "A duel between generals decides a battle of the war map, and a man may die of it. Sparring decides nothing: it is for learning.",
+   "packages": [
+    {
+     "id": "SparringMeitou",
+     "version": "0.4.0",
+     "folder": "SparringMeitou",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.1.0/SparringMeitou-0.4.0.zip",
+     "size": 67922,
+     "sha256": "fe7350930b23f7620ff0d376a49db1bbb5d7200b81abe63f5af00686393f8969",
+     "built": "https://github.com/Xillcy2/SparringMeitou/tree/ff0f60879714d30002e5d0dc315fdc51c44e414d"
+    }
+   ]
+  },
+  {
+   "id": "wasteland-remembers",
+   "name": "The Wasteland Remembers",
+   "creator": "aaallleeeccc",
+   "team": "Meitou Modding Ecosystem",
+   "link": "https://github.com/aaallleeeccc",
+   "page": "https://github.com/Meitou-Modding-Ecosystem/TheWastelandRemembers",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3839368189",
+   "licence": "GPL-3.0",
+   "use": "later",
+   "what": "A world that notices you and remembers: towns talk about what happened, outlaws answer, rivals come back, and a town that has had enough hires hunters.",
+   "meets": "Art of War has laws, trials, bounties and rumours of its own, by nation and not by player. Two sets of hunters after the same person would be one too many: its towns would have to ask our courts first.",
+   "why": "It was made for an older Meitou, and needs a few changes before this one takes it.",
+   "packages": []
+  },
+  {
+   "id": "rivalry-core",
+   "name": "Rivalry Core",
+   "creator": "TheIvoryDisaster",
+   "team": "Meitou Modding Ecosystem",
+   "link": "https://github.com/TheIvoryDisaster",
+   "page": "https://github.com/Meitou-Modding-Ecosystem/RivalryCore",
+   "licence": "GPL-3.0",
+   "use": "later",
+   "what": "What other mods build rivals with: grudges, raids, hunts and leaders who remember you.",
+   "meets": "In Art of War it is wars, bounties and spies that send somebody after you, and the nations decide. This would give those orders a body in the game: squads that really come.",
+   "why": "By itself it adds nothing, and it follows one player only. It is here for the mods that will be built on it.",
+   "packages": []
+  },
+  {
+   "id": "squad-arena",
+   "name": "Squad Arena",
+   "creator": "TheIvoryDisaster",
+   "team": "Meitou Modding Ecosystem",
+   "link": "https://github.com/TheIvoryDisaster",
+   "page": "https://github.com/Meitou-Modding-Ecosystem/SquadArena",
+   "licence": "GPL-3.0",
+   "use": "tool",
+   "what": "Makes squads fight over and over and says how many dust bandits each is worth. It is a tool for makers of mods, not a mod to play with.",
+   "meets": "Battles on the war map weigh soldiers by their training and their equipment, by numbers we chose. This can tell us how far those are from real fights.",
+   "why": "It puts fighters beside the player to measure them: it never goes on a server.",
+   "packages": []
+  },
+  {
+   "id": "wasd",
+   "name": "PZA's WASD & Controller Support",
+   "creator": "PZA",
+   "link": "https://github.com/PZA-Mods",
+   "page": "https://github.com/PZA-Mods/PZAMeitouWASDController",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841676799",
+   "licence": "GPL-3.0",
+   "use": "later",
+   "what": "Play in third or first person, with the keyboard or a controller: you walk, jump and look with your own hands.",
+   "meets": "Combat Mode, ours and still in the making, also puts you in one fighter's place, to fight: light and heavy blows, parries, dodges, horses. Both take the same keys and the same camera, so only one can be on at a time.",
+   "why": "It also lets anybody glide and fly, and on a server at war that would decide every siege. It can come when a server can turn that off.",
+   "packages": []
+  },
+  {
+   "id": "post-fx",
+   "name": "PZA's Post-FX",
+   "creator": "PZA",
+   "link": "https://github.com/PZA-Mods",
+   "page": "https://github.com/PZA-Mods/PZAMeitouLooks",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3843020725",
+   "licence": "GPL-3.0",
+   "use": "player",
+   "what": "The picture as you like it: ink outlines, film noir, comic dots, an old television, miniatures.",
+   "meets": "Nothing of Art of War: it only changes the picture.",
+   "why": "Everybody on a server has to have the same mods, so one person's taste would be everybody's download. It is yours to use in your own games.",
+   "packages": []
+  },
+  {
+   "id": "major-mesh-fixes",
+   "name": "PZA's Major Mesh Fixes",
+   "creator": "PZA",
+   "link": "https://github.com/PZA-Mods",
+   "page": "https://github.com/PZA-Mods/PZAMajorMeshFixes",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3845751704",
+   "licence": "GPL-3.0",
+   "use": "later",
+   "what": "Armour that fits: dozens of hats, coats and leg plates no longer cut through the body that wears them.",
+   "meets": "Nothing of Art of War: it repairs the game's own clothes, and an army looks the better for it.",
+   "why": "Its files are only on the Steam Workshop so far, and this client fetches mods from their creators' own pages.",
+   "packages": []
+  },
+  {
+   "id": "nue",
+   "name": "NUE, Native UI Enhancement",
+   "creator": "dimasazizh",
+   "link": "https://github.com/dimasazizh",
+   "page": "https://github.com/dimasazizh/nue",
+   "licence": "GPL-3.0",
+   "use": "player",
+   "what": "Kenshi's own windows, tidier: the inventory in three columns, one panel for health and stats, and a world map with biomes and borders.",
+   "meets": "Its map draws the borders of Kenshi's factions. The nations of Art of War have a map of their own, in this client.",
+   "why": "The published version does not start on a server, which has no screen, and a server needs the same mods as its players. Its creator is writing the next one.",
+   "packages": []
+  },
+  {
+   "id": "moonscript",
+   "name": "MeitouMoonscript",
+   "creator": "PZA",
+   "link": "https://github.com/PZA-Mods",
+   "page": "https://github.com/PZA-Mods/MeitouMoonscript",
+   "licence": "GPL-3.0",
+   "use": "later",
+   "what": "Small programs in Lua inside the game, kept in a box, with a terminal and a few games to play in it.",
+   "meets": "The fighters of our Combat Mode, still in the making, already think in Lua, in a box of their own. On a common one, players could write theirs.",
+   "why": "Its creator keeps it from changing the world in a joined game for now, which is where everybody on a server is.",
+   "packages": []
+  },
+  {
+   "id": "town-walls",
+   "name": "TownWalls",
+   "creator": "Xillcy2",
+   "link": "https://github.com/Xillcy2",
+   "page": "https://github.com/Xillcy2/TownWalls",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841152034",
+   "licence": null,
+   "use": "permission",
+   "what": "Closes the gaps in the walls of the big towns, gives those without one a ring of wall with named gates, and lets enemies break them. A town builds a broken wall up again after two days, once nobody is attacking.",
+   "meets": "Our siege engines bring walls down too, each by what the wall is made of: rams and fire against timber, trebuchets and cannon against stone. These walls would be more for them to break, and its towns raise them again.",
+   "packages": []
+  },
+  {
+   "id": "bounty-dossiers",
+   "name": "Bounty Dossiers",
+   "creator": "Xillcy2",
+   "link": "https://github.com/Xillcy2",
+   "page": "https://github.com/Xillcy2/BountyDossiers",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3849371272",
+   "licence": null,
+   "use": "permission",
+   "what": "Barkeeps sell what they know of the people on the WANTED posters: where they are, how well they fight, what they look like.",
+   "meets": "Nations in Art of War put prices on each other's leaders, and spies find out about them. A barkeep could sell news of those too.",
+   "packages": []
+  },
+  {
+   "id": "recap",
+   "name": "Recap",
+   "creator": "Xillcy2",
+   "link": "https://github.com/Xillcy2",
+   "page": "https://github.com/Xillcy2/Recap",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3837629983",
+   "licence": null,
+   "use": "permission",
+   "what": "\"Previously on your adventure\": keeps the moments that mattered to your squad, with a small picture, and tells them when you load that save.",
+   "meets": "Our chronicle writes the history of the nations: battles, duels, treaties, the fall of a capital. Recap writes yours, and has a door for other mods, so a battle you fought in could be in both. But on a server nobody loads a save, so it would have to speak when you join.",
+   "packages": []
+  },
+  {
+   "id": "npc-walk-pattern",
+   "name": "NPC Walk Pattern",
+   "creator": "Xillcy2",
+   "link": "https://github.com/Xillcy2",
+   "page": "https://github.com/Xillcy2/NpcWalkPattern",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3852375428",
+   "licence": null,
+   "use": "permission",
+   "what": "Patrols and travellers walk at a calm pace, wait for whoever falls behind, keep close together and greet each other on the road.",
+   "meets": "It leaves the marches of wars and raids alone, and your own people too, so an army of Art of War would still march like one.",
+   "packages": []
+  },
+  {
+   "id": "facade-decor",
+   "name": "Facade Decor",
+   "creator": "Xillcy2",
+   "link": "https://github.com/Xillcy2",
+   "page": "https://github.com/Xillcy2/FacadeDecor",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3848345363",
+   "licence": null,
+   "use": "permission",
+   "what": "Lanterns that light up at night, banners and awnings on the houses in town, by what each house is and who rules there. It needs another mod, Landmark Banners.",
+   "meets": "A nation that players found in Art of War chooses a banner of its own. In a town it holds, this is where it would hang.",
+   "packages": []
+  },
+  {
+   "id": "town-furniture-variety",
+   "name": "Town Furniture Variety",
+   "creator": "Xillcy2",
+   "link": "https://github.com/Xillcy2",
+   "page": "https://github.com/Xillcy2/Town-Furniture-Variety",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3847396949",
+   "licence": null,
+   "use": "permission",
+   "what": "Rugs, hangings, statues and plants: no two houses in town furnished alike.",
+   "meets": "Nothing of Art of War: it is for the eye.",
+   "packages": []
+  },
+  {
+   "id": "nitoryu",
+   "name": "Nitoryu",
+   "creator": "enths0",
+   "link": "https://github.com/enths0",
+   "page": "https://github.com/enths0/Nitoryu",
+   "licence": "GPL-3.0",
+   "use": "engine",
+   "what": "A blade in each hand, with strikes, parries and stances of its own that come with skill.",
+   "meets": "Combat Mode, ours and still in the making, has one weapon at a time. A second blade is what it lacks most.",
+   "why": "It is made for the original Kenshi with RE_Kenshi, and Meitou is another engine. There is a version for Meitou by dxseba on the Steam Workshop.",
+   "packages": []
+  },
+  {
+   "id": "leaf",
+   "name": "LEAF",
+   "creator": "PZA",
+   "link": "https://github.com/PZA-Mods",
+   "page": "https://github.com/PZA-Mods/LEAF",
+   "licence": "GPL-3.0 with additional terms",
+   "use": "engine",
+   "what": "Beads, pendants and tassels that swing as you walk and in the wind.",
+   "meets": "Nothing of Art of War, though a general's umbrella and banners would like it.",
+   "why": "It is made for the original Kenshi with RE_Kenshi, and Meitou is another engine.",
+   "packages": []
+  },
+  {
+   "id": "together",
+   "name": "Together",
+   "creator": "Art Of War Online",
+   "own": true,
+   "link": "https://github.com/voxgabrieli42/AOW_2.0",
+   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.1.0/mods/meitou/ArtOfWar.Together",
+   "licence": "GPL-3.0",
+   "use": "yes",
+   "what": "Those mods were written for a game with one player. This one lets every clan on a server use them: it takes what you do in them to the server, and brings back what their windows show.",
+   "meets": "Art of War is a war of many. Without it, those mods would serve nobody but the server.",
+   "packages": [
+    {
+     "id": "artofwar.together",
+     "version": "0.1.0",
+     "folder": "ArtOfWarTogether",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.1.0/ArtOfWarTogether-0.1.0.zip",
+     "size": 44990,
+     "sha256": "0aa97ac0bf383c460d7862ef2d443f398ef097769e4003c833d465a62f7c2d95"
+    }
+   ]
+  },
+  {
+   "id": "art-of-war",
+   "name": "Art of War, inside the game",
+   "creator": "Art Of War Online",
+   "own": true,
+   "link": "https://github.com/voxgabrieli42/AOW_2.0",
+   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.1.0/src/ArtOfWar.Meitou",
+   "licence": "GPL-3.0",
+   "use": "yes",
+   "what": "The nations, their armies and their battles on the game's own map (M), the news of the wars as you play, and how the world stands (U).",
+   "meets": "It is Art of War: the same nations and the same day as on the war table of this client.",
+   "packages": [
+    {
+     "id": "art-of-war",
+     "version": "0.4.0",
+     "folder": "ArtOfWar",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.1.0/ArtOfWar-0.4.0.zip",
+     "size": 259319,
+     "sha256": "33e6a68d6d7b4a1cd5b2caccf747c20f00888c905461a258250c365909cb2edf"
+    }
+   ]
+  }
+ ]
+}

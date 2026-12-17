@@ -46,6 +46,17 @@ public sealed record HostSettings
         ["war", "peace", "empire", "empire_fell", "collapse", "civil_war", "secession", "succession", "captured", "razed", "battle_end", "player_faction"];
 
     /// <summary>
+    /// The events shown on screen when the nations live in a strategic server (<see cref="StrategicView.Served"/>), the weightiest first. Its days run
+    /// many times faster than a game's own, so of all there are since the last one only the weightiest is shown, every <see cref="ServedEvery"/> seconds.
+    /// </summary>
+    public IReadOnlyList<string> ServedNotices { get; init; } = ["empire", "empire_fell", "collapse", "civil_war", "secession", "player_faction", "war", "peace"];
+
+    /// <summary>
+    /// Seconds between two of <see cref="ServedNotices"/>.
+    /// </summary>
+    public double ServedEvery { get; init; } = 120;
+
+    /// <summary>
     /// The latest events a view carries.
     /// </summary>
     public int News { get; init; } = 40;
@@ -86,5 +97,7 @@ public sealed record HostSettings
         Need(double.IsFinite(MapInset) && MapInset is >= 0 and < 0.5, "mapInset must be at least 0 and below 0.5");
         Need(News is >= 0 and <= 500, "news must be 0 to 500");
         Need(Notices is not null && Notices.All(n => !string.IsNullOrWhiteSpace(n)), "notices must be a list of event types");
+        Need(ServedNotices is not null && ServedNotices.All(n => !string.IsNullOrWhiteSpace(n)), "servedNotices must be a list of event types");
+        Need(double.IsFinite(ServedEvery) && ServedEvery is >= 0 and <= 86400, "servedEvery must be 0 to 86400 seconds");
     }
 }

@@ -100,7 +100,8 @@ h3 .han { color: var(--cinnabar); font-size: 20px; margin-right: 4px; }
 .title-powered b { color: var(--cinnabar); font-style: normal; letter-spacing: .04em; }
 .calligraphy { font-family: var(--han); font-size: 40px; color: var(--paper-ink); line-height: 1.1; text-shadow: 1px 1px 0 #fff6; }
 .quote { font-style: italic; font-size: 16px; color: var(--paper-mute); margin: 2px 0 18px; max-width: 640px; }
-.play-note { margin-top: 10px; font-size: 14px; color: var(--paper-mute); min-height: 1.2em; }
+.play-note { display: inline-block; max-width: 620px; margin-top: 10px; padding: 3px 10px; font-size: 15px; line-height: 1.35; color: var(--paper-ink); background: #f4ead3e0; border-left: 3px solid var(--cinnabar); }
+.play-note:empty { display: none; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 22px 34px 30px; }
 .card { background: #f4ead3; border: 1px solid #8a6a3a77; border-radius: 3px; padding: 14px 16px; box-shadow: 0 3px 12px #3b281b22; position: relative; }
 .card::before { content: ''; position: absolute; top: 6px; right: 6px; width: 14px; height: 14px; border-top: 2px solid var(--cinnabar); border-right: 2px solid var(--cinnabar); }
@@ -160,6 +161,8 @@ h3 .han { color: var(--cinnabar); font-size: 20px; margin-right: 4px; }
 .progress span { position: relative; display: block; text-align: center; font-size: 13px; line-height: 20px; color: var(--paper-ink); font-weight: 700; mix-blend-mode: multiply; }
 .notes { white-space: pre-wrap; font-family: var(--serif); font-size: 15px; max-height: 280px; overflow: auto; margin: 0; user-select: text; }
 .check { display: block; margin: 6px 0; }
+.form > label.check { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; }
+.form > label.check input { width: auto; margin: 0; }
 
 /* ── forms ── */
 .form { max-width: 720px; }
@@ -178,9 +181,34 @@ legend { font-size: 14px; color: var(--paper-mute); }
 .status { height: 26px; display: flex; align-items: center; gap: 12px; padding: 0 14px; font-size: 13px; background: #120c08; color: var(--bronze); border-top: 1px solid #c9a24a44; }
 .status .ok { color: var(--jade); }
 .status .bad { color: var(--vermilion); }
+.status .lacquer.small { padding: 0 10px; font-size: 13px; line-height: 19px; }
+.status a { color: var(--bronze); }
 
 /* scrollbars in lacquer and bronze */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: #e2d1ad66; }
 ::-webkit-scrollbar-thumb { background: #8a6a3a; border-radius: 5px; border: 2px solid #ecdfc2; }
 ::-webkit-scrollbar-thumb:hover { background: var(--cinnabar); }
+
+/* ── the mods and whose they are ── */
+#page-mods h3 { margin-top: 26px; }
+.modhint { margin: -4px 0 12px; max-width: 760px; }
+.mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; align-items: start; }
+.mod { background: #f4ead3cc; border: 1px solid #8a6a3a77; border-radius: 3px; padding: 12px 16px 10px; box-shadow: 0 3px 10px #3b281b22; font-size: 15px; line-height: 1.4; }
+.mod.on { background: #f7efdb; border-left: 4px solid var(--cinnabar); }
+.mod h4 { font-size: 19px; margin: 0; font-weight: 700; letter-spacing: .02em; line-height: 1.2; }
+.mod h4 a { color: var(--paper-ink); text-decoration: none; }
+.mod h4 a:hover { color: var(--cinnabar); }
+.mod p { margin: 8px 0 0; }
+.mod .by { color: var(--paper-mute); font-size: 14px; font-variant-numeric: lining-nums; } /* enths0 is not enthso */
+.mod .by a, .mod .foot a { color: var(--red-deep); }
+.mod .meets { padding-left: 10px; border-left: 2px solid #c9a24a; font-style: italic; color: #4b3827; }
+.mod .meets .han { font-style: normal; color: var(--cinnabar); margin-right: 2px; }
+.mod .why { color: var(--red-deep); }
+.mod .foot { margin-top: 10px; font-size: 13px; color: var(--paper-mute); }
+.licence { display: inline-block; vertical-align: 2px; font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--paper-mute); border: 1px solid #8a6a3a88; border-radius: 2px; padding: 0 5px; margin-left: 4px; }
+.modstate { max-width: 900px; font-size: 16px; }
+.modstate.ok { border-left: 4px solid var(--jade); }
+.modstate.busy { border-left: 4px solid var(--gold); }
+.modstate.bad { border-left: 4px solid var(--red-deep); }
+.modstate .small { margin-top: 6px; }

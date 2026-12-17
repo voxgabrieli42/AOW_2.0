@@ -141,6 +141,26 @@ The server's log says once when it is connected, and once for each reason it is 
 the link. It tries again after 1 second, doubling to 30. A player who drops out is reported gone after 10 seconds, so a short cut does not put
 their nation to sleep.
 
+## A Meitou server without our mod: its console
+
+A server without our mod, or whose mod was given no key (the beta, [server/](../server/README.md)), says nothing by itself, so the strategic server asks: every three seconds it sends
+`players --json` to Meitou's remote console and reports those it names to its own bridge, as a game server called `meitou-rcon` would
+(`strategic-server/src/meitou.js`, `inside.js`). The rules above hold for them as for any others. The console gives no positions, so these players have
+no place on the map. One who drops out is gone after 10 seconds, and a console silent for 15 seconds means that the server is gone and everybody with it.
+
+| Variable | Default | |
+|---|---|---|
+| `RCON_PORT` | none: it does not ask | The port of Meitou's `--rcon-port` |
+| `RCON_PASSWORD_FILE` | | A file that holds its `MEITOU_RCON_PASSWORD`; it may be written later |
+| `RCON_HOST` | `127.0.0.1` | The password crosses in the clear: this machine only |
+
+### Without a game server: the council
+
+Only those in the game may command, so while there is no game there is no war. `COUNCIL=1` is the beta's answer: while no game server is connected, a player
+whose client asks with their key counts as present, and is gone 90 seconds after it last asked (`strategic-server/src/council.js`). They choose a
+character, join a nation and stand at its war tables. It closes as soon as a game server connects, and everybody goes on in the field as the same
+character; it opens again when none is left. At most 64 at once, and one who only looked in leaves nothing behind. `GET /v1/me` says `player.council`.
+
 ## Coordinates and calibration
 
 The strategic map is abstract (1000 x 1000). The bridge converts using bounds in **Kenshi units** on the ground plane

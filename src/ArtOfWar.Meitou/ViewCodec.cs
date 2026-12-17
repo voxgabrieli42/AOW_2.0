@@ -4,13 +4,31 @@ using Meitou.Simulation.Network;
 namespace ArtOfWar.MeitouMod;
 
 /// <summary>
-/// The strategic view as a networked snapshot extra (Meitou's code-mod API 9): a server's world sends it to every joined game, whose map, notices
-/// and report read it with <c>WorldSnapshot.Extra&lt;StrategicView&gt;()</c> as in a player's own game. Meitou sends it when its bytes change,
-/// which is once a strategic day.
+/// Carries the view to the games of a server's players, which run no strategic world. It is asked for with every snapshot and changes once a strategic
+/// day, so a view is packed once; the engine sends it again only when it has changed.
 /// </summary>
 sealed class ViewCodec : ISnapshotExtraCodec<StrategicView>
 {
-    public void Write(BinaryWriter writer, StrategicView extra) => StrategicViewCodec.Write(writer, extra);
+    /// <summary>
+    /// More than any view packs to.
+    /// </summary>
+    const int Most = 2 << 20;
 
-    public StrategicView Read(BinaryReader reader) => StrategicViewCodec.Read(reader);
+    (StrategicView View, byte[] Packed)? _last;
+
+    public void Write(BinaryWriter writer, StrategicView view)
+    {
+        var last = _last;
+        if (last is null || !ReferenceEquals(last.Value.View, view)) _last = last = (view, ViewPacket.Pack(view));
+        writer.Write7BitEncodedInt(last.Value.Packed.Length);
+        writer.Write(last.Value.Packed);
+    }
+
+    public StrategicView Read(BinaryReader reader)
+    {
+        int length = reader.Read7BitEncodedInt();
+        if (length is <= 0 or > Most) throw new InvalidDataException("not a view");
+        byte[] packed = reader.ReadBytes(length);
+        return packed.Length == length ? ViewPacket.Unpack(packed) : throw new InvalidDataException("half a view");
+    }
 }

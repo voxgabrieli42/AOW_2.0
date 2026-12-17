@@ -15,6 +15,11 @@ sealed class WarMap(string id) : IUiExtension
     /// </summary>
     const float MapExtent = 147456;
 
+    /// <summary>
+    /// How far above its place an army stands, and each further nation's above that: clear of the place's picture and of the names under both.
+    /// </summary>
+    const float ArmyAbove = 4800, NextAbove = 3000;
+
     static readonly Vector4 Unowned = new(0.62f, 0.6f, 0.56f, 0.85f), Battle = new(0.95f, 0.18f, 0.12f, 1);
 
     StrategicView? _shown;
@@ -39,24 +44,34 @@ sealed class WarMap(string id) : IUiExtension
         {
             var nation = v.Nation(p.Owner);
             string group = p.Tier switch { "city" or "town" => "Town", "village" => "Village", "outpost" => "Outpost", _ => "SmallPlace" };
-            float scale = p.Tier == "city" ? 1.3f : p.Capital ? 1.15f : 1;
-            var rows = new List<string> { $"Nation\t{nation?.Name ?? "nobody"}", $"Size\t{p.Tier}", $"People\t{Math.Round(p.People)}", $"Garrison\t{Math.Round(p.Garrison)}", $"Ground\t{p.Terrain}" };
+            float scale = p.Tier == "city" || p.Capital ? 0.85f : 0.65f; // a hundred and twenty of them share the whole map
+            var rows = new List<string> { $"Nation\t{nation?.Name ?? "nobody"}", $"Size\t{p.Tier}", $"Garrison\t{Math.Round(p.Garrison)}", $"Ground\t{p.Terrain}" };
+            if (p.People is { } people) rows.Insert(2, $"People\t{Math.Round(people)}");
             if (p.Capital) rows.Add("Capital\tyes");
             if (p.Colony is not null) rows.Add($"Colony\t{p.Colony}");
             if (p.Besieged) rows.Add("Under siege\tyes");
             markers.Add(new UiMapMarker(At(p.MapX, p.MapY), group, nation is null ? Unowned : Tint(nation), p.Name, string.Join('\n', rows), 0, scale));
         }
-        foreach (var a in v.Armies)
+        foreach (var here in v.Armies.GroupBy(a => (a.MapX, a.MapY)))
         {
-            var nation = v.Nation(a.Faction);
-            string group = a.Mission is "march" or "attack" or "return" ? "Movement" : "Camp";
-            string tooltip = $"Nation\t{nation?.Name ?? "?"}\nTroops\t{Math.Round(a.Troops)}\nMorale\t{Math.Round(a.Morale)}\nOrders\t{a.Mission}" + (a.InBattle ? "\nIn battle\tyes" : "");
-            markers.Add(new UiMapMarker(At(a.MapX, a.MapY), group, nation is null ? Unowned : Tint(nation), a.Name, tooltip, 1, 0.8f));
+            float above = ArmyAbove;
+            foreach (var camp in here.GroupBy(a => a.Faction)) // one mark for what a nation has there: a capital may have a dozen companies
+            {
+                var nation = v.Nation(camp.Key);
+                var armies = camp.OrderByDescending(a => a.Troops).ToList();
+                string group = armies.Any(a => a.Mission is "march" or "attack" or "return") ? "Movement" : "Camp";
+                var rows = new List<string> { $"Nation\t{nation?.Name ?? "?"}" };
+                foreach (var a in armies.Take(6)) rows.Add($"{a.Name}\t{Math.Round(a.Troops)} troops, morale {Math.Round(a.Morale)}, {(a.InBattle ? "in battle" : a.Mission)}");
+                if (armies.Count > 6) rows.Add($"And more\t{armies.Count - 6}");
+                var at = At(here.Key.MapX, here.Key.MapY) - new Vector2(0, above);
+                markers.Add(new UiMapMarker(at, group, nation is null ? Unowned : Tint(nation), armies.Count == 1 ? armies[0].Name : $"{armies.Count} armies", string.Join('\n', rows), 1, 0.8f));
+                above += NextAbove;
+            }
         }
-        foreach (var b in v.Battles)
+        foreach (var b in v.Battles) // around its place, whose name stays readable
         {
             string sides = string.Join(" against ", b.Sides.Select(f => v.Nation(f)?.Name ?? "?"));
-            markers.Add(new UiMapMarker(At(b.MapX, b.MapY), "NewDiscovered", Battle, "Battle", $"Battle\t{sides}\nSince day\t{b.Start}\nStage\t{b.Stage}", 0, 1.2f));
+            markers.Add(new UiMapMarker(At(b.MapX, b.MapY), "NewDiscovered", Battle, null, $"Battle\t{sides}\nSince day\t{b.Start}\nStage\t{b.Stage}", 0, 1.2f));
         }
         return markers;
     }

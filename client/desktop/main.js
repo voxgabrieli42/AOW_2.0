@@ -1,33 +1,68 @@
 'use strict';
 // Kenshi: Art Of War Online, the desktop client (powered by Meitou). One window: the Hall (play), the War Table (沙盘), Meitou (updates) and Settings.
 // Everything that touches the disk or the network runs here; the window gets a narrow bridge (preload.js).
+// It needs no setting up: it finds the beta server by itself (lib/server.js), installs the Meitou (lib/updater.js) and the mods (lib/mods.js) that server
+// runs, carries the game to it (lib/relay.js) and keeps itself up to date (lib/selfupdate.js).
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { paths } = require('./lib/paths');
 const settingsFile = require('./lib/settings');
-const { Updater } = require('./lib/updater');
+const { Updater, download, unzip } = require('./lib/updater');
+const { Mods, CATALOGUE } = require('./lib/mods');
 const { AowApi } = require('./lib/api');
 const { keyFor } = require('./lib/key');
 const { findKenshi, findMapImage } = require('./lib/kenshi');
 const { decodeDDS, encodePNG, shrink } = require('./lib/image');
-const { launch } = require('./lib/launch');
+const { launch, lastWords } = require('./lib/launch');
+const { Finder } = require('./lib/server');
+const { startRelay } = require('./lib/relay');
+const { SelfUpdater } = require('./lib/selfupdate');
+const { firstName } = require('./lib/names');
+
+app.setName('ArtOfWarOnline'); // Electron names its own folder after the app, and the product's name has a colon, which no Windows folder may have
+app.setPath('userData', path.join(app.getPath('appData'), 'ArtOfWarOnline'));
 
 const dirs = paths();
 let settings = settingsFile.load(dirs.settings);
 let win = null;
 const UPDATE_EVERY = 6 * 60 * 60 * 1000;
 
-const updater = new Updater({ dirs, getSettings: () => settings });
+const finder = new Finder({ file: path.join(dirs.cache, 'server.json'), getSettings: () => settings });
+const updater = new Updater({ dirs, getSettings: () => settings, getPinned: () => finder.current()?.meitou ?? null });
 updater.on('state', (s) => win?.webContents.send('meitou:state', s));
+const mods = new Mods({ dir: dirs.view, unzip, download: ({ url, size, sha256, file, onProgress }) => download({ asset: { url, size, digest: `sha256:${sha256}` }, file, onProgress, strict: true }) });
+mods.on('state', () => win?.webContents.send('mods:state', modsState()));
+const self = new SelfUpdater({ home: dirs.root, cache: dirs.cache, exe: process.execPath, version: app.getVersion() });
+self.on('state', (s) => win?.webContents.send('client:state', s));
 
-const api = () => new AowApi({ server: settings.server, name: settings.name, key: keyFor(settings.server, { fallback: dirs.keys }) });
+const refuse = (message, code) => { throw Object.assign(new Error(message), { code }); };
+function api() {
+  const s = finder.current() ?? refuse(finder.problem ?? 'looking for the beta server…', 'no_server');
+  return new AowApi({ server: s.map, called: s.own ? undefined : 'the beta server', name: settings.name, key: keyFor(finder.keyName, { fallback: dirs.keys }) });
+}
 const kenshi = () => findKenshi({ setting: settings.kenshiPath, meitouDir: updater.current()?.dir });
 
+// What the server plays with, for the window: its mods, what is still to come, and everybody's credits.
+function modsState() {
+  const list = finder.current()?.mods ?? [], s = mods.state(); let missing = [], unknown = null;
+  try { missing = mods.missing(list); } catch (e) { unknown = e.message; }
+  return { catalogue: CATALOGUE.mods, server: list, toFetch: missing.reduce((n, p) => n + p.size, 0), progress: s.progress, problem: unknown ?? s.problem, unread: finder.current()?.mods === null };
+}
+// Fetched as soon as the client knows of them, so that Play does not have to wait. Never under a running game.
+async function fetchMods() {
+  const list = finder.current()?.mods, dir = kenshi().dir; if (game || !list?.length || !dir) return;
+  try { await mods.ready(list, { kenshi: dir }); } catch (e) { console.error('mods:', e.message); }
+}
+
+// At start and every few hours: this client first, then the server's whereabouts, then the Meitou and the mods it runs.
 async function autoUpdate() {
+  if (settings.selfUpdate) await self.update(); else await self.check().catch(() => {});
+  await finder.look({ now: true });
   if (!settings.autoUpdate) return updater.check().catch(() => {});
   try { await updater.update(); } catch (e) { console.error('meitou update:', e.message); }
+  await fetchMods();
 }
 
 function createWindow() {
@@ -81,17 +116,60 @@ handle('meitou:state', () => updater.state());
 handle('meitou:check', () => updater.check());
 handle('meitou:update', async () => { await updater.update(); return updater.state(); });
 
-handle('api', (op, ...args) => {
-  const a = api();
-  if (!['map', 'season', 'me', 'play', 'tables', 'table', 'edit'].includes(op)) throw new Error('unknown request');
-  if (op !== 'map' && op !== 'season' && !settings.name) throw Object.assign(new Error('choose your player name in Settings first'), { code: 'no_name' });
-  return a[op](...args);
-});
+handle('mods:state', () => modsState());
 
-handle('game:launch', () => {
-  const k = kenshi();
-  return launch({ current: updater.current(), game: settings.game, name: settings.name, kenshiDir: k.dir });
+handle('client:state', () => self.state());
+handle('client:restart', () => {
+  if (game) throw new Error('Leave the game first: its link to the server goes through this client.');
+  if (!self.apply(process.argv.slice(1).filter((a) => !LINK.test(a)))) throw new Error('There is nothing to install.');
+  app.quit();
 });
+handle('ready', () => self.started()); // the window works: this version is not taken back
+
+const READS = ['map', 'season', 'me', 'tables', 'table'];
+handle('api', async (op, ...args) => {
+  if (![...READS, 'play', 'edit'].includes(op)) throw new Error('unknown request');
+  if (op !== 'map' && op !== 'season' && !settings.name) refuse('choose your player name in Settings first', 'no_name');
+  if (!finder.current()) await finder.look();
+  try { return await api()[op](...args); } catch (e) {
+    if (e.code !== 'unreachable' || settings.server) throw e;
+    const was = finder.current()?.map; await finder.look(); // the beta server may have moved
+    if (!READS.includes(op) || finder.current()?.map === was) throw e;
+    return api()[op](...args);
+  }
+});
+handle('server:state', async () => { const s = await finder.look(); return { name: s?.name ?? null, own: !!s?.own, problem: finder.problem, field: await finder.field(), playing: !!game }; });
+
+// Play. Meitou is started as a client of the game server; for the beta server that is the version it runs, with its mods and no others, through the relay,
+// so this client stays on (without a window, if the player closes it) until the game ends.
+let game = null, relay = null, starting = null;
+handle('game:launch', () => { starting ??= play().finally(() => { starting = null; }); return starting; });
+async function play() {
+  if (game) refuse('The game is running already.', 'playing');
+  const s = await finder.look({ now: true }) ?? refuse(finder.problem, 'no_server'), log = path.join(dirs.cache, 'game.log');
+  const how = { game: settings.game, name: settings.name, kenshiDir: kenshi().dir, log };
+  if (!s.own) {
+    const field = await finder.field() ?? refuse('the beta server does not answer', 'unreachable');
+    if (!field.up) refuse(field.state, 'no_field');
+    await updater.ready();
+    relay ??= await startRelay({ address: async () => (await finder.look()).game, port: Number(process.env.AOW_RELAY_PORT) || 0, log: (l) => console.log(`relay: ${l}`) });
+    let modsCfg = path.join(dirs.cache, 'no-mods.cfg'); fs.mkdirSync(dirs.cache, { recursive: true }); fs.writeFileSync(modsCfg, '');
+    const list = finder.current().mods ?? refuse('the server says of its mods what this client cannot read', 'unknown_mod');
+    if (list.length) {
+      const there = await mods.ready(list, { kenshi: how.kenshiDir ?? refuse('Kenshi was not found', 'no_kenshi') }).catch((e) => { if (e.code === 'unknown_mod') self.update().catch(() => {}); throw e; });
+      how.kenshiDir = there.kenshi; modsCfg = there.modsCfg;
+    }
+    relay.problem = null; Object.assign(how, { relay: relay.port, modsCfg });
+  }
+  const run = launch({ current: updater.current(), ...how }); game = { relayed: !s.own };
+  const over = (code, why) => {
+    if (!game) return; game = null;
+    win?.webContents.send('game:over', { code, why: why ?? (code ? (!s.own && relay.problem) || lastWords(log) : null) });
+    if (!win) app.quit();
+  };
+  run.child.once('error', (e) => over(-1, e.message)); run.child.once('exit', (code) => over(code ?? -1));
+  return { pid: run.pid, server: s.name };
+}
 
 handle('kenshi:find', () => kenshi());
 
@@ -121,7 +199,7 @@ handle('pick', async (what) => {
 
 handle('open', (what) => {
   if (what === 'home') return shell.openPath(dirs.root);
-  if (/^https:\/\/github\.com\//.test(what)) return shell.openExternal(what);
+  if (/^https:\/\/(github\.com|steamcommunity\.com)\//.test(what)) return shell.openExternal(what);
   throw new Error('not allowed');
 });
 
@@ -144,16 +222,18 @@ function openLink(argv) {
 handle('link:pending', () => { const a = pendingLink; pendingLink = null; return a === -1 ? { army: null } : a == null ? null : { army: a }; });
 
 if (!app.requestSingleInstanceLock()) app.quit();
+else if (!process.env.AOW_NO_UPDATE && self.pending() && self.apply(process.argv.slice(1))) app.exit(0); // the new version is ready: it starts instead of this one
 else {
   if (process.env.AOW_SHOT) { /* tests: leave the computer's link handlers alone */ } else if (process.defaultApp) app.setAsDefaultProtocolClient('artofwar', process.execPath, [path.resolve(process.argv[1])]);
   else app.setAsDefaultProtocolClient('artofwar');
-  app.on('second-instance', (_e, argv) => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } openLink(argv); });
+  app.on('second-instance', (_e, argv) => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } else if (app.isReady()) createWindow(); openLink(argv); });
   app.on('open-url', (e, url) => { e.preventDefault(); openLink([url]); });
   openLink(process.argv);
   app.whenReady().then(() => {
     fs.mkdirSync(dirs.root, { recursive: true });
+    if (!settings.name) settings = settingsFile.save(dirs.settings, settings, { name: firstName() }).settings; // to play at once; the Hall changes it
     createWindow();
     if (!process.env.AOW_NO_UPDATE) { autoUpdate(); setInterval(autoUpdate, UPDATE_EVERY).unref(); }
   });
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => { if (!game?.relayed) app.quit(); });
 }

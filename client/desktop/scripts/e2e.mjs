@@ -90,7 +90,7 @@ async function seat(o, nations) {
   return null;
 }
 // The officer chooses who to be in the client itself
-fs.writeFileSync(path.join(HOME, 'client-settings.json'), JSON.stringify({ name: officer.name, server: `127.0.0.1:${PORTS.map}`, game: '127.0.0.1:27015', kenshiPath: kenshi }));
+fs.writeFileSync(path.join(HOME, 'client-settings.json'), JSON.stringify({ v: 2, name: officer.name, server: `127.0.0.1:${PORTS.map}`, game: '127.0.0.1:27015', kenshiPath: kenshi }));
 await join(officer);
 let ours = null;
 const ourTable = () => getJSON(`/v1/table?name=${encodeURIComponent(officer.name)}`, officer.key), before = (await ourTable()).body.code;
