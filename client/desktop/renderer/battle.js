@@ -110,8 +110,8 @@ const AowBattle = (() => {
     ['Equals meet equals.', 'A lower station may be refused without shame, and so may somebody far stronger. A ruler may always refuse: “I would rather contend in wits than in strength,” Liu Bang told Xiang Yu. <i>Shiji</i>'],
     ['While two fight, nobody else does.', 'When Xia Luqi fought two generals of Yan, “the soldiers put down their weapons and watched”. To fall on a fighter is the worst disgrace: for sixty days nobody takes the word of a nation that did. <i>Old History of the Five Dynasties</i>'],
     ['Help without a blow is allowed.', 'A cheer, a war cry. Going out alone, Bai Xiaode asked the whole army to drum and shout for him. <i>Old Book of Tang</i>'],
-    ['To leave while the drum beats is to flee.', 'Once it is silent, whoever is not the stronger may ride back with honour, and their troops fight the better for it. The drum and the night are this game\'s own.'],
-    ['Night parts them.', 'Ten exchanges, two days: if neither has yielded, neither has lost.'],
+    ['To leave while the drum beats is to flee.', 'Once it is silent, whoever is not the stronger may ride back with honour, and their troops fight the better for it. The drum is this game\'s own.'],
+    ['Night parts them.', 'Ten exchanges, two days: if neither has yielded, neither has lost. So the heralds parted Hector and Ajax: “night is now falling”. <i>Iliad</i>'],
     ['The fallen lie at the winner\'s mercy.', 'Spared, taken or killed, and their army loses heart. A ruler is never killed: “To hurt a ruler is punishable.” <i>Zuozhuan</i>'],
     ['Terms bind whoever made them.', 'In 583 one champion fought for each army: the Turks lost theirs and led their troops away. Some nations break their word, and everybody hears of it. <i>Book of Sui</i>'],
   ];

@@ -134,8 +134,13 @@ member: who can fight, the odds, whether leave is needed and what refusing costs
 - `strategic-server/test/duel.test.js`: the rules one by one, and that looking at the odds changes nothing.
 - `test/ArtOfWar.Core.Tests/DuelTests.cs`, from `tools/trace/duels.trace.mjs`: eighteen battles full of duels with orders made up at random, each day, what the officers see
   and a save in the middle of a fight, the same in C# as in Node; the meter bit by bit; a challenged player hears of it and answers in a few words.
+- `tools/meitou/Smoke` (see [MEITOU.md](MEITOU.md#how-it-is-checked)): in a real Meitou 0.31.1 world a player is called out, their game tells them once, and what they type begins
+  the duel.
 - `client/desktop/test/battle.test.js`: the page over the real rules. `client/desktop/scripts/e2e-battle.mjs [outDir]`: the same in the real window, pressed as a player would
   (Linux, with Xvfb; two ports, from `AOW_E2E_PORT`).
+
+- Worlds go on from the version before: 63 saved by it, with a duel of its kind at every stage (offered, agreed, fought, refused), went on for 60 days the same in C# as in
+  Node, and were shown the same. Run by hand on 2026-12-17, since it takes the old code.
 
 Not checked: a duel between two people at two computers.
 

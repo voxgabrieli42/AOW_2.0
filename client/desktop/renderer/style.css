@@ -214,12 +214,12 @@ legend { font-size: 14px; color: var(--paper-mute); }
 .modstate .small { margin-top: 6px; }
 
 /* ── battles and single combat ── */
-#battlePage .panel { max-width: 980px; }
+#battlePage { font-variant-numeric: lining-nums; } #battlePage .panel { max-width: 980px; }
 .b-two, .duel-two { display: grid; grid-template-columns: 1fr 64px 1fr; align-items: center; }
 .versus { font-size: 44px; color: var(--cinnabar); text-align: center; line-height: 1; opacity: .85; }
 .b-side { padding: 6px 10px; } .b-side:last-child, .duellist.right { text-align: right; }
 .b-side.ours { border-left: 4px solid var(--jade); } .b-side.ours:last-child { border-left: 0; border-right: 4px solid var(--jade); }
-.b-troops { font-size: 26px; font-weight: 700; font-variant-numeric: lining-nums; }
+.b-troops { font-size: 26px; font-weight: 700; }
 .roused { color: var(--jade); font-weight: 700; }
 .duel { border-color: var(--cinnabar); background: linear-gradient(#fbf2de, #f1e1c0); }
 .d-name { font-size: 24px; font-weight: 700; letter-spacing: .02em; }
@@ -229,7 +229,7 @@ legend { font-size: 14px; color: var(--paper-mute); }
 .d-clock { text-align: center; margin: 10px 0 2px; font-size: 15px; } .d-clock .han { color: var(--cinnabar); font-size: 19px; }
 .blows { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid #8a6a3a55; }
 .blows li { padding: 3px 0; border-bottom: 1px dotted #8a6a3a55; } .blows li:first-child { font-weight: 700; }
-.blows li > b { display: inline-block; width: 24px; color: var(--paper-mute); font-variant-numeric: lining-nums; } .blows .han { color: var(--cinnabar); font-size: 18px; }
+.blows li > b { display: inline-block; width: 24px; color: var(--paper-mute); } .blows .han { color: var(--cinnabar); font-size: 18px; }
 .d-end { font-size: 19px; font-weight: 700; margin: 12px 0 0; }
 .call { border: 2px solid var(--cinnabar); }
 .meter { display: flex; height: 12px; border: 1px solid #8a6a3a; border-radius: 2px; overflow: hidden; margin: 5px 0 3px; background: #e2d1ad; }

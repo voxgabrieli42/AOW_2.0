@@ -91,7 +91,8 @@ An unknown setting or a value out of range stops the mod at start with the reaso
   when, a server that falls silent, talks nonsense or begins a new world; and the same against the real Node server.
 - `tools/meitou/Smoke` runs the mod's system, as built against that reference set, in a real Meitou world with the game's own assemblies bound at
   run time: the engine's ticks run the strategic days, the view reaches the snapshot, the state hash follows the world, a saved and loaded system
-  goes on the same, and the map markers are all of the game's marker set and on the map. It needs a local MeitouClient build:
+  goes on the same, the map markers are all of the game's marker set and on the map, and a player called to single combat hears of it once and
+  answers. It needs a local MeitouClient build, or a release's zip, unpacked:
 
   ```bash
   tools/meitou/pack.sh
