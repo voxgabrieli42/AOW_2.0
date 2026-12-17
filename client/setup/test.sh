@@ -60,8 +60,11 @@ check "running it again is quick and changes nothing" 'run --silent --no-launch 
 check "without a client release, Meitou still installs and it says so" 'AOW_CLIENT_RELEASES="$u/none.json" run --silent --no-launch > "$t/o" && grep -q "no client release yet" "$t/o"' 'cat "$t/o"'
 kill $srv; sleep 0.5
 check "offline it fails with a plain message" '! run --silent --no-launch > "$t/o" && grep -qi "could not reach" "$t/o"' 'cat "$t/o"'
+# What the client makes for a server with mods: a folder with links to Kenshi (junctions; Wine takes a Unix link to a folder for one)
+mkdir -p "$home-Game/mods/Some"; echo x > "$home-Game/mods/Some/Some.mod"; chmod -w "$home-Game/mods/Some/Some.mod"; ln -s "$k/data" "$home-Game/data"
 run --uninstall --silent > "$t/o" || true
 check "uninstall removes the folder" '[ ! -e "$home" ]' 'cat "$t/o"; find "$home" | head'
 check "uninstall removes the shortcuts and the entry" '! find "$c/users" -name "Kenshi - Art Of War Online*" ! -name "*.desktop" | grep -q . && ! wine reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\ArtOfWarOnline" > /dev/null 2>&1' 'find "$c/users" -name "Kenshi - Art Of War Online*"'
-check "uninstall leaves Kenshi" 'diff -r "$t/kenshi-before" "$k"'
+check "uninstall removes the server's mods" '[ ! -e "$home-Game/mods" ]' 'find "$home-Game"'
+check "uninstall leaves Kenshi, also behind the links" 'diff -r "$t/kenshi-before" "$k"'
 [ "$fail" = 0 ] && echo "all good" || exit 1

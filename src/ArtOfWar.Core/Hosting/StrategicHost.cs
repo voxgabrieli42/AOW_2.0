@@ -23,6 +23,35 @@ public sealed class StrategicHost(HostSettings settings)
 
     StrategicView? _view;
     int _epoch;
+    byte[]? _unread;
+
+    /// <summary>
+    /// Held by whoever works with the world. A game runs it on one thread; a server also answers players from others (<see cref="MapApi"/>).
+    /// </summary>
+    public Lock Gate { get; } = new();
+
+    /// <summary>
+    /// A world to begin with in place of a new one, as the Node server saves it (<c>data/world.json</c>): its nations, its players and their keys go on
+    /// here, at this game's pace. Null, the usual: a world of its own.
+    /// </summary>
+    public string? BeginWith { get; init; }
+
+    /// <summary>
+    /// On a server everybody shares, a world that cannot be read is never replaced by a new one: there is none until somebody has looked, and the save
+    /// keeps what it held.
+    /// </summary>
+    public bool Careful { get; init; }
+
+    /// <summary>
+    /// The places of the game's world, which the strategic world's become (<see cref="Anchoring"/>), or null to leave those where they are. Set before
+    /// <see cref="Advance"/>; a world is moved once, also one that was made or saved without this.
+    /// </summary>
+    public IReadOnlyList<RealPlace>? Places { get; set; }
+
+    /// <summary>
+    /// Why there is no world (<see cref="Careful"/>), or null.
+    /// </summary>
+    public string? Trouble { get; private set; }
 
     public HostSettings Settings { get; } = settings;
 
@@ -35,6 +64,16 @@ public sealed class StrategicHost(HostSettings settings)
     /// The game hour the strategic world's day 0 lies at: the clock is read against it, so a world keeps its pace across saves.
     /// </summary>
     public double StartHours { get; private set; }
+
+    /// <summary>
+    /// The number of the world held now: another one after a new world is made or loaded.
+    /// </summary>
+    public int Epoch => _epoch;
+
+    /// <summary>
+    /// Something other than a day changed the world (a player's order): the next view is made again.
+    /// </summary>
+    public void Changed() => _view = null;
 
     /// <summary>
     /// The strategic world's seed for a game world's seed: the settings' own if they name one, else one of the 2³² seeds the Node server takes
@@ -59,10 +98,29 @@ public sealed class StrategicHost(HostSettings settings)
     public int Advance(double gameHours, ulong gameSeed)
     {
         if (!double.IsFinite(gameHours)) return 0;
+        if (Trouble is not null) return 0;
+
         if (World is null)
         {
-            World = Sim.CreateWorld(new WorldOptions(Seed: SeedFor(Settings, gameSeed), Sites: Settings.Sites, StartFactions: Settings.StartFactions));
-            StartHours = gameHours;
+            if (BeginWith is not null)
+            {
+                try
+                {
+                    World = Sound(Persist.Deserialize(File.ReadAllText(BeginWith)));
+                }
+                catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+                {
+                    Trouble = $"the world to begin with, {BeginWith}, could not be read: {e.Message}";
+                    return 0;
+                }
+            }
+            World ??= Sim.CreateWorld(new WorldOptions(Seed: SeedFor(Settings, gameSeed), Sites: Settings.Sites, StartFactions: Settings.StartFactions));
+            StartHours = gameHours - World.Tick / Settings.DaysPerGameHour; // the day it is at is now
+            _view = null;
+            _epoch = Interlocked.Increment(ref s_epochs);
+        }
+        if (Places is not null && Anchoring.Anchor(World, Places))
+        {
             _view = null;
             _epoch = Interlocked.Increment(ref s_epochs);
         }
@@ -90,6 +148,11 @@ public sealed class StrategicHost(HostSettings settings)
     public void Write(Stream stream)
     {
         using var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
+        if (_unread is not null)
+        {
+            writer.Write(_unread);
+            return;
+        }
         writer.Write(Magic);
         writer.Write(Format);
         writer.Write(World is not null);
@@ -105,6 +168,32 @@ public sealed class StrategicHost(HostSettings settings)
     /// leaves the host as it was.
     /// </summary>
     public void Read(Stream stream)
+    {
+        if (!Careful)
+        {
+            Load(stream);
+            return;
+        }
+        using var kept = new MemoryStream();
+        stream.CopyTo(kept);
+        kept.Position = 0;
+        (_unread, Trouble) = (null, null);
+        try
+        {
+            Load(kept);
+        }
+        catch (InvalidDataException e)
+        {
+            (_unread, World, _view) = (kept.ToArray(), null, null);
+            Trouble = $"the save's strategic world could not be read: {e.Message}";
+            throw;
+        }
+    }
+
+    static World Sound(World world) =>
+        world.Trade is null ? world : throw new InvalidDataException("the world has a players' market (trade.js), which the C# port does not run yet");
+
+    void Load(Stream stream)
     {
         using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         try
@@ -122,8 +211,7 @@ public sealed class StrategicHost(HostSettings settings)
             if (!double.IsFinite(start) || length <= 0) throw new InvalidDataException("damaged Art of War save");
             byte[] packed = reader.ReadBytes(length);
             if (packed.Length != length) throw new InvalidDataException("truncated Art of War save");
-            var world = Persist.Deserialize(Unpack(packed));
-            if (world.Trade is not null) throw new InvalidDataException("the world has a players' market (trade.js), which the C# port does not run yet");
+            var world = Sound(Persist.Deserialize(Unpack(packed)));
             (World, StartHours, _view) = (world, start, null);
             _epoch = Interlocked.Increment(ref s_epochs);
         }
@@ -190,6 +278,15 @@ public sealed class StrategicHost(HostSettings settings)
         double size = w.Size > 0 ? w.Size : 1;
         double span = 1 - 2 * inset;
         return (inset + Math.Clamp(x / size, 0, 1) * span, inset + Math.Clamp(y / size, 0, 1) * span);
+    }
+
+    /// <summary>
+    /// The point of the strategic map that <see cref="MapPoint"/> draws at a place of the game's map; one in the margin falls on the edge.
+    /// </summary>
+    public static (double X, double Y) WorldPoint(World w, double mapX, double mapY, double inset)
+    {
+        double span = 1 - 2 * inset;
+        return (Math.Clamp((mapX - inset) / span, 0, 1) * w.Size, Math.Clamp((mapY - inset) / span, 0, 1) * w.Size);
     }
 
     /// <summary>

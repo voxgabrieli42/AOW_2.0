@@ -193,7 +193,7 @@ public static class WorldJson
         .Add("_dist", f.Dist is { } d ? MapOf(d, IntKey, v => Num(v)) : null)
         .Add("empire", f.Empire is { } e ? Empire(e) : null)
         .Add("armyCooldown", f.ArmyCooldown).Add("agitated", f.Agitated).Add("spied", f.Spied).Add("protectedUntil", f.ProtectedUntil)
-        .Add("panicLaw", f.PanicLaw)
+        .Add("panicLaw", f.PanicLaw).Add("faithless", f.Faithless)
         .Add("proposals", f.Proposals is { } ps ? Arr(ps, p => new JObj().Add("id", p.Id).Add("from", p.From).Add("what", p.What).Add("until", p.Until)) : null)
         .Add("nextProposal", f.NextProposal), f.Extra);
 
@@ -207,7 +207,7 @@ public static class WorldJson
         .Add("born", m.Born).Add("ambition", m.Ambition).Add("wealth", m.Wealth).Add("horse", m.Horse)
         .Add("colony", m.Colony is { } c ? new JObj().Add("site", c.Site).Add("role", c.Role) : null)
         .Add("sway", m.Sway is { } s ? new JObj().Add("by", s.By).Add("s", s.S).Add("how", s.How) : null)
-        .Add("threatened", m.Threatened), m.Extra);
+        .Add("threatened", m.Threatened).Add("hurt", m.Hurt), m.Extra);
 
     static JObj MemberOrder(MemberOrder o) => new JObj()
         .Add("type", o.Type).Add("site", o.Site).Add("building", o.Building).Add("from", o.From).Add("to", o.To).Add("amount", o.Amount)
@@ -273,6 +273,11 @@ public static class WorldJson
         }
     }
 
+    /// <summary>
+    /// JSON the world keeps without knowing it, to be shown; null for none.
+    /// </summary>
+    internal static JNode? Kept(System.Text.Json.Nodes.JsonNode? n) => FromJson(n, "");
+
     static JObj WithExtra(JObj o, System.Text.Json.Nodes.JsonObject? extra)
     {
         if (extra is null) return o;
@@ -316,27 +321,35 @@ public static class WorldJson
     static JObj Battle(Battle b) => new JObj()
         .Add("id", b.Id).Add("site", b.Site).Add("start", b.Start).Add("sides", Arr(b.Sides, Side)).Add("stage", b.Stage).Add("until", b.Until)
         .Add("notes", Arr(b.Notes, n => new JObj().Add("day", n.Day).Add("text", n.Text)))
-        .Add("fallen", Arr(b.Fallen, Fallen))
-        .Add("duel", b.Duel is { } d ? Duel(d) : null)
+        .Add("fallen", Arr(b.Fallen, r => Fallen(r)))
+        .Add("duel", b.Duel is { } d ? Duel(d) : null).Add("duels", b.Duels is { } ds ? Arr(ds, Duel) : null)
         .Add("result", b.Result is { } r ? new JObj().Add("winner", r.Winner).Add("day", r.Day).Add("how", r.How) : null)
         .Add("begun", b.Begun).Add("orders", b.Orders);
 
     static JObj Side(BattleSide s) => new JObj()
         .Add("faction", s.Faction).Add("armies", Ints(s.Armies)).Add("dead", Numbers(s.Dead)).Add("wounded", s.Wounded).Add("panics", s.Panics)
         .Add("punished", s.Punished).Add("cried", s.Cried).Add("criedOn", s.CriedOn)
-        .Add("leader", s.Leader is { } l
-            ? new JObj().Add("id", l.Id).Add("name", l.Name).Add("rank", l.Rank).Add("player", l.Player).Add("legend", l.Legend).Add("horse", l.Horse)
-                .Add("umbrella", l.Umbrella).Add("guard", l.Guard)
-            : null);
+        .Add("leader", s.Leader is { } l ? SideLeader(l) : null).Add("out", s.Out is { } gone ? Ints(gone) : null).Add("heart", s.Heart).Add("leave", s.Leave);
+
+    internal static JObj SideLeader(SideLeader l) => new JObj()
+        .Add("id", l.Id).Add("name", l.Name).Add("rank", l.Rank).Add("player", l.Player).Add("legend", l.Legend).Add("horse", l.Horse)
+        .Add("umbrella", l.Umbrella).Add("guard", l.Guard);
 
     static JObj Duel(Duel d) => new JObj()
         .Add("by", d.By).Add("from", d.From).Add("to", d.To)
-        .Add("answer", d.Answer switch { DuelAnswer.Yes => new JBool(true), DuelAnswer.No => new JBool(false), DuelAnswer.Fought => new JStr("fought"), _ => null })
-        .Add("day", d.Day).Add("winner", d.Winner).Add("loser", d.Loser).Add("fate", d.Fate).Add("kept", d.Kept);
+        .Add("names", Two(d.Names, Text)).Add("answer", d.Answer == DuelAnswer.None ? null : Duels.AnswerJson(d.Answer)).Add("day", d.Day).Add("amid", d.Amid).Add("until", d.Until)
+        .Add("winner", d.Winner).Add("loser", d.Loser).Add("fate", d.Fate).Add("kept", d.Kept).Add("exchange", d.Exchange).Add("began", d.Began)
+        .Add("full", Two(d.Full, x => Num(x))).Add("marks", Two(d.Marks, x => Num(x))).Add("mounted", d.Mounted).Add("thrown", d.Thrown).Add("weaker", d.Weaker)
+        .Add("blows", d.Blows is { } blows ? Arr(blows, Duels.BlowJson) : null).Add("plans", Two(d.Plans, Text)).Add("wills", Two(d.Wills, Text)).Add("mercies", Two(d.Mercies, Text))
+        .Add("cheers", Two(d.Cheers, x => x is int at ? Num(at) : JNull.Instance)).Add("strike", d.Strike).Add("foul", d.Foul).Add("over", d.Over).Add("end", d.End);
 
-    static JObj Fallen(Fallen r) => new JObj()
+    static JArr? Two<T>(T[]? two, Func<T, JNode> each) => two is null ? null : Duels.Pair(two, each);
+
+    static JNode Text(string? s) => s is not null ? new JStr(s) : JNull.Instance;
+
+    internal static JObj Fallen(Fallen r, int wounds = int.MaxValue) => new JObj()
         .Add("id", r.Id).Add("name", r.Name).Add("faction", r.Faction).Add("player", r.Player).Add("rank", r.Rank)
-        .Add("wounds", Arr(r.Wounds, x => new JObj().Add("day", x.Day).Add("type", x.Type)))
+        .Add("wounds", Arr(r.Wounds.Take(wounds), x => new JObj().Add("day", x.Day).Add("type", x.Type)))
         .Add("first", r.First).Add("state", r.State).Add("since", r.Since).Add("died", r.Died).Add("cause", r.Cause).Add("revived", r.Revived);
 
     /// <summary>

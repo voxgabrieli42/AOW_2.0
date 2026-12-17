@@ -1,8 +1,8 @@
 {
   "id": "art-of-war",
-  "apiVersion": 6,
-  "version": "0.2.0",
-  "gameVersion": ">=0.28.0",
-  "assemblies": ["ArtOfWar.Core.dll", "ArtOfWar.Meitou.dll"],
+  "apiVersion": 10,
+  "version": "0.6.0",
+  "gameVersion": ">=0.31.0",
+  "assemblies": ["ArtOfWar.Core.dll", "ArtOfWar.Bridge.dll", "ArtOfWar.Meitou.dll"],
   "entry": "ArtOfWar.MeitouMod.ArtOfWarMod"
 }

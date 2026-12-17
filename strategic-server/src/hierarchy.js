@@ -9,6 +9,7 @@ import { SECRETS } from './intrigue.js';
 import { COLONIAL } from './colonies.js';
 import { UNIT_COMMANDS, commands } from './units.js';
 import { BATTLE_COMMANDS, setPanicLaw } from './battle.js';
+import { BUSY, DUEL_COMMANDS, duelOf, forsake } from './duel.js';
 
 export const RANK_LEVEL = { recruit: 0, member: 1, officer: 2, governor: 3, marshal: 3, steward: 3, ruler: 4 };
 export const JOBS = ['unassigned', 'gatherer', 'builder', 'engineer', 'researcher', 'scientist', 'soldier', 'guard', 'merchant', 'police'];
@@ -278,11 +279,11 @@ export function issueOrder(w, factionId, order = {}) {
       return { ok: true };
     }
     case 'expel': {
-      if ((err = allowed(w, f, actorM, 'expel', target))) return fail(err);
+      if ((err = allowed(w, f, actorM, 'expel', target))) return fail(err); if (duelOf(w, f, (x) => x.m === target)) return fail(BUSY);
       return expelMember(w, f, target, 'expelled by order') ? { ok: true } : fail('cannot expel');
     }
     case 'jail': {
-      if ((err = allowed(w, f, actorM, 'jail', target))) return fail(err);
+      if ((err = allowed(w, f, actorM, 'jail', target))) return fail(err); if (duelOf(w, f, (x) => x.m === target)) return fail(BUSY);
       const days = clamp(Math.floor(order.days ?? 20), 1, 200);
       target.jail = { until: w.tick + days, offence: order.offence || 'detained' }; target.order = null; target.loyalty = clamp(target.loyalty - 6, 0, 100);
       log(w, 'trial', `${f.name} jailed ${target.rank} ${target.name} (${days} days)`, { faction: f.id });
@@ -311,8 +312,9 @@ export function issueOrder(w, factionId, order = {}) {
     }
     case 'recruit': {
       if ((err = allowed(w, f, actorM, 'recruit'))) return fail(err);
-      if (f.members.length >= memberCap(w, f)) return fail('the faction is at its member limit');
-      const kind = order.kind === 'player' ? 'player' : 'npc';
+      const kind = order.kind === 'player' && order.actor == null ? 'player' : 'npc'; // only the server brings a player in, never somebody's order
+      const held = kind === 'player' ? f.members.filter((x) => x.kind === 'player').length : f.members.length; // a nation fills with its own people within days: a player needs a place among the players only
+      if (held >= memberCap(w, f)) return fail('the faction is at its member limit');
       const m = newMember(w, f, { rank: 'member', name: order.name ? String(order.name).slice(0, 30) : undefined, kind, loyalty: 70, job: 'unassigned' });
       log(w, 'court', `${m.name} (${kind === 'player' ? 'a player' : 'a recruit'}) joined ${f.name}`, { faction: f.id });
       return { ok: true, member: m.id };
@@ -339,13 +341,12 @@ export function issueOrder(w, factionId, order = {}) {
       if ((err = allowed(w, f, actorM, 'reinforce')) && !(mine && commands(f, actorM, army))) return fail(err); // the ruler, a marshal, the high commanders, or the general for their own army
       if (t === 'raise_army') return raiseArmy(w, f.id, { from: order.from, troops: order.amount, general: order.general, escort: order.on === true, kit: order.kit ?? null, levy: order.levy === true });
       if (!mine) return fail('not one of your armies');
-      if (t === 'march_army') return marchArmy(w, army.id, order.to);
-      if (t === 'retreat_army') return retreatArmy(w, army.id);
-      return disbandArmy(w, army.id);
+      const duel = duelOf(w, f, (x) => x.army === army), r = t === 'march_army' ? marchArmy(w, army.id, order.to) : t === 'retreat_army' ? retreatArmy(w, army.id) : disbandArmy(w, army.id);
+      if (r.ok) forsake(w, duel); return r;
     }
     default: {
       if (UNIT_COMMANDS[t]) return actorM.jail ? fail('you are locked up') : UNIT_COMMANDS[t](w, f, actorM, order);
-      if (BATTLE_COMMANDS[t]) return actorM.jail ? fail('you are locked up') : BATTLE_COMMANDS[t](w, f, actorM, order);
+      const inBattle = BATTLE_COMMANDS[t] ?? DUEL_COMMANDS[t]; if (inBattle) return actorM.jail ? fail('you are locked up') : inBattle(w, f, actorM, order);
       if (t === 'set_panic_law') return setPanicLaw(f, actorM, order.punishment);
       const d = IMPERIAL[t] ?? SECRETS[t] ?? COLONIAL[t]; if (!d) return fail('unknown order');
       if (!f.empire && !d.any) return fail('your nation is not an empire');

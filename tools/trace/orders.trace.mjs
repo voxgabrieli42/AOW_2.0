@@ -9,10 +9,11 @@ import { dayText, hash } from './canon.mjs';
 const [spec, out] = process.argv.slice(2);
 const { createWorld, step, issueOrder, sitesOf, borderFactions, atWar, RANK_LEVEL } = await load(spec, 'sim');
 const { armiesOf, maxArmies } = await load(spec, 'armies');
+const { memberCap } = await load(spec, 'hierarchy');
 const { bandsNear } = await load(spec, 'intrigue');
 const { coloniesOf } = await load(spec, 'colonies');
 
-const w = createWorld({ seed: 7, bots: 3 });
+const SEED = 17, w = createWorld({ seed: SEED, bots: 3 }); // a world in which every order of OrdersTests.cs can be carried out
 const WARMUP = 400;
 for (let t = 0; t < WARMUP; t++) step(w);
 const counted = { ...w.stats.events };
@@ -51,7 +52,7 @@ for (const x of [big, bot]) {
   order(x, { type: 'set_law', offence: 'trespass', punishment: law });
   order(x, { type: 'set_law', offence: 'trespass', punishment: law });
   order(x, { type: 'set_law', actor: c?.id, offence: 'theft', punishment: 'none' });
-  order(x, { type: 'recruit', name: 'Trace Recruit of the Long Road Who Has A Name Too Long', kind: 'player' });
+  order(x, { type: 'recruit', name: 'Trace Recruit of the Long Road Who Has A Name Too Long', kind: 'player', ...(x.members.length >= memberCap(w, x) && { actor: x.members.find((m) => m.rank === 'ruler').id }) });
   order(x, { type: 'build', site: x.capital, building: 'farm' });
   order(x, { type: 'build', site: x.capital, building: 'spaceport' });
   const to = other(x); if (to) order(x, { type: 'reinforce', from: x.capital, to: to.id, amount: 3 });
@@ -200,4 +201,4 @@ days(20);
 
 const produced = Object.keys(w.stats.events).filter((t) => w.stats.events[t] > (counted[t] ?? 0)).sort();
 const accepted = [...new Set(entries.filter((e) => e.order && e.result.ok).map((e) => e.order.type))].sort();
-save(out, { source: 'strategic-server hierarchy.js issueOrder', node: process.version, seed: 7, bots: 3, warmup: WARMUP, accepted, produced, entries });
+save(out, { source: 'strategic-server hierarchy.js issueOrder', node: process.version, seed: SEED, bots: 3, warmup: WARMUP, accepted, produced, entries });

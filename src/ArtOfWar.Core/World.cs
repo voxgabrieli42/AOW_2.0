@@ -22,9 +22,9 @@ public sealed class Site : IGarrison
 
     public int Id { get; init; }
 
-    public double X { get; init; }
+    public double X { get; set; }
 
-    public double Y { get; init; }
+    public double Y { get; set; }
 
     public required string Terrain { get; init; }
 
@@ -383,6 +383,16 @@ public sealed class Account(JsonObject data)
         get => Persist.IntOrNull(Data["member"]);
         set => Data["member"] = value;
     }
+
+    /// <summary>
+    /// The player's name, as others read it.
+    /// </summary>
+    public string Name => JsValue.IsString(Data["name"], out string s) ? s : "";
+
+    /// <summary>
+    /// Whether the player is at the game now.
+    /// </summary>
+    public bool Online => JsValue.Truthy(Data["online"]);
 
     public IEnumerable<AccountCharacter> Characters => (Data["characters"] as JsonArray ?? []).OfType<JsonObject>().Select(c => new AccountCharacter(c));
 }

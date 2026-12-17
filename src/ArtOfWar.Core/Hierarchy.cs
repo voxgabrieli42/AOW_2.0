@@ -530,11 +530,13 @@ public static class Hierarchy
             case "expel":
             {
                 if ((err = Allowed(f, actorM, "expel", target)) is not null) return OrderResult.Fail(err);
+                if (Duels.DuelOf(w, f, x => x.M == target) is not null) return OrderResult.Fail(Duels.Busy);
                 return ExpelMember(w, f, target!, "expelled by order") ? OrderResult.Success() : OrderResult.Fail("cannot expel");
             }
             case "jail":
             {
                 if ((err = Allowed(f, actorM, "jail", target)) is not null) return OrderResult.Fail(err);
+                if (Duels.DuelOf(w, f, x => x.M == target) is not null) return OrderResult.Fail(Duels.Busy);
                 int days = (int)Clamp(Math.Floor(order.Days ?? 20), 1, 200);
                 target!.Jail = new Jail { Until = w.Tick + days, Offence = string.IsNullOrEmpty(order.Offence) ? "detained" : order.Offence };
                 target.Order = null;
@@ -587,8 +589,10 @@ public static class Hierarchy
             case "recruit":
             {
                 if ((err = Allowed(f, actorM, "recruit", null)) is not null) return OrderResult.Fail(err);
-                if (f.Members.Count >= MemberCap(w, f)) return OrderResult.Fail("the faction is at its member limit");
-                string kind = order.Kind == "player" ? "player" : "npc";
+                string kind = order.Kind == "player" && order.Actor is null ? "player" : "npc"; // only the server brings a player in, never somebody's order
+                // A nation fills with its own people within days: a player needs a place among the players only.
+                int held = kind == "player" ? f.Members.Count(x => x.Kind == "player") : f.Members.Count;
+                if (held >= MemberCap(w, f)) return OrderResult.Fail("the faction is at its member limit");
                 string? name = string.IsNullOrEmpty(order.Name) ? null : order.Name.Length > 30 ? order.Name[..30] : order.Name;
                 var m = AddMember(w, f, rank: "member", name: name, kind: kind, loyalty: 70, job: "unassigned");
                 Log(w, "court", $"{m.Name} ({(kind == "player" ? "a player" : "a recruit")}) joined {f.Name}", new(Faction: f.Id));
@@ -633,9 +637,10 @@ public static class Hierarchy
                     return Armies.RaiseArmy(w, f.Id, order.From, order.Amount, order.General, escort: order.On == true, kit: order.Kit, levy: order.Levy == true);
                 }
                 if (!mine) return OrderResult.Fail("not one of your armies");
-                if (t == "march_army") return Armies.MarchArmy(w, army!.Id, order.To);
-                if (t == "retreat_army") return Armies.RetreatArmy(w, army!.Id);
-                return Armies.DisbandArmy(w, army!.Id);
+                var duel = Duels.DuelOf(w, f, x => x.Army == army);
+                var done = t == "march_army" ? Armies.MarchArmy(w, army!.Id, order.To) : t == "retreat_army" ? Armies.RetreatArmy(w, army!.Id) : Armies.DisbandArmy(w, army!.Id);
+                if (done.Ok) Duels.Forsake(w, duel);
+                return done;
             }
             default:
             {

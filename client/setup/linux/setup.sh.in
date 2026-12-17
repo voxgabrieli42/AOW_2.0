@@ -81,10 +81,10 @@ ask() { # ask "question" → 0 for yes; --yes answers yes; without a terminal th
 
 # ── uninstall ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 remove_mime() { f="${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list"; [ -f "$f" ] && sed -i "/^x-scheme-handler\/artofwar=$APP_ID.desktop/d" "$f" 2>/dev/null; true; }
-if [ "$UNINSTALL" = 1 ]; then
+if [ "$UNINSTALL" = 1 ]; then # -Game: the server's mods and links to the player's Kenshi (client/desktop/lib/mods.js); rm takes a link, not what it leads to
   banner
   pkill -f "$HOME_DIR/client/ArtOfWarOnline" 2>/dev/null || true
-  rm -rf "$HOME_DIR" "$APPS/$APP_ID.desktop" "$ICONS/$APP_ID.png" "$DESKTOP_DIR/$APP_ID.desktop"
+  rm -rf "$HOME_DIR" "$HOME_DIR-Game" "$APPS/$APP_ID.desktop" "$ICONS/$APP_ID.png" "$DESKTOP_DIR/$APP_ID.desktop"
   [ -L "$BIN/artofwar-online" ] && rm -f "$BIN/artofwar-online"
   remove_mime; command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$APPS" 2>/dev/null
   ok "$APP was removed. Kenshi and your saves were not touched."; echo; exit 0
@@ -423,7 +423,7 @@ cat > "$HOME_DIR/uninstall.sh" <<EOF
 #!/bin/sh
 # Removes $APP. Kenshi and your saves are not touched.
 pkill -f "$CLIENT/ArtOfWarOnline" 2>/dev/null
-rm -rf "$HOME_DIR" "$APPS/$APP_ID.desktop" "$ICONS/$APP_ID.png" "$DESKTOP_DIR/$APP_ID.desktop"
+rm -rf "$HOME_DIR" "$HOME_DIR-Game" "$APPS/$APP_ID.desktop" "$ICONS/$APP_ID.png" "$DESKTOP_DIR/$APP_ID.desktop"
 [ -L "$BIN/artofwar-online" ] && rm -f "$BIN/artofwar-online"
 f="\${XDG_CONFIG_HOME:-\$HOME/.config}/mimeapps.list"; [ -f "\$f" ] && sed -i '/^x-scheme-handler\/artofwar=$APP_ID.desktop/d' "\$f"
 echo "$APP was removed."

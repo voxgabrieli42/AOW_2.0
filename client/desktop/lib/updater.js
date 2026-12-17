@@ -2,12 +2,14 @@
 // Keeps Meitou installed and up to date: reads the release list, downloads the platform's zip, checks GitHub's sha256 digest,
 // unpacks the zip's single top folder into meitou/<version>/ and points meitou/current.json at it. Old versions beyond
 // `keep` are removed, never the current one. A Meitou the Art of War installer put there is taken over as it is.
+// A server runs one version and refuses every other, so while one is named (getPinned) it is that version that is installed, newer or not.
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { move } = require('./move');
 const { EventEmitter } = require('node:events');
 const { pipeline } = require('node:stream/promises');
-const { Transform } = require('node:stream');
+const { Readable, Transform } = require('node:stream');
 const yauzl = require('yauzl');
 const releases = require('./releases');
 const { writeJson } = require('./settings');
@@ -26,9 +28,9 @@ function findExecutable(dir, platform = process.platform) {
 const SAFE_VERSION = /^[0-9A-Za-z.+-]{1,64}$/;
 
 class Updater extends EventEmitter {
-  constructor({ dirs, getSettings, fetchImpl = fetch, platform = releases.rid(), os = process.platform }) {
+  constructor({ dirs, getSettings, getPinned = () => null, fetchImpl = fetch, platform = releases.rid(), os = process.platform }) {
     super();
-    Object.assign(this, { dirs, getSettings, fetchImpl, platform, os });
+    Object.assign(this, { dirs, getSettings, getPinned, fetchImpl, platform, os });
     this.busy = null; this.latest = null; this.problem = null; this.checked = null;
     this.progress = null;
   }
@@ -50,11 +52,11 @@ class Updater extends EventEmitter {
   }
 
   state() {
-    const cur = this.current(), latest = this.latest;
+    const cur = this.current(), latest = this.latest, pinned = this.getPinned();
     return {
       platform: this.platform, current: cur ? { version: cur.version, tag: cur.tag ?? null, exe: cur.exe } : null, installed: this.installed(),
       latest: latest ? { version: latest.version, tag: latest.tag, prerelease: latest.prerelease, published: latest.published, notes: latest.notes, page: latest.page, size: latest.asset.size } : null,
-      updateAvailable: !!(latest && (!cur || releases.compare(latest.version, cur.version) > 0)),
+      pinned, updateAvailable: pinned ? cur?.version !== pinned && latest?.version === pinned : !!(latest && (!cur || releases.compare(latest.version, cur.version) > 0)),
       busy: this.busy, progress: this.progress, problem: this.problem, checked: this.checked,
       channel: this.getSettings().channel, repository: this.getSettings().repository,
     };
@@ -66,8 +68,9 @@ class Updater extends EventEmitter {
     const s = this.getSettings();
     if (!this.platform) { this.problem = `Meitou has no build for ${process.platform}-${process.arch}`; this.#emit(); return this.state(); }
     const { releases: list, problem } = await releases.fetchReleases({ repository: s.repository, cacheFile: path.join(this.dirs.cache, 'releases.json'), fetchImpl: this.fetchImpl });
-    this.latest = releases.newest(list, { channel: s.channel, platform: this.platform });
-    this.problem = problem ?? (this.latest ? null : `no ${s.channel} Meitou release for ${this.platform} yet`);
+    const pinned = this.getPinned();
+    this.latest = pinned ? releases.exact(list, pinned, this.platform) : releases.newest(list, { channel: s.channel, platform: this.platform });
+    this.problem = problem ?? (this.latest ? null : pinned ? `the server runs Meitou ${pinned}, and GitHub has no build of it for ${this.platform}` : `no ${s.channel} Meitou release for ${this.platform} yet`);
     this.checked = new Date().toISOString();
     this.#emit();
     return this.state();
@@ -81,8 +84,21 @@ class Updater extends EventEmitter {
     return this.state();
   }
 
-  async install(release) {
-    if (this.busy) throw new Error('an update is already running');
+  // The version the server runs, installed and in use: what Play needs. One that is being installed already is waited for.
+  async ready() {
+    const pinned = this.getPinned(); if (!pinned || this.current()?.version === pinned) return this.current();
+    if (this.running) await this.running.catch(() => {});
+    if (this.current()?.version !== pinned) { await this.update(); if (this.current()?.version !== pinned) throw new Error(this.problem ?? `Meitou ${pinned} is not installed`); }
+    return this.current();
+  }
+
+  install(release) {
+    if (this.running) return Promise.reject(new Error('an update is already running'));
+    this.running = this.#install(release).finally(() => { this.running = null; });
+    return this.running;
+  }
+
+  async #install(release) {
     if (!SAFE_VERSION.test(release.version)) throw new Error('unexpected version name');
     const asset = release.asset ?? releases.assetFor(release, this.platform);
     if (!asset) throw new Error(`release ${release.tag} has no build for ${this.platform}`);
@@ -93,14 +109,14 @@ class Updater extends EventEmitter {
     try {
       if (!fs.existsSync(target) || !findExecutable(target, this.os)) {
         const zip = path.join(work, asset.name);
-        await this.#download(asset, zip);
+        await download({ asset, file: zip, fetchImpl: this.fetchImpl, onProgress: (done, total) => { this.progress = { phase: 'download', done, total }; this.#emit(); } });
         this.progress = { phase: 'unpack', done: 0, total: 0 }; this.#emit();
         const staged = path.join(work, 'unpacked');
         await unzip(zip, staged, (done, total) => { this.progress = { phase: 'unpack', done, total }; this.#emit(); });
         const top = singleTop(staged);
         if (!findExecutable(top, this.os)) throw new Error('the release has no Meitou executable for this computer');
         fs.rmSync(target, { recursive: true, force: true });
-        fs.renameSync(top, target);
+        await move(top, target);
       }
       const previous = this.current();
       if (previous && previous.dir !== target) carryOver(previous.dir, target);
@@ -117,32 +133,31 @@ class Updater extends EventEmitter {
     }
   }
 
-  async #download(asset, file) {
-    const res = await this.fetchImpl(asset.url, { headers: { 'user-agent': 'art-of-war-client' }, redirect: 'follow' });
-    if (!res.ok || !res.body) throw new Error(`download answered ${res.status}`);
-    const total = Number(res.headers.get('content-length')) || asset.size || 0;
-    const hash = crypto.createHash('sha256'); let done = 0, last = 0;
-    const meter = new Transform({
-      transform: (chunk, _enc, cb) => {
-        hash.update(chunk); done += chunk.length;
-        if (done - last > 1 << 20 || done === total) { last = done; this.progress = { phase: 'download', done, total }; this.#emit(); }
-        cb(null, chunk);
-      },
-    });
-    const { Readable } = require('node:stream');
-    await pipeline(Readable.fromWeb(res.body), meter, fs.createWriteStream(file));
-    const want = /^sha256:([0-9a-f]{64})$/i.exec(asset.digest ?? '')?.[1]?.toLowerCase();
-    const got = hash.digest('hex');
-    if (want && want !== got) throw new Error('the download does not match GitHub\'s checksum');
-    return got;
-  }
-
   // Leaves the current version and the newest `keep` versions.
   prune() {
     const keep = this.getSettings().keep, cur = this.current()?.version;
     const all = this.installed();
     for (const v of all.slice(keep)) if (v !== cur) fs.rmSync(path.join(this.dirs.meitou, v), { recursive: true, force: true });
   }
+}
+
+// One release asset into a file, checked against GitHub's digest when there is one (strict: there must be).
+async function download({ asset, file, fetchImpl = fetch, onProgress = () => {}, strict = false }) {
+  const want = /^sha256:([0-9a-f]{64})$/i.exec(asset.digest ?? '')?.[1]?.toLowerCase();
+  if (strict && !want) throw new Error('GitHub gives no checksum for it');
+  const res = await fetchImpl(asset.url, { headers: { 'user-agent': 'art-of-war-client' }, redirect: 'follow' });
+  if (!res.ok || !res.body) throw new Error(`download answered ${res.status}`);
+  const total = Number(res.headers.get('content-length')) || asset.size || 0;
+  const hash = crypto.createHash('sha256'); let done = 0, last = 0;
+  const meter = new Transform({
+    transform: (chunk, _enc, cb) => {
+      hash.update(chunk); done += chunk.length;
+      if (done - last > 1 << 20 || done === total) { last = done; onProgress(done, total); }
+      cb(null, chunk);
+    },
+  });
+  await pipeline(Readable.fromWeb(res.body), meter, fs.createWriteStream(file));
+  if (want && want !== hash.digest('hex')) throw new Error('the download does not match GitHub\'s checksum');
 }
 
 // The player's own files beside the old executable come along to the new version: Meitou's path to Kenshi and user settings.
@@ -155,13 +170,13 @@ function carryOver(from, to) {
 }
 
 // A release zip holds one folder; anything else is unpacked as it is.
-function singleTop(dir) {
+function singleTop(dir, fs = require('node:fs')) {
   const items = fs.readdirSync(dir, { withFileTypes: true });
   return items.length === 1 && items[0].isDirectory() ? path.join(dir, items[0].name) : dir;
 }
 
-// Unpacks a zip into dir. Refuses any entry that would land outside it.
-function unzip(file, dir, onProgress = () => {}) {
+// Unpacks a zip into dir. Refuses any entry that would land outside it. fs: another one when the zip holds an .asar (selfupdate.js).
+function unzip(file, dir, onProgress = () => {}, fs = require('node:fs')) {
   fs.mkdirSync(dir, { recursive: true });
   const base = path.resolve(dir) + path.sep;
   return new Promise((resolve, reject) => {
@@ -199,4 +214,4 @@ function unzip(file, dir, onProgress = () => {}) {
   });
 }
 
-module.exports = { Updater, unzip, findExecutable, singleTop };
+module.exports = { Updater, download, unzip, findExecutable, singleTop };

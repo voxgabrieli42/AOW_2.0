@@ -96,3 +96,13 @@ test('unzip refuses entries that would land outside the folder', async () => {
   }
   assert.ok(!fs.existsSync(path.join(dir, 'evil.txt')));
 });
+
+test('while a server names the Meitou it runs, that version is installed, newer ones or not', async () => {
+  const { dirs, gh } = setup([]), all = github([{ v: '0.32.0' }, { v: '0.31.1' }, { v: '0.31.0' }]); let pinned = '0.31.1';
+  const up = new Updater({ dirs, getSettings: () => ({ repository: 'VlcekM/MeitouClient', channel: 'stable', keep: 2 }), getPinned: () => pinned, fetchImpl: all.fetchImpl, platform: 'linux-x64', os: 'linux' });
+  assert.ok(gh); const st = await up.update(); assert.equal(st.current.version, '0.31.1'); assert.equal(st.updateAvailable, false); assert.equal(st.pinned, '0.31.1');
+  assert.equal((await up.ready()).version, '0.31.1'); pinned = '0.32.0'; assert.equal(up.state().updateAvailable, false, 'not known to exist before it asks'); await up.check(); assert.equal(up.state().updateAvailable, true);
+  const [a, b] = await Promise.all([up.ready(), up.ready().catch((e) => e)]); assert.equal(a.version, '0.32.0'); assert.ok(b.version === '0.32.0' || /already running/.test(b.message)); // Play is pressed once at a time (main.js)
+  pinned = '0.31.1'; assert.equal((await up.ready()).version, '0.31.1', 'back to the older one, when the server goes back'); assert.ok(fs.existsSync(path.join(dirs.meitou, '0.31.1', 'MeitouClient')));
+  pinned = '0.33.0'; await assert.rejects(up.ready(), /the server runs Meitou 0\.33\.0, and GitHub has no build of it/); assert.equal(up.current().version, '0.31.1');
+});

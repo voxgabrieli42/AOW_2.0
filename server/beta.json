@@ -1,0 +1,9 @@
+{
+  "id": "beta",
+  "name": "Art Of War Online, beta",
+  "meitou": "0.31.1",
+  "maxPlayers": 16,
+  "world": "mod",
+  "mods": ["kenshi-races", "building-variety", "husbandry", "storage", "kenzzz", "sparring", "together", "art-of-war"],
+  "motd": "Welcome to the Art Of War Online beta. Choose your nation in the Hall of the Art Of War client, or type nation in the console."
+}

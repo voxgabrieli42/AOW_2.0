@@ -21,6 +21,9 @@ war table needs and installs it all. Ink-and-vermilion window, "powered by Meito
 
 Everything goes in `%LOCALAPPDATA%\ArtOfWarOnline\` (same layout as client/desktop's updater, which takes over Meitou updates
 after this). Kenshi's own folder is never written to. Running it again updates what is out of date and changes nothing else.
+The client later keeps the server's mods beside it, in `%LOCALAPPDATA%\ArtOfWarOnline-Game\`, which holds links to Kenshi's own folders. Uninstalling removes
+both without going through those links.
+From version 0.2.0 on the client also updates itself ([docs/CLIENT.md](../../docs/CLIENT.md#updates-of-the-client-itself)).
 
 Command line: `--silent [--kenshi <folder>] [--no-launch]`, `--uninstall [--silent]`.
 

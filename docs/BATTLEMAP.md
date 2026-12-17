@@ -160,6 +160,8 @@ The nations and places are the strategic server's own, not Kenshi's original fac
 On its own port (4043) because the dashboard has controls and must stay local. `MAP_HOST` (default `127.0.0.1`)
 and `MAP_PORT` move it; `MAP_API=0` turns it off. `loadtest/tools/play.sh` opens it to the network so players can reach it: it has
 no password, so keep it on a private network. It never shows spies. Where players are is only in `/v1/me`: your own place and that of players of your nation. Only `POST /v1/play`, `POST /v1/order` and `POST /v1/trade` change anything, and all need the player's key.
+Behind a door or proxy on the same machine set `BEHIND_PROXY=1`: the limit then goes by the last address in `X-Forwarded-For`, and only on requests that come
+from this machine.
 
 | Request | Answer |
 |---|---|
@@ -171,7 +173,7 @@ no password, so keep it on a private network. It never shows spies. Where player
 | `GET /v1/season` | Number, id, start, end and seconds left |
 | `GET /v1/me?name=` | That player's characters, and while online `you` (role, nobility, unit, place, friends). Needs `Authorization: Bearer <64 hex>` |
 | `POST /v1/play` | Pick or create a character and its nation, all or nothing. Same header |
-| `GET /v1/realm?name=` | The government of that player's nation, as much as their rank may see. Same header; the player must be online |
+| `GET /v1/realm?name=` | The government of that player's nation, as much as their rank may see, with its battles: each one's `duel`, and in `room` who can fight one, the odds and what this player may do ([DUELS.md](DUELS.md)). Same header; the player must be online |
 | `POST /v1/order` | `{"name": …, "order": {"type": …}}`: an order to that nation. Answers `{"order": {"ok": false, "reason": …}}` when it is refused. Same header |
 | `GET /v1/trade?name=`, `GET /v1/goods?name=`, `POST /v1/trade` | Trade, see `TRADE.md`. Same header |
 | `GET /v1/stream?region=` | Server-sent events: `hello`, `event`, `heartbeat` every 20 s |

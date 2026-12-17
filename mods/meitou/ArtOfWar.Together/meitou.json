@@ -1,0 +1,16 @@
+{
+  "id": "artofwar.together",
+  "apiVersion": 10,
+  "version": "0.1.0",
+  "gameVersion": ">=0.31.0",
+  "assemblies": ["ArtOfWar.Together.dll"],
+  "entry": "ArtOfWar.Together.TogetherMod",
+  "dependencies": [
+    { "id": "animal.behaviors", "optional": true },
+    { "id": "husbandry", "optional": true },
+    { "id": "kenshi.races", "optional": true },
+    { "id": "kenzzz", "optional": true },
+    { "id": "SparringMeitou", "optional": true },
+    { "id": "storage", "optional": true }
+  ]
+}

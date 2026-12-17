@@ -82,6 +82,15 @@ public static class WorldGen
         return used;
     }
 
+    /// <summary>
+    /// Links the places anew, after they moved (<see cref="Anchoring"/>).
+    /// </summary>
+    internal static void Link(List<Site> list)
+    {
+        LinkNearest(list);
+        JoinPieces(list);
+    }
+
     static void LinkNearest(List<Site> list)
     {
         foreach (var site in list)

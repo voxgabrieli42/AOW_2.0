@@ -35,15 +35,26 @@ public sealed record HostSettings
     public int MaxDaysPerTick { get; init; } = 1;
 
     /// <summary>
-    /// The fraction of each edge of the game's world map the strategic map leaves out (the edges of Kenshi's map are wasteland).
+    /// The fraction of each edge of the game's world map the strategic map leaves out.
     /// </summary>
-    public double MapInset { get; init; } = 0.12;
+    public double MapInset { get; init; }
 
     /// <summary>
     /// Events shown on screen as they happen (the others are kept in the news).
     /// </summary>
     public IReadOnlyList<string> Notices { get; init; } =
-        ["war", "peace", "empire", "empire_fell", "collapse", "civil_war", "secession", "succession", "captured", "razed", "battle_end", "player_faction"];
+        ["war", "peace", "empire", "empire_fell", "collapse", "civil_war", "secession", "succession", "captured", "razed", "battle_end", "player_faction", "challenge", "duel", "duel_foul"];
+
+    /// <summary>
+    /// The events shown on screen when the nations live in a strategic server (<see cref="StrategicView.Served"/>), the weightiest first. Its days run
+    /// many times faster than a game's own, so of all there are since the last one only the weightiest is shown, every <see cref="ServedEvery"/> seconds.
+    /// </summary>
+    public IReadOnlyList<string> ServedNotices { get; init; } = ["empire", "empire_fell", "collapse", "civil_war", "secession", "player_faction", "war", "peace"];
+
+    /// <summary>
+    /// Seconds between two of <see cref="ServedNotices"/>.
+    /// </summary>
+    public double ServedEvery { get; init; } = 120;
 
     /// <summary>
     /// The latest events a view carries.
@@ -86,5 +97,7 @@ public sealed record HostSettings
         Need(double.IsFinite(MapInset) && MapInset is >= 0 and < 0.5, "mapInset must be at least 0 and below 0.5");
         Need(News is >= 0 and <= 500, "news must be 0 to 500");
         Need(Notices is not null && Notices.All(n => !string.IsNullOrWhiteSpace(n)), "notices must be a list of event types");
+        Need(ServedNotices is not null && ServedNotices.All(n => !string.IsNullOrWhiteSpace(n)), "servedNotices must be a list of event types");
+        Need(double.IsFinite(ServedEvery) && ServedEvery is >= 0 and <= 86400, "servedEvery must be 0 to 86400 seconds");
     }
 }

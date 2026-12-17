@@ -6,7 +6,8 @@ const os = require('node:os');
 const path = require('node:path');
 const settings = require('../lib/settings');
 const { keyFor, fileName } = require('../lib/key');
-const { gameArgs, launch } = require('../lib/launch');
+const { gameArgs, launch, lastWords } = require('../lib/launch');
+const { firstName } = require('../lib/names');
 const { AowApi } = require('../lib/api');
 const { findKenshi, findMapImage } = require('../lib/kenshi');
 const { root } = require('../lib/paths');
@@ -18,6 +19,15 @@ test('settings: defaults, only valid values are kept', () => {
   const r = settings.save(f, s, { name: 'Sun Wu', server: 'aow.example.org:4043', channel: 'weekly', game: 'x y:1', keep: 3, mapBounds: { minX: 0, maxX: 10, minZ: 0, maxZ: 10 } });
   assert.deepEqual(r.refused, ['channel', 'game']);
   const again = settings.load(f); assert.equal(again.name, 'Sun Wu'); assert.equal(again.keep, 3); assert.equal(again.channel, 'stable'); assert.equal(again.mapBounds.maxX, 10);
+});
+
+test('settings: nothing is needed to play on the beta server, and the old defaults nobody chose are dropped once', () => {
+  const f = path.join(tmp(), 's.json'), old = { name: 'Sun Wu', server: '127.0.0.1:4043', game: '127.0.0.1:27015' };
+  assert.equal(settings.load(f).server, ''); assert.equal(settings.load(f).selfUpdate, true);
+  fs.writeFileSync(f, JSON.stringify(old)); let s = settings.load(f); assert.deepEqual([s.name, s.server, s.game], ['Sun Wu', '', '']);
+  s = settings.save(f, s, { server: '127.0.0.1:4043' }).settings; assert.equal(settings.load(f).server, '127.0.0.1:4043', 'written by the player now: it stays');
+  assert.deepEqual(settings.save(f, s, { server: 'https://aow.example.org', game: '' }).refused, []); assert.deepEqual(settings.save(f, s, { server: 'http://aow.example.org' }).refused, ['server']);
+  for (let i = 0; i < 50; i++) { const n = firstName(); assert.ok(n.length <= 24 && /^[A-Z][a-z]+ [A-Z][a-z]+ \d{2,3}$/.test(n), n); assert.deepEqual(settings.save(f, s, { name: n }).refused, []); }
 });
 
 test('paths: one folder per platform, AOW_HOME wins', () => {
@@ -43,6 +53,17 @@ test('Meitou starts as a client of the game server, from its own folder', () => 
   assert.throws(() => launch({ current: null }), /not installed/);
 });
 
+test('for the beta server Meitou goes through the relay, without the player\'s mods, and what it said last is kept', async () => {
+  assert.deepEqual(gameArgs({ game: 'ignored:1', name: 'Sun Wu', relay: 5001, modsCfg: '/c/no-mods.cfg' }), ['--transport', 'tcp', '--connect', '127.0.0.1:5001', '--player-id', 'Sun Wu', '--mods-cfg', '/c/no-mods.cfg']);
+  const d = tmp(), log = path.join(d, 'cache', 'game.log'), say = async (script) => {
+    fs.writeFileSync(path.join(d, 'game'), `#!/bin/sh\n${script}\n`, { mode: 0o755 }); const r = launch({ current: { dir: d, exe: 'game' }, name: 'n', relay: 1, log }); r.child.ref(); return new Promise((resolve) => r.child.on('exit', resolve));
+  };
+  if (process.platform === 'win32') return;
+  assert.equal(await say('echo "replica   seat 3 as n on tcp, tick 9"; echo "replica   the connection closed: timed out" >&2; echo "bye"; exit 3'), 3); assert.equal(lastWords(log), 'the connection closed: timed out');
+  await say('echo loading; echo "cannot connect to 127.0.0.1:1: refused" >&2; exit 3'); assert.equal(lastWords(log), 'cannot connect to 127.0.0.1:1: refused');
+  assert.equal(lastWords(path.join(d, 'none')), null);
+});
+
 test('the map API client sends the key and turns refusals into codes', async () => {
   const calls = [];
   const fetchImpl = async (url, o) => { calls.push({ url, o }); return url.includes('army=9') ? new Response(JSON.stringify({ error: 'gone', code: 'table_lost' }), { status: 404 }) : new Response('{"tables":[]}', { status: 200 }); };
@@ -53,6 +74,8 @@ test('the map API client sends the key and turns refusals into codes', async () 
   await api.edit(3, { op: 'clear' }); assert.deepEqual(JSON.parse(calls[2].o.body), { name: 'Sun Wu', army: 3, edit: { op: 'clear' } });
   const down = new AowApi({ server: 'h:1', name: 'x', fetchImpl: async () => { throw new TypeError('fetch failed'); } });
   await assert.rejects(down.map(), (e) => e.code === 'unreachable');
+  const beta = new AowApi({ server: 'https://a-b.example.org/', called: 'the beta server', name: 'x', fetchImpl: async (url) => { assert.equal(url, 'https://a-b.example.org/v1/map'); return new Response('<html>no tunnel</html>', { status: 530 }); } });
+  await assert.rejects(beta.map(), (e) => e.code === 'unreachable' && /the beta server does not answer/.test(e.message));
 });
 
 test('Kenshi and its GUI_Map.dds are found', () => {

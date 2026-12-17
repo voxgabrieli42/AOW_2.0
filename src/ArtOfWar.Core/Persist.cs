@@ -276,7 +276,7 @@ public static class Persist
             Favour = IdObjectOrNull(r["favour"]), SpyLog = IdObjectOrNull(r["_spyLog"]),
             Dist = r.Has("_dist") ? Map(r["_dist"], Int, Int) : null,
             ArmyCooldown = IntOrNull(r["armyCooldown"]), Agitated = IntOrNull(r["agitated"]), Spied = IntOrNull(r["spied"]),
-            ProtectedUntil = IntOrNull(r["protectedUntil"]), PanicLaw = StrOrNull(r["panicLaw"]),
+            ProtectedUntil = IntOrNull(r["protectedUntil"]), PanicLaw = StrOrNull(r["panicLaw"]), Faithless = IntOrNull(r["faithless"]),
             NextProposal = IntOrNull(r["nextProposal"]),
         };
         if (r["laws"] is not JsonObject) noCourt.Add(f);
@@ -306,6 +306,7 @@ public static class Persist
             Record = Int(r["record"]), Rebel = Bool(r["rebel"]), House = StrOrNull(r["house"]), Office = StrOrNull(r["office"]), Fief = IntOrNull(r["fief"]),
             Guard = NumberOrNull(r["guard"]), Warden = IntOrNull(r["warden"]), Mission = IntOrNull(r["mission"]), Born = IntOrNull(r["born"]),
             Ambition = NumberOrNull(r["ambition"]), Wealth = NumberOrNull(r["wealth"]), Horse = StrOrNull(r["horse"]), Threatened = IntOrNull(r["threatened"]),
+            Hurt = IntOrNull(r["hurt"]),
         };
         if (r["jail"] is JsonObject j)
         {
@@ -454,17 +455,8 @@ public static class Persist
             Until = Int(r["until"]), Notes = List(r["notes"], n => { var x = Obj(n); return new BattleNote(Int(x["day"]), Str(x["text"])); }),
             Fallen = List(r["fallen"], n => ReadFallen(Obj(n))), Begun = BoolOrNull(r["begun"]), Orders = IntOrNull(r["orders"]),
         };
-        if (r["duel"] is JsonObject d)
-        {
-            var dr = new Reader(d);
-            var answer = dr["answer"];
-            b.Duel = new Duel
-            {
-                By = Int(dr["by"]), From = Int(dr["from"]), To = Int(dr["to"]), Day = Int(dr["day"]), Winner = IntOrNull(dr["winner"]), Loser = IntOrNull(dr["loser"]),
-                Fate = StrOrNull(dr["fate"]), Kept = BoolOrNull(dr["kept"]),
-                Answer = StrOrNull(answer) == "fought" ? DuelAnswer.Fought : BoolOrNull(answer) switch { true => DuelAnswer.Yes, false => DuelAnswer.No, null => DuelAnswer.None },
-            };
-        }
+        if (r["duel"] is JsonObject d) b.Duel = ReadDuel(new Reader(d));
+        if (r["duels"] is JsonArray) b.Duels = List(r["duels"], n => ReadDuel(Obj(n)));
         if (r["result"] is JsonObject res)
         {
             var rr = new Reader(res);
@@ -473,12 +465,30 @@ public static class Persist
         return b;
     }
 
+    static Duel ReadDuel(Reader r)
+    {
+        static T[]? Two<T>(JsonNode? n, Func<JsonNode?, T> each) => n is JsonArray { Count: 2 } a ? [each(a[0]), each(a[1])] : null;
+        var answer = r["answer"];
+        return new Duel
+        {
+            By = Int(r["by"]), From = Int(r["from"]), To = Int(r["to"]), Names = Two(r["names"], StrOrNull), Day = Int(r["day"]), Amid = BoolOrNull(r["amid"]), Until = IntOrNull(r["until"]),
+            Answer = StrOrNull(answer) == "fought" ? DuelAnswer.Fought : BoolOrNull(answer) switch { true => DuelAnswer.Yes, false => DuelAnswer.No, null => DuelAnswer.None },
+            Winner = IntOrNull(r["winner"]), Loser = IntOrNull(r["loser"]), Fate = StrOrNull(r["fate"]), Kept = BoolOrNull(r["kept"]), Exchange = IntOrNull(r["exchange"]),
+            Began = IntOrNull(r["began"]), Full = Two(r["full"], Int), Marks = Two(r["marks"], Int), Mounted = BoolOrNull(r["mounted"]), Thrown = IntOrNull(r["thrown"]),
+            Weaker = IntOrNull(r["weaker"]),
+            Blows = r["blows"] is JsonArray blows ? [.. blows.OfType<JsonArray>().Select(x => new Blow(IntOrNull(x[0]), Int(x[1]), x.Count > 2 ? StrOrNull(x[2]) : null, x.Count > 3 ? StrOrNull(x[3]) : null))] : null,
+            Plans = Two(r["plans"], StrOrNull), Wills = Two(r["wills"], StrOrNull), Mercies = Two(r["mercies"], StrOrNull), Cheers = Two(r["cheers"], IntOrNull),
+            Strike = IntOrNull(r["strike"]), Foul = IntOrNull(r["foul"]), Over = IntOrNull(r["over"]), End = StrOrNull(r["end"]),
+        };
+    }
+
     static BattleSide ReadSide(Reader r)
     {
         var s = new BattleSide
         {
             Faction = Int(r["faction"]), Armies = Ints(r["armies"]), Dead = Numbers(r["dead"]), Wounded = Number(r["wounded"]), Panics = Int(r["panics"]),
             Punished = Number(r["punished"]), Cried = Bool(r["cried"]), CriedOn = IntOrNull(r["criedOn"]),
+            Out = r["out"] is JsonArray ? Ints(r["out"]) : null, Heart = IntOrNull(r["heart"]), Leave = BoolOrNull(r["leave"]),
         };
         if (r["leader"] is JsonObject l)
         {

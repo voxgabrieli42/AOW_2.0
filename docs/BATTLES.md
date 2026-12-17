@@ -78,19 +78,19 @@ The battle as an event, on the strategic server (`battle.js`, tests in `test/bat
 - **The battle.** It begins when armies at war meet at a place, or an army besieges it. The side that came is the attacker; the place is the objective. It ends when the attackers have gone (the defender held), or nobody defends the place and it is not the defender's any more (the attacker won). Ended battles are kept 120 days.
 - **Stages.** A **parley** of one day when both sides have a general: the troops chant (+3 morale). When a player commands either side of a field battle, **three days for orders** (30 seconds with `play.sh`). Sieges begin at once. Then the **fight**.
 - **Leaders.** A ruler in person rides a named horse under an umbrella, with the palace guard counted.
-- **Duels.** A general may challenge during the parley or the orders (`duel`); a general without a player answers at once, a player answers with `answer_duel`. The duel is fought when the fight begins: the loser is killed or maimed, and his army withdraws if his nation keeps its word (builders 95 %, warmongers 85 %, opportunists 40 %). Breaking the terms costs the nation cohesion and gives the enemy war score.
+- **Duels.** Before the fight the leaders may agree to fight for both armies, which stand and watch for up to two days: the army of whoever falls withdraws if its nation keeps its word (builders 95 %, warmongers 85 %, opportunists 40 %). Breaking the terms costs the nation cohesion and gives the enemy war score. In the fight anybody who serves there may call somebody out. The rules, where they come from and what was measured: [DUELS.md](DUELS.md).
 - **War cries.** A fierce general gives one by himself when the fight begins; a commander can order it once (`war_cry`). The enemy's morale falls more the more legendary the fighter, and their fear rises that day.
 - **Training.** Recruit (`levy: true` when raising: half price), trained, veteran, crack, special forces. It sets a unit's worth and how easily it panics; each battle teaches, up to crack troops.
 - **Fear.** After each day of fighting a unit may panic: for a day or two it obeys no order, and some of its men run. The nation's law (`set_panic_law`: forgive, fine, expel, execute) decides their fate; executions steady the army for ten days and cost cohesion. Rarely a recruit dies of fright.
 - **Equipment** (`kit` when raising): ladders, trebuchets, fire arrows, medicine, dogs, bulls and elephants, with a price and a limit per army size. Ladders and trebuchets weaken walls and forts; fire arrows and beasts hit harder; beasts frighten the enemy; medicine saves more of the wounded.
 - **The dead and wounded.** Losses are split into wounded and dead, and the dead by cause: cut, blunt, arrow, fire, fall, fright, executed, wounds. The wounded heal at home, die slowly abroad, and come back to the garrison when the army is disbanded. Named members serving in an army collect wounds by type and day, and fall after enough; players and rulers are carried off instead, and revived when the battle ends.
-- **Shown** in `/v1/map` (`battles`, to everybody), in `/v1/realm` (the nation's battles, its panic law, each army's equipment and wounded, each unit's training and panic) and as events: `parley`, `duel`, `terms_broken`, `war_cry`, `fright`, `battle_end`.
+- **Shown** in `/v1/map` (`battles`, to everybody), in `/v1/realm` (the nation's battles, its panic law, each army's equipment and wounded, each unit's training and panic) and as events: `parley`, `challenge`, `duel`, `duel_foul`, `terms_broken`, `war_cry`, `fright`, `battle_end`. The client's Battle page follows the battles of the player's nation ([CLIENT.md](CLIENT.md)).
 
-Not yet: the F1 screens for all of it, equipment for armies the AI raises, and the ground (hills, rivers, forests) in the fight.
+Not yet: screens for the rest of it (war cries, equipment, the panic law), equipment for armies the AI raises, and the ground (hills, rivers, forests) in the fight.
 
 ## Order of work
 
-1. **S: the battle as an event.** Built, except the ground. Next: its screens in F1.
+1. **S: the battle as an event.** Built, except the ground. Next: the rest of its screens.
 2. **S: intelligence.** Who has seen what, how reports travel, threat levels, and judging the reporters. The fog of war on the live map.
 3. **S and B: the chronicle.** Scribes and photographers, the report to the ruler, playback, and the Discord bot following a battle.
 4. **G and B:** in the game and on video, once the engine is decided.

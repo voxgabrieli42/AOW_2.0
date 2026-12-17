@@ -88,7 +88,8 @@ public static class Sim
         ["spy"] = "intrigue", ["spy_caught"] = "intrigue",
         ["presence"] = "presence",
         ["tribute"] = "diplomacy", ["vassal"] = "diplomacy",
-        ["army_raised"] = "war", ["army_arrived"] = "war", ["army_battle"] = "war", ["army_routed"] = "war", ["parley"] = "war", ["duel"] = "war",
+        ["army_raised"] = "war", ["army_arrived"] = "war", ["army_battle"] = "war", ["army_routed"] = "war", ["parley"] = "war", ["challenge"] = "war",
+        ["duel"] = "war", ["duel_foul"] = "war",
         ["terms_broken"] = "war", ["war_cry"] = "war", ["fright"] = "war", ["battle_end"] = "war",
         ["law_decree"] = "law", ["trial"] = "law", ["rumour"] = "law", ["expelled"] = "law",
         ["empire"] = "court", ["empire_fell"] = "upheaval", ["dynasty"] = "upheaval", ["office"] = "court", ["scandal"] = "court", ["abduction"] = "court",
@@ -1546,6 +1547,7 @@ public static class Sim
         Cleanup(w);
         StepCohesion(w);
         Cleanup(w);
+        WarTables.Sweep(w);
         if (w.Tick % 25 == 0) w.History.Add(Summarize(w));
     }
 

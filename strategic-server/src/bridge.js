@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { addPlayerFaction, breakaway, NEWCOMER_DAYS, newcomer, issueOrder, setPlayerOnline, commitCrime, rulerOf, seasonOf, lordOf, atWar, OFFENCES } from './sim.js';
 import { KIT } from './battle.js';
+import { duelOf, forsake } from './duel.js';
 
 export const PROTOCOL = 1;
 export const MAX_LINE = 64 * 1024;
@@ -83,7 +84,7 @@ export const cleanName = (v, max = 30) => (typeof v === 'string' ? v.replace(/[\
 export const cleanOrder = (o) => {
   need(o && typeof o === 'object' && typeof o.type === 'string', 'bad_order', 'order.type is required');
   const out = {};
-  for (const k of ['type', 'job', 'rank', 'offence', 'punishment', 'building', 'kind', 'office', 'edict', 'proposal', 'means', 'movement', 'method', 'order', 'role', 'as']) if (typeof o[k] === 'string') out[k] = o[k].slice(0, 40);
+  for (const k of ['type', 'job', 'rank', 'offence', 'punishment', 'building', 'kind', 'office', 'edict', 'proposal', 'means', 'movement', 'method', 'order', 'role', 'as']) if (typeof o[k] === 'string') out[k] = Object.hasOwn(Object.prototype, o[k]) ? '?' : o[k].slice(0, 40); // "toString" is in every table of orders, offices and buildings, and none of them
   for (const k of ['name', 'text']) if (typeof o[k] === 'string') out[k] = cleanName(o[k], k === 'text' ? 160 : 40); // other players read these
   for (const k of ['member', 'site', 'from', 'to', 'amount', 'days', 'army', 'general', 'faction', 'unit', 'with', 'band', 'id', 'target', 'war', 'cities', 'politics']) if (isNum(o[k])) out[k] = o[k];
   for (const k of ['on', 'force', 'levy']) if (typeof o[k] === 'boolean') out[k] = o[k];
@@ -263,7 +264,7 @@ export class Bridge {
         need(f, 'no_faction', 'you are not in a faction');
         const mem = f.members.find((x) => x.id === a.member);
         need(!mem || mem.rank !== 'ruler', 'ruler', 'a ruler cannot simply leave; hand over the realm first');
-        if (mem) f.members.splice(f.members.indexOf(mem), 1);
+        if (mem) { forsake(w, duelOf(w, f, (x) => x.m === mem)); f.members.splice(f.members.indexOf(mem), 1); }
         a.faction = null; a.member = null;
         return { player: this.#state(w, a) };
       },
@@ -300,6 +301,12 @@ export class Bridge {
     const r = issueOrder(w, f.id, { type: 'recruit', name, kind: 'player' });
     need(r.ok, 'refused', r.reason);
     a.faction = f.id; a.member = r.member;
+  }
+  // The owner of account a is connected under the identity of account b, which holds nothing: a takes that identity and its place in the game.
+  adopt(w, a, b) {
+    w.accounts.delete(a.uid); w.accounts.delete(b.uid);
+    Object.assign(a, { uid: b.uid, online: b.online, session: b.session, pos: b.pos, site: b.site }); w.accounts.set(a.uid, a);
+    this.#presence(w, a, a.online);
   }
   swap(w, before, now) { this.#presence(w, before, false); this.#presence(w, now, true); } // the player changed character
 
