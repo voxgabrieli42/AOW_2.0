@@ -18,9 +18,9 @@ public sealed record KitEffects(double Attack, double Works, double Toll, double
 
 /// <summary>
 /// Battles as events (strategic-server/src/battle.js, docs/BATTLES.md): who fights over which place, the parley and the minutes for orders
-/// before the fight, duels and whether their terms are kept, war cries, fear and the law that punishes it, the equipment an army took
-/// along, the dead by cause, the named wounded and fallen, the wounded who recover at home, and how a battle ends. The blows themselves
-/// are still those of armies.js; this module decides when they fall and what follows them.
+/// before the fight, war cries, fear and the law that punishes it, the equipment an army took along, single combat (<see cref="Duels"/>),
+/// the dead by cause, the named wounded and fallen, the wounded who recover at home, and how a battle ends. The blows themselves are still
+/// those of armies.js; this module decides when they fall and what follows them.
 /// </summary>
 public static class Battles
 {
@@ -136,12 +136,12 @@ public static class Battles
     /// <summary>
     /// The chance that a beaten side keeps a duel's terms.
     /// </summary>
-    static readonly Dictionary<string, double> Honour = new() { ["builder"] = 0.95, ["warmonger"] = 0.85, ["opportunist"] = 0.4 };
+    internal static readonly Dictionary<string, double> Honour = new() { ["builder"] = 0.95, ["warmonger"] = 0.85, ["opportunist"] = 0.4 };
 
     /// <summary>
     /// 0 to 1: how fierce and famous a fighter is.
     /// </summary>
-    static double LegendOf(Member? m) => m is not null ? Clamp((m.Skill - 0.8) / 0.2, 0, 1) : 0;
+    internal static double LegendOf(Member? m) => m is not null ? Clamp((m.Skill - 0.8) / 0.2, 0, 1) : 0;
 
     static readonly string[] Horses = ["Red Hare", "Shadow Runner", "Dilu", "Jueying", "Ash Wind", "Iron Hoof", "Night Lantern", "Swift Cloud", "Dust Dragon", "White Dew"];
 
@@ -169,7 +169,7 @@ public static class Battles
     internal static List<Army> ArmiesIn(World w, Battle b, int i) =>
         [.. b.Sides[i].Armies.Select(id => w.Armies.Get(id)).Where(a => a is not null && a.Site == b.Site && a.Mission != "return").Select(a => a!)];
 
-    static Member? LeaderOf(World w, Battle b, int i)
+    internal static Member? LeaderOf(World w, Battle b, int i)
     {
         var a = ArmiesIn(w, b, i).SortJs((x, y) => y.Troops - x.Troops).FirstOrDefault();
         var f = w.Factions.Get(b.Sides[i].Faction);
@@ -182,7 +182,7 @@ public static class Battles
         return f is not null && (!f.Ai || ArmiesIn(w, b, i).Any(a => (a.General is not null ? Hierarchy.MemberOf(f, a.General) : null)?.Kind == "player"));
     }
 
-    static void Note(World w, Battle b, string text)
+    internal static void Note(World w, Battle b, string text)
     {
         b.Notes.Add(new BattleNote(w.Tick, text));
         if (b.Notes.Count > 60) b.Notes.RemoveRange(0, b.Notes.Count - 60);
@@ -262,10 +262,12 @@ public static class Battles
             }
             Note(w, b, $"{l[0]!.Name} and {l[1]!.Name} rode out to speak before the lines; behind them the troops chanted and beat their weapons");
             Log(w, "parley", $"Before the battle of {site.Name}, {l[0]!.Name} and {l[1]!.Name} spoke between the lines", new(A: b.Sides[0].Faction, B: b.Sides[1].Faction, Site: b.Site));
+            Fighter?[] two = [Duels.FightersOf(w, b, 0).Find(x => x.M == l[0]), Duels.FightersOf(w, b, 1).Find(x => x.M == l[1])];
             for (int i = 0; i < 2; i++)
             {
-                // battle.js tests L[i].player, a field members do not have, so a player's leader may challenge here too
-                if (b.Duel is null && l[i]!.Skill >= 0.7 && w.Rng.Chance(w.Factions.Get(b.Sides[i].Faction)?.Archetype == "warmonger" ? 0.5 : 0.25)) Challenge(w, b, i);
+                if (b.Duel is not null || two[0] is null || two[1] is null || l[i]!.Kind == "player" || l[i]!.Skill < 0.7) continue;
+                if (!w.Rng.Chance(w.Factions.Get(b.Sides[i].Faction)?.Archetype == "warmonger" ? 0.5 : 0.25) || !Duels.Daring(w, b, i, two[i]!, two[1 - i]!)) continue;
+                Duels.Offer(w, b, i, two[i]!, two[1 - i]!, false);
             }
         }
         else if (Or0(b.Orders ?? 0) != 0)
@@ -275,87 +277,38 @@ public static class Battles
             b.Orders = 0;
         }
         Note(w, b, b.Stage == "fight" ? $"The fight for {site.Name} began at once" : $"The armies faced each other at {site.Name}");
-        if (b.Stage == "fight") Opening(w, b);
+        if (b.Stage == "fight") Cries(w, b);
     }
 
     /// <summary>
-    /// The moment the fight begins: the duel agreed in the parley, and the war cries of the fiercest leaders.
+    /// The orders are given. First comes the duel agreed in the parley, while both armies stand and watch; then the fight, with the war cries
+    /// of the fiercest leaders.
     /// </summary>
-    static void Opening(World w, Battle b)
+    static void ToFight(World w, Battle b)
     {
-        FightDuel(w, b);
+        if (Duels.Agreed(b.Duel))
+        {
+            Duels.Begin(w, b);
+            if (Duels.Running(b.Duel))
+            {
+                b.Stage = "duel";
+                b.Until = w.Tick + Duels.Most / Duels.PerDay;
+                return;
+            }
+        }
+        if (b.Duel is { Answer: DuelAnswer.None, Over: null }) Duels.Unanswered(w, b);
+        b.Stage = "fight";
+        Note(w, b, "The fight began");
+        Cries(w, b);
+    }
+
+    static void Cries(World w, Battle b)
+    {
         for (int i = 0; i < 2; i++)
         {
             var m = LeaderOf(w, b, i);
-            if (m is not null && LegendOf(m) > 0.25) Cry(w, b, i, m);
+            if (m is not null && b.Sides[i].Out?.Contains(m.Id) != true && LegendOf(m) > 0.25) Cry(w, b, i, m);
         }
-    }
-
-    static OrderResult Challenge(World w, Battle b, int i)
-    {
-        int j = 1 - i;
-        var them = LeaderOf(w, b, j);
-        var me = LeaderOf(w, b, i);
-        if (me is null || them is null) return Fail("there is nobody to duel");
-        b.Duel = new Duel { By = i, From = me.Id, To = them.Id, Answer = DuelAnswer.None, Day = w.Tick };
-        Note(w, b, $"{me.Name} challenged {them.Name} to single combat: the army of whoever falls withdraws");
-        if (them.Kind != "player") Answer(w, b, them.Skill >= 0.5 || w.Rng.Chance(0.3)); // a nation without a player answers at once
-        return OrderResult.Success();
-    }
-
-    static void Answer(World w, Battle b, bool yes)
-    {
-        var d = b.Duel!;
-        var f = w.Factions.Get(b.Sides[1 - d.By].Faction);
-        var m = f is not null ? Hierarchy.MemberOf(f, d.To) : null;
-        d.Answer = yes ? DuelAnswer.Yes : DuelAnswer.No;
-        if (yes)
-        {
-            Note(w, b, $"{m?.Name ?? "The other side"} accepted");
-        }
-        else
-        {
-            Note(w, b, $"{m?.Name ?? "The other side"} refused; their own troops saw it");
-            foreach (var a in ArmiesIn(w, b, 1 - d.By)) a.Morale = Clamp(a.Morale - 3, 0, 100);
-        }
-    }
-
-    static void FightDuel(World w, Battle b)
-    {
-        var d = b.Duel;
-        if (d is null || d.Answer is DuelAnswer.None or DuelAnswer.No) return;
-
-        d.Answer = DuelAnswer.Fought;
-        Faction?[] fs = [w.Factions.Get(b.Sides[d.By].Faction), w.Factions.Get(b.Sides[1 - d.By].Faction)];
-        Member?[] ms = [Hierarchy.MemberOf(fs[0]!, d.From), Hierarchy.MemberOf(fs[1]!, d.To)];
-        if (ms[0] is null || ms[1] is null) return;
-
-        double Roll(Member m) => m.Skill + 0.15 * LegendOf(m) + w.Rng.Range(0, 0.5);
-        double r0 = Roll(ms[0]!);
-        int win = r0 >= Roll(ms[1]!) ? 0 : 1, lose = 1 - win, side = lose == 0 ? d.By : 1 - d.By;
-        var loser = ms[lose]!;
-        bool dies = loser.Kind != "player" && loser.Rank != "ruler" && w.Rng.Chance(0.6);
-        d.Winner = ms[win]!.Id;
-        d.Loser = loser.Id;
-        d.Fate = dies ? "killed" : "maimed";
-        FallenOf(w, b, side, loser, ["cut", "cut", "blunt"], dies ? "dead" : "maimed");
-        if (dies) RemoveMember(w, fs[lose]!, loser);
-        else loser.Skill = Math.Max(0.1, loser.Skill * 0.7);
-        bool keeps = w.Rng.Chance(Honour.TryGetValue(fs[lose]!.Archetype, out double h) ? h : 0.8);
-        string terms = keeps ? $"; {fs[lose]!.Name} withdrew as agreed" : $"; {fs[lose]!.Name} broke the terms and fought on";
-        Log(w, "duel", $"At {SN(w, b.Site)}, {ms[win]!.Name} {(dies ? "killed" : "maimed")} {loser.Name} in single combat{terms}", new(A: fs[win]!.Id, B: fs[lose]!.Id, Site: b.Site));
-        Note(w, b, $"{ms[win]!.Name} beat {loser.Name}, who was {d.Fate}");
-        if (keeps)
-        {
-            d.Kept = true;
-            foreach (var a in ArmiesIn(w, b, side)) Armies.RetreatArmy(w, a.Id);
-            return;
-        }
-        d.Kept = false;
-        fs[lose]!.Cohesion = Clamp(fs[lose]!.Cohesion - 8, 0, 100);
-        foreach (var a in ArmiesIn(w, b, 1 - side)) a.Morale = Clamp(a.Morale + 5, 0, 100);
-        if (w.Wars.TryGet(Key(fs[0]!.Id, fs[1]!.Id), out var war)) war.Score[fs[win]!.Id] += 3;
-        Log(w, "terms_broken", $"{fs[lose]!.Name} broke the terms of the duel at {SN(w, b.Site)}", new(Faction: fs[lose]!.Id, Site: b.Site));
     }
 
     /// <summary>
@@ -433,10 +386,11 @@ public static class Battles
 
         foreach (var m in PeopleIn(f, army))
         {
-            if (!w.Rng.Chance(Math.Min(0.5, share * 1.5))) continue;
+            if (Duels.AwayFrom(b, army, m.Id) || !w.Rng.Chance(Math.Min(0.5, share * 1.5))) continue; // nobody strikes at who is in single combat
             var r = Record(w, b, i, m);
+            int most = m.Hurt > w.Tick ? 2 : 3; // an old wound not healed: one less to endure
             r.Wounds.Add(new Wound(w.Tick, PickCause(w, mix)));
-            if (r.Wounds.Count >= 3 || (r.Wounds.Count == 2 && w.Rng.Chance(0.3)))
+            if (r.Wounds.Count >= most || (r.Wounds.Count == most - 1 && w.Rng.Chance(0.3)))
             {
                 if (m.Kind == "player" || m.Rank == "ruler") // a player or a ruler is carried off, to be revived
                 {
@@ -480,7 +434,7 @@ public static class Battles
         return [.. ids.Select(id => Hierarchy.MemberOf(f, id)).Where(m => m is not null).Select(m => m!)];
     }
 
-    static Fallen Record(World w, Battle b, int i, Member m)
+    internal static Fallen Record(World w, Battle b, int i, Member m)
     {
         var r = b.Fallen.Find(x => x.Id == m.Id && x.Faction == b.Sides[i].Faction);
         if (r is null)
@@ -491,19 +445,7 @@ public static class Battles
         return r;
     }
 
-    static void FallenOf(World w, Battle b, int i, Member m, string[] types, string state)
-    {
-        var r = Record(w, b, i, m);
-        foreach (var t in types) r.Wounds.Add(new Wound(w.Tick, t));
-        r.State = state;
-        if (state == "dead")
-        {
-            r.Died = w.Tick;
-            r.Cause = types[^1];
-        }
-    }
-
-    static void RemoveMember(World w, Faction f, Member m)
+    internal static void RemoveMember(World w, Faction f, Member m)
     {
         int at = f.Members.IndexOf(m);
         if (at >= 0) f.Members.RemoveAt(at);
@@ -617,6 +559,12 @@ public static class Battles
                 End(w, b, 0, here);
                 continue;
             }
+            if (b.Stage == "duel")
+            {
+                Duels.StepDuel(w, b);
+                if (!Duels.Running(b.Duel)) ToFight(w, b);
+                continue;
+            }
             if (b.Stage != "fight")
             {
                 if (w.Tick < b.Until) continue; // a stage lasts until the day it ends
@@ -628,9 +576,7 @@ public static class Battles
                     Note(w, b, "The leaders went back to their lines to give their orders");
                     continue;
                 }
-                b.Stage = "fight";
-                Note(w, b, "The fight began");
-                Opening(w, b);
+                ToFight(w, b);
                 continue;
             }
             double heat = Ground.Of(site).Heat; // strangers to the desert wilt in its heat
@@ -645,6 +591,8 @@ public static class Battles
                 }
             }
             for (int i = 0; i < 2; i++) Fear(w, b, i);
+            Duels.StepDuel(w, b);
+            Duels.SeekDuel(w, b);
         }
         // The wounded: they slowly come back to the ranks at home, and some die of their wounds on the road.
         foreach (var a in w.Armies.Values)
@@ -673,6 +621,7 @@ public static class Battles
 
     static void End(World w, Battle b, int? winner, List<Army>[] here)
     {
+        Duels.BreakOff(w, b);
         var site = w.Sites[b.Site];
         var names = b.Sides.Select(s => w.Factions.Get(s.Faction)?.Name ?? "a fallen nation").ToList();
         b.Stage = "over";
@@ -724,29 +673,8 @@ public static class Battles
         return a is not null && a.Faction == f.Id ? a : null;
     }
 
-    public static readonly Dictionary<string, Func<World, Faction, Member, Order, OrderResult>> BattleCommands = new()
+    public static readonly Dictionary<string, Func<World, Faction, Member, Order, OrderResult>> BattleCommands = new(Duels.Commands)
     {
-        ["duel"] = (w, f, m, o) =>
-        {
-            var a = OwnArmy(w, f, o.Army);
-            if (a is null) return Fail("not one of your armies");
-            var b = BattleAt(w, a.Site);
-            if (b is null) return Fail("that army is in no battle");
-            if (b.Stage is "fight" or "over") return Fail("it is too late: the fight has begun");
-            if (b.Duel is not null) return Fail("a duel has already been offered");
-            int i = SideOf(b, f.Id);
-            if (LeaderOf(w, b, i)?.Id != m.Id) return Fail("only the one who leads the army may challenge");
-            return Challenge(w, b, i);
-        },
-        ["answer_duel"] = (w, f, m, o) =>
-        {
-            var a = OwnArmy(w, f, o.Army);
-            var b = a is not null ? BattleAt(w, a.Site) : null;
-            if (b?.Duel is null || b.Duel.Answer != DuelAnswer.None) return Fail("nobody has challenged you");
-            if (b.Duel.To != m.Id) return Fail("the challenge is not for you");
-            Answer(w, b, o.On == true);
-            return OrderResult.Success();
-        },
         ["war_cry"] = (w, f, m, o) =>
         {
             var a = OwnArmy(w, f, o.Army);
@@ -755,6 +683,7 @@ public static class Battles
             int i = SideOf(b, f.Id);
             var g = a!.General is not null ? Hierarchy.MemberOf(f, a.General) : null;
             if (g is null || (g.Id != m.Id && m.Rank != "ruler")) return Fail("only the army's general gives its war cry");
+            if (i >= 0 && b.Sides[i].Out?.Contains(g.Id) == true) return Fail("the general has left the field");
             return Cry(w, b, i, g, true) ? OrderResult.Success() : Fail("the war cry has been given already, or the general has no voice for it");
         },
     };

@@ -111,6 +111,11 @@ public sealed class Faction
     public string? PanicLaw { get; set; }
 
     /// <summary>
+    /// The day until which nobody takes its word in single combat, because its troops broke into a duel (<c>faithless</c>), or null.
+    /// </summary>
+    public int? Faithless { get; set; }
+
+    /// <summary>
     /// Proposals envoys brought to a player's nation, or null.
     /// </summary>
     public List<Proposal>? Proposals { get; set; }
@@ -234,6 +239,12 @@ public sealed class Member
     /// The day the last threat stops working (<c>threatened</c>), or null.
     /// </summary>
     public int? Threatened { get; set; }
+
+    /// <summary>
+    /// The day until which a fall in single combat still weakens them (<c>hurt</c>), or null: one mark less in a duel, one wound less to endure
+    /// in battle.
+    /// </summary>
+    public int? Hurt { get; set; }
 
     /// <summary>
     /// Fields of a save this model does not know, kept and written back as they were.
