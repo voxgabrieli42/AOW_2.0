@@ -107,8 +107,8 @@ export function offer(w, b, i, me, them, amid) {
   return { ok: true };
 }
 const faithless = (w, b, i) => w.factions.get(b.sides[i].faction)?.faithless > w.tick;
-function accepts(w, b, i, me, them) { // the bolder, the worse the odds they take; and a general who is losing has less to lose
-  return !faithless(w, b, i) && fair(odds(w, b, 1 - i, them, me)) >= 0.5 - 0.3 * them.m.temper - (losing(w, b, 1 - i) ? 0.1 : 0);
+function accepts(w, b, i, me, them) { // the bolder, the worse the odds they take, and only the bold meet somebody of a lower station; a general who is losing has less to lose
+  return !faithless(w, b, i) && (stationOf(me) >= stationOf(them) || them.m.temper > 0.5) && fair(odds(w, b, 1 - i, them, me)) >= 0.5 - 0.3 * them.m.temper - (losing(w, b, 1 - i) ? 0.1 : 0);
 }
 // Whether it is a shame for them (of side i) to refuse me. Not for a ruler, whose life is not theirs to stake, nor somebody far better, of a lower station, or of
 // a nation that does not keep its word.

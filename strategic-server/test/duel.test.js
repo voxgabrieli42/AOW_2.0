@@ -182,6 +182,13 @@ test('nobody slips out of a duel: to lead the troops away is to leave it, and a 
   assert.ok(!l.a.members.includes(me), JSON.stringify(sent.at(-1))); assert.equal(l.bt.duel.end, 'fled');
 });
 
+test('only a bold general meets somebody of a lower station, and nobody blames the others', () => {
+  for (const [temper, met] of [[0.4, false], [0.9, true]]) {
+    const t = field(), man = Object.assign(addMember(t.w, t.a, { rank: 'member', site: t.a.capital, kind: 'player' }), { skill: 0.6 }), was = t.B.morale; assert.ok(order(t, t.a, man, 'serve_unit').ok); order(t, t.a, t.ga, 'duel_leave', { on: true }); t.gb.temper = temper;
+    assert.ok(order(t, t.a, man, 'duel', { target: t.gb.id }).ok); assert.equal(t.bt.duel.answer, met); assert.equal(t.B.morale, was); if (!met) assert.equal(t.bt.duel.end, 'refused');
+  }
+});
+
 test('whoever leads a detachment is no equal of a general', () => {
   for (const [detached, morale] of [[false, 4], [true, 0]]) { const t = field({ kind: { b: 'player' } }); if (detached) t.A.detached = true; t.ga.rank = 'officer'; assert.ok(call(t).ok); const was = t.B.morale; assert.ok(order(t, t.b, t.gb, 'answer_duel', { on: false }).ok); assert.equal(was - t.B.morale, morale); }
 });
