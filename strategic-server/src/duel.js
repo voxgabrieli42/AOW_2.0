@@ -329,8 +329,8 @@ export function showDuel(w, b, d = b.duel) { // what everybody on the field sees
   if (!d) return null; const fought = d.exchange != null;
   return {
     by: b.sides[d.by].faction, from: d.from, to: d.to, answer: d.answer, winner: d.winner ?? null, fate: d.fate ?? null, kept: d.kept ?? null,
-    names: [nameAt(w, b, d, 0), nameAt(w, b, d, 1)], amid: !!d.amid, day: d.day, until: d.answer == null && d.over == null ? d.until ?? null : null, end: d.end ?? null,
-    fight: fought ? { exchange: d.exchange, most: MOST, drum: Math.max(0, DRUM - d.exchange), marks: d.marks.map((x) => Math.max(0, x)), full: d.full, mounted: d.mounted, thrown: d.thrown ?? null, weaker: d.weaker, blows: d.blows } : null,
+    names: [nameAt(w, b, d, 0), nameAt(w, b, d, 1)], amid: !!d.amid, day: d.day, until: d.answer == null && d.over == null ? d.until ?? null : null, end: d.end ?? (d.answer === 'fought' ? 'fall' : d.answer === false ? 'refused' : null), // a duel of a save made before this file has no end written down
+    fight: fought ? { exchange: d.exchange, most: MOST, drum: DRUM, marks: d.marks.map((x) => Math.max(0, x)), full: d.full, mounted: d.mounted, thrown: d.thrown ?? null, weaker: d.weaker, blows: d.blows } : null,
   };
 }
 const pct = (v) => Math.round(100 * v);
