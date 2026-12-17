@@ -7,6 +7,7 @@ import { OFFICES, EDICTS, RECRUITMENT, MOVEMENTS, PROPOSALS, IMPERIAL, PROCLAIM_
 import { SECRETS, plotOf, bandsNear, bandPrice, tribePrice } from './intrigue.js';
 import { COLONIAL, coloniesOf, officer, leak, newlyTaken, peopleOf } from './colonies.js';
 import { KIT, PANIC_LAWS, panicLawOf, battlesShown } from './battle.js';
+import { DUEL_COMMANDS, duelRoom } from './duel.js';
 import { postOf, UNIT_COMMANDS, UNIT_ORDERS, SIZES, sizeOf, showUnits, unitsOf, settleUnits, commands, inPerson } from './units.js';
 
 const R = Math.round, pct = (v) => R(100 * v), PLOTTING = ['conspire', 'join_plot', 'fund_plot', 'rise', 'leave_plot'];
@@ -22,8 +23,8 @@ export function mayGive(w, f, m) {
   }).map(([k]) => k);
   if (['ruler', 'marshal'].includes(m.rank) || m.office === 'field_commander') out.push('raise_army');
   if (m.rank === 'ruler') out.push('set_panic_law');
-  if (armiesOf(w, f.id).some((a) => commands(f, m, a))) out.push('march_army', 'retreat_army', 'disband_army', ...Object.keys(UNIT_COMMANDS), 'duel', 'answer_duel', 'war_cry');
-  else if (m.rank !== 'ruler' && armiesOf(w, f.id).length) out.push('serve_unit'); // not a commander, but may join a unit
+  if (armiesOf(w, f.id).some((a) => commands(f, m, a))) out.push('march_army', 'retreat_army', 'disband_army', ...Object.keys(UNIT_COMMANDS), ...Object.keys(DUEL_COMMANDS), 'war_cry');
+  else if (m.rank !== 'ruler' && armiesOf(w, f.id).length) out.push('serve_unit', ...(postOf(w, f, m) ? ['duel', 'answer_duel', 'duel_plan', 'duel_withdraw'] : [])); // not a commander, but may join a unit, and fight for it with the general's leave
   return out;
 }
 
@@ -67,8 +68,8 @@ export function realmOf(w, f, m) {
   return {
     day: w.tick,
     you: { member: m.id, name: m.name, rank: m.rank, office: m.office ?? null, style: styleOf(w, f, m), sovereign: isSovereign(w, f, m), jailed: m.jail ? { until: m.jail.until, offence: m.jail.offence } : null, post: postOf(w, f, m), may },
-    battles: battlesShown(w, f.id),
-    nation: { panicLaw: panicLawOf(f), id: f.id, name: f.name, rank: rankOf(own.length), leader: f.leader, treasury: R(f.treasury), cohesion: R(f.cohesion), justice: R(f.justice), places: own.length, capital: f.capital, laws: f.laws, memberCap: memberCap(w, f), maxArmies: maxArmies(w, f), inPerson: inPerson(w, f), proclaimAt: PROCLAIM_AT },
+    battles: battlesShown(w, f.id).map((b) => ({ ...b, room: duelRoom(w, w.battles.get(b.id), f, m) })), // room: what single combat offers this person there
+    nation: { panicLaw: panicLawOf(f), faithless: f.faithless > w.tick ? f.faithless : null, id: f.id, name: f.name, rank: rankOf(own.length), leader: f.leader, treasury: R(f.treasury), cohesion: R(f.cohesion), justice: R(f.justice), places: own.length, capital: f.capital, laws: f.laws, memberCap: memberCap(w, f), maxArmies: maxArmies(w, f), inPerson: inPerson(w, f), proclaimAt: PROCLAIM_AT },
     empire: f.empire ? showEmpire(w, f) : null,
     people: [...f.members].sort((a, b) => order(b) - order(a) || a.id - b.id).map((x) => ({
       id: x.id, name: x.name, player: x.kind === 'player', rank: x.rank, style: styleOf(w, f, x), office: x.office ?? null, house: x.house ?? null, age: x.born != null ? ageOf(w, x) : null, child: minor(w, x), skill: pct(x.skill), loyalty: R(x.loyalty), site: x.site,
