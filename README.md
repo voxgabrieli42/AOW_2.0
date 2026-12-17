@@ -85,7 +85,7 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | --- | --- |
 | `ArtOfWar.slnx` | Solution for the C# projects |
 | `src/ArtOfWar.Core` | The strategic simulation (`Js/` holds the JavaScript semantics it relies on; `Hosting/` runs a world inside a game) |
-| `src/ArtOfWar.Meitou` | The MeitouClient code mod (`mod/` holds its manifest and settings) |
+| `src/ArtOfWar.Meitou` | The MeitouClient code mod (`mod/` holds its manifest and settings); [GPL-3.0](src/ArtOfWar.Meitou/LICENSE), with Core and Bridge, which it is made of |
 | `src/ArtOfWar.Bridge` | The game server's side of the bridge: tells the strategic server who plays, and reads its nations |
 | `mods/meitou/` | Our other game mods: Together (other people's mods for every clan of a server), Combat Mode, Squad Tactics |
 | `tools/mods/` | `pack.sh` builds the packages we host; `check.mjs` compares the catalogue of mods with what their creators publish |

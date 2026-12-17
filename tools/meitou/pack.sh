@@ -10,6 +10,6 @@ rm -rf "$out" "$bin"
 mkdir -p "$out"
 "$dotnet" build "$root/src/ArtOfWar.Meitou" -c Release -o "$bin" --nologo -v q
 cp "$bin/ArtOfWar.Core.dll" "$bin/ArtOfWar.Bridge.dll" "$bin/ArtOfWar.Meitou.dll" "$out/"
-cp "$root/src/ArtOfWar.Meitou/mod/meitou.json" "$root/src/ArtOfWar.Meitou/mod/artofwar.json" "$out/"
+cp "$root/src/ArtOfWar.Meitou/mod/meitou.json" "$root/src/ArtOfWar.Meitou/mod/artofwar.json" "$root/src/ArtOfWar.Meitou/LICENSE" "$out/"
 python3 "$root/tools/meitou/empty_mod.py" "$out/ArtOfWar.mod"
 echo "$out"

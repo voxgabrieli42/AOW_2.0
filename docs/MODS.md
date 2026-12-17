@@ -137,4 +137,6 @@ Not checked: Windows (the links are junctions there), and more than two players 
 
 Building Variety is in the public domain (Unlicense). The others installed are GPL-3.0, and each player gets them from their creators' own releases, not
 from us. Sparring has no such release, so we build a package from the source Xillcy2 published, unchanged, with its licence and a note of where the
-source is (`SOURCE.txt`). Our two mods are linked with MeitouClient, which is GPL-3.0-or-later, so they can only be handed out under the same terms.
+source is (`SOURCE.txt`). Our two mods are GPL-3.0 too, as all that is linked with MeitouClient has to be: the licence is beside their source and in
+their packages. For Art of War that is [src/ArtOfWar.Meitou](../src/ArtOfWar.Meitou/LICENSE) with `src/ArtOfWar.Core` and `src/ArtOfWar.Bridge`, which it is
+made of; for Together, [its own folder](../mods/meitou/ArtOfWar.Together/LICENSE).

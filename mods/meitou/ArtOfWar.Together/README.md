@@ -48,4 +48,4 @@ dotnet test tests            # the codec: every shape there and back, and everyt
 ../../../tools/mods/pack.sh  # the mod folder, as players get it
 ```
 
-Limits are in [docs/MODS.md](../../../docs/MODS.md#known-limits).
+Limits are in [docs/MODS.md](../../../docs/MODS.md#known-limits). Licence: [GPL-3.0](LICENSE).

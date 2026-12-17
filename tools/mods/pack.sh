@@ -11,15 +11,27 @@ rm -rf "$out"; mkdir -p "$out"
 build() { "$dotnet" build "$1" -c Release -o "$2" --nologo -v q -p:DebugType=none -p:Deterministic=true -p:ContinuousIntegrationBuild=true -p:IncludeSourceRevisionInInformationalVersion=false "-p:PathMap=$root=/src%2c$work=/work" "${@:3}"; }
 folder() { mkdir -p "$work/$1/$1"; python3 -I "$root/tools/meitou/empty_mod.py" "$work/$1/$1/$1.mod" "$2"; } # the data mod a code mod sits beside
 
+# Both of ours are under the GPL, as all that is linked with MeitouClient must be: each goes with the licence and with where its source is.
+licence() { # <folder> <what it is> <its folder in this repository> [what else it is made of]
+  cp "$root/$3/LICENSE" "$work/$1/$1/"
+  cat > "$work/$1/$1/SOURCE.txt" <<TEXT
+$2 is part of Art Of War Online, under the GNU General Public License, version 3 (LICENSE).
+Its source: https://github.com/voxgabrieli42/AOW_2.0/tree/$release/$3${4:+
+with $4, which it is made of}
+TEXT
+}
+
 # Art of War: the nations on the game's map
 folder ArtOfWar "Art of War: nations rise, wage war and fall around you (code mod)"
 build "$root/src/ArtOfWar.Meitou" "$work/bin-aow"
 cp "$work"/bin-aow/ArtOfWar.{Core,Bridge,Meitou}.dll "$root"/src/ArtOfWar.Meitou/mod/{meitou,artofwar}.json "$work/ArtOfWar/ArtOfWar/"
+licence ArtOfWar "Art of War, inside the game," src/ArtOfWar.Meitou "src/ArtOfWar.Core and src/ArtOfWar.Bridge"
 
 # Together: the creators' mods for every clan of a server
 folder ArtOfWarTogether "Art of War Together: single-player mods for every clan of a server (code mod)"
 build "$root/mods/meitou/ArtOfWar.Together" "$work/bin-together"
 cp "$work/bin-together/ArtOfWar.Together.dll" "$root/mods/meitou/ArtOfWar.Together/meitou.json" "$work/ArtOfWarTogether/ArtOfWarTogether/"
+licence ArtOfWarTogether Together mods/meitou/ArtOfWar.Together
 
 # Sparring, by Xillcy2 (GPL-3.0): built from the source they published, unchanged, with its licence and a note of where the source is. Against the
 # same reference assemblies as our own (the Meitou.References package, restored by the builds above).
