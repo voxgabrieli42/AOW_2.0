@@ -51,7 +51,7 @@ for (const x of [big, bot]) {
   order(x, { type: 'set_law', offence: 'trespass', punishment: law });
   order(x, { type: 'set_law', offence: 'trespass', punishment: law });
   order(x, { type: 'set_law', actor: c?.id, offence: 'theft', punishment: 'none' });
-  order(x, { type: 'recruit', name: 'Trace Recruit of the Long Road Who Has A Name Too Long', kind: 'player' });
+  order(x, { type: 'recruit', name: 'Trace Recruit of the Long Road Who Has A Name Too Long', kind: 'player', actor: x.members.find((m) => m.rank === 'ruler').id });
   order(x, { type: 'build', site: x.capital, building: 'farm' });
   order(x, { type: 'build', site: x.capital, building: 'spaceport' });
   const to = other(x); if (to) order(x, { type: 'reinforce', from: x.capital, to: to.id, amount: 3 });
