@@ -332,7 +332,7 @@ public static class Duels
     /// The bolder, the worse the odds they take; and a general who is losing has less to lose.
     /// </summary>
     static bool Accepts(World w, Battle b, int i, Fighter me, Fighter them) =>
-        !Faithless(w, b, i) && Odds(w, b, 1 - i, them, me).Fair >= 0.5 - 0.3 * them.M.Temper - (Losing(w, b, 1 - i) ? 0.1 : 0);
+        !Faithless(w, b, i) && (StationOf(me) >= StationOf(them) || them.M.Temper > 0.5) && Odds(w, b, 1 - i, them, me).Fair >= 0.5 - 0.3 * them.M.Temper - (Losing(w, b, 1 - i) ? 0.1 : 0);
 
     /// <summary>
     /// Whether it is a shame for <paramref name="them"/> (of side <paramref name="i"/>) to refuse <paramref name="me"/>. Not for a ruler, whose life

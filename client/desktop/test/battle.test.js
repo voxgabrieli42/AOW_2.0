@@ -58,7 +58,7 @@ test('battle: called out, the player sees the odds and what refusing costs, and 
 test('battle: what is a disgrace takes two presses, and says what it costs first', async () => {
   const t = await field(); t.click('call', { target: String(t.them.id), member: String(t.me.id) }); assert.equal(t.bt.duel.answer, true);
   assert.equal(t.click('strike'), null); assert.match(text(t.look()), /the worst disgrace: your armies here lose heart \(25\).*sixty days/); t.click('rules'); assert.doesNotMatch(text(t.look()), /worst disgrace: your armies/, 'another press takes it back');
-  assert.equal(t.click('withdraw'), null); assert.match(text(t.look()), /it is a disgrace\. You leave this battle/); assert.deepEqual(t.click('withdraw'), { ok: true, honour: false }); t.day(); assert.match(text((t.look(), t.look())), /Guan Yu turned and fled from Hua Xiong/);
+  assert.equal(t.click('withdraw'), null); assert.match(text(t.look()), /it is a disgrace\. You leave this battle/); assert.deepEqual(t.click('withdraw'), { ok: true, honour: false }); t.day(); assert.match(text((t.look(), t.look())), /Guan Yu turned and fled from Hua Xiong.*You are out of this battle and can fight nobody in it/);
 });
 
 test('battle: a soldier joins the ranks and fights with the general\'s leave', async () => {

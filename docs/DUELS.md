@@ -21,7 +21,7 @@ every number here is our own. The research, with what could not be checked, is i
 1. **The challenge.** In the parley, or while the orders are given, the one who leads an army may offer the other leader single combat **with terms**: the army
    of whoever falls withdraws. Once the fight has begun, anybody who serves in an army there may call out anybody of the other side, for the two alone. There is
    one duel at a time in a battle, and two days between one and the next.
-2. **The answer.** Somebody nobody plays answers at once, by their temper and the odds. A player has two days, or until the fight begins for an offer with terms.
+2. **The answer.** Somebody nobody plays answers at once, by their temper and the odds; only the bold meet somebody of a lower station. A player has two days, or until the fight begins for an offer with terms.
 3. **The ring.** With terms, the battle waits and both armies watch. In the fight, the lines open round the two; the rest goes on. Neither takes part in
    anything else meanwhile, and nobody else strikes at them.
 4. **The charge.** Two people with horses, on ground where horses can run, charge until one is thrown. Skill counts for half in it, so the weaker may throw
