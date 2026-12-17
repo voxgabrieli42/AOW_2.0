@@ -34,6 +34,7 @@
   <nav class="slips">
     <button data-page="hall" class="slip active"><span class="han">大殿</span><span class="en">Hall</span></button>
     <button data-page="table" class="slip"><span class="han">沙盘</span><span class="en">War Table</span></button>
+    <button data-page="battle" class="slip"><span class="han">陣前</span><span class="en">Battle</span><span class="dot" id="callDot" hidden></span></button>
     <button data-page="meitou" class="slip"><span class="han">名刀</span><span class="en">Meitou</span><span class="dot" id="updDot" hidden></span></button>
     <button data-page="mods" class="slip"><span class="han">百工</span><span class="en">Mods</span></button>
     <button data-page="settings" class="slip"><span class="han">軍令</span><span class="en">Settings</span></button>
@@ -147,6 +148,9 @@
       </div>
     </section>
 
+    <!-- 陣前 Battle: single combat (battle.js) -->
+    <section id="page-battle" class="page"><div class="scroll" id="battlePage"></div></section>
+
     <!-- 名刀 Meitou -->
     <section id="page-meitou" class="page">
       <div class="scroll">
@@ -230,6 +234,7 @@
 <script src="table.js"></script>
 <script src="who.js"></script>
 <script src="mods.js"></script>
+<script src="battle.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 'use strict';
-// The window: pages, the Hall's cards, the war table's panels, Meitou's updates and the settings form.
+// The window: pages, the Hall's cards, the war table's panels, the battles, Meitou's updates and the settings form.
 (function () {
   const opened = (r) => { if (r.ok) return r.value; throw Object.assign(new Error(r.error), { code: r.code, status: r.status }); }; // what preload.js answers
   const wrap = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'function' ? (...a) => { const r = v(...a); return typeof r?.then === 'function' ? r.then(opened) : r; } : wrap(v)]));
@@ -38,6 +38,7 @@
     if (p === 'table') { loadTents(); board.resize(); }
     if (p === 'hall') refreshHall();
     if (p === 'mods') aow.mods.state().then(showMods);
+    if (p === 'battle') { drawBattle(); loadBattle(); }
   }
   window.aowShow = show;
   $$('.slip[data-page]').forEach((b) => b.addEventListener('click', () => show(b.dataset.page)));
@@ -235,6 +236,27 @@
     } catch (e) { console.warn('map image:', e.message); }
   }
 
+  // ── the battles, and single combat in them ──
+  let realm = null, realmWhy = '', drawn = '';
+  const duel = AowBattle.fresh(), battlePage = $('#battlePage');
+  function drawBattle() {
+    const html = AowBattle.page(realm, duel, realmWhy); if (html === drawn) return; // left alone while nothing changes, so a press is never lost
+    const top = battlePage.scrollTop; battlePage.innerHTML = drawn = html; battlePage.scrollTop = top;
+  }
+  const called = () => !!realm?.battles.some((b) => b.room?.called);
+  async function loadBattle() {
+    try { realm = await aow.api('realm'); realmWhy = ''; }
+    catch (e) { realm = null; realmWhy = e.code === 'offline' ? 'Take the field first: whoever is not in the game commands nobody. This page stays open beside it.' : why(e); }
+    AowBattle.tell(realm, duel); $('#callDot').hidden = !called(); if (page === 'battle') drawBattle();
+  }
+  async function act(what, data) {
+    const order = AowBattle.act(what, data, realm, duel); drawBattle(); if (!order) return;
+    try { const r = (await aow.api('order', order)).order; duel.message = r.ok ? '' : `Not done: ${r.reason}.`; } catch (e) { duel.message = why(e); }
+    await loadBattle(); drawBattle();
+  }
+  battlePage.addEventListener('click', (e) => { const b = e.target.closest('button[data-do]'); if (b) act(b.dataset.do, b.dataset); });
+  battlePage.addEventListener('change', (e) => { const i = e.target; if (i.type === 'radio') act(i.name, { value: i.value }); else if (i.dataset.do) act(i.dataset.do, { on: i.checked }); });
+
   // ── Meitou ──
   function showMeitou(s) {
     $('#poweredVer').textContent = s.current ? `v${s.current.version}` : '';
@@ -333,6 +355,9 @@
     setInterval(refresh, 30000);
     setInterval(() => { if (serverOk === false) refresh(); }, 5000); // until the server answers
     setInterval(() => { if (page === 'hall' && !online && Date.now() < expecting) refreshMe(); }, 4000); // just pressed Play: show it soon after they arrive
+    setInterval(() => { if (page === 'battle') loadBattle(); }, 5000);
+    setInterval(() => { if (page !== 'battle' && online) loadBattle(); }, 20000); // somebody may call the player out while they look at another page
+    setInterval(() => { if (page === 'battle' && realm?.battles.some((b) => AowBattle.told(b, duel)?.more)) { AowBattle.tell(realm, duel); drawBattle(); } }, 1700); // a day's exchanges, one by one
     aow.onOpenTable((a) => { if (a != null) army = a; show('table'); }); // from the tent in the game
   })();
 })();
