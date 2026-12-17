@@ -9,7 +9,7 @@ import { SECRETS } from './intrigue.js';
 import { COLONIAL } from './colonies.js';
 import { UNIT_COMMANDS, commands } from './units.js';
 import { BATTLE_COMMANDS, setPanicLaw } from './battle.js';
-import { DUEL_COMMANDS, duelOf, forsake } from './duel.js';
+import { BUSY, DUEL_COMMANDS, duelOf, forsake } from './duel.js';
 
 export const RANK_LEVEL = { recruit: 0, member: 1, officer: 2, governor: 3, marshal: 3, steward: 3, ruler: 4 };
 export const JOBS = ['unassigned', 'gatherer', 'builder', 'engineer', 'researcher', 'scientist', 'soldier', 'guard', 'merchant', 'police'];
@@ -279,11 +279,11 @@ export function issueOrder(w, factionId, order = {}) {
       return { ok: true };
     }
     case 'expel': {
-      if ((err = allowed(w, f, actorM, 'expel', target))) return fail(err);
+      if ((err = allowed(w, f, actorM, 'expel', target))) return fail(err); if (duelOf(w, f, (x) => x.m === target)) return fail(BUSY);
       return expelMember(w, f, target, 'expelled by order') ? { ok: true } : fail('cannot expel');
     }
     case 'jail': {
-      if ((err = allowed(w, f, actorM, 'jail', target))) return fail(err);
+      if ((err = allowed(w, f, actorM, 'jail', target))) return fail(err); if (duelOf(w, f, (x) => x.m === target)) return fail(BUSY);
       const days = clamp(Math.floor(order.days ?? 20), 1, 200);
       target.jail = { until: w.tick + days, offence: order.offence || 'detained' }; target.order = null; target.loyalty = clamp(target.loyalty - 6, 0, 100);
       log(w, 'trial', `${f.name} jailed ${target.rank} ${target.name} (${days} days)`, { faction: f.id });
