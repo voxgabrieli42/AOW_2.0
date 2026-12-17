@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const require = createRequire(import.meta.url), { WebSocket } = require('ws'), CLIENT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SERVER = path.resolve(CLIENT, '../../strategic-server/src');
 const src = (m) => import(pathToFileURL(path.join(SERVER, `${m}.js`)).href), OUT = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'aow-e2e-battle')), HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'aow-battle-')), PORT = Number(process.env.AOW_E2E_PORT || 4080);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (what, test, ms = 20000) => { for (const t = Date.now(); Date.now() - t < ms; await sleep(150)) { const v = await test(); if (v) return v; } throw new Error(`never: ${what}`); };
-const cleanup = [], done = (code) => { for (const f of cleanup.reverse()) try { f(); } catch { /* gone already */ } process.exit(code); }, checks = [], check = (what, ok) => { checks.push(!!ok); console.log(ok ? 'PASS' : 'FAIL', what); };
+const cleanup = [() => fs.rmSync(HOME, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })], done = (code) => { for (const f of cleanup.reverse()) try { f(); } catch { /* gone already */ } process.exit(code); }, checks = [], check = (what, ok) => { checks.push(!!ok); console.log(ok ? 'PASS' : 'FAIL', what); };
 for (const e of ['uncaughtException', 'unhandledRejection']) process.on(e, async (x) => { console.error(x); try { console.error((await text('#battlePage')).slice(0, 1500)); await shot('failure'); } catch { /* no window */ } done(1); });
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => done(130)); fs.mkdirSync(OUT, { recursive: true });
 
