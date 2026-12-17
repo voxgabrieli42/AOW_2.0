@@ -44,7 +44,17 @@ On a server, every player needs the same build of the mod: Meitou refuses a game
 
 ## On a server
 
-With `AOW_MAP_URL` in the server's environment (the strategic server's map API, `http://127.0.0.1:4053`; the beta's keeper sets it), the nations are the
+A server has the nations in one of two places, and `server/beta.json` says which (`server/README.md`, "Whose nations").
+
+**In the game.** With `AOW_MAP_LISTEN` in its environment (a port, 4053 on the beta) the mod runs them and answers the desktop client there, on 127.0.0.1 only:
+
+- `MapServer` (`src/ArtOfWar.Bridge`) is the HTTP, `MapApi` (`src/ArtOfWar.Core/Hosting`) the answers. They come from other threads than the game's, so
+  whoever works with the world holds `StrategicHost.Gate`. That is why the Hall still answers while the game stands still with nobody in it.
+- Who is at the game is read from Meitou's seats, where the Node server is told by the bridge.
+- `AOW_WORLD_FROM` names a world of the Node server to begin with, when the game's save has none yet.
+- A world that cannot be read is not replaced by a new one, as it is in a game of one's own.
+
+**Elsewhere.** With `AOW_MAP_URL` in the server's environment (the strategic server's map API, `http://127.0.0.1:4053`; the beta's keeper sets it), the nations are the
 strategic server's and the mod runs none of its own:
 
 - `MapFeed` (`src/ArtOfWar.Bridge`) asks for `/v1/map` every five seconds, on a thread of its own, and gets an answer only when it has changed. While the

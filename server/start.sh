@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# The beta server, in one go: installs what it needs under this user, starts its four programs with pm2 and keeps them started. Run it again after
+# The beta server, in one go: installs what it needs under this user, starts its programs with pm2 and keeps them started. Run it again after
 # a `git pull` to update: the world and the game are saved first. No root, no open ports, no configuration.
 #   server/start.sh                       players find it at the address it prints
 #   AOW_PUBLISH=owner/repository …        also publishes that address, so that every player's client finds it by itself
 #   AOW_MAP_HOST=0.0.0.0 …                also answers the map API on this machine's own addresses (port 4053), for clients set to them
 # What it is given this way it remembers for the next time (data/start.env). The game server starts by itself once there is a copy of Kenshi in
-# ~/kenshi (or KENSHI_PATH); until then the nations can be played.
+# ~/kenshi (or KENSHI_PATH); until then there is nothing to play, unless the nations are the strategic server's (README, "Whose nations").
 set -euo pipefail
 cd "$(dirname "$0")"
 need() { command -v "$1" > /dev/null || { echo "missing: $1 ($2)" >&2; exit 1; }; }

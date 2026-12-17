@@ -76,11 +76,10 @@ applies every frame. Meitou already does what §11.2 recommended: updates by zon
 - **A player is a Meitou clan and a member of a nation.** The seat's identity (`key_...` or `steam_...`) is the account; the clan is their
   characters; the strategic `Hierarchy` member is their rank. Tying a clan to a member is the second piece of work.
 - **The map API moves next to the server.** The desktop client and the web map read `/v1/map`, `/v1/table` and `/v1/me` from the Node server
-  today. On the one-world server they must come from the world the mod runs. Two ways, to decide when we get there: the mod serves them itself,
-  or it writes the view where a small `ArtOfWar.Server` process serves it. The Node server stays the reference for the port until then.
-- **Until then the strategic world stays on the Node server**, and the Meitou server's mod only tells it who plays
+  when the nations are there. On the one-world server the mod serves them itself, from the world it runs. The Node server stays the reference for the port.
+- **The strategic world may also stay on the Node server**, and the Meitou server's mod then only shows it and tells it who plays
   ([BRIDGE.md](BRIDGE.md#a-meitou-servers-side)). Such a server runs no strategic world of its own, so there is still only one. The Hall and the War
-  Table work against it; the nations are not on the game's map.
+  Table work against it.
 - **Mod parity is a release rule.** The server and every player must run the same build of `ArtOfWar.Meitou` and the same `mods.cfg`. The
   setup and the desktop client install the `mod-v<version>` that the server runs; the server's version is published with its address.
 
@@ -104,7 +103,7 @@ the `worktree-kenshi-client-integration` branch, and `src/ArtOfWar.Steam`, reser
 |---|---|---|
 | Losing play on a stop | Meitou autosaves every 10 minutes; `docker stop` (SIGTERM) exits **without saving** | Stop only through RCON `stop` (saves first); a timed RCON `save` every few minutes; a supervisor that restarts it (`--restart unless-stopped`) |
 | A damaged save | Kept as `autosave0`-`2` on the volume; the Node server renames a bad `world.json` and **starts a new world** | Copies off the machine: hourly and daily, kept two weeks; a restore that is tested, not assumed |
-| A bad AOW save | The mod logs it and starts a new strategic world | Refuse to start the server instead, so a bad strategic save is never silently replaced on a live world |
+| A bad AOW save | The mod logs it and starts a new strategic world | **Done** for a server that serves its nations: it runs without any, says so, and its saves keep the bad data |
 | Crowding | 100 bots spread out fit; a town full of players is unmeasured | A load test of our own with the mod on, 50 then 100 then 200 bots, some of them in one town |
 | Eavesdropping | UDP and TCP are in the clear (Meitou's own note); only Steam's transport is encrypted | Accept for now and say so; never send passwords over the game link (the map API uses TLS) |
 | Version drift | A client of another game or mod version is refused with the reason | The client updates Meitou and the mod to the server's versions before Play |
@@ -130,7 +129,7 @@ of them. This is a later stage, and only worth starting once one server is regul
 | 2. Shared view: **done**, not yet seen on a screen | `StrategicView` as a networked snapshot extra; `WarMap`, `Notices` and the report read it on a joined game | A joined game shows the server's nations, armies and news |
 | 3. Orders: **orders done**, the war table not | Player orders and the war table as networked commands with rank checks; a clan tied to a nation member ([MEITOU.md](MEITOU.md#what-it-does), "The players") | A player joins a nation, rises, and marches an army from inside the game |
 | 4. Robust server | Supervised container, RCON saves and stops, off-machine backups, a tested restore, the bad-save rule | Killing the container or the machine loses at most a few minutes and never the season |
-| 5. Map API from the world | `/v1/map`, `/v1/table`, `/v1/me` from the server's world, over TLS | The desktop client's Hall and War Table show the live server |
+| 5. Map API from the world: **done** 2026-12-17 | `/v1/map`, `/v1/table`, `/v1/me` from the server's world, over TLS ([MEITOU.md](MEITOU.md#on-a-server)) | The desktop client's Hall and War Table show the live server |
 | 6. Load test | Meitou's bot swarm (`--connect --bots n`) against our server with the mod on, spread and crowded | Figures for 50, 100 and 200 players in this document |
 | 7. Public opening | Server address and versions published; allowlist for a closed test first | A closed test of 20 to 50 players |
 | 8. Shards (later) | `ArtOfWar.Server` as the shared strategic world for several Meitou servers | Only when one server is regularly full |
