@@ -64,6 +64,10 @@
   async function refreshServer() {
     server = await aow.server().catch(() => null); playing = !!server?.playing; playButton(); showMods(await aow.mods.state());
   }
+  async function refreshStatus() { // the line at the foot, on the pages that show nothing else of the server
+    await refreshServer();
+    try { mapDoc = await aow.api('map'); setServer(true); } catch (e) { setServer(false, e); }
+  }
   async function refreshHall() {
     refreshServer().then(() => setServer(serverOk, serverWhy));
     try {
@@ -325,8 +329,9 @@
     $('#aboutLine').textContent = `Kenshi: Art Of War Online ${info.version} · Electron ${info.electron} · its folder: ${info.home}`;
     showMeitou(await aow.meitou.state()); showClient(await aow.client.state()); showMods(await aow.mods.state());
     findKenshi(); loadMapImage(); refreshHall(); aow.ready();
-    setInterval(() => { if (page === 'hall') refreshHall(); }, 30000);
-    setInterval(() => { if (page === 'hall' && serverOk === false) refreshHall(); }, 5000); // until the server answers
+    const refresh = () => (page === 'hall' ? refreshHall() : refreshStatus());
+    setInterval(refresh, 30000);
+    setInterval(() => { if (serverOk === false) refresh(); }, 5000); // until the server answers
     setInterval(() => { if (page === 'hall' && !online && Date.now() < expecting) refreshMe(); }, 4000); // just pressed Play: show it soon after they arrive
     aow.onOpenTable((a) => { if (a != null) army = a; show('table'); }); // from the tent in the game
   })();
