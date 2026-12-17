@@ -1,6 +1,9 @@
 using ArtOfWar.Core.Hosting;
 using Meitou.Modding;
+using RealPlace = ArtOfWar.Core.RealPlace;
+using Meitou.Data.Gameplay;
 using Meitou.Simulation;
+using Meitou.Simulation.Population;
 
 namespace ArtOfWar.MeitouMod;
 
@@ -45,9 +48,34 @@ public sealed class StrategicSystem(HostSettings settings, Action<string> logErr
         if (shared && !standby) Advance(world);
     }
 
+    /// <summary>
+    /// The towns, villages, outposts, camps and ruins that stand in this world, where the game's data has them.
+    /// </summary>
+    static RealPlace[]? Towns(World world)
+    {
+        if (world.SystemOf<PopulationSystem>()?.Data is not { } data) return null;
+
+        static int? Rank(TownType type) => type switch
+        {
+            TownType.Town => 0,
+            TownType.Village or TownType.Outpost or TownType.SlaveCamp or TownType.Military or TownType.Prison => 1,
+            TownType.Ruins => 2,
+            _ => null, // nests and single houses
+        };
+        return [.. from town in data.Sites
+                   let rank = Rank(town.Record.Type)
+                   where rank is not null
+                   let at = town.Position
+                   select new RealPlace(town.Record.Name, (at.X / WarMap.MapExtent + 1) / 2, (at.Z / WarMap.MapExtent + 1) / 2, rank.Value, town.Buildings.Count)];
+    }
+
     void Advance(World world)
     {
-        lock (_host.Gate) _host.Advance(world.GameHours, world.Seed);
+        lock (_host.Gate)
+        {
+            _host.Places ??= Towns(world);
+            _host.Advance(world.GameHours, world.Seed);
+        }
         if (_host.Trouble == _told) return;
 
         _told = _host.Trouble;

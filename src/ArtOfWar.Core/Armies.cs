@@ -51,7 +51,7 @@ public static class Armies
         return o is not int i || i == army.Faction || Allied(w, army.Faction, i) || AtWar(w, army.Faction, i);
     }
 
-    static List<int>? FindPath(World w, Army army, int target)
+    internal static List<int>? FindPath(World w, Army army, int target)
     {
         var prev = new Dictionary<int, int?> { [army.Site] = null };
         var q = new Queue<int>();

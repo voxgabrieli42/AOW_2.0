@@ -35,9 +35,9 @@ public sealed record HostSettings
     public int MaxDaysPerTick { get; init; } = 1;
 
     /// <summary>
-    /// The fraction of each edge of the game's world map the strategic map leaves out (the edges of Kenshi's map are wasteland).
+    /// The fraction of each edge of the game's world map the strategic map leaves out.
     /// </summary>
-    public double MapInset { get; init; } = 0.12;
+    public double MapInset { get; init; }
 
     /// <summary>
     /// Events shown on screen as they happen (the others are kept in the news).

@@ -43,6 +43,12 @@ public sealed class StrategicHost(HostSettings settings)
     public bool Careful { get; init; }
 
     /// <summary>
+    /// The places of the game's world, which the strategic world's become (<see cref="Anchoring"/>), or null to leave those where they are. Set before
+    /// <see cref="Advance"/>; a world is moved once, also one that was made or saved without this.
+    /// </summary>
+    public IReadOnlyList<RealPlace>? Places { get; set; }
+
+    /// <summary>
     /// Why there is no world (<see cref="Careful"/>), or null.
     /// </summary>
     public string? Trouble { get; private set; }
@@ -110,6 +116,11 @@ public sealed class StrategicHost(HostSettings settings)
             }
             World ??= Sim.CreateWorld(new WorldOptions(Seed: SeedFor(Settings, gameSeed), Sites: Settings.Sites, StartFactions: Settings.StartFactions));
             StartHours = gameHours - World.Tick / Settings.DaysPerGameHour; // the day it is at is now
+            _view = null;
+            _epoch = Interlocked.Increment(ref s_epochs);
+        }
+        if (Places is not null && Anchoring.Anchor(World, Places))
+        {
             _view = null;
             _epoch = Interlocked.Increment(ref s_epochs);
         }

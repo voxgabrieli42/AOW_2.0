@@ -22,9 +22,9 @@ public sealed class Site : IGarrison
 
     public int Id { get; init; }
 
-    public double X { get; init; }
+    public double X { get; set; }
 
-    public double Y { get; init; }
+    public double Y { get; set; }
 
     public required string Terrain { get; init; }
 

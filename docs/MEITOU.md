@@ -13,7 +13,8 @@ characters; their places, armies and battles are on the world map, and the news 
 | The strategic world | `StrategicSystem`, a system of the game's tick (after every standard system) | Runs the strategic days the game's clock makes due (`daysPerGameHour`), at most `maxDaysPerTick` a tick when it catches up. The first tick of a new game makes the world, from the game world's seed unless the settings name one. |
 | Saves | the same system (`IModSaveData`) | The strategic world goes into the mod's part of each game save: persist.js's format, gzipped, with the game hour of its day 0, so a world keeps its pace across saves. A damaged one is logged and a new world starts. |
 | The state hash | the same system (`IStateHashed`) | The strategic day, the generator's state and a few counts enter the game's state hash, so the game's determinism checks see the strategic world. |
-| The map | `WarMap` (`AddMapMarkers`) | Every place in its nation's colour (towns, villages, outposts, camps), the armies (marching or camped, from the first zoom level) and the battles being fought, with names and tooltips. |
+| The places | `Anchoring` (Core), `StrategicSystem.Towns` | The 120 strategic places are Kenshi's own: its 27 towns, then villages, outposts, camps and bases, then the largest ruins, where they stand and under their names (two of one name are told apart by the nearest town). Done once to a world, new or saved: each place keeps its owner, people and garrison and goes to a town near it, and nations stay together. |
+| The map | `WarMap` (`AddMapMarkers`), `Borders` (Core) | The nations' borders: a line of points in each nation's colour on its side, round the land nearest to its places. Every place in its nation's colour (towns, villages, outposts, camps), the armies (marching or camped, from the first zoom level) and the battles being fought, with names and tooltips. The game's own mark of such a town is left out. |
 | The news | `Notices` (`AddFrame`), `NewsTicker` | The notable events (wars, peace, empires, collapses, captures, battles won...: `notices`) on the notice line as they happen, at most three a frame. A new game or a load does not announce the past. |
 | Who is online | `PresenceSystem` and `src/ArtOfWar.Bridge`, only on a dedicated server whose environment names a bridge key | Tells the strategic server who is at the server's seats and where they stand, once a second, so the desktop client's Hall and War Table open to them ([BRIDGE.md](BRIDGE.md#a-meitou-servers-side)). It only reads the world. That server then runs no strategic world of its own: the one the players see in the client is the strategic server's. |
 | Joined games | `ViewCodec`, `CitizensCodec` (`RegisterSnapshotExtra`) | A game joined to a server has no world of its own: the server sends it the strategic view and who serves which nation, so the map, the notices and the report work there too. Meitou sends an extra when its bytes change: the view (about 6 KB) once a strategic day. |
@@ -73,7 +74,7 @@ strategic server's and the mod runs none of its own:
 | `sites`, `startFactions` | 120, 6 | The size of the strategic map and the nations at the start (the Node server's defaults). |
 | `daysPerGameHour` | 1 | Strategic days per game hour: one is a day about every 109 seconds at the game's normal speed (the Node server runs 6 a second). |
 | `maxDaysPerTick` | 1 | Days run at most in one game tick while the world catches up with the clock. |
-| `mapInset` | 0.12 | The fraction of each edge of the game's world map the strategic map leaves out. |
+| `mapInset` | 0 | The fraction of each edge of the game's world map the strategic map leaves out. |
 | `notices`, `news` | see the file | Event types shown on screen, and how many of the latest events a view keeps. |
 | `servedNotices`, `servedEvery` | see the file, 120 | The same [on a server](#on-a-server): the types in order of weight, and the seconds between two. |
 
@@ -124,9 +125,8 @@ the report. Not seen: siege damage, for which the beta has no engines, and the W
 - Multiplayer: Meitou now has a dedicated server; the plan to run this mod on it as one world for every player is
   [ONE-WORLD.md](ONE-WORLD.md). Until then the Node server holds the strategic world, and the mod tells it who plays on the Meitou server.
 - The players' market (`trade.js`): a save holding one is refused with a log line.
-- Real places: the strategic map is laid over the game's world map as a square (less the inset), so a strategic town is drawn where its
-  abstract position falls, not on one of Kenshi's towns. The Node server knows real positions (a nation's `home`, where its founder stood, and
-  the bridge's map); tying the two maps together is still to do.
+- Real owners: the towns are real, their rulers are not. Stack may belong to Ashgrave's Crew on the map while the Holy Nation walks its streets, and
+  taking a town on the map changes nothing in it. The ground (hills, swamp) of a place is also the strategic world's own, not the land's.
 
 ## Licence
 

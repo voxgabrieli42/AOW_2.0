@@ -89,8 +89,8 @@ pm2 stop aow-game aow-gate aow-tunnel              # stop it all; aow-game saves
 
 ## What is missing
 
-- **The Kenshi world and the nations hardly touch.** The nations are on the game's map and in its notices, and that is all so far: no army of theirs walks
-  the desert, no siege breaches a wall, and what players do in Kenshi does not move the war. They lead their nation from the client's Hall and War Table,
+- **The Kenshi world and the nations hardly touch.** The nations hold Kenshi's own towns on the game's map, with their borders, and are in its notices, and
+  that is all so far: the towns themselves keep their Kenshi rulers, no army walks the desert, no siege breaches a wall, and what players do in Kenshi does not move the war. They lead their nation from the client's Hall and War Table,
   or with `nation` in the game's console.
 - **Not yet in the mod's world**: the end of a season (it is shown, and nothing happens on that day), the players' market and the council.
   A world with a market is not taken up.
