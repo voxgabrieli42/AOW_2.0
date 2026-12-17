@@ -173,7 +173,7 @@ from this machine.
 | `GET /v1/season` | Number, id, start, end and seconds left |
 | `GET /v1/me?name=` | That player's characters, and while online `you` (role, nobility, unit, place, friends). Needs `Authorization: Bearer <64 hex>` |
 | `POST /v1/play` | Pick or create a character and its nation, all or nothing. Same header |
-| `GET /v1/realm?name=` | The government of that player's nation, as much as their rank may see. Same header; the player must be online |
+| `GET /v1/realm?name=` | The government of that player's nation, as much as their rank may see, with its battles: each one's `duel`, and in `room` who can fight one, the odds and what this player may do ([DUELS.md](DUELS.md)). Same header; the player must be online |
 | `POST /v1/order` | `{"name": …, "order": {"type": …}}`: an order to that nation. Answers `{"order": {"ok": false, "reason": …}}` when it is refused. Same header |
 | `GET /v1/trade?name=`, `GET /v1/goods?name=`, `POST /v1/trade` | Trade, see `TRADE.md`. Same header |
 | `GET /v1/stream?region=` | Server-sent events: `hello`, `event`, `heartbeat` every 20 s |

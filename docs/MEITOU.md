@@ -119,6 +119,8 @@ the report. Not seen: siege damage, for which the beta has no engines, and the W
 
 ## Not yet
 
+- A window for battles: whoever is called to single combat reads it in the chat and answers with `nation order answer_duel on=yes`, or on the client's Battle page
+  ([DUELS.md](DUELS.md)).
 - The Battle Map's window (tabs for factions, command, government, trade and play): orders to armies and the court from inside the game.
   The orders reach the server (the console's `nation order march_army army=3 to=12`), and what the window would show is ported (`Realm.Of`);
   what is missing is the window itself (`AddUi` controls).
