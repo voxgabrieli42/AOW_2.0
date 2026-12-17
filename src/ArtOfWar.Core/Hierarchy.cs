@@ -530,11 +530,13 @@ public static class Hierarchy
             case "expel":
             {
                 if ((err = Allowed(f, actorM, "expel", target)) is not null) return OrderResult.Fail(err);
+                if (Duels.DuelOf(w, f, x => x.M == target) is not null) return OrderResult.Fail(Duels.Busy);
                 return ExpelMember(w, f, target!, "expelled by order") ? OrderResult.Success() : OrderResult.Fail("cannot expel");
             }
             case "jail":
             {
                 if ((err = Allowed(f, actorM, "jail", target)) is not null) return OrderResult.Fail(err);
+                if (Duels.DuelOf(w, f, x => x.M == target) is not null) return OrderResult.Fail(Duels.Busy);
                 int days = (int)Clamp(Math.Floor(order.Days ?? 20), 1, 200);
                 target!.Jail = new Jail { Until = w.Tick + days, Offence = string.IsNullOrEmpty(order.Offence) ? "detained" : order.Offence };
                 target.Order = null;

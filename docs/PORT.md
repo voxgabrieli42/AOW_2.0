@@ -29,6 +29,8 @@ Not ported, still Node only: the server and its network (`server.js`, the live s
 The simulation never needs them until a person plays: a save holding a market (`w.trade`, made the first time a player trades) is read and
 written back whole, but C# refuses to step it rather than run it without its caravans.
 
+Before a server is updated, `tools/parity/upgrade.sh <the commit it runs>` checks that worlds saved by it go on in the new version, the same in C# as in Node.
+
 ## Porting rules
 
 - Port the leaf modules first (those that import nothing else from the server), then move up the import graph. The modules that import

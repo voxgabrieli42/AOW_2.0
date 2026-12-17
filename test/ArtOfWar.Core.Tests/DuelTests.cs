@@ -161,6 +161,26 @@ public class DuelTests
         Assert.True(Duels.AwayFrom(b, me.Army, me.M.Id));
     }
 
+    /// <summary>
+    /// The order nobody gives by mistake: asked for without <c>force</c> it is refused, and with it, as the client sends it and as a player types it, it is done.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void To_break_into_a_duel_has_to_be_meant(bool typed)
+    {
+        var (w, b, ana, me, _) = CalledOut();
+        Assert.True(Citizens.Order(w, ana, JsonNode.Parse("""{"type":"answer_duel","on":true}""")).Ok);
+        Assert.Contains("the worst disgrace", Citizens.Order(w, ana, JsonNode.Parse("""{"type":"duel_strike"}""")).Reason);
+        Assert.Null(b.Duel!.Strike);
+        double morale = me.Army.Morale;
+        string order = typed ? CitizenDesk.Parse("order duel_strike force=yes".Split(' '), StrategicHost.MakeView(w, new HostSettings())).Request!.Text : """{"type":"duel_strike","force":true}""";
+        Assert.True(Citizens.Order(w, ana, JsonNode.Parse(order)).Ok);
+        Duels.StepDuel(w, b);
+        Assert.Equal("broken in", b.Duel.End);
+        Assert.Equal(Math.Max(0, morale - 25), me.Army.Morale);
+    }
+
     [Fact]
     public void Whoever_leaves_their_nation_in_the_middle_of_a_duel_leaves_the_duel()
     {

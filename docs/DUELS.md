@@ -61,7 +61,7 @@ every number here is our own. The research, with what could not be checked, is i
    ([Shiji 7][shiji]), and Li Guangbi held that it was "not for a senior general" ([Jiu Tangshu 109][jiu109]). A player who is away loses nothing by silence.
 3. **While two fight, nobody else does**, and **help without a blow is allowed**: above.
 4. **To leave while the drum beats is to flee**, and so it is to march the troops away, to disband them or to leave the nation in the middle of a duel. Until it is over
-   nobody can give a fighter another post, and a commander sent to take over waits. **G**, above.
+   nobody can give a fighter another post, jail or expel them, and a commander sent to take over waits. **G**, above.
 5. **Night parts them.** Neither has lost. **B**: a custom of epics ([Iliad 7][iliad]). It is not European law: Muzio gives the day for the proof, and no draw.
 6. **The fallen lie at the winner's mercy.** Each fighter says beforehand what they will do. To kill somebody who lies beaten is a grudge for their nation. **H**
    for the three fates, **G** for the grudge.
@@ -140,8 +140,8 @@ member: who can fight, the odds, whether leave is needed and what refusing costs
 - `client/desktop/test/battle.test.js`: the page over the real rules. `client/desktop/scripts/e2e-battle.mjs [outDir]`: the same in the real window, pressed as a player would
   (Linux, with Xvfb; two ports, from `AOW_E2E_PORT`).
 
-- Worlds go on from the version before: 63 saved by it, with a duel of its kind at every stage (offered, agreed, fought, refused), went on for 60 days the same in C# as in
-  Node, and were shown the same. Run by hand on 2026-12-17, since it takes the old code.
+- `tools/parity/upgrade.sh <commit>`: worlds saved by an older version, with a battle of its kind at every stage and its duels agreed, fought and refused, go on for 60 days the
+  same in C# as in Node, and are shown the same. Run by hand before a server is updated; on 2026-12-17, 109 worlds of the version the beta ran.
 
 Not checked: a duel between two people at two computers.
 

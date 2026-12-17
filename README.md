@@ -91,7 +91,7 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `tools/mods/` | `pack.sh` builds the packages we host; `check.mjs` compares the catalogue of mods with what their creators publish |
 | `test/ArtOfWar.Bridge.Tests` | xUnit tests of the bridge, also against the real strategic server |
 | `test/ArtOfWar.Core.Tests` | xUnit tests; `golden/` holds the values the Node server produced (`golden/COMMIT` says from which commit) |
-| `tools/fixtures.sh`, `tools/trace/`, `tools/parity/` | Regenerate the goldens from the Node server; find where C# and Node part ways |
+| `tools/fixtures.sh`, `tools/trace/`, `tools/parity/` | Regenerate the goldens from the Node server; find where C# and Node part ways; check that an older version's worlds go on |
 | `tools/meitou/` | `pack.sh` builds the mod folder; `Smoke/` runs the mod's system in a real Meitou world; `presence.sh` runs it beside a strategic server |
 | `client/desktop/` | Kenshi: Art Of War Online, the desktop client (Electron) |
 | `client/setup/` | The Windows setup (one exe) |

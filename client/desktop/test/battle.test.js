@@ -12,7 +12,7 @@ const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, '\'').rep
 
 // Army A under a player, facing army B under a general whom nobody plays, at A's border place.
 async function field({ fight = true, name = 'Guan Yu' } = {}) {
-  const { createWorld, declareWar, raiseArmy, issueOrder } = await src('sim'), { stepArmies } = await src('armies'), { addMember } = await src('hierarchy'), { battleAt } = await src('battle'), { realmOf } = await src('realm'), duel = await src('duel');
+  const { createWorld, declareWar, raiseArmy, issueOrder } = await src('sim'), { stepArmies } = await src('armies'), { addMember } = await src('hierarchy'), { battleAt } = await src('battle'), { realmOf } = await src('realm'), { cleanOrder } = await src('bridge'), duel = await src('duel'); // cleanOrder: what is left of an order that comes over the network
   for (let seed = 1; ; seed++) {
     const w = createWorld({ seed, startFactions: 2, bots: 0 }); w.squads.clear(); const [a, b] = [...w.factions.values()]; for (const f of [a, b]) { f.ai = false; f.treasury = 9000; f.archetype = 'builder'; }
     const from = w.sites.find((s) => s.owner === a.id && s.neighbors.some((n) => w.sites[n].owner === b.id)); if (!from) continue;
@@ -21,8 +21,8 @@ async function field({ fight = true, name = 'Guan Yu' } = {}) {
     const A = w.armies.get(raiseArmy(w, a.id, { from: from.id, troops: 400, general: me.id }).army), B = w.armies.get(raiseArmy(w, b.id, { from: target.id, troops: 400, general: them.id }).army); B.site = from.id; B.supply = 20;
     const day = () => { w.tick++; stepArmies(w); }; day(); const bt = battleAt(w, from.id); bt.duel = null; while (fight && bt.stage !== 'fight') day();
     const ui = Battle.fresh(), view = (f = a, m = me) => JSON.parse(JSON.stringify(realmOf(w, f, m)));
-    const look = () => { const r = view(); Battle.tell(r, ui); return Battle.page(r, ui); }, click = (what, data = {}) => { const o = Battle.act(what, data, view(), ui); return o && issueOrder(w, a.id, { ...o, actor: me.id }); };
-    return { w, a, b, A, B, me, them, bt, day, ui, view, look, click, duel, issueOrder };
+    const look = () => { const r = view(); Battle.tell(r, ui); return Battle.page(r, ui); }, click = (what, data = {}) => { const o = Battle.act(what, data, view(), ui); return o && send(o, me); }, send = (o, m) => issueOrder(w, a.id, { ...cleanOrder(JSON.parse(JSON.stringify(o))), actor: m.id });
+    return { w, a, b, A, B, me, them, bt, day, ui, view, look, click, duel, send };
   }
 }
 const rest = (t) => { t.A.troops = t.B.troops = 400; t.A.morale = t.B.morale = 80; };
@@ -61,9 +61,16 @@ test('battle: what is a disgrace takes two presses, and says what it costs first
   assert.equal(t.click('withdraw'), null); assert.match(text(t.look()), /it is a disgrace\. You leave this battle/); assert.deepEqual(t.click('withdraw'), { ok: true, honour: false }); t.day(); assert.match(text((t.look(), t.look())), /Guan Yu turned and fled from Hua Xiong.*You are out of this battle and can fight nobody in it/);
 });
 
+test('battle: the troops cheer, and break in at the second press', async () => {
+  const t = await field(); t.them.temper = 0.5; const led = Object.assign((await src('hierarchy')).addMember(t.w, t.a, { rank: 'officer', site: t.a.capital, name: 'Zhou Cang' }), { skill: 0.6 }), unit = (await src('units')).unitsOf(t.A)[0]; unit.leader = { ...unit.leader, member: led.id }; t.them.temper = 1;
+  assert.equal(t.click('call', { target: String(t.them.id), member: String(led.id) }).ok, true, 'somebody they command fights'); assert.equal(t.bt.duel.from, led.id); t.bt.duel.wills = ['stand', 'stand']; assert.match(text(t.look()), /How Zhou Cang fights.*Have the troops cheer.*Break in/);
+  assert.deepEqual(t.click('cheer'), { ok: true }); assert.doesNotMatch(text(t.look()), /Have the troops cheer/, 'once'); const was = t.A.morale; assert.equal(t.click('strike'), null); assert.equal(t.bt.duel.strike, undefined); assert.match(text(t.look()), /Yes, break the duel/);
+  assert.deepEqual(t.click('strike'), { ok: true }); t.duel.stepDuel(t.w, t.bt); assert.equal(t.bt.duel.end, 'broken in'); assert.equal(t.A.morale, was - 25); for (let i = 0; i < 3; i++) t.look(); assert.match(text(t.look()), /Nobody takes .+'s word until day \d+.*Troops broke into the duel of Zhou Cang and Hua Xiong/);
+});
+
 test('battle: a soldier joins the ranks and fights with the general\'s leave', async () => {
   const t = await field(), { addMember } = await src('hierarchy'), man = Object.assign(addMember(t.w, t.a, { rank: 'member', site: t.a.capital, kind: 'player', name: 'Zhou Cang' }), { skill: 0.2 }), ui = Battle.fresh();
-  const see = () => { const r = t.view(t.a, man); Battle.tell(r, ui); return [r, text(Battle.page(r, ui))]; }, press = (what, data) => { const o = Battle.act(what, data, t.view(t.a, man), ui); return t.issueOrder(t.w, t.a.id, { ...o, actor: man.id }); };
+  const see = () => { const r = t.view(t.a, man); Battle.tell(r, ui); return [r, text(Battle.page(r, ui))]; }, press = (what, data) => t.send(Battle.act(what, data, t.view(t.a, man), ui), man);
   assert.match(see()[1], /You serve in no army.*Join its ranks/); assert.equal(press('serve', { army: String(t.A.id) }).ok, true); assert.match(see()[1], /Guan Yu leads this army: ask them for leave/);
   assert.match(text(t.look()), /call somebody out without asking me/); assert.deepEqual(t.click('leave', { on: true }), { ok: true }); rest(t); const [r, p] = see(); assert.doesNotMatch(p, /ask them for leave/); assert.equal(r.battles[0].room.ours.find((x) => x.you).name, 'Zhou Cang');
   assert.equal(press('call', { member: String(man.id), target: String(t.them.id) }).ok, true); assert.equal(t.bt.duel.from, man.id);

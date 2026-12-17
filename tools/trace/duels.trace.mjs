@@ -17,7 +17,7 @@ const { BUSY, chances, DUEL_COMMANDS } = await load(spec, 'duel');
 const { realmOf } = await load(spec, 'realm');
 const { serialize, deserialize } = await load(spec, 'persist');
 
-let state = 5; const rnd = () => { state = (state + 0x6d2b79f5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+let state = 4; const rnd = () => { state = (state + 0x6d2b79f5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const of = (list) => list[Math.floor(rnd() * list.length)];
 
 const odds = [];
@@ -57,7 +57,7 @@ for (let n = 0; n < 18; n++) {
     if (bt) for (let k = 0; k < 8; k++) { // orders of people of both sides, half of them to the point
       const f = of([a, b]), g = f === a ? b : a, army = f === a ? A : B, mine = w.factions.get(f.id)?.members ?? [], theirs = w.factions.get(g.id)?.members ?? [], d = bt.duel, i = bt.sides.findIndex((s) => s.faction === f.id), own = d && (d.by === i ? d.from : d.to), chief = w.armies.get(army)?.general; if (!mine.length) continue;
       const ids = [...people.get(f).generals, ...people.get(f).men], foes = [...people.get(g).generals, ...people.get(g).men], actor = rnd() < 0.5 && own != null && mine.some((m) => m.id === own) ? own : rnd() < 0.5 && chief != null ? chief : of(mine).id;
-      const type = d && d.answer == null && d.over == null && d.day % 4 && rnd() < 0.6 ? 'answer_duel' : d?.exchange != null && d.over == null ? rnd() < 0.75 ? of(['duel_plan', 'duel_plan', 'duel_cheer', 'duel_cheer', 'duel_withdraw', 'duel_strike', 'duel_strike', 'duel_leave', 'war_cry', 'duel', 'retreat_army']) : of(['march_army', 'serve_unit', 'lead_unit', 'lead_unit', 'detach_unit', 'merge_units', 'merge_units', 'join_armies', 'join_armies']) : rnd() < 0.04 ? of(['detach_unit', 'join_armies', 'serve_unit', 'lead_unit']) : of(['duel', 'duel', 'duel', 'duel', 'duel', 'duel', ...(rnd() < 0.3 ? ['duel_leave'] : []), 'war_cry', 'duel_plan', ...(d?.day % 4 ? ['answer_duel'] : [])]);
+      const type = d && d.answer == null && d.over == null && d.day % 4 && rnd() < 0.6 ? 'answer_duel' : d?.exchange != null && d.over == null ? rnd() < 0.75 ? of(['duel_plan', 'duel_plan', 'duel_cheer', 'duel_cheer', 'duel_withdraw', 'duel_strike', 'duel_strike', 'duel_leave', 'war_cry', 'duel', 'retreat_army']) : of(['march_army', 'serve_unit', 'lead_unit', 'lead_unit', 'detach_unit', 'merge_units', 'merge_units', 'join_armies', 'join_armies', 'expel', 'jail']) : rnd() < 0.04 ? of(['detach_unit', 'join_armies', 'serve_unit', 'lead_unit']) : of(['duel', 'duel', 'duel', 'duel', 'duel', 'duel', ...(rnd() < 0.3 ? ['duel_leave'] : []), 'war_cry', 'duel_plan', ...(d?.day % 4 ? ['answer_duel'] : [])]);
       const o = { type, ...(rnd() < 0.9 ? { army: rnd() < 0.97 ? army : of([999, f === a ? B : A]) } : {}), actor: type === 'answer_duel' && own != null && rnd() < 0.9 ? own : actor };
       if (type === 'duel') { if (rnd() < 0.6) o.member = n % 3 === 2 && rnd() < 0.6 ? people.get(f).men[rnd() < 0.5 ? 0 : 3] : rnd() < 0.9 ? of(ids) : of(foes); if (rnd() < 0.7) o.target = rnd() < 0.9 ? of(foes) : 12345; }
       if (type === 'answer_duel') o.on = rnd() < 0.75; if (type === 'duel_leave') o.on = rnd() < 0.6; if (type === 'duel_strike') { if (rnd() < 0.75) continue; o.force = rnd() < 0.8; }
@@ -66,6 +66,7 @@ for (let n = 0; n < 18; n++) {
         const units = w.armies.get(army)?.units ?? [], his = units.find((u) => u.leader.member === own || u.men?.includes(own)), named = own != null && rnd() < 0.85; if (!units.length) continue; o.unit = (named && his && type !== 'lead_unit' ? (type === 'merge_units' ? of(units) : his) : of(units)).id;
         if (rnd() < 0.8) o.actor = of(mine.filter((m) => m.rank === 'marshal'))?.id ?? o.actor; if (type === 'merge_units') o.with = (named && his ? his : of(units)).id; if (type === 'lead_unit' || rnd() < 0.5) o.member = named ? own : of(ids); if (type === 'serve_unit' && rnd() < 0.5) { o.on = false; delete o.unit; }
       }
+      if (type === 'expel' || type === 'jail') { if (own == null) continue; o.member = own; o.actor = mine.find((m) => m.rank === 'ruler')?.id ?? o.actor; } // the ruler, about their own fighter
       if (type === 'join_armies') { if (rnd() < 0.8) o.actor = of(mine.filter((m) => m.rank === 'marshal'))?.id ?? o.actor; const more = [...w.armies.values()].filter((x) => x.faction === f.id && x.id !== army); if (!more.length) continue; o.with = of(more).id; }
       if (type === 'duel_plan') { if (rnd() < 0.7) o.order = of(['p', 'g', 'g', 'g', 'f', 'pgf', 'ggp', 'pgfpg', 'ffffg', '', 'xyz', 'pppppp', 'temper']); if (rnd() < 0.5) o.as = of(['stand', 'stand', 'hurt', 'honour', 'now']); if (rnd() < 0.5) o.method = of(['spare', 'take', 'kill', 'eat']); }
       if (calm) { if (type === 'duel_plan') Object.assign(o, { order: 'g', as: 'stand' }); if (type === 'duel_strike' || type === 'duel_withdraw') continue; }
@@ -92,7 +93,7 @@ for (let n = 0; n < 18; n++) {
   for (let t = 0; t < 12; t++) day(true); look();
   battles.push({ save: start, armies: [A, B], troops: TROOPS, entries });
 }
-const WANT = ['end fall', 'end fled', 'end honour', 'end night', 'end broken off', 'end broken in', 'end refused', 'end unanswered', 'fate killed', 'fate maimed', 'fate taken', 'kept true', 'kept false', 'amid', 'terms', 'heart', 'cheered', 'refused without shame', 'refused with shame', 'loaded in the middle', 'a general waited', 'order retreat_army', 'order march_army', ...['serve_unit', 'lead_unit', 'detach_unit', 'merge_units', 'join_armies'].map((k) => `busy ${k}`), ...Object.keys(DUEL_COMMANDS).map((k) => `order ${k}`)];
+const WANT = ['end fall', 'end fled', 'end honour', 'end night', 'end broken off', 'end broken in', 'end refused', 'end unanswered', 'fate killed', 'fate maimed', 'fate taken', 'kept true', 'kept false', 'amid', 'terms', 'heart', 'cheered', 'refused without shame', 'refused with shame', 'loaded in the middle', 'a general waited', 'order retreat_army', 'order march_army', ...['serve_unit', 'lead_unit', 'detach_unit', 'merge_units', 'join_armies', 'expel', 'jail'].map((k) => `busy ${k}`), ...Object.keys(DUEL_COMMANDS).map((k) => `order ${k}`)];
 const missing = WANT.filter((k) => !seen[k]); if (missing.length) console.error(`duels trace never saw: ${missing.join(', ')}`);
 console.error(JSON.stringify(seen), Object.keys(refusals).length, 'reasons to refuse');
 writeFileSync(out, JSON.stringify({ source: 'strategic-server duel.js', node: process.version, seen, odds, battles }) + '\n');
