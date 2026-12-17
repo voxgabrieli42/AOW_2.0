@@ -10,7 +10,7 @@ const RUNS = [
   { seed: 1, bots: 0, ticks: 1500 },
   { seed: 7, bots: 3, ticks: 1500 },
   { seed: 42, bots: 2, ticks: 1200 },
-  { seed: 2024, bots: 0, ticks: 1200 },
+  { seed: 2, bots: 2, ticks: 1500 }, // it reaches the rarest things by itself: a dynasty, a plot found, an abduction, a duel broken into
 ];
 
 const runs = [];

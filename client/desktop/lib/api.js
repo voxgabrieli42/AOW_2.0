@@ -37,6 +37,8 @@ class AowApi {
   play({ character = null, newName, faction }) { return this.#call('POST', '/v1/play', { name: this.name, character, newName, faction }); } // who they are in the war
   tables() { return this.#call('GET', `/v1/table?${this.#who()}`); }
   table(army) { return this.#call('GET', `/v1/table?${this.#who({ army: String(army) })}`); }
+  realm() { return this.#call('GET', `/v1/realm?${this.#who()}`); } // their nation as their rank may see it, its battles too
+  order(order) { return this.#call('POST', '/v1/order', { name: this.name, order }); } // { order: { ok, reason } }
   edit(army, edit) { return this.#call('POST', '/v1/table', { name: this.name, army, edit }); }
 }
 

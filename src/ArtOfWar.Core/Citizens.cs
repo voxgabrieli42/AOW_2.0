@@ -226,7 +226,11 @@ public static class Citizens
         Need(f is not null, "no_faction", "you are not in a faction");
         var m = Hierarchy.MemberOf(f!, a.Member);
         Need(m is null || m.Rank != "ruler", "ruler", "a ruler cannot simply leave; hand over the realm first");
-        if (m is not null) f!.Members.Remove(m);
+        if (m is not null)
+        {
+            Duels.Forsake(w, Duels.DuelOf(w, f!, x => x.M == m));
+            f!.Members.Remove(m);
+        }
         a.Faction = null;
         a.Member = null;
     }

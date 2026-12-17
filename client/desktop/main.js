@@ -126,9 +126,9 @@ handle('client:restart', () => {
 });
 handle('ready', () => self.started()); // the window works: this version is not taken back
 
-const READS = ['map', 'season', 'me', 'tables', 'table'];
+const READS = ['map', 'season', 'me', 'tables', 'table', 'realm'];
 handle('api', async (op, ...args) => {
-  if (![...READS, 'play', 'edit'].includes(op)) throw new Error('unknown request');
+  if (![...READS, 'play', 'edit', 'order'].includes(op)) throw new Error('unknown request');
   if (op !== 'map' && op !== 'season' && !settings.name) refuse('choose your player name in Settings first', 'no_name');
   if (!finder.current()) await finder.look();
   try { return await api()[op](...args); } catch (e) {

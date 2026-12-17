@@ -212,3 +212,34 @@ legend { font-size: 14px; color: var(--paper-mute); }
 .modstate.busy { border-left: 4px solid var(--gold); }
 .modstate.bad { border-left: 4px solid var(--red-deep); }
 .modstate .small { margin-top: 6px; }
+
+/* ── battles and single combat ── */
+#battlePage { font-variant-numeric: lining-nums; } #battlePage .panel { max-width: 980px; }
+.b-two, .duel-two { display: grid; grid-template-columns: 1fr 64px 1fr; align-items: center; }
+.versus { font-size: 44px; color: var(--cinnabar); text-align: center; line-height: 1; opacity: .85; }
+.b-side { padding: 6px 10px; } .b-side:last-child, .duellist.right { text-align: right; }
+.b-side.ours { border-left: 4px solid var(--jade); } .b-side.ours:last-child { border-left: 0; border-right: 4px solid var(--jade); }
+.b-troops { font-size: 26px; font-weight: 700; }
+.roused { color: var(--jade); font-weight: 700; }
+.duel { border-color: var(--cinnabar); background: linear-gradient(#fbf2de, #f1e1c0); }
+.d-name { font-size: 24px; font-weight: 700; letter-spacing: .02em; }
+.pips { display: inline-flex; gap: 6px; vertical-align: -2px; margin: 3px 8px; } .duellist .pips { margin: 5px 4px; }
+.pips i { width: 14px; height: 14px; transform: rotate(45deg); border: 1px solid var(--red-deep); background: transparent; }
+.pips i.on { background: linear-gradient(135deg, #d2452b, #7d1a10); box-shadow: 0 0 4px #b8321f66; }
+.d-clock { text-align: center; margin: 10px 0 2px; font-size: 15px; } .d-clock .han { color: var(--cinnabar); font-size: 19px; }
+.blows { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid #8a6a3a55; }
+.blows li { padding: 3px 0; border-bottom: 1px dotted #8a6a3a55; } .blows li:first-child { font-weight: 700; }
+.blows li > b { display: inline-block; width: 24px; color: var(--paper-mute); } .blows .han { color: var(--cinnabar); font-size: 18px; }
+.d-end { font-size: 19px; font-weight: 700; margin: 12px 0 0; }
+.call { border: 2px solid var(--cinnabar); }
+.meter { display: flex; height: 12px; border: 1px solid #8a6a3a; border-radius: 2px; overflow: hidden; margin: 5px 0 3px; background: #e2d1ad; }
+.meter span { display: block; height: 100%; } .meter .win { background: linear-gradient(#6aa286, #3f6d57); } .meter .none { background: repeating-linear-gradient(45deg, #e2d1ad 0 4px, #d3bf95 4px 8px); } .meter .lose { background: linear-gradient(#c9452f, #8e2314); }
+.foes { list-style: none; margin: 10px 0 0; padding: 0; } .foes li { display: flex; gap: 16px; align-items: center; padding: 9px 0; border-bottom: 1px dotted #8a6a3a77; } .foes li:last-child { border-bottom: 0; }
+.foe { flex: 1; min-width: 0; } .why { color: var(--red-deep); }
+.who-fights { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.slots { display: flex; gap: 8px; align-items: center; margin: 10px 0 4px; flex-wrap: wrap; }
+.slot { min-width: 76px; padding: 6px 8px 4px; border: 1px solid var(--bronze); border-radius: 3px; background: #fffaf0; color: var(--paper-ink); display: inline-flex; flex-direction: column; align-items: center; font-size: 14px; line-height: 1.15; }
+.slot .han { font-size: 26px; color: var(--cinnabar); } .slot:hover { border-color: var(--cinnabar); }
+#battlePage h4 { margin: 14px 0 2px; font-size: 16px; } .choices input { accent-color: var(--cinnabar); }
+.others { margin: 0 0 14px; } #battleMsg:empty { display: none; }
+.code i { color: var(--paper-mute); font-size: 14px; } .code ol { margin: 4px 0 12px; padding-left: 22px; } .code li { margin: 6px 0; line-height: 1.35; }

@@ -71,8 +71,9 @@ public static class Realm
         if (m.Rank == "ruler") may.Add("set_panic_law");
 
         var armies = Armies.ArmiesOf(w, f.Id);
-        if (armies.Any(a => Units.Commands(f, m, a))) may.AddRange(["march_army", "retreat_army", "disband_army", .. Units.UnitCommands.Keys, "duel", "answer_duel", "war_cry"]);
-        else if (m.Rank != "ruler" && armies.Count > 0) may.Add("serve_unit"); // not a commander, but may join a unit
+        if (armies.Any(a => Units.Commands(f, m, a))) may.AddRange(["march_army", "retreat_army", "disband_army", .. Units.UnitCommands.Keys, .. Duels.Commands.Keys, "war_cry"]);
+        else if (m.Rank != "ruler" && armies.Count > 0) // not a commander, but may join a unit, and fight for it with the general's leave
+            may.AddRange(["serve_unit", .. Units.PostOf(w, f, m) is not null ? (string[])["duel", "answer_duel", "duel_plan", "duel_withdraw"] : []]);
         return may;
     }
 
@@ -172,13 +173,10 @@ public static class Realm
                 foreach (var a in armies) troops += a.Troops;
                 return (JNode)new JObj().Add("faction", s.Faction).Add("name", S(w.Factions.Get(s.Faction)?.Name)).Add("attacker", i == 0)
                     .Add("leader", Or(s.Leader is { } l ? WorldJson.SideLeader(l) : null)).Add("armies", armies.Count).Add("troops", R(troops))
-                    .Add("dead", Each(s.Dead, v => new JNum(R(v)))).Add("wounded", R(s.Wounded)).Add("panics", s.Panics).Add("punished", R(s.Punished)).Add("cried", s.Cried);
+                    .Add("dead", Each(s.Dead, v => new JNum(R(v)))).Add("wounded", R(s.Wounded)).Add("panics", s.Panics).Add("punished", R(s.Punished)).Add("cried", s.Cried)
+                    .Add("roused", s.Heart > w.Tick);
             })]))
-            .Add("duel", b.Duel is { } d
-                ? new JObj().Add("by", b.Sides[d.By].Faction).Add("from", d.From).Add("to", d.To)
-                    .Add("answer", d.Answer switch { DuelAnswer.Yes => new JBool(true), DuelAnswer.No => new JBool(false), DuelAnswer.Fought => new JStr("fought"), _ => JNull.Instance })
-                    .Add("winner", N(d.Winner)).Add("fate", S(d.Fate)).Add("kept", d.Kept is bool kept ? new JBool(kept) : JNull.Instance)
-                : JNull.Instance)
+            .Add("duel", Duels.Show(w, b))
             .Add("result", b.Result is { } r ? new JObj().Add("winner", N(r.Winner)).Add("day", r.Day).Add("how", r.How) : JNull.Instance)
             .Add("fallen", Arr(b.Fallen.TakeLast(40), x => WorldJson.Fallen(x, 12)))
             .Add("notes", Arr(b.Notes.TakeLast(20), n => new JObj().Add("day", n.Day).Add("text", n.Text)));
@@ -219,8 +217,8 @@ public static class Realm
             .Add("you", new JObj().Add("member", m.Id).Add("name", m.Name).Add("rank", m.Rank).Add("office", S(m.Office)).Add("style", Empires.StyleOf(w, f, m))
                 .Add("sovereign", Empires.IsSovereign(w, f, m)).Add("jailed", m.Jail is { } j ? new JObj().Add("until", j.Until).Add("offence", j.Offence) : JNull.Instance)
                 .Add("post", Or(post is not null ? ShowPost(post) : null)).Add("may", Arr(may, S)))
-            .Add("battles", Arr(Battles.BattlesShown(w, f.Id), b => ShowBattle(w, b)))
-            .Add("nation", new JObj().Add("panicLaw", Battles.PanicLawOf(f)).Add("id", f.Id).Add("name", f.Name).Add("rank", Sim.RankOf(own.Count)).Add("leader", f.Leader)
+            .Add("battles", Arr(Battles.BattlesShown(w, f.Id), b => ShowBattle(w, b).Add("room", Duels.Room(w, b, f, m)))) // room: what single combat offers this person there
+            .Add("nation", new JObj().Add("panicLaw", Battles.PanicLawOf(f)).Add("faithless", N(f.Faithless > w.Tick ? f.Faithless : null)).Add("id", f.Id).Add("name", f.Name).Add("rank", Sim.RankOf(own.Count)).Add("leader", f.Leader)
                 .Add("treasury", R(f.Treasury)).Add("cohesion", R(f.Cohesion)).Add("justice", R(f.Justice)).Add("places", own.Count).Add("capital", f.Capital)
                 .Add("laws", Each(f.Laws, S)).Add("memberCap", Hierarchy.MemberCap(w, f)).Add("maxArmies", Armies.MaxArmies(w, f)).Add("inPerson", Units.InPerson(w, f))
                 .Add("proclaimAt", Empires.ProclaimAt))

@@ -98,6 +98,17 @@ public static class Intrigue
         return OrderResult.Success(("hold", JsMath.Round(100 * Math.Max(0, Turn(t, f, by, "intimidated")))));
     }
 
+    /// <summary>
+    /// Nation <paramref name="f"/> holds <paramref name="t"/> of nation <paramref name="g"/> from now on, until a ransom or the day they are let go.
+    /// </summary>
+    internal static void Hold(World w, Faction f, Faction g, Member t)
+    {
+        t.Jail = new Jail { Until = w.Tick + CaptiveDays, Offence = $"held by {f.Name}", By = f.Id };
+        t.Order = null;
+        g.Cohesion -= t.Rank == "ruler" ? 12 : t.House == "heir" ? 6 : 2;
+        g.Grudge[f.Id] = Or0(g.Grudge[f.Id]) + 1;
+    }
+
     public static OrderResult Abduct(World w, Faction f, Faction? g, Member? t)
     {
         if (Forbidden(w, f, g, t) is { } no) return Fail(no);
@@ -112,10 +123,7 @@ public static class Intrigue
             Caught(w, f, g, t, "abduct");
             return CaughtResult();
         }
-        t.Jail = new Jail { Until = w.Tick + CaptiveDays, Offence = $"held by {f.Name}", By = f.Id };
-        t.Order = null;
-        g.Cohesion -= t.Rank == "ruler" ? 12 : t.House == "heir" ? 6 : 2;
-        g.Grudge[f.Id] = Or0(g.Grudge[f.Id]) + 1;
+        Hold(w, f, g, t);
         Log(w, "abduction", $"{Empires.StyleOf(w, g, t)} {t.Name} of {g.Name} was carried off from {SN(w, t.Site)}", new(B: g.Id, Site: t.Site)); // nobody knows by whom
         return OrderResult.Success(("captive", t.Id));
     }

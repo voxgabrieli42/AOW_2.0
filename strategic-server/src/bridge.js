@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { addPlayerFaction, breakaway, NEWCOMER_DAYS, newcomer, issueOrder, setPlayerOnline, commitCrime, rulerOf, seasonOf, lordOf, atWar, OFFENCES } from './sim.js';
 import { KIT } from './battle.js';
+import { duelOf, forsake } from './duel.js';
 
 export const PROTOCOL = 1;
 export const MAX_LINE = 64 * 1024;
@@ -263,7 +264,7 @@ export class Bridge {
         need(f, 'no_faction', 'you are not in a faction');
         const mem = f.members.find((x) => x.id === a.member);
         need(!mem || mem.rank !== 'ruler', 'ruler', 'a ruler cannot simply leave; hand over the realm first');
-        if (mem) f.members.splice(f.members.indexOf(mem), 1);
+        if (mem) { forsake(w, duelOf(w, f, (x) => x.m === mem)); f.members.splice(f.members.indexOf(mem), 1); }
         a.faction = null; a.member = null;
         return { player: this.#state(w, a) };
       },

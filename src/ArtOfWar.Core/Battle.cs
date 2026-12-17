@@ -29,6 +29,11 @@ public sealed class Battle
 
     public Duel? Duel { get; set; }
 
+    /// <summary>
+    /// The duels of this battle before the last one, at most eight.
+    /// </summary>
+    public List<Duel>? Duels { get; set; }
+
     public BattleResult? Result { get; set; }
 
     public bool? Begun { get; set; }
@@ -61,6 +66,21 @@ public sealed class BattleSide
     public int? CriedOn { get; set; }
 
     public SideLeader? Leader { get; set; }
+
+    /// <summary>
+    /// Who fell or fled in single combat: away for the rest of this battle.
+    /// </summary>
+    public List<int>? Out { get; set; }
+
+    /// <summary>
+    /// Until which day the troops fight better, because their weaker champion held out.
+    /// </summary>
+    public int? Heart { get; set; }
+
+    /// <summary>
+    /// Whether those who serve here may fight alone without asking, as their commander said; null: they ask.
+    /// </summary>
+    public bool? Leave { get; set; }
 }
 
 public sealed class SideLeader
@@ -93,6 +113,10 @@ public enum DuelAnswer
     Fought,
 }
 
+/// <summary>
+/// Single combat between two of a battle (duel.js). Who fights is numbered 0, who called, and 1, who was called; what belongs to each of them
+/// is kept in pairs. The fields of the fight are null until it begins.
+/// </summary>
 public sealed class Duel
 {
     /// <summary>
@@ -104,17 +128,109 @@ public sealed class Duel
 
     public int To { get; init; }
 
+    public string?[]? Names { get; init; }
+
     public DuelAnswer Answer { get; set; }
 
     public int Day { get; init; }
+
+    /// <summary>
+    /// In the fight, for the two alone; otherwise agreed before it, with terms for both armies.
+    /// </summary>
+    public bool? Amid { get; init; }
+
+    /// <summary>
+    /// The day until which the other may answer.
+    /// </summary>
+    public int? Until { get; init; }
 
     public int? Winner { get; set; }
 
     public int? Loser { get; set; }
 
+    /// <summary>
+    /// killed, maimed or taken.
+    /// </summary>
     public string? Fate { get; set; }
 
+    /// <summary>
+    /// Whether the beaten side kept the terms.
+    /// </summary>
     public bool? Kept { get; set; }
+
+    /// <summary>
+    /// The exchanges fought.
+    /// </summary>
+    public int? Exchange { get; set; }
+
+    public int? Began { get; set; }
+
+    /// <summary>
+    /// What each could take at the start, and can still take.
+    /// </summary>
+    public int[]? Full { get; set; }
+
+    public int[]? Marks { get; set; }
+
+    public bool? Mounted { get; set; }
+
+    /// <summary>
+    /// Who was thrown in the charge.
+    /// </summary>
+    public int? Thrown { get; set; }
+
+    /// <summary>
+    /// The clearly weaker of the two, or null.
+    /// </summary>
+    public int? Weaker { get; set; }
+
+    public List<Blow>? Blows { get; set; }
+
+    /// <summary>
+    /// Up to five choices, an exchange each, or null to fight by temper.
+    /// </summary>
+    public string?[]? Plans { get; set; }
+
+    /// <summary>
+    /// When each leaves by himself (<see cref="Duels.Wills"/>), or "now".
+    /// </summary>
+    public string?[]? Wills { get; set; }
+
+    /// <summary>
+    /// What each does with the other if he falls (<see cref="Duels.Mercies"/>).
+    /// </summary>
+    public string?[]? Mercies { get; set; }
+
+    /// <summary>
+    /// The exchange at which each one's troops cheered.
+    /// </summary>
+    public int?[]? Cheers { get; set; }
+
+    /// <summary>
+    /// Whose troops have orders to break in.
+    /// </summary>
+    public int? Strike { get; set; }
+
+    /// <summary>
+    /// Whose troops broke in.
+    /// </summary>
+    public int? Foul { get; set; }
+
+    public int? Over { get; set; }
+
+    /// <summary>
+    /// refused, unanswered, fall, fled, honour, night, broken off or broken in.
+    /// </summary>
+    public string? End { get; set; }
+}
+
+/// <summary>
+/// One exchange: who struck (null: nobody), how many marks it cost the other, and what each did (p press, g guard, f feint; null in the
+/// charge).
+/// </summary>
+public sealed record Blow(int? By, int Marks, string? A, string? B)
+{
+    public string? Choice(int k) => k == 0 ? A : B;
 }
 
 public sealed record BattleNote(int Day, string Text);
@@ -141,7 +257,7 @@ public sealed class Fallen
     public int First { get; init; }
 
     /// <summary>
-    /// wounded, down, revived, maimed or dead.
+    /// wounded, down, revived, maimed, taken or dead.
     /// </summary>
     public required string State { get; set; }
 

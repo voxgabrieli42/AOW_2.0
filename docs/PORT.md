@@ -19,6 +19,7 @@ last bit, from the same seed.
 | `talk.js` | `Talk` | 672 replies: three trade documents, every topic in both languages, odd input |
 | `**` (V8's `pow`, fdlibm) | `JsMath.Pow` | 21,730 cases bit for bit; .NET's `Math.Pow` differs in the last bit on 1,567 of them |
 | `sim.js`, `hierarchy.js`, `armies.js`, `battle.js`, `units.js`, `colonies.js`, `intrigue.js`, `empire.js` | `Sim`, `Hierarchy`, `Armies`, `Battles`, `Units`, `Colonies`, `Intrigue`, `Empires` | four worlds of 1,200 to 1,500 days with and without bots, every day's whole state hashed; 101 player orders of every command table (73 carried out, 28 refused on purpose or by the rules) answered as Node answers them, and the 141 days after them |
+| `duel.js` ([DUELS.md](DUELS.md)) | `Duels` | the meter in 320 cases; eighteen battles from Node saves, full of duels with orders made up at random: every day, every answer, what the officers see, and a save in the middle of a fight |
 | `persist.js` | `Persist`, `WorldJson` | a Node save of a 500-day world read, written back without losing a field, and continued 150 days as Node continues it |
 | `realm.js`, and of `bridge.js` the players' side: `cleanOrder`, joining and leaving the game, `found`, `enlist`, leaving a nation, `order` | `Realm`, `Citizens` | the government as rulers, officers, recruits, prisoners and plotters see it on 110 days of a grown world, with the day after each look; then 1,500 orders made up at random (wrong kinds, half ids, words like `toString`) answered as Node answers them, with the days between |
 | `players.js`, `wartable.js`, and of `mapapi.js` the map document and the answers the client uses | `Players`, `WarTables`, `PublicMap`, `Hosting/MapApi` | the map on 41 days of a growing world, then 1,600 requests, most made up at random, answered as Node answers them, with what is kept of the players after each |
@@ -27,6 +28,8 @@ Not ported, still Node only: the server and its network (`server.js`, the live s
 `render.js`, `minimap.js`), the end of a season, the council, and the players' market (`trade.js`, `caravan.js`).
 The simulation never needs them until a person plays: a save holding a market (`w.trade`, made the first time a player trades) is read and
 written back whole, but C# refuses to step it rather than run it without its caravans.
+
+Before a server is updated, `tools/parity/upgrade.sh <the commit it runs>` checks that worlds saved by it go on in the new version, the same in C# as in Node.
 
 ## Porting rules
 

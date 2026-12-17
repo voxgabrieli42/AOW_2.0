@@ -74,8 +74,13 @@ public static class Armies
         return path;
     }
 
-    static double GeneralFactor(Faction f, Army army)
+    /// <summary>
+    /// What its general is worth to an army, in battle <paramref name="b"/> if it fights in one: a general in single combat, or gone from the
+    /// field, leads nobody.
+    /// </summary>
+    static double GeneralFactor(Faction f, Army army, Battle? b = null)
     {
+        if (Duels.AwayFrom(b, army, army.General)) return 0.8 * Units.EliteFactor(army);
         var m = army.General is not null ? Hierarchy.MemberOf(f, army.General) : null;
         return (m is not null ? 0.8 + 0.4 * m.Skill : 0.8) * Units.CommandBonus(f, army) * Units.EliteFactor(army);
     }
@@ -248,8 +253,9 @@ public static class Armies
         RetreatArmy(w, army.Id);
     }
 
-    static double Power(Army x, Faction f, Site site) =>
-        x.Troops * (0.5 + x.Morale / 200) * GeneralFactor(f, x) * Battles.KitEffect(x, Ground.Of(site)).Attack * (site.Owner == x.Faction ? 1.2 * site.Defense : 1);
+    static double Power(World w, Army x, Faction f, Site site, Battle? b) =>
+        x.Troops * (0.5 + x.Morale / 200) * GeneralFactor(f, x, b) * Battles.KitEffect(x, Ground.Of(site)).Attack * (site.Owner == x.Faction ? 1.2 * site.Defense : 1)
+            * Duels.Fervour(w, b, x);
 
     static void FieldBattle(World w, Army a, Army b, Battle? battle)
     {
@@ -258,9 +264,9 @@ public static class Armies
         var site = w.Sites[a.Site];
         var ta = Units.TacticsOf(fa, a);
         var tb = Units.TacticsOf(fb, b);
-        double pa = Power(a, fa, site) * (ta.Attack + ta.Defence) / 2, pb = Power(b, fb, site) * (tb.Attack + tb.Defence) / 2;
-        double la = (Power(b, fb, site) * tb.Attack * 0.15 * ta.Loss / ta.Defence) * w.Rng.Range(0.8, 1.2);
-        double lb = (Power(a, fa, site) * ta.Attack * 0.15 * tb.Loss / tb.Defence) * w.Rng.Range(0.8, 1.2);
+        double pa = Power(w, a, fa, site, battle) * (ta.Attack + ta.Defence) / 2, pb = Power(w, b, fb, site, battle) * (tb.Attack + tb.Defence) / 2;
+        double la = (Power(w, b, fb, site, battle) * tb.Attack * 0.15 * ta.Loss / ta.Defence) * w.Rng.Range(0.8, 1.2);
+        double lb = (Power(w, a, fa, site, battle) * ta.Attack * 0.15 * tb.Loss / tb.Defence) * w.Rng.Range(0.8, 1.2);
         double a0 = a.Troops, b0 = b.Troops;
         a.Troops = Math.Max(0, a.Troops - la);
         b.Troops = Math.Max(0, b.Troops - lb);
@@ -298,7 +304,7 @@ public static class Armies
         var def = w.Factions.Get(here.Owner!.Value)!;
         var tac = Units.TacticsOf(f, army);
         var kit = Battles.KitEffect(army, Ground.Of(here));
-        double a = tac.Attack * army.Troops * (0.5 + army.Morale / 200) * GeneralFactor(f, army) * (army.Supply > 0 ? 1 : 0.6) * kit.Attack;
+        double a = tac.Attack * army.Troops * (0.5 + army.Morale / 200) * GeneralFactor(f, army, battle) * (army.Supply > 0 ? 1 : 0.6) * kit.Attack * Duels.Fervour(w, battle, army);
         double works = 1 + (0.35 * here.Buildings["wall"] + 0.6 * here.Buildings["fort"]) * Math.Max(0, 1 - tac.Works - kit.Works); // ladders and trebuchets
         double d = (here.Garrison + here.Pop * 0.02 + Colonies.Militia(here)) * here.Defense * works * Hierarchy.GetMods(def).Defense;
         double dmgDef = (a * 0.12 * w.Rng.Range(0.8, 1.2)) / (works * here.Defense);

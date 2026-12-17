@@ -47,13 +47,17 @@ export function threaten(w, f, g, t) {
   if (w.rng.chance(watch(w, g) * 0.8)) { caught(w, f, g, t, 'intimidate'); t.loyalty = clamp(t.loyalty + 5, 0, 100); return { ok: true, caught: true }; }
   return { ok: true, hold: Math.round(100 * Math.max(0, turn(t, f, (0.12 + 0.1 * Math.min(3, ratio) + (near ? 0.15 : 0)) * (1.2 - 0.6 * t.temper) / Math.max(1, worth(t) / 2), 'intimidated'))) };
 }
+// Nation f holds t of nation g from now on, until a ransom or the day they are let go.
+export function hold(w, f, g, t) {
+  t.jail = { until: w.tick + CAPTIVE_DAYS, offence: `held by ${f.name}`, by: f.id }; t.order = null; g.cohesion -= t.rank === 'ruler' ? 12 : t.house === 'heir' ? 6 : 2; g.grudge[f.id] = (g.grudge[f.id] || 0) + 1;
+}
 export function abduct(w, f, g, t) {
   const no = forbidden(w, f, g, t); if (no) return fail(no);
   if ((f.spies[g.id] || 0) < 0.4) return fail('you need a spy network there first (40%)'); if (available(f, 'politics') < 60) return fail('the kidnappers want 60 gold');
   spend(f, 'politics', 60); const guarded = t.rank === 'ruler' ? 3 : t.house ? 1.8 : 1, at = w.sites[t.site];
   const p = clamp((0.2 + 0.5 * f.spies[g.id]) / (guarded * (1 + (g.empire?.guard || 0) * (t.site === g.capital ? 0.02 : 0) + at.garrison * 0.005)), 0.02, 0.8);
   if (!w.rng.chance(p)) { caught(w, f, g, t, 'abduct'); return { ok: true, caught: true }; }
-  t.jail = { until: w.tick + CAPTIVE_DAYS, offence: `held by ${f.name}`, by: f.id }; t.order = null; g.cohesion -= t.rank === 'ruler' ? 12 : t.house === 'heir' ? 6 : 2; g.grudge[f.id] = (g.grudge[f.id] || 0) + 1;
+  hold(w, f, g, t);
   log(w, 'abduction', `${styleOf(w, g, t)} ${t.name} of ${g.name} was carried off from ${SN(w, t.site)}`, { b: g.id, site: t.site }); // nobody knows by whom
   return { ok: true, captive: t.id };
 }
