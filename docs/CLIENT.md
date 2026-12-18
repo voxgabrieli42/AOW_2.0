@@ -4,12 +4,13 @@
 
 `client/desktop/` is the player's own program, outside the game: a desktop window in black lacquer, cinnabar and rice paper,
 **powered by Meitou** (the open reimplementation of Kenshi that Art Of War now runs on). Nothing has to be set up: it finds the server, installs the
-Meitou and the mods that server runs, makes a name for a new player (the Hall changes it) and keeps itself up to date. Five pages:
+Meitou and the mods that server runs, makes a name for a new player (the Hall changes it) and keeps itself up to date. Six pages:
 
 | Page | What it does |
 |---|---|
 | 大殿 Hall | Your banner (character, nation, rank, place, from `/v1/me`); once the game server has reported you, who you are in the war: a new or existing character and a nation that takes recruits, those with an army in the field first (`/v1/play`); the realm (season, day, wars, from `/v1/map`), and **出征 Take the field**: starts Meitou as a client of the game server |
 | 沙盘 War Table | The tables of your nation's and your allies' armies (`/v1/table`). The map is Kenshi's own `GUI_Map.dds`, read from the Kenshi install; the iron pieces stand on it in each nation's flag colour. Set down squads, vehicles, camps, forts, cities and bridges; draw roads, marches, front lines and occupied ground; drag your own pieces, label them, take them off. Other officers' changes appear within three seconds |
+| 陣前 Battle | The battles of your nation, and single combat in them ([DUELS.md](DUELS.md), from `/v1/realm`): whom to call out and with what odds, a challenge to answer, the duel told blow by blow, your plan for the next exchanges. The page asks every five seconds while it is open; while you are in the game its slip is marked when somebody calls you out (it is asked every twenty) |
 | 名刀 Meitou | The Meitou in use, the newest release, its notes; stable or nightly; update now |
 | 百工 Mods | Whose work the server plays with: each mod's creator, licence and own page, what it does and what of Art of War it meets; whether the files are in place; and the others we know, with what each waits for ([MODS.md](MODS.md)) |
 | 軍令 Settings | Player name, the Kenshi folder, the map picture and what it covers, whether the client updates itself, another server than the beta (map API `host:4043` or `https://…`, and its game server `host:27015`), whose Meitou releases |
@@ -18,7 +19,8 @@ Run it from the source: `cd client/desktop && npm install && npm start`. Tests: 
 (end to end: a throwaway strategic server, two officers online over the bridge, a stand-in GitHub serving a Meitou release, a fake Kenshi
 with a `GUI_Map.dds`; an officer chooses their character and nation in the Hall, then the client installs Meitou by itself, opens a table from an
 `artofwar://` link, presses Play and screenshots every page; ports 4080 to 4083, or four from `AOW_E2E_PORT`), and `node scripts/e2e-beta.mjs [outDir]` (the
-packaged client with no settings, as a new player has it, against the beta server's door: it plays through the relay and updates itself; Linux, 14 ports).
+packaged client with no settings, as a new player has it, against the beta server's door: it plays through the relay and updates itself; Linux, 14 ports), and
+`node scripts/e2e-battle.mjs [outDir]` (the Battle page in its window, over the real rules and map API, with both armies moved by the script; Linux, 2 ports).
 Electron needs Node 22 or later.
 
 ## The beta server

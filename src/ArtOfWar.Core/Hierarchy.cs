@@ -530,11 +530,13 @@ public static class Hierarchy
             case "expel":
             {
                 if ((err = Allowed(f, actorM, "expel", target)) is not null) return OrderResult.Fail(err);
+                if (Duels.DuelOf(w, f, x => x.M == target) is not null) return OrderResult.Fail(Duels.Busy);
                 return ExpelMember(w, f, target!, "expelled by order") ? OrderResult.Success() : OrderResult.Fail("cannot expel");
             }
             case "jail":
             {
                 if ((err = Allowed(f, actorM, "jail", target)) is not null) return OrderResult.Fail(err);
+                if (Duels.DuelOf(w, f, x => x.M == target) is not null) return OrderResult.Fail(Duels.Busy);
                 int days = (int)Clamp(Math.Floor(order.Days ?? 20), 1, 200);
                 target!.Jail = new Jail { Until = w.Tick + days, Offence = string.IsNullOrEmpty(order.Offence) ? "detained" : order.Offence };
                 target.Order = null;
@@ -635,9 +637,10 @@ public static class Hierarchy
                     return Armies.RaiseArmy(w, f.Id, order.From, order.Amount, order.General, escort: order.On == true, kit: order.Kit, levy: order.Levy == true);
                 }
                 if (!mine) return OrderResult.Fail("not one of your armies");
-                if (t == "march_army") return Armies.MarchArmy(w, army!.Id, order.To);
-                if (t == "retreat_army") return Armies.RetreatArmy(w, army!.Id);
-                return Armies.DisbandArmy(w, army!.Id);
+                var duel = Duels.DuelOf(w, f, x => x.Army == army);
+                var done = t == "march_army" ? Armies.MarchArmy(w, army!.Id, order.To) : t == "retreat_army" ? Armies.RetreatArmy(w, army!.Id) : Armies.DisbandArmy(w, army!.Id);
+                if (done.Ok) Duels.Forsake(w, duel);
+                return done;
             }
             default:
             {

@@ -82,6 +82,7 @@ public sealed class MapFeed
                 }
                 trouble = null;
             }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested) { return; }
             catch (Exception e) when (e is HttpRequestException or InvalidDataException or OperationCanceledException && !cancel.IsCancellationRequested)
             {
                 if (trouble != e.Message) _logError($"the strategic server's map cannot be read, and is asked for again: {trouble = e.Message}"); // once, not every few seconds

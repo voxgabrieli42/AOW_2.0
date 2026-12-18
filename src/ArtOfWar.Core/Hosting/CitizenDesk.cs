@@ -170,6 +170,26 @@ public static class CitizenDesk
         return new CitizensView(people);
     }
 
+    /// <summary>
+    /// The players somebody has called to single combat and who have not answered: what to tell them, and a key that names the challenge, so that it is
+    /// told once (docs/DUELS.md).
+    /// </summary>
+    public static List<(int Seat, string Challenge, string Text)> Calls(World w, IEnumerable<(int Seat, Account Account)> present)
+    {
+        var calls = new List<(int, string, string)>();
+        foreach (var (seat, a) in present)
+        {
+            if (Citizens.SeatOf(w, a) is not var (f, m)) continue;
+            foreach (var b in w.Battles?.Values ?? Enumerable.Empty<Battle>())
+            {
+                if (b.Result is not null || b.Duel is not { Answer: DuelAnswer.None, Over: null } d || d.To != m.Id || b.Sides[1 - d.By].Faction != f.Id) continue;
+                calls.Add((seat, $"{b.Id}:{d.Day}:{d.From}", $"{d.Names?[0] ?? "Their leader"} calls you to single combat at {w.Sites[b.Site].Name}. "
+                    + "Answer on the Battle page of Art Of War Online, or here: nation order answer_duel on=yes (or on=no)."));
+            }
+        }
+        return calls;
+    }
+
     // ───────────── The words a player types ─────────────
 
     public const string Usage = "nation | nation join <name or number> | nation found <name> | nation leave | nation order <type> [key=value …]";

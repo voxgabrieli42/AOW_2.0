@@ -62,6 +62,29 @@ public sealed class CitizenSystem(Action<string> logError, ServedNations? nation
             world.Post(command, Answer(world, seat, ask.Request));
             _asked = true;
         }
+        if (world.Tick % Every == 0) CallOut(world);
+    }
+
+    readonly HashSet<string> _called = [];
+
+    /// <summary>
+    /// Tells a player whom somebody has called to single combat, once for each challenge: it waits for an answer no more than two days.
+    /// </summary>
+    void CallOut(World world)
+    {
+        if (_strategic?.Host is not { } host) return;
+
+        List<(int Seat, string Challenge, string Text)> calls;
+        lock (host.Gate)
+        {
+            if (host.World is not { } w) return;
+            calls = CitizenDesk.Calls(w, _seated.Where(s => !s.Seat.Away).Select(s => (s.Seat.Id, Account: w.Accounts.Get(s.Account))).Where(x => x.Account is not null).Select(x => (x.Id, x.Account!)));
+        }
+        _called.RemoveWhere(x => !calls.Any(c => c.Challenge == x));
+        foreach (var (seat, challenge, text) in calls)
+        {
+            if (_called.Add(challenge) && _seated.FirstOrDefault(s => s.Seat.Id == seat) is { } player) world.Post(player.Seat.Faction, text);
+        }
     }
 
     string Answer(World world, PlayerSeat seat, CitizenRequest request)
