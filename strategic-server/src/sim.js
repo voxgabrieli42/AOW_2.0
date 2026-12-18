@@ -3,7 +3,7 @@ import { sweepTables } from './wartable.js';
 import { factionName, leaderName, compass } from './names.js';
 import { stepArmies, aiArmies, seasonOf, armiesOf } from './armies.js';
 import { initHierarchy, stepHierarchy, rulerOf as rulerOfFaction, refreshLeader, getMods, succeedRuler, onSiteCaptured, recruitMembers, distributeMembers, pickRebelGovernor, hasRebelGovernor, titleOf } from './hierarchy.js';
-import { stepEmpires, available, spend, note } from './empire.js';
+import { stepEmpires, available, spend, note, onSuccession } from './empire.js';
 import { stepColonies, militia, onColonyTaken } from './colonies.js';
 import { stepCities } from './cities.js';
 import { stepSpies } from './spies.js';
@@ -557,6 +557,8 @@ function stepCohesion(w) {
     else if (n >= 3 && f.cohesion < 25 && w.rng.chance(0.12)) secede(w, f);
     else if (n >= 3 && f.cohesion < 45 && hasRebelGovernor(f) && w.rng.chance(0.05)) secede(w, f); // a disloyal governor raises the standard of revolt early
   }
+  // An empire that split today, by a plot or as it fell apart, may have left somebody else on its throne: they take it today, not tomorrow.
+  for (const f of w.factions.values()) { const r = f.empire ? f.members.find((m) => m.rank === 'ruler') : null; if (r && r.house !== 'emperor') onSuccession(w, f, r); }
 }
 
 // A conspiracy brings its own leader, its share of the land, and war; a player who leads one rules what they take.

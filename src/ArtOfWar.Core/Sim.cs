@@ -975,6 +975,12 @@ public static class Sim
             else if (n >= 3 && f.Cohesion < 25 && w.Rng.Chance(0.12)) Secede(w, f);
             else if (n >= 3 && f.Cohesion < 45 && Hierarchy.HasRebelGovernor(f) && w.Rng.Chance(0.05)) Secede(w, f); // a disloyal governor raises the standard of revolt early
         }
+        // An empire that split today, by a plot or as it fell apart, may have left somebody else on its throne: they take it today, not tomorrow.
+        foreach (var f in w.Factions.Values)
+        {
+            var r = f.Empire != null ? Hierarchy.RulerOf(f) : null;
+            if (r != null && r.House != "emperor") Empires.OnSuccession(w, f, r);
+        }
     }
 
     /// <summary>
