@@ -66,3 +66,12 @@ test('places: nothing a name may hold gets into the page, and the page stands wi
   t.click('pick', { key: `keeper:${t.from.id}`, value: String(t.keeper.id) }); t.click('appoint', { site: String(t.from.id) }); assert.doesNotMatch(t.look(), /<img|<script|<b>x/);
   assert.match(Places.page(null, null, Places.fresh(), 'Take the <field> first'), /Take the &lt;field&gt; first/);
 });
+
+test('places: a server older than this client, with no keepers, works or spies, still shows its places', async () => {
+  const t = await realm(), { mapDocument } = await src('mapapi'), old = t.view(), map = JSON.parse(JSON.stringify(mapDocument(t.w)));
+  delete old.intel; delete old.agents; old.you.may = old.you.may.filter((x) => !['appoint_magistrate', 'dismiss_magistrate', 'station_troops', 'muster_troops', 'send_spy', 'recall_spy'].includes(x));
+  for (const p of old.places) { delete p.magistrate; delete p.works; delete p.occupied; }
+  const page = text(Places.page(old, map, Places.fresh()));
+  assert.match(page, /older than this client/); assert.match(page, new RegExp(t.from.name)); assert.doesNotMatch(page, /Kept by|no works|undefined|NaN|Build an?/);
+  assert.doesNotMatch(text(t.look()), /older than this client/);
+});

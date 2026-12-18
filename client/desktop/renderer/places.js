@@ -31,13 +31,14 @@ const AowPlaces = (() => {
 
   function place(p, realm, map, ui) {
     const k = p.magistrate, w = p.works, may = realm.you.may, o = p.occupied;
-    const keeper = k ? `<b>${esc(k.name)}</b> <span class="muted small">${k.member != null ? 'sent by the court' : 'a notable of the place'} · skill ${esc(k.skill)}% · loyalty ${esc(k.loyalty)}</span>` : '<span class="muted">nobody</span>';
-    const works = Object.entries(WORKS).filter(([key]) => w[key] > 0).map(([key, [han, one, more]]) => `<span class="tag" title="${esc(many(w[key], one, more))}">${han} ${esc(w[key])}</span>`).join(' ') || '<span class="muted small">no works</span>';
+    // A server older than this client says nothing of keepers, works or occupation: those lines are left out, not shown as none.
+    const keeper = k === undefined ? '' : k ? `<b>${esc(k.name)}</b> <span class="muted small">${k.member != null ? 'sent by the court' : 'a notable of the place'} · skill ${esc(k.skill)}% · loyalty ${esc(k.loyalty)}</span>` : '<span class="muted">nobody</span>';
+    const works = !w ? '' : Object.entries(WORKS).filter(([key]) => w[key] > 0).map(([key, [han, one, more]]) => `<span class="tag" title="${esc(many(w[key], one, more))}">${han} ${esc(w[key])}</span>`).join(' ') || '<span class="muted small">no works</span>';
     const held = o ? `<p class="small why">Held by force${o.from != null ? `, taken from ${esc(nationName(map, realm, o.from))}` : ''}: it takes ${many(o.hold, 'soldier')} to hold it, and it has ${esc(p.garrison)}. Unrest ${esc(o.unrest)} of 10${o.unrest >= 7 ? ': it is close to rising' : ''}.</p>` : '';
     const appoint = may.includes('appoint_magistrate') ? `<div class="row small">${select(`keeper:${p.id}`, [['', 'Send somebody to keep it…'], ...keepers(realm).map((x) => [x.id, `${x.name} (${x.rank}, skill ${x.skill}%)`])], ui.picks[`keeper:${p.id}`] ?? '')} ${button('appoint', 'Send', { site: p.id }, 'lacquer')}${k?.member != null && may.includes('dismiss_magistrate') ? ` ${button('dismiss', 'Let the notable keep it', { site: p.id })}` : ''}</div>` : '';
-    const build = realm.you.sovereign || ['steward', 'governor'].includes(realm.you.rank)
+    const build = w && (realm.you.sovereign || ['steward', 'governor'].includes(realm.you.rank))
       ? `<div class="row small">${Object.keys(BUILD).map((kind) => { const no = unbuildable(w, kind); return no ? `<span class="muted" title="${esc(no)}">${esc(WORKS[kind][1])}: ${esc(no)}</span>` : button('build', `Build ${an(WORKS[kind][1])} (${BUILD[kind].cost} gold)`, { site: p.id, building: kind }, 'lacquer'); }).join(' ')}</div>` : '';
-    return `<li class="place"><div><b>${esc(p.name)}</b>${p.capital ? ' <span class="tag">capital</span>' : ''} <span class="muted small">${esc(p.garrison)} soldiers · ${esc(p.pop)} people</span></div><div class="small">Kept by ${keeper}</div><div class="small">${works}</div>${held}${appoint}${build}</li>`;
+    return `<li class="place"><div><b>${esc(p.name)}</b>${p.capital ? ' <span class="tag">capital</span>' : ''} <span class="muted small">${esc(p.garrison)} soldiers · ${esc(p.pop)} people</span></div>${keeper ? `<div class="small">Kept by ${keeper}</div>` : ''}${works ? `<div class="small">${works}</div>` : ''}${held}${appoint}${build}</li>`;
   }
 
   function army(a, realm, map, ui) {
@@ -58,7 +59,7 @@ const AowPlaces = (() => {
 
   function agents(realm, map, ui) {
     if (!realm.you.may.includes('send_spy')) return '';
-    const list = realm.agents.map((a) => `<li><b>${esc(a.name)}</b> <span class="muted small">in ${esc(a.inName ?? nationName(map, realm, a.in))}${a.rank ? `, a ${esc(a.rank)}` : ''}${a.siteName ? ` at ${esc(a.siteName)}` : ''} since day ${esc(a.since)} · ${many(a.reports, 'report')}${a.last != null ? `, the last on day ${esc(a.last)}` : ''}${a.jailed ? ' · locked up there' : ''}</span> ${a.rank === 'ruler' ? '<span class="tag">rules it for you</span>' : button('recall', 'Call home', { id: a.id })}</li>`).join('');
+    const list = (realm.agents ?? []).map((a) => `<li><b>${esc(a.name)}</b> <span class="muted small">in ${esc(a.inName ?? nationName(map, realm, a.in))}${a.rank ? `, a ${esc(a.rank)}` : ''}${a.siteName ? ` at ${esc(a.siteName)}` : ''} since day ${esc(a.since)} · ${many(a.reports, 'report')}${a.last != null ? `, the last on day ${esc(a.last)}` : ''}${a.jailed ? ' · locked up there' : ''}</span> ${a.rank === 'ruler' ? '<span class="tag">rules it for you</span>' : button('recall', 'Call home', { id: a.id })}</li>`).join('');
     const who = spies(realm), where = (realm.abroad ?? []).filter((g) => g.id !== realm.nation.id);
     const send = who.length && where.length
       ? `<div class="row small">${select('spy', [['', 'Send…'], ...who.map((x) => [x.id, `${x.name} (${x.rank}, skill ${x.skill}%)`])], ui.picks.spy ?? '')} to ${select('nation', [['', 'which nation?'], ...where.map((g) => [g.id, g.name])], ui.picks.nation ?? '')} ${button('send', 'Send as a spy', {}, 'lacquer')}</div>` : '<p class="small muted">Nobody free to go, or no nation near enough.</p>';
@@ -66,7 +67,7 @@ const AowPlaces = (() => {
   }
 
   function intel(realm, map) {
-    if (!realm.intel.length) return '';
+    if (!realm.intel?.length) return '';
     const rows = [...realm.intel].sort((a, b) => a.age - b.age || a.site - b.site).map((x) => {
       const w = Object.entries(WORKS).filter(([k]) => x.works?.[k] > 0).map(([k, [han]]) => `${han} ${x.works[k]}`).join(' ') || 'no works';
       return `<li><b>${esc(x.name)}</b> <span class="muted small">of ${esc(x.ownerName ?? nationName(map, realm, x.owner))} · day ${esc(x.day)} (${x.age === 0 ? 'today' : many(x.age, 'day') + ' ago'})${x.age <= FRESH ? ' · fresh: a siege there finds the weak works' : ''}</span><div class="small">${esc(x.garrison)} soldiers, ${esc(x.pop)} people · ${esc(w)}${x.magistrate ? ` · kept by ${esc(x.magistrate.name)} (skill ${esc(x.magistrate.skill)}%, loyalty ${esc(x.magistrate.loyalty)})` : ''} <span class="muted">· told by ${esc(x.by)}</span></div></li>`;
@@ -78,7 +79,9 @@ const AowPlaces = (() => {
     const head = '<h2><span class="han">城郭</span> Places</h2>';
     if (!realm) return head + `<p class="lead">Here you keep your nation's places, its works and its spies.</p><div class="panel">${esc(why || 'Looking for your nation…')}</div>`;
     const message = `<div class="problem" id="placesMsg">${esc(ui.message)}</div>`, armies = realm.armies.map((a) => army(a, realm, map, ui)).join('');
-    return head + `<p class="lead">${esc(realm.nation.name)} holds ${many(realm.places.length, 'place')}.</p>` + message + crossing(ui, map, realm)
+    const older = realm.places.length > 0 && realm.places.every((p) => p.works === undefined)
+      ? '<p class="small muted">This server is older than this client: it keeps no magistrates, works or spies yet.</p>' : '';
+    return head + `<p class="lead">${esc(realm.nation.name)} holds ${many(realm.places.length, 'place')}.</p>` + older + message + crossing(ui, map, realm)
       + `<div class="panel"><h3><span class="han">城</span> Our places</h3><ul class="plain places">${realm.places.map((p) => place(p, realm, map, ui)).join('')}</ul></div>`
       + (armies ? `<div class="panel"><h3><span class="han">軍</span> Our armies</h3><p class="small">An army may leave troops with a place of its own, all but three, or take four in five of its garrison. Marching across the land of a nation at peace with yours is an act of war.</p><ul class="plain">${armies}</ul></div>` : '')
       + agents(realm, map, ui) + intel(realm, map);
