@@ -63,7 +63,7 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 |---|---|
 | Strategic simulation in C# (`src/ArtOfWar.Core`) | Done: the whole simulation and its saves, checked against the Node server day by day ([docs/PORT.md](docs/PORT.md)) |
 | Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the War table button, siege damage that breaches walls into ruins; on a server, sends the nations to every joined game and takes the players' orders, whether it runs them itself or shows the strategic server's; built against Meitou 0.31 ([docs/MEITOU.md](docs/MEITOU.md), [docs/SIEGE.md](docs/SIEGE.md)) |
-| Desktop client (`client/desktop`) and setup (`client/setup`) | Hall (your character and nation), War Table, Battle (single combat, [docs/DUELS.md](docs/DUELS.md)), Play joins the beta server with nothing to set up; keeps Meitou and itself up to date ([docs/CLIENT.md](docs/CLIENT.md)) |
+| Desktop client (`client/desktop`) and setup (`client/setup`) | Hall (your character and nation), War Table, Places (who keeps each place, its works, garrison duty, marches, spies: [docs/CITIES.md](docs/CITIES.md), [docs/SPIES.md](docs/SPIES.md)), Battle (single combat, [docs/DUELS.md](docs/DUELS.md)), Play joins the beta server with nothing to set up; keeps Meitou and itself up to date ([docs/CLIENT.md](docs/CLIENT.md)) |
 | Beta server (`server/`) | For a handful of testers: one command on a Linux machine, reached without opening a port; Meitou with the mods of `beta.json`, the nations on the game's map ([server/README.md](server/README.md)) |
 | Other people's mods | Six of them work for every clan on a server, beside our own; each creator is credited in the client; how all 22 we looked at compare with Art of War ([docs/MODS.md](docs/MODS.md)) |
 | One-world server | Planned: the mod on Meitou's mod API 9, the strategic view shared with every player, orders as networked commands, a supervised and backed-up server ([docs/ONE-WORLD.md](docs/ONE-WORLD.md#plan-in-order-of-risk)) |
@@ -100,7 +100,7 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `server/` | The beta server: the door, the keeper of the Meitou server and the tunnel, started with one command |
 | `loadtest/` | The first edition's KenshiMP load test (the measurements in `docs/DESIGN.md` §11) |
 | `discord-bot/` | Crimson Caravan, the trade bot ([docs/TRADE.md](docs/TRADE.md)) |
-| `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [MODS](docs/MODS.md) (other people's mods), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [SIEGE](docs/SIEGE.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [DUELS](docs/DUELS.md), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md) |
+| `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [MODS](docs/MODS.md) (other people's mods), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [SIEGE](docs/SIEGE.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [DUELS](docs/DUELS.md), [CITIES](docs/CITIES.md) (works, magistrates, occupation, borders), [SPIES](docs/SPIES.md), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md) |
 | `reports/`, `research_notes/` | Research (Spanish reports, English notes) |
 
 ## Build and test

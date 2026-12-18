@@ -118,6 +118,11 @@ more than two players at once.
 Seen on screen on 2026-12-16, in a game joined to a Meitou 0.31.1 server beside the beta's other mods: the map, far and near, with its tooltips, and
 the report. Not seen: siege damage, for which the beta has no engines, and the War table button, which needs our data mod's tent.
 
+## The magistrates
+
+The towns' magistrates close and lock their gates when an enemy army is near, and open them again when it has gone: the game mod writes `cities.json`
+each strategic day, and its KenshiLua script `scripts/init/magistrate.lua` acts on it in the world's tick ([CITIES.md](CITIES.md) "In the game").
+
 ## Not yet
 
 - A window for battles: whoever is called to single combat reads it in the chat and answers with `nation order answer_duel on=yes`, or on the client's Battle page
