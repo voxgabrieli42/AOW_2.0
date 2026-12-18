@@ -7,7 +7,8 @@ import { load } from './common.mjs';
 import { canon, dayText, hash } from './canon.mjs';
 
 const [spec, out] = process.argv.slice(2);
-const { createWorld, step, sitesOf } = await load(spec, 'sim');
+const { createWorld, step, sitesOf, issueOrder } = await load(spec, 'sim');
+const { canServe } = await load(spec, 'empire');
 const { realmOf, mayGive } = await load(spec, 'realm');
 const { Bridge } = await load(spec, 'bridge');
 const seed = 11, bots = 3, w = createWorld({ seed, bots });
@@ -65,6 +66,10 @@ enlist(di, nations()[0].id);
 // Somebody high enough to be heard, so more than refusals is compared.
 w.factions.get(cy.faction).members.find((x) => x.id === cy.member).rank = 'marshal'; entries.push({ rank: 'marshal', faction: cy.faction, member: cy.member });
 w.factions.get(ana.faction).treasury += 5000; entries.push({ gold: 5000, faction: ana.faction });
+// An envoy of an empire to a nation of players, who decide for themselves: the proposal waits for them in their realm.
+const emp = [...w.factions.values()].filter((f) => f.empire && f.ai).sort((a, b) => b.treasury - a.treasury || a.id - b.id)[0];
+const envoy = emp && [emp.members.find((x) => x.office === 'envoy_chamberlain'), ...emp.members].find((x) => x && canServe(w, emp, x));
+if (envoy && ana.faction != null) { const o = { type: 'send_envoy', member: envoy.id, faction: ana.faction, proposal: 'trade' }; entries.push({ nation: emp.id, order: o, result: issueOrder(w, emp.id, structuredClone(o)) }); }
 run(3);
 const TYPES = ['assign_job', 'jail', 'release', 'promote', 'demote', 'expel', 'execute', 'recruit', 'set_law', 'build', 'reinforce', 'transfer', 'raise_army', 'march_army', 'retreat_army', 'disband_army', 'duel', 'answer_duel', 'war_cry', 'set_panic_law', 'nonsense', '__proto__', 'constructor', 'toString',
   ...new Set(nations().flatMap((f) => f.members.flatMap((x) => mayGive(w, f, x))))];
