@@ -172,7 +172,9 @@ public static class WorldJson
         .Add("name", s.Name).Add("neighbors", Ints(s.Neighbors)).Add("owner", s.Owner).Add("pop", s.Pop).Add("tier", s.Tier).Add("garrison", s.Garrison)
         .Add("buildings", Numbers(s.Buildings))
         .Add("colony", s.Colony is { } c ? Colony(c) : null)
-        .Add("conquered", s.Conquered).Add("expanded", s.Expanded).Add("_announced", s.Announced), s.Extra);
+        .Add("conquered", s.Conquered).Add("expanded", s.Expanded).Add("_announced", s.Announced)
+        .Add("magistrate", s.Magistrate is { } k ? new JObj().Add("name", k.Name).Add("skill", k.Skill).Add("loyalty", k.Loyalty).Add("since", k.Since).Add("member", k.Member) : null)
+        .Add("unrest", s.Unrest).Add("from", s.From), s.Extra);
 
     static JObj Colony(Colony c) => new JObj()
         .Add("kind", c.Kind).Add("since", c.Since).Add("men", c.Men).Add("women", c.Women).Add("children", c.Children).Add("houses", c.Houses)
@@ -297,7 +299,7 @@ public static class WorldJson
         .Add("levy", a.Levy).Add("detached", a.Detached).Add("name", a.Name)
         .Add("units", a.Units is { } us ? Arr(us, Unit) : null).Add("nextUnit", a.NextUnit)
         .Add("incoming", a.Incoming is { } i ? new JObj().Add("member", i.Member).Add("at", i.At) : null)
-        .Add("wounded", a.Wounded).Add("discipline", a.Discipline), a.Extra);
+        .Add("wounded", a.Wounded).Add("discipline", a.Discipline).Add("cross", a.Cross), a.Extra);
 
     static JObj Unit(Unit u) => new JObj()
         .Add("id", u.Id).Add("name", u.Name).Add("n", u.N).Add("order", u.Order)

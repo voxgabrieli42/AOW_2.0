@@ -121,6 +121,7 @@ public static class Sim
         ["trade"] = "trade", ["route_cut"] = "trade", ["raid"] = "trade",
         ["bounty_placed"] = "bounty", ["bounty_claimed"] = "bounty", ["bounty_expired"] = "bounty",
         ["spy"] = "intrigue", ["spy_caught"] = "intrigue",
+        ["revolt"] = "upheaval", ["trespass"] = "war", ["magistrate"] = "court",
         ["presence"] = "presence",
         ["tribute"] = "diplomacy", ["vassal"] = "diplomacy",
         ["army_raised"] = "war", ["army_arrived"] = "war", ["army_battle"] = "war", ["army_routed"] = "war", ["parley"] = "war", ["challenge"] = "war",
@@ -136,7 +137,7 @@ public static class Sim
     static readonly Dictionary<string, string> Reasons = new()
     {
         ["conquest"] = "to seize its lands", ["revenge"] = "to avenge old wrongs", ["liberation"] = "to throw off its yoke",
-        ["oath"] = "honouring an oath to their lord", ["defence"] = "in defence of an ally",
+        ["oath"] = "honouring an oath to their lord", ["defence"] = "in defence of an ally", ["trespass"] = "for crossing its land",
     };
 
     /// <summary>
@@ -767,6 +768,9 @@ public static class Sim
         bool wasCap = fb.Capital == b.Id;
         b.Owner = fa.Id;
         b.Conquered = w.Tick;
+        b.From = fb.Id;
+        b.Magistrate = null;
+        b.Unrest = null;
         Colonies.OnColonyTaken(b);
         double move = Math.Min(a.Garrison * 0.5, send * 0.6);
         a.Garrison -= move;
@@ -1572,6 +1576,7 @@ public static class Sim
         StepEconomy(w);
         Empires.StepEmpires(w);
         Colonies.StepColonies(w);
+        Cities.StepCities(w);
         Intrigue.StepIntrigue(w);
         StepTrade(w);
         Trade.StepCaravans(w);

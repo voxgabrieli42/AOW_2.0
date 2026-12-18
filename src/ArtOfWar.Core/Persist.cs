@@ -251,6 +251,10 @@ public static class Persist
         s.Conquered = IntOrNull(r["conquered"]);
         s.Expanded = NumberOrNull(r["expanded"]);
         s.Announced = IntOrNull(r["_announced"]);
+        if (r["magistrate"] is JsonObject mg)
+            s.Magistrate = new Magistrate { Name = Str(mg["name"]), Skill = Number(mg["skill"]), Loyalty = Number(mg["loyalty"]), Since = Int(mg["since"]), Member = IntOrNull(mg["member"]) };
+        s.Unrest = NumberOrNull(r["unrest"]);
+        s.From = IntOrNull(r["from"]);
         s.Extra = r.Rest();
         return s;
     }
@@ -393,6 +397,7 @@ public static class Persist
             Mission = Str(r["mission"]), Target = IntOrNull(r["target"]), Born = Int(r["born"]), IdleSince = Int(r["idleSince"]), Fought = Int(r["fought"]),
             Kit = r["kit"] is JsonObject ? Numbers(r["kit"]) : null, Levy = BoolOrNull(r["levy"]), Detached = BoolOrNull(r["detached"]),
             Name = StrOrNull(r["name"]), NextUnit = IntOrNull(r["nextUnit"]), Wounded = NumberOrNull(r["wounded"]), Discipline = IntOrNull(r["discipline"]),
+            Cross = BoolOrNull(r["cross"]),
         };
         a.Units = r["units"] is JsonArray us ? [.. us.Select(u => ReadUnit(Obj(u)))] : null;
         if (r["incoming"] is JsonObject i)

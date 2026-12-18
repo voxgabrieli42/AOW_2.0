@@ -627,6 +627,8 @@ public static class Hierarchy
             case "march_army":
             case "retreat_army":
             case "disband_army":
+            case "station_troops":
+            case "muster_troops":
             {
                 var army = order.Army is int id ? w.Armies.Get(id) : null;
                 bool mine = army?.Faction == f.Id;
@@ -637,8 +639,10 @@ public static class Hierarchy
                     return Armies.RaiseArmy(w, f.Id, order.From, order.Amount, order.General, escort: order.On == true, kit: order.Kit, levy: order.Levy == true);
                 }
                 if (!mine) return OrderResult.Fail("not one of your armies");
+                if (t == "station_troops") return Cities.Station(w, army!, order.Amount);
+                if (t == "muster_troops") return Cities.Muster(w, army!, order.Amount);
                 var duel = Duels.DuelOf(w, f, x => x.Army == army);
-                var done = t == "march_army" ? Armies.MarchArmy(w, army!.Id, order.To) : t == "retreat_army" ? Armies.RetreatArmy(w, army!.Id) : Armies.DisbandArmy(w, army!.Id);
+                var done = t == "march_army" ? Armies.MarchArmy(w, army!.Id, order.To, cross: order.Force == true) : t == "retreat_army" ? Armies.RetreatArmy(w, army!.Id) : Armies.DisbandArmy(w, army!.Id);
                 if (done.Ok) Duels.Forsake(w, duel);
                 return done;
             }
@@ -647,6 +651,7 @@ public static class Hierarchy
                 if (Units.UnitCommands.TryGetValue(t, out var uc)) return actorM.Jail is not null ? OrderResult.Fail("you are locked up") : uc(w, f, actorM, order);
                 if (Battles.BattleCommands.TryGetValue(t, out var bc)) return actorM.Jail is not null ? OrderResult.Fail("you are locked up") : bc(w, f, actorM, order);
                 if (t == "set_panic_law") return Battles.SetPanicLaw(f, actorM, order.Punishment);
+                if (Cities.Commands.TryGetValue(t, out var cc)) return actorM.Jail is not null ? OrderResult.Fail("you are locked up") : cc(w, f, actorM, order);
                 var d = Empires.Imperial.GetValueOrDefault(t) ?? Intrigue.Secrets.GetValueOrDefault(t) ?? Colonies.Colonial.GetValueOrDefault(t);
                 if (d is null) return OrderResult.Fail("unknown order");
                 if (f.Empire is null && !d.Any) return OrderResult.Fail("your nation is not an empire");
@@ -884,7 +889,13 @@ public static class Hierarchy
                 ExpelMember(w, f, m, "a record of crime and disloyalty");
             }
         }
-        // 4. Orders: forts on threatened borders, reinforcements from the interior, civic works.
+        // 4. Orders: forts on threatened borders, reinforcements from the interior, civic works. A place lately taken keeps enough troops to hold it.
+        foreach (var s in sites)
+        {
+            if (!Cities.IsOccupied(w, s) || !(s.Garrison < Cities.HoldOf(s))) continue;
+            var a = Armies.ArmiesOf(w, f.Id).Find(x => x.Site == s.Id && x.Troops > 20);
+            if (a is not null) Cities.Station(w, a, Cities.HoldOf(s) - s.Garrison + 2);
+        }
         var threatened = sites.Where(s => s.Neighbors.Any(n => w.Sites[n].Owner is int o && o != f.Id && AtWar(w, f.Id, o))).ToList();
         double fortChance = f.Archetype == "warmonger" ? 0.5 : 0.2;
         if (f.Treasury > 150 && threatened.Count > 0 && w.Rng.Chance(fortChance))

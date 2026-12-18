@@ -69,9 +69,10 @@ public static class Realm
         }
         if (m.Rank is "ruler" or "marshal" || m.Office == "field_commander") may.Add("raise_army");
         if (m.Rank == "ruler") may.Add("set_panic_law");
+        if (top || m.Rank is "steward" or "governor") may.AddRange(["appoint_magistrate", "dismiss_magistrate"]);
 
         var armies = Armies.ArmiesOf(w, f.Id);
-        if (armies.Any(a => Units.Commands(f, m, a))) may.AddRange(["march_army", "retreat_army", "disband_army", .. Units.UnitCommands.Keys, .. Duels.Commands.Keys, "war_cry"]);
+        if (armies.Any(a => Units.Commands(f, m, a))) may.AddRange(["march_army", "retreat_army", "disband_army", "station_troops", "muster_troops", .. Units.UnitCommands.Keys, .. Duels.Commands.Keys, "war_cry"]);
         else if (m.Rank != "ruler" && armies.Count > 0) // not a commander, but may join a unit, and fight for it with the general's leave
             may.AddRange(["serve_unit", .. Units.PostOf(w, f, m) is not null ? (string[])["duel", "answer_duel", "duel_plan", "duel_withdraw"] : []]);
         return may;
@@ -229,7 +230,13 @@ public static class Realm
                 .Add("colony", x.Colony is { } c ? new JObj().Add("site", c.Site).Add("role", c.Role) : JNull.Instance)
                 .Add("away", x.Mission is not null).Add("captive", x.Jail?.By is not null).Add("jailed", x.Jail is not null)))
             .Add("places", Arr(own, s => new JObj().Add("id", s.Id).Add("name", S(s.Name)).Add("garrison", R(s.Garrison)).Add("pop", R(s.Pop)).Add("capital", s.Id == f.Capital)
-                .Add("taken", Colonies.NewlyTaken(w, s)).Add("expanded", s.Expanded ?? 0).Add("expandCost", N(f.Empire is not null ? Empires.ExpandCost(f, s) : null))))
+                .Add("taken", Colonies.NewlyTaken(w, s)).Add("expanded", s.Expanded ?? 0).Add("expandCost", N(f.Empire is not null ? Empires.ExpandCost(f, s) : null))
+                .Add("magistrate", Cities.MagistrateOf(w, s) is { } k
+                    ? new JObj().Add("name", k.Name).Add("member", N(k.Member)).Add("skill", R(k.Skill * 100)).Add("loyalty", R(k.Loyalty)) : JNull.Instance)
+                .Add("works", new JObj().Add("wall", s.Buildings["wall"]).Add("fort", s.Buildings["fort"]).Add("tower", s.Buildings["tower"])
+                    .Add("turret", s.Buildings["turret"]).Add("gate", s.Buildings["gate"]))
+                .Add("occupied", Cities.IsOccupied(w, s)
+                    ? new JObj().Add("hold", Cities.HoldOf(s)).Add("unrest", JsMath.Round((s.Unrest is double u && u != 0 ? u : 0) * 10) / 10).Add("from", N(s.From)) : JNull.Instance)))
             .Add("colonies", Arr(Colonies.ColoniesOf(w, f), s => ShowColony(w, f, s, s.Colony!)))
             .Add("armies", Arr(Armies.ArmiesOf(w, f.Id), a => ShowArmy(w, f, m, a)))
             .Add("proposals", Arr(f.Proposals ?? [], x => new JObj().Add("id", x.Id).Add("from", x.From).Add("name", S(w.Factions.Get(x.From)?.Name)).Add("what", x.What).Add("until", x.Until)))

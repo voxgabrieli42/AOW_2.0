@@ -72,6 +72,21 @@ public sealed class Site : IGarrison
     public int? Announced { get; set; }
 
     /// <summary>
+    /// Who keeps the place for its nation when nobody of its court sits there (cities.js), or null for a place nobody holds.
+    /// </summary>
+    public Magistrate? Magistrate { get; set; }
+
+    /// <summary>
+    /// How restless an occupied place is: it rises at <see cref="Cities.Rises"/>. Null when it is not occupied.
+    /// </summary>
+    public double? Unrest { get; set; }
+
+    /// <summary>
+    /// The nation it was last taken from, while it is held by force (<c>from</c>), or null.
+    /// </summary>
+    public int? From { get; set; }
+
+    /// <summary>
     /// Fields of a save this model does not know (written by a newer server, or by players.js), kept and written back as they were.
     /// </summary>
     public JsonObject? Extra { get; set; }
