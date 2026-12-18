@@ -6,6 +6,7 @@ import { initHierarchy, stepHierarchy, rulerOf as rulerOfFaction, refreshLeader,
 import { stepEmpires, available, spend, note } from './empire.js';
 import { stepColonies, militia, onColonyTaken } from './colonies.js';
 import { stepCities } from './cities.js';
+import { stepSpies } from './spies.js';
 import { stepIntrigue, heldBack } from './intrigue.js';
 import { stepCommanders } from './units.js';
 import { stepCaravans } from './trade.js';
@@ -46,7 +47,7 @@ const CATEGORY = {
   trade: 'trade', route_cut: 'trade', raid: 'trade',
   bounty_placed: 'bounty', bounty_claimed: 'bounty', bounty_expired: 'bounty',
   spy: 'intrigue', spy_caught: 'intrigue',
-  revolt: 'upheaval', trespass: 'war', magistrate: 'court',
+  revolt: 'upheaval', trespass: 'war', magistrate: 'court', treachery: 'intrigue',
   presence: 'presence',
   tribute: 'diplomacy', vassal: 'diplomacy',
   army_raised: 'war', army_arrived: 'war', army_battle: 'war', army_routed: 'war', parley: 'war', challenge: 'war', duel: 'war', duel_foul: 'war', terms_broken: 'war', war_cry: 'war', fright: 'war', battle_end: 'war',
@@ -122,7 +123,7 @@ export function createFaction(w, { siteId, kind = 'npc', archetype, name, parent
     id: w.nextFactionId++, kind, ai: kind === 'npc', bot, archetype: arch, leader: leaderN,
     name: name || factionName(w, { archetype: arch, terrain: s.terrain, origin, parentName, direction, leader: leaderN }),
     capital: siteId, treasury, cohesion, parent, born: w.tick, peakSites: 1, momentum: 0,
-    online: true, offlineLosses: 0, spies: {}, grudge: {},
+    online: true, offlineLosses: 0, spies: {}, grudge: {}, agents: [], intel: [],
   };
   if (name) w.usedNames.add(name);
   w.factions.set(f.id, f);
@@ -903,6 +904,7 @@ export function step(w) {
   stepColonies(w);
   stepCities(w);
   stepIntrigue(w);
+  stepSpies(w);
   stepTrade(w);
   stepCaravans(w);
   stepVassals(w);

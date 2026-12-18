@@ -5,6 +5,7 @@ import { log, sitesOf, atWar, SN, clamp, borderFactions, rankOf, BUILD, unbuilda
 import { personName } from './names.js';
 import { raiseArmy, marchArmy, retreatArmy, disbandArmy, armiesOf } from './armies.js';
 import { CITY_COMMANDS, holdOf, occupied, station, muster } from './cities.js';
+import { AGENT_ORDERS } from './spies.js';
 import { applyGovernment, onSuccession, heirOf, clearCourt, minor, isSovereign, IMPERIAL } from './empire.js';
 import { SECRETS } from './intrigue.js';
 import { COLONIAL } from './colonies.js';
@@ -352,7 +353,7 @@ export function issueOrder(w, factionId, order = {}) {
       const inBattle = BATTLE_COMMANDS[t] ?? DUEL_COMMANDS[t]; if (inBattle) return actorM.jail ? fail('you are locked up') : inBattle(w, f, actorM, order);
       if (t === 'set_panic_law') return setPanicLaw(f, actorM, order.punishment);
       if (CITY_COMMANDS[t]) return actorM.jail ? fail('you are locked up') : CITY_COMMANDS[t](w, f, actorM, order);
-      const d = IMPERIAL[t] ?? SECRETS[t] ?? COLONIAL[t]; if (!d) return fail('unknown order');
+      const d = IMPERIAL[t] ?? SECRETS[t] ?? COLONIAL[t] ?? AGENT_ORDERS[t]; if (!d) return fail('unknown order');
       if (!f.empire && !d.any) return fail('your nation is not an empire');
       if (actorM.jail) return fail('you are locked up');
       if (!d.all && !isSovereign(w, f, actorM) && !(f.empire && d.who?.includes(actorM.office))) return fail('your office does not decide that');

@@ -96,7 +96,8 @@ export function mapDocument(w, { map = null, speed = null, events = 300 } = {}) 
   return {
     v: 1, day: w.tick, season: seasonOf(w.tick), size: w.size, seq: w.seq, daysPerSecond: speed,
     game: map ? { minX: map.minX, maxX: map.maxX, minZ: map.minZ, maxZ: map.maxZ } : null, regions: REGIONS,
-    sites: w.sites.map((s) => ({ id: s.id, name: s.name, x: Number(s.x.toFixed(1)), y: Number(s.y.toFixed(1)), owner: s.owner, tier: s.tier, terrain: s.terrain, garrison: Math.round(s.garrison), region: regionOf(w, s) })),
+    // A place's garrison as a traveller sees it, to the nearest ten: what spies report is the rest.
+    sites: w.sites.map((s) => ({ id: s.id, name: s.name, x: Number(s.x.toFixed(1)), y: Number(s.y.toFixed(1)), owner: s.owner, tier: s.tier, terrain: s.terrain, garrison: Math.round(s.garrison / 10) * 10, region: regionOf(w, s) })),
     factions: factionStatus(w), assets: assets(w),
     battles: battlesShown(w), // a battle is seen by all: its armies, its dead and its fallen
     wars: [...w.wars.values()].map((x) => ({ a: x.a, b: x.b, since: x.start, civil: !!x.civil })), alliances: [...w.alliances].map((k) => k.split('-').map(Number)),

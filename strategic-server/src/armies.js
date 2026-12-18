@@ -10,6 +10,7 @@ import { joinBattle, ready, fighting, casualties, garrisonLoss, kitEffect, wearK
 import { awayFrom, fervour } from './duel.js';
 import { groundOf } from './ground.js';
 import { actOfWar, crossable, magistrateOf } from './cities.js';
+import { betray, freshIntel } from './spies.js';
 
 const TERRAIN_MOVE = { plains: 1, forest: 1.3, desert: 1.2, hills: 1.5, swamp: 1.8, mountain: 2.2 };
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
@@ -161,7 +162,8 @@ function fieldBattle(w, A, B, b = null) {
 function siegeRound(w, army, f, here, b = null) {
   const def = w.factions.get(here.owner), tac = tactics(f, army), kit = kitEffect(army, groundOf(here));
   const A = tac.attack * army.troops * (0.5 + army.morale / 200) * generalFactor(w, f, army, b) * (army.supply > 0 ? 1 : 0.6) * kit.attack * fervour(w, b, army);
-  const works = 1 + worksOf(here) * Math.max(0, 1 - tac.works - kit.works); // ladders and trebuchets
+  const opened = betray(w, f, here); // one of theirs inside opens the gate
+  const works = opened ? 1 : 1 + worksOf(here) * Math.max(0, 1 - tac.works - kit.works) * (freshIntel(w, f, here.id) ? 0.85 : 1); // ladders and trebuchets, and spies who know where the works are weak
   const keeper = magistrateOf(w, here), D = (here.garrison + here.pop * 0.02 + militia(here)) * here.defense * works * getMods(def).defense * (keeper ? 0.9 + 0.2 * keeper.skill : 1); // a good magistrate holds a place better
   const dmgDef = (A * 0.12 * w.rng.range(0.8, 1.2)) / (works * here.defense);
   const dmgAtk = (D * 0.1 * tac.loss / tac.defence) * w.rng.range(0.8, 1.2) + army.troops * 0.008 * (here.buildings.wall + here.buildings.fort) * kit.toll + army.troops * volleyOf(here); // storming walls is costly; ladders help; towers shoot
@@ -239,7 +241,7 @@ function pickTarget(w, f, army) {
       dist.set(n, d + 1); q.push(n);
       const s = w.sites[n];
       if (s.owner == null || s.owner === f.id || !atWar(w, f.id, s.owner)) continue;
-      const lvl = f.spies[s.owner] || 0, err = 0.5 * (1 - lvl); // fog of war: spies sharpen the estimate
+      const lvl = f.spies[s.owner] || 0, err = freshIntel(w, f, n) ? 0.05 : 0.5 * (1 - lvl); // fog of war: spies sharpen the estimate, and a fresh report all but settles it
       const est = (s.garrison + s.pop * 0.02) * s.defense * (1 + worksOf(s)) * (1 + w.rng.range(-err, err));
       if (power / (est + 1) < 1.7) continue; // only attack when clearly stronger
       const value = (1 + s.pop * 0.02 + (w.factions.get(s.owner)?.capital === n ? 3 : 0)) / (est + 1) / (1 + 0.15 * (d + 1));

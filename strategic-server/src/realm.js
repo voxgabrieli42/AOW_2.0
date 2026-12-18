@@ -9,6 +9,7 @@ import { COLONIAL, coloniesOf, officer, leak, newlyTaken, peopleOf } from './col
 import { KIT, PANIC_LAWS, panicLawOf, battlesShown } from './battle.js';
 import { DUEL_COMMANDS, duelRoom } from './duel.js';
 import { magistrateOf, holdOf, occupied } from './cities.js';
+import { AGENT_ORDERS, agentsOf } from './spies.js';
 import { postOf, UNIT_COMMANDS, UNIT_ORDERS, SIZES, sizeOf, showUnits, unitsOf, settleUnits, commands, inPerson } from './units.js';
 
 const R = Math.round, pct = (v) => R(100 * v), PLOTTING = ['conspire', 'join_plot', 'fund_plot', 'rise', 'leave_plot'];
@@ -27,7 +28,7 @@ function keeping(w, s) {
 
 export function mayGive(w, f, m) {
   if (m.jail) return [];
-  const top = isSovereign(w, f, m), out = Object.entries({ ...IMPERIAL, ...SECRETS, ...COLONIAL }).filter(([k, d]) => {
+  const top = isSovereign(w, f, m), out = Object.entries({ ...IMPERIAL, ...SECRETS, ...COLONIAL, ...AGENT_ORDERS }).filter(([k, d]) => {
     if (k === 'proclaim_empire') return !f.empire && m.rank === 'ruler' && sitesOf(w, f).length >= PROCLAIM_AT;
     if (PLOTTING.includes(k)) return m.rank !== 'ruler';
     return (f.empire || d.any) && (top || (f.empire && d.who?.includes(m.office)));
@@ -89,6 +90,9 @@ export function realmOf(w, f, m) {
     })),
     places: own.map((s) => ({ id: s.id, name: s.name, garrison: R(s.garrison), pop: R(s.pop), capital: s.id === f.capital, taken: newlyTaken(w, s), expanded: s.expanded || 0, expandCost: f.empire ? expandCost(f, s) : null, ...keeping(w, s) })),
     colonies: coloniesOf(w, f).map((s) => showColony(w, f, s)),
+    // What the nation's spies have told of other nations' places, and, to whoever may send them, who they are and how they stand there.
+    intel: f.intel.map((e) => ({ ...e, name: w.sites[e.site].name, ownerName: w.factions.get(e.owner)?.name ?? null, age: w.tick - e.day })),
+    agents: may.includes('send_spy') ? agentsOf(f).map((a) => { const g = w.factions.get(a.in), x = g ? memberOf(g, a.id) : null; return { id: a.id, name: a.name, in: a.in, inName: g?.name ?? null, rank: x?.rank ?? null, job: x?.job ?? null, site: x?.site ?? null, siteName: x ? w.sites[x.site]?.name ?? null : null, since: a.since, reports: a.reports, last: a.last, jailed: !!x?.jail }; }) : [],
     armies: armiesOf(w, f.id).map((a) => showArmy(w, f, m, a)),
     proposals: (f.proposals ?? []).map((x) => ({ id: x.id, from: x.from, name: w.factions.get(x.from)?.name ?? null, what: x.what, until: x.until })),
     messengers: [...w.messengers.values()].filter((x) => x.faction === f.id).map((x) => ({ id: x.id, kind: x.kind, site: x.site, to: x.to, hops: x.path.length })),
