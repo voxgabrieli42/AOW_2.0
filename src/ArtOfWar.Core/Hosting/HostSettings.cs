@@ -43,7 +43,7 @@ public sealed record HostSettings
     /// Events shown on screen as they happen (the others are kept in the news).
     /// </summary>
     public IReadOnlyList<string> Notices { get; init; } =
-        ["war", "peace", "empire", "empire_fell", "collapse", "civil_war", "secession", "succession", "captured", "razed", "battle_end", "player_faction", "challenge", "duel", "duel_foul"];
+        ["war", "peace", "empire", "empire_fell", "collapse", "civil_war", "secession", "succession", "captured", "razed", "battle_end", "player_faction", "challenge", "duel", "duel_foul", "revolt", "trespass", "treachery"];
 
     /// <summary>
     /// The events shown on screen when the nations live in a strategic server (<see cref="StrategicView.Served"/>), the weightiest first. Its days run

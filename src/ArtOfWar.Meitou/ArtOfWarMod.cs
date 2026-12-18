@@ -29,7 +29,7 @@ public sealed class ArtOfWarMod : IMod
         context.RegisterCommand("citizen", new CitizenCommandCodec(), CitizenSystem.Allows);
         context.AddConsoleCommand("nation", CitizenDesk.Usage, NationConsole.Help, NationConsole.Run);
         context.AddSystem(SystemName, _ => new StrategicSystem(settings, context.LogError, standby: players is not null || served, elsewhere: () => nations?.View,
-            shared: here is not null, beginWith: here is not null ? BeginWith : null), SystemAnchor.End);
+            shared: here is not null, beginWith: here is not null ? BeginWith : null, feed: Path.Combine(context.Folder, "cities.json")), SystemAnchor.End);
         context.AddSystem($"{SystemName}.citizens", _ => new CitizenSystem(context.LogError, here), SystemAnchor.End);
         if (players is not null) context.AddSystem($"{SystemName}.presence", _ => new PresenceSystem(players), SystemAnchor.End);
         context.AddSystem($"{SystemName}.siege", _ => new SiegeSystem(context.Log), SystemAnchor.End);

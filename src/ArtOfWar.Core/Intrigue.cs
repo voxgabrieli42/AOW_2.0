@@ -22,7 +22,7 @@ public static class Intrigue
     static double Worth(Member m) =>
         m.Rank == "ruler" ? 4 : Has(m.Office) ? 4 - Empires.Offices[m.Office!].Grade : Has(m.House) ? 1.5 : Hierarchy.RankLevel[m.Rank] >= 3 ? 1.5 : 0.7;
 
-    static double Watch(World w, Faction g) =>
+    internal static double Watch(World w, Faction g) =>
         Clamp(0.12 + 0.4 * Empires.Weight(w, g, "censor") + 0.1 * Empires.Weight(w, g, "guard_chamberlain"), 0, 0.7);
 
     /// <summary>
@@ -185,7 +185,7 @@ public static class Intrigue
         if (m.Rank == "ruler" && m.Sway.S > 0.85 && !w.Vassals.Has(f.Id) && !AtWar(w, f.Id, g.Id) && Empires.Automatic(f)
             && SitesOf(w, g).Count >= SitesOf(w, f).Count / 2.0 && w.Rng.Chance(0.004))
             MakeVassal(w, g.Id, f.Id, 300);
-        var army = AtWar(w, f.Id, g.Id) ? Armies.ArmiesOf(w, f.Id).Find(a => a.General == m.Id) : null;
+        var army = m.Rank != "ruler" && AtWar(w, f.Id, g.Id) ? Armies.ArmiesOf(w, f.Id).Find(a => a.General == m.Id) : null; // a ruler does not leave their nation without one
         if (army is not null && army.Mission != "return" && w.Rng.Chance(0.03)) // the general's price
         {
             if (m.Sway.S > 0.85 && g.Members.Count < Hierarchy.MemberCap(w, g))

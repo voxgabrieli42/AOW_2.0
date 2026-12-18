@@ -80,7 +80,7 @@ test('marching takes days that depend on terrain and season, and respects who ow
   const [x, y, z] = [...w3.factions.values()]; for (const f of [x, y, z]) { f.ai = false; f.treasury = 5000; }
   const zSite = w3.sites.find((s) => s.owner === z.id), xSite = w3.sites.find((s) => s.owner === x.id); xSite.garrison = 200;
   const ar = w3.armies.get(raiseArmy(w3, x.id, { from: xSite.id, troops: 50 }).army);
-  assert.match(marchArmy(w3, ar.id, zSite.id).reason, /passable/, 'a neutral nation\'s land is closed to us');
+  assert.match(marchArmy(w3, ar.id, zSite.id).reason, /act of war/, 'a neutral nation\'s land is closed to us, unless we mean war');
   declareWar(w3, x.id, z.id); assert.equal(marchArmy(w3, ar.id, zSite.id).ok, true, 'but open once we are at war with it');
 });
 

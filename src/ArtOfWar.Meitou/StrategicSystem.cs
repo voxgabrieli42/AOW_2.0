@@ -21,12 +21,21 @@ namespace ArtOfWar.MeitouMod;
 /// <param name="shared">This game is a server whose nations everybody shares, also from the desktop client: the world is there from the start, before
 /// anybody plays, and one that cannot be read is never replaced.</param>
 /// <param name="beginWith">With <paramref name="shared"/>: the world to begin with, <see cref="StrategicHost.BeginWith"/>.</param>
-public sealed class StrategicSystem(HostSettings settings, Action<string> logError, bool standby = false, Func<StrategicView?>? elsewhere = null, bool shared = false, string? beginWith = null)
+/// <param name="feed">Where to write, each strategic day, what the magistrates of the game's towns need to know (<see cref="CityFeed"/>): the
+/// mod's cities.json, which its KenshiLua magistrate reads. Null writes nothing.</param>
+public sealed class StrategicSystem(HostSettings settings, Action<string> logError, bool standby = false, Func<StrategicView?>? elsewhere = null, bool shared = false, string? beginWith = null,
+    string? feed = null)
     : ISnapshotSource, IStateHashed, IModSaveData, IWorldReady
 {
     readonly StrategicHost _host = new(settings) { Careful = shared, BeginWith = beginWith };
 
     string? _told;
+
+    /// <summary>
+    /// The strategic day the feed was last written for, and whether writing it failed (told once).
+    /// </summary>
+    int _fed = -1;
+    bool _feedFailed;
 
     public StrategicHost Host => _host;
 
@@ -75,11 +84,31 @@ public sealed class StrategicSystem(HostSettings settings, Action<string> logErr
         {
             _host.Places ??= Towns(world);
             _host.Advance(world.GameHours, world.Seed);
+            if (feed is not null && _host.World is { } w && w.Tick != _fed) Feed(w);
         }
         if (_host.Trouble == _told) return;
 
         _told = _host.Trouble;
         if (_told is not null) logError($"{_told}. There are no nations until this is mended, and the save keeps what it held");
+    }
+
+    /// <summary>
+    /// Writes the day's <see cref="CityFeed"/> whole or not at all: a reader never finds half of it.
+    /// </summary>
+    void Feed(ArtOfWar.Core.World w)
+    {
+        _fed = w.Tick;
+        try
+        {
+            string tmp = feed + ".tmp";
+            File.WriteAllText(tmp, CityFeed.Json(w, WarMap.MapExtent));
+            File.Move(tmp, feed!, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            if (!_feedFailed) logError($"the magistrates' cities.json could not be written ({e.Message}); the game's gates are left as they are");
+            _feedFailed = true;
+        }
     }
 
     public object? Publish(World world) => standby ? elsewhere?.Invoke() : View();

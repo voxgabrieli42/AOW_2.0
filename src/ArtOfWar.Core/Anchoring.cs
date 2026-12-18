@@ -47,7 +47,7 @@ public static class Anchoring
 
         foreach (var a in w.Armies.Values)
         {
-            if (a.Path.Count > 0) (a.Path, a.Progress) = (Armies.FindPath(w, a, a.Path[^1]) ?? Road(w, a.Site, a.Path[^1]), 0);
+            if (a.Path.Count > 0) (a.Path, a.Progress) = (Armies.FindPath(w, a, a.Path[^1], a.Cross == true) ?? Road(w, a.Site, a.Path[^1]), 0);
         }
         foreach (var m in w.Messengers.Values)
         {

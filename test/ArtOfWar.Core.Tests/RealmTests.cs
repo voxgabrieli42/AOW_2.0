@@ -58,6 +58,12 @@ public class RealmTests
                     Assert.True(h.GetString() == WorldJson.Hash(WorldJson.DayText(w, before)), $"day {w.Tick} (entry {n}) differs from Node's");
                 }
             }
+            else if (e.TryGetProperty("nation", out var by)) // an order of a nation nobody plays
+            {
+                var got = Hierarchy.IssueOrder(w, by.GetInt32(), Order.FromJson((JsonObject)JsonNode.Parse(e.GetProperty("order").GetRawText())!));
+                var want = JsonNode.Parse(e.GetProperty("result").GetRawText());
+                Assert.True(JsonNode.DeepEquals(want, JsonNode.Parse(got.ToJson())), $"entry {n}: {e.GetRawText()}\nC# answered {got.ToJson()}");
+            }
             else if (e.TryGetProperty("end", out var end))
             {
                 foreach (var a in end.EnumerateArray())
