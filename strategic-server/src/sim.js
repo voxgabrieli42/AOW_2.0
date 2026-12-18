@@ -20,7 +20,22 @@ export const ARCHETYPES = {
 export const BUILD = {
   farm: { cost: 30 }, housing: { cost: 40 }, mine: { cost: 50 }, market: { cost: 60 },
   wall: { cost: 45 }, barracks: { cost: 55 }, temple: { cost: 50 }, fort: { cost: 80 }, // forts are built only on a ruler's orders
+  tower: { cost: 50, needs: 'wall', most: 4 }, turret: { cost: 70, needs: 'tower', most: 2 }, gate: { cost: 60, needs: 'wall', most: 1 }, // archers' towers on the walls, harpoon turrets, a gatehouse
 };
+// Why a place cannot have one more of a building, or null.
+export function unbuildable(s, kind) {
+  const b = BUILD[kind]; if (!b) return 'unknown building';
+  if (b.needs && !(s.buildings[b.needs] >= 1)) return `a ${kind} needs a ${b.needs} first`;
+  return b.most != null && s.buildings[kind] >= b.most ? `a place has at most ${b.most} ${kind}${b.most > 1 ? 's' : ''}` : null;
+}
+// What a place's works add to its defence: walls, a fort, a gatehouse.
+export const worksOf = (s) => 0.35 * s.buildings.wall + 0.6 * s.buildings.fort + 0.25 * s.buildings.gate;
+// The share of an army before a place that the archers on its towers and its harpoon turrets bring down in a day. A post shoots only when the garrison
+// can man it: eight soldiers each.
+export function volleyOf(s) {
+  const posts = s.buildings.tower + s.buildings.turret;
+  return posts ? (0.004 * s.buildings.tower + 0.007 * s.buildings.turret) * Math.min(1, s.garrison / (8 * posts)) : 0;
+}
 const CATEGORY = {
   war: 'war', civil_war: 'war', peace: 'diplomacy', alliance: 'diplomacy', alliance_broken: 'diplomacy',
   captured: 'conquest', razed: 'conquest',
@@ -306,6 +321,9 @@ function chooseBuilding(w, s, f, threatened) {
     wall: (threatened ? 3 : 0.3) / (1 + b.wall),
     barracks: (threatened ? 2.2 : 0.3) * ARCHETYPES[f.archetype].mil / (1 + b.barracks),
     temple: (f.cohesion < 60 ? 2.5 : 0.5) / (1 + b.temple),
+    tower: b.wall >= 1 && b.tower < 4 ? (threatened ? 2 : 0.15) / (1 + b.tower) : 0,
+    turret: b.tower >= 1 && b.turret < 2 ? (threatened ? 1.6 : 0.1) / (1 + b.turret) : 0,
+    gate: b.wall >= 1 && b.gate < 1 ? (threatened ? 2.4 : 0.25) : 0,
   };
   let best = null;
   for (const [k, v] of Object.entries(score)) if (!best || v > score[best]) best = k;
@@ -375,10 +393,10 @@ function stepCombat(w) {
       const send = a.garrison * 0.35 * supply(fa, a) * (0.7 + fa.cohesion / 300) * (1 + 0.025 * Math.min(fa.momentum, 16));
       if (send < 0.5) continue;
       const people = b.pop * 0.02 + militia(b);
-      const def = (b.garrison + people) * b.defense * (1 + 0.35 * b.buildings.wall + 0.6 * b.buildings.fort) * getMods(fb).defense * supply(fb, b);
+      const def = (b.garrison + people) * b.defense * (1 + worksOf(b)) * getMods(fb).defense * supply(fb, b);
       const rnd = w.rng.range(0.8, 1.2);
       const dmgToDef = ((send * 0.3 * rnd) / (b.defense * (1 + 0.6 * b.buildings.fort))) * (shielded(fb) ? 0.35 : 1);
-      const dmgToAtk = def * 0.12 * w.rng.range(0.8, 1.2);
+      const dmgToAtk = def * 0.12 * w.rng.range(0.8, 1.2) + send * volleyOf(b);
       b.garrison = Math.max(0, b.garrison - shareLoss(b, dmgToDef));
       if (b.garrison === 0) b.pop = Math.max(1, b.pop - dmgToDef * 0.1);
       a.garrison = Math.max(0, a.garrison - dmgToAtk);
@@ -406,7 +424,7 @@ export function capture(w, a, b, fa, fb, send) {
   a.garrison -= move; b.garrison = move;
   b.pop *= 0.85;
   for (const k of Object.keys(b.buildings)) b.buildings[k] = Math.floor(b.buildings[k] * 0.7);
-  b.buildings.wall = 0;
+  b.buildings.wall = 0; b.buildings.gate = 0; // stormed
   const spoils = Math.max(0, fb.treasury * 0.08);
   fb.treasury -= spoils; fa.treasury += spoils;
   fa.cohesion = clamp(fa.cohesion + 3, 0, 100);

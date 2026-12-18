@@ -1,7 +1,7 @@
 // Faction hierarchy and law: ranked members with jobs, a ruler who issues orders, a legal code with
 // crime, police, trials and punishment. Imports from sim.js are only used inside functions (the two
 // modules import each other), so nothing here may call them at load time.
-import { log, sitesOf, atWar, SN, clamp, borderFactions, rankOf, BUILD } from './sim.js';
+import { log, sitesOf, atWar, SN, clamp, borderFactions, rankOf, BUILD, unbuildable } from './sim.js';
 import { personName } from './names.js';
 import { raiseArmy, marchArmy, retreatArmy, disbandArmy } from './armies.js';
 import { applyGovernment, onSuccession, heirOf, clearCourt, minor, isSovereign, IMPERIAL } from './empire.js';
@@ -322,7 +322,7 @@ export function issueOrder(w, factionId, order = {}) {
     case 'build': {
       if (!(order.building in BUILD)) return fail('unknown building');
       const site = own(w, f).find((s) => s.id === order.site); if (!site) return fail('not one of your places');
-      if ((err = allowed(w, f, actorM, 'build', null, { site: order.site }))) return fail(err);
+      if ((err = allowed(w, f, actorM, 'build', null, { site: order.site })) || (err = unbuildable(site, order.building))) return fail(err);
       const ex = target || f.members.filter((m) => ['builder', 'engineer'].includes(m.job) && !m.jail && !m.order).sort((a, b) => b.skill - a.skill)[0];
       if (!ex) return fail('no free builder or engineer');
       if (ex.order) return fail('that member is busy');
@@ -381,6 +381,7 @@ function runOrder(w, f, m) {
   const s = w.sites[o.site ?? o.to];
   if (!s || s.owner !== f.id) return; // the place was lost while they travelled
   if (o.type === 'build') {
+    if (unbuildable(s, o.building)) return; // its wall fell, or somebody built the last one first
     const cost = Math.round(BUILD[o.building].cost * (1 - getMods(f).buildDiscount));
     if (f.treasury < cost) { log(w, 'court', `${m.name} could not afford the ${o.building} at ${SN(w, s.id)} for ${f.name}`, { faction: f.id }); return; }
     f.treasury -= cost; s.buildings[o.building]++; m.skill = Math.min(1, m.skill + 0.01);

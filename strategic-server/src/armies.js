@@ -1,7 +1,7 @@
 // Armies: mobile forces raised from garrisons, led by a general from the court, that march across the
 // map, live off supply, besiege places and fight field battles. Imports from sim.js and hierarchy.js
 // are used only inside functions (the modules import each other).
-import { log, sitesOf, atWar, allied, SN, clamp, key, capture, shareLoss } from './sim.js';
+import { log, sitesOf, atWar, allied, SN, clamp, key, capture, shareLoss, worksOf, volleyOf } from './sim.js';
 import { getMods, memberOf, RANK_LEVEL, rulerOf, succeedRuler } from './hierarchy.js';
 import { available, spend, minor } from './empire.js';
 import { militia } from './colonies.js';
@@ -151,10 +151,10 @@ function fieldBattle(w, A, B, b = null) {
 function siegeRound(w, army, f, here, b = null) {
   const def = w.factions.get(here.owner), tac = tactics(f, army), kit = kitEffect(army, groundOf(here));
   const A = tac.attack * army.troops * (0.5 + army.morale / 200) * generalFactor(w, f, army, b) * (army.supply > 0 ? 1 : 0.6) * kit.attack * fervour(w, b, army);
-  const works = 1 + (0.35 * here.buildings.wall + 0.6 * here.buildings.fort) * Math.max(0, 1 - tac.works - kit.works); // ladders and trebuchets
+  const works = 1 + worksOf(here) * Math.max(0, 1 - tac.works - kit.works); // ladders and trebuchets
   const D = (here.garrison + here.pop * 0.02 + militia(here)) * here.defense * works * getMods(def).defense;
   const dmgDef = (A * 0.12 * w.rng.range(0.8, 1.2)) / (works * here.defense);
-  const dmgAtk = (D * 0.1 * tac.loss / tac.defence) * w.rng.range(0.8, 1.2) + army.troops * 0.008 * (here.buildings.wall + here.buildings.fort) * kit.toll; // storming walls is costly; ladders help
+  const dmgAtk = (D * 0.1 * tac.loss / tac.defence) * w.rng.range(0.8, 1.2) + army.troops * 0.008 * (here.buildings.wall + here.buildings.fort) * kit.toll + army.troops * volleyOf(here); // storming walls is costly; ladders help; towers shoot
   const g0 = here.garrison; here.garrison = Math.max(0, here.garrison - shareLoss(here, dmgDef)); garrisonLoss(w, b, g0 - here.garrison, army);
   if (here.garrison === 0) here.pop = Math.max(1, here.pop - dmgDef * 0.1);
   const t0 = army.troops; army.troops = Math.max(0, army.troops - dmgAtk); casualties(w, b, army, t0 - army.troops, null, true); wearKit(army, t0);
@@ -229,7 +229,7 @@ function pickTarget(w, f, army) {
       const s = w.sites[n];
       if (s.owner == null || s.owner === f.id || !atWar(w, f.id, s.owner)) continue;
       const lvl = f.spies[s.owner] || 0, err = 0.5 * (1 - lvl); // fog of war: spies sharpen the estimate
-      const est = (s.garrison + s.pop * 0.02) * s.defense * (1 + 0.35 * s.buildings.wall + 0.6 * s.buildings.fort) * (1 + w.rng.range(-err, err));
+      const est = (s.garrison + s.pop * 0.02) * s.defense * (1 + worksOf(s)) * (1 + w.rng.range(-err, err));
       if (power / (est + 1) < 1.7) continue; // only attack when clearly stronger
       const value = (1 + s.pop * 0.02 + (w.factions.get(s.owner)?.capital === n ? 3 : 0)) / (est + 1) / (1 + 0.15 * (d + 1));
       if (!best || value > best.value) best = { id: n, value };

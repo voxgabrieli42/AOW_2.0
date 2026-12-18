@@ -37,7 +37,7 @@ function migrate(w) {
   w.routes ||= new Map(); w.bounties ||= []; w.nextBountyId ||= 1; w.nextMemberId ||= 1;
   w.activity ??= 1; w.onlinePlayers ??= 0; w.chronicle ||= new Map(); w.truces ||= new Map(); w.alliances ||= new Set();
   for (const war of w.wars.values()) { war.score ||= { [war.a]: 0, [war.b]: 0 }; war.reason ||= 'conquest'; }
-  for (const s of w.sites) { s.buildings.fort ??= 0; }
+  for (const s of w.sites) { s.buildings.fort ??= 0; s.buildings.tower ??= 0; s.buildings.turret ??= 0; s.buildings.gate ??= 0; }
   for (const f of w.factions.values()) {
     f.spies ||= {}; f.grudge ||= {}; f.online ??= true; f.offlineLosses ??= 0; f.momentum ??= 0;
     if (!f.members || !f.members.length || !f.laws) initHierarchy(w, f); // a save from before courts existed gets a fresh court
