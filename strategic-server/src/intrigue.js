@@ -9,7 +9,7 @@ import { armiesOf, retreatArmy } from './armies.js';
 const fail = (reason) => ({ ok: false, reason });
 const CAPTIVE_DAYS = 120;
 const worth = (m) => (m.rank === 'ruler' ? 4 : m.office ? 4 - OFFICES[m.office].grade : m.house ? 1.5 : RANK_LEVEL[m.rank] >= 3 ? 1.5 : 0.7); // how hard, and how useful, somebody is to turn
-const watch = (w, g) => clamp(0.12 + 0.4 * weight(w, g, 'censor') + 0.1 * weight(w, g, 'guard_chamberlain'), 0, 0.7);
+export const watch = (w, g) => clamp(0.12 + 0.4 * weight(w, g, 'censor') + 0.1 * weight(w, g, 'guard_chamberlain'), 0, 0.7);
 
 // The target of a secret move: a nation and one of its people. Returns an error text, or null.
 function forbidden(w, f, g, t) {
@@ -80,7 +80,7 @@ function serveMaster(w, f, m) {
   if (m.office === 'treasurer' || m.rank === 'ruler') { const x = Math.max(0, f.treasury) * (m.rank === 'ruler' ? 0.002 : 0.001); f.treasury -= x; g.treasury += x; }
   if (m.office === 'guard_chamberlain' && f.empire.guard > 2) f.empire.guard *= 0.995;
   if (m.rank === 'ruler' && m.sway.s > 0.85 && !w.vassals.has(f.id) && !atWar(w, f.id, g.id) && automatic(f) && sitesOf(w, g).length >= sitesOf(w, f).length / 2 && w.rng.chance(0.004)) makeVassal(w, g.id, f.id, 300);
-  const army = atWar(w, f.id, g.id) ? armiesOf(w, f.id).find((a) => a.general === m.id) : null;
+  const army = m.rank !== 'ruler' && atWar(w, f.id, g.id) ? armiesOf(w, f.id).find((a) => a.general === m.id) : null; // a ruler does not leave their nation without one
   if (army && army.mission !== 'return' && w.rng.chance(0.03)) { // the general's price
     if (m.sway.s > 0.85 && g.members.length < memberCap(w, g)) {
       f.members.splice(f.members.indexOf(m), 1); clearCourt(m); delete m.sway; m.rank = 'officer'; m.site = g.capital; m.loyalty = 55; g.members.push(m); army.faction = g.id; army.path = []; army.mission = 'idle'; army.idleSince = w.tick;

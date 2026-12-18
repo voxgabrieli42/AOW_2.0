@@ -3,8 +3,10 @@ import { sweepTables } from './wartable.js';
 import { factionName, leaderName, compass } from './names.js';
 import { stepArmies, aiArmies, seasonOf, armiesOf } from './armies.js';
 import { initHierarchy, stepHierarchy, rulerOf as rulerOfFaction, refreshLeader, getMods, succeedRuler, onSiteCaptured, recruitMembers, distributeMembers, pickRebelGovernor, hasRebelGovernor, titleOf } from './hierarchy.js';
-import { stepEmpires, available, spend, note } from './empire.js';
+import { stepEmpires, available, spend, note, onSuccession } from './empire.js';
 import { stepColonies, militia, onColonyTaken } from './colonies.js';
+import { stepCities } from './cities.js';
+import { stepSpies } from './spies.js';
 import { stepIntrigue, heldBack } from './intrigue.js';
 import { stepCommanders } from './units.js';
 import { stepCaravans } from './trade.js';
@@ -20,7 +22,22 @@ export const ARCHETYPES = {
 export const BUILD = {
   farm: { cost: 30 }, housing: { cost: 40 }, mine: { cost: 50 }, market: { cost: 60 },
   wall: { cost: 45 }, barracks: { cost: 55 }, temple: { cost: 50 }, fort: { cost: 80 }, // forts are built only on a ruler's orders
+  tower: { cost: 50, needs: 'wall', most: 4 }, turret: { cost: 70, needs: 'tower', most: 2 }, gate: { cost: 60, needs: 'wall', most: 1 }, // archers' towers on the walls, harpoon turrets, a gatehouse
 };
+// Why a place cannot have one more of a building, or null.
+export function unbuildable(s, kind) {
+  const b = BUILD[kind]; if (!b) return 'unknown building';
+  if (b.needs && !(s.buildings[b.needs] >= 1)) return `a ${kind} needs a ${b.needs} first`;
+  return b.most != null && s.buildings[kind] >= b.most ? `a place has at most ${b.most} ${kind}${b.most > 1 ? 's' : ''}` : null;
+}
+// What a place's works add to its defence: walls, a fort, a gatehouse.
+export const worksOf = (s) => 0.35 * s.buildings.wall + 0.6 * s.buildings.fort + 0.25 * s.buildings.gate;
+// The share of an army before a place that the archers on its towers and its harpoon turrets bring down in a day. A post shoots only when the garrison
+// can man it: eight soldiers each.
+export function volleyOf(s) {
+  const posts = s.buildings.tower + s.buildings.turret;
+  return posts ? (0.004 * s.buildings.tower + 0.007 * s.buildings.turret) * Math.min(1, s.garrison / (8 * posts)) : 0;
+}
 const CATEGORY = {
   war: 'war', civil_war: 'war', peace: 'diplomacy', alliance: 'diplomacy', alliance_broken: 'diplomacy',
   captured: 'conquest', razed: 'conquest',
@@ -30,6 +47,7 @@ const CATEGORY = {
   trade: 'trade', route_cut: 'trade', raid: 'trade',
   bounty_placed: 'bounty', bounty_claimed: 'bounty', bounty_expired: 'bounty',
   spy: 'intrigue', spy_caught: 'intrigue',
+  revolt: 'upheaval', trespass: 'war', magistrate: 'court', treachery: 'intrigue',
   presence: 'presence',
   tribute: 'diplomacy', vassal: 'diplomacy',
   army_raised: 'war', army_arrived: 'war', army_battle: 'war', army_routed: 'war', parley: 'war', challenge: 'war', duel: 'war', duel_foul: 'war', terms_broken: 'war', war_cry: 'war', fright: 'war', battle_end: 'war',
@@ -105,7 +123,7 @@ export function createFaction(w, { siteId, kind = 'npc', archetype, name, parent
     id: w.nextFactionId++, kind, ai: kind === 'npc', bot, archetype: arch, leader: leaderN,
     name: name || factionName(w, { archetype: arch, terrain: s.terrain, origin, parentName, direction, leader: leaderN }),
     capital: siteId, treasury, cohesion, parent, born: w.tick, peakSites: 1, momentum: 0,
-    online: true, offlineLosses: 0, spies: {}, grudge: {},
+    online: true, offlineLosses: 0, spies: {}, grudge: {}, agents: [], intel: [],
   };
   if (name) w.usedNames.add(name);
   w.factions.set(f.id, f);
@@ -187,7 +205,7 @@ function spawnSquad(w, size) {
 // A nation founded by a real person cannot be attacked for its first days (an hour of play at SPEED=0.1).
 export const NEWCOMER_DAYS = 360;
 export const newcomer = (w, f) => (f?.protectedUntil ?? 0) > w.tick;
-const REASON = { conquest: 'to seize its lands', revenge: 'to avenge old wrongs', liberation: 'to throw off its yoke', oath: 'honouring an oath to their lord', defence: 'in defence of an ally' };
+const REASON = { conquest: 'to seize its lands', revenge: 'to avenge old wrongs', liberation: 'to throw off its yoke', oath: 'honouring an oath to their lord', defence: 'in defence of an ally', trespass: 'for crossing its land' };
 export function declareWar(w, a, b, { civil = false, reason = 'conquest' } = {}) {
   if (a === b || atWar(w, a, b)) return false;
   if (bound(w, a, b) && reason !== 'liberation') return false; // a vassal and its lord only fight in a war of liberation
@@ -306,6 +324,9 @@ function chooseBuilding(w, s, f, threatened) {
     wall: (threatened ? 3 : 0.3) / (1 + b.wall),
     barracks: (threatened ? 2.2 : 0.3) * ARCHETYPES[f.archetype].mil / (1 + b.barracks),
     temple: (f.cohesion < 60 ? 2.5 : 0.5) / (1 + b.temple),
+    tower: b.wall >= 1 && b.tower < 4 ? (threatened ? 2 : 0.15) / (1 + b.tower) : 0,
+    turret: b.tower >= 1 && b.turret < 2 ? (threatened ? 1.6 : 0.1) / (1 + b.turret) : 0,
+    gate: b.wall >= 1 && b.gate < 1 ? (threatened ? 2.4 : 0.25) : 0,
   };
   let best = null;
   for (const [k, v] of Object.entries(score)) if (!best || v > score[best]) best = k;
@@ -375,10 +396,10 @@ function stepCombat(w) {
       const send = a.garrison * 0.35 * supply(fa, a) * (0.7 + fa.cohesion / 300) * (1 + 0.025 * Math.min(fa.momentum, 16));
       if (send < 0.5) continue;
       const people = b.pop * 0.02 + militia(b);
-      const def = (b.garrison + people) * b.defense * (1 + 0.35 * b.buildings.wall + 0.6 * b.buildings.fort) * getMods(fb).defense * supply(fb, b);
+      const def = (b.garrison + people) * b.defense * (1 + worksOf(b)) * getMods(fb).defense * supply(fb, b);
       const rnd = w.rng.range(0.8, 1.2);
       const dmgToDef = ((send * 0.3 * rnd) / (b.defense * (1 + 0.6 * b.buildings.fort))) * (shielded(fb) ? 0.35 : 1);
-      const dmgToAtk = def * 0.12 * w.rng.range(0.8, 1.2);
+      const dmgToAtk = def * 0.12 * w.rng.range(0.8, 1.2) + send * volleyOf(b);
       b.garrison = Math.max(0, b.garrison - shareLoss(b, dmgToDef));
       if (b.garrison === 0) b.pop = Math.max(1, b.pop - dmgToDef * 0.1);
       a.garrison = Math.max(0, a.garrison - dmgToAtk);
@@ -401,12 +422,12 @@ export function shareLoss(s, n) { // the soldiers of a colony take their part of
 
 export function capture(w, a, b, fa, fb, send) {
   const wasCap = fb.capital === b.id;
-  b.owner = fa.id; b.conquered = w.tick; onColonyTaken(b);
+  b.owner = fa.id; b.conquered = w.tick; b.from = fb.id; delete b.magistrate; delete b.unrest; onColonyTaken(b);
   const move = Math.min(a.garrison * 0.5, send * 0.6);
   a.garrison -= move; b.garrison = move;
   b.pop *= 0.85;
   for (const k of Object.keys(b.buildings)) b.buildings[k] = Math.floor(b.buildings[k] * 0.7);
-  b.buildings.wall = 0;
+  b.buildings.wall = 0; b.buildings.gate = 0; // stormed
   const spoils = Math.max(0, fb.treasury * 0.08);
   fb.treasury -= spoils; fa.treasury += spoils;
   fa.cohesion = clamp(fa.cohesion + 3, 0, 100);
@@ -536,6 +557,8 @@ function stepCohesion(w) {
     else if (n >= 3 && f.cohesion < 25 && w.rng.chance(0.12)) secede(w, f);
     else if (n >= 3 && f.cohesion < 45 && hasRebelGovernor(f) && w.rng.chance(0.05)) secede(w, f); // a disloyal governor raises the standard of revolt early
   }
+  // An empire that split today, by a plot or as it fell apart, may have left somebody else on its throne: they take it today, not tomorrow.
+  for (const f of w.factions.values()) { const r = f.empire ? f.members.find((m) => m.rank === 'ruler') : null; if (r && r.house !== 'emperor') onSuccession(w, f, r); }
 }
 
 // A conspiracy brings its own leader, its share of the land, and war; a player who leads one rules what they take.
@@ -881,7 +904,9 @@ export function step(w) {
   stepEconomy(w);
   stepEmpires(w);
   stepColonies(w);
+  stepCities(w);
   stepIntrigue(w);
+  stepSpies(w);
   stepTrade(w);
   stepCaravans(w);
   stepVassals(w);

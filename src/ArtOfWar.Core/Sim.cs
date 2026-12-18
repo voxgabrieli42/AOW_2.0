@@ -74,7 +74,42 @@ public static class Sim
     public static readonly Dictionary<string, double> Build = new()
     {
         ["farm"] = 30, ["housing"] = 40, ["mine"] = 50, ["market"] = 60, ["wall"] = 45, ["barracks"] = 55, ["temple"] = 50, ["fort"] = 80,
+        ["tower"] = 50, ["turret"] = 70, ["gate"] = 60, // archers' towers on the walls, harpoon turrets, a gatehouse
     };
+
+    /// <summary>
+    /// What a building needs first, and how many of it a place may have.
+    /// </summary>
+    static readonly Dictionary<string, (string Needs, int Most)> BuildRule = new()
+    {
+        ["tower"] = ("wall", 4), ["turret"] = ("tower", 2), ["gate"] = ("wall", 1),
+    };
+
+    /// <summary>
+    /// Why a place cannot have one more of a building, or null.
+    /// </summary>
+    public static string? Unbuildable(Site s, string kind)
+    {
+        if (!Build.ContainsKey(kind)) return "unknown building";
+        if (!BuildRule.TryGetValue(kind, out var r)) return null;
+        if (!(s.Buildings[r.Needs] >= 1)) return $"a {kind} needs a {r.Needs} first";
+        return s.Buildings[kind] >= r.Most ? $"a place has at most {r.Most} {kind}{(r.Most > 1 ? "s" : "")}" : null;
+    }
+
+    /// <summary>
+    /// What a place's works add to its defence: walls, a fort, a gatehouse.
+    /// </summary>
+    public static double WorksOf(Site s) => 0.35 * s.Buildings["wall"] + 0.6 * s.Buildings["fort"] + 0.25 * s.Buildings["gate"];
+
+    /// <summary>
+    /// The share of an army before a place that the archers on its towers and its harpoon turrets bring down in a day. A post shoots only when
+    /// the garrison can man it: eight soldiers each.
+    /// </summary>
+    public static double VolleyOf(Site s)
+    {
+        double posts = s.Buildings["tower"] + s.Buildings["turret"];
+        return posts != 0 ? (0.004 * s.Buildings["tower"] + 0.007 * s.Buildings["turret"]) * Math.Min(1, s.Garrison / (8 * posts)) : 0;
+    }
 
     static readonly Dictionary<string, string> Category = new()
     {
@@ -86,6 +121,7 @@ public static class Sim
         ["trade"] = "trade", ["route_cut"] = "trade", ["raid"] = "trade",
         ["bounty_placed"] = "bounty", ["bounty_claimed"] = "bounty", ["bounty_expired"] = "bounty",
         ["spy"] = "intrigue", ["spy_caught"] = "intrigue",
+        ["revolt"] = "upheaval", ["trespass"] = "war", ["magistrate"] = "court", ["treachery"] = "intrigue",
         ["presence"] = "presence",
         ["tribute"] = "diplomacy", ["vassal"] = "diplomacy",
         ["army_raised"] = "war", ["army_arrived"] = "war", ["army_battle"] = "war", ["army_routed"] = "war", ["parley"] = "war", ["challenge"] = "war",
@@ -101,7 +137,7 @@ public static class Sim
     static readonly Dictionary<string, string> Reasons = new()
     {
         ["conquest"] = "to seize its lands", ["revenge"] = "to avenge old wrongs", ["liberation"] = "to throw off its yoke",
-        ["oath"] = "honouring an oath to their lord", ["defence"] = "in defence of an ally",
+        ["oath"] = "honouring an oath to their lord", ["defence"] = "in defence of an ally", ["trespass"] = "for crossing its land",
     };
 
     /// <summary>
@@ -580,6 +616,9 @@ public static class Sim
             ("wall", (threatened ? 3 : 0.3) / (1 + b["wall"])),
             ("barracks", (threatened ? 2.2 : 0.3) * Archetypes[f.Archetype].Mil / (1 + b["barracks"])),
             ("temple", (f.Cohesion < 60 ? 2.5 : 0.5) / (1 + b["temple"])),
+            ("tower", b["wall"] >= 1 && b["tower"] < 4 ? (threatened ? 2 : 0.15) / (1 + b["tower"]) : 0),
+            ("turret", b["tower"] >= 1 && b["turret"] < 2 ? (threatened ? 1.6 : 0.1) / (1 + b["turret"]) : 0),
+            ("gate", b["wall"] >= 1 && b["gate"] < 1 ? (threatened ? 2.4 : 0.25) : 0),
         ];
         int best = -1;
         for (int i = 0; i < score.Length; i++)
@@ -687,10 +726,10 @@ public static class Sim
                 double send = a.Garrison * 0.35 * Supply(fa, a) * (0.7 + fa.Cohesion / 300) * (1 + 0.025 * Math.Min(fa.Momentum, 16));
                 if (send < 0.5) continue;
                 double people = b.Pop * 0.02 + Colonies.Militia(b);
-                double def = (b.Garrison + people) * b.Defense * (1 + 0.35 * b.Buildings["wall"] + 0.6 * b.Buildings["fort"]) * Hierarchy.GetMods(fb).Defense * Supply(fb, b);
+                double def = (b.Garrison + people) * b.Defense * (1 + WorksOf(b)) * Hierarchy.GetMods(fb).Defense * Supply(fb, b);
                 double rnd = w.Rng.Range(0.8, 1.2);
                 double dmgToDef = (send * 0.3 * rnd) / (b.Defense * (1 + 0.6 * b.Buildings["fort"])) * (Shielded(fb) ? 0.35 : 1);
-                double dmgToAtk = def * 0.12 * w.Rng.Range(0.8, 1.2);
+                double dmgToAtk = def * 0.12 * w.Rng.Range(0.8, 1.2) + send * VolleyOf(b);
                 b.Garrison = Math.Max(0, b.Garrison - ShareLoss(b, dmgToDef));
                 if (b.Garrison == 0) b.Pop = Math.Max(1, b.Pop - dmgToDef * 0.1);
                 a.Garrison = Math.Max(0, a.Garrison - dmgToAtk);
@@ -729,6 +768,9 @@ public static class Sim
         bool wasCap = fb.Capital == b.Id;
         b.Owner = fa.Id;
         b.Conquered = w.Tick;
+        b.From = fb.Id;
+        b.Magistrate = null;
+        b.Unrest = null;
         Colonies.OnColonyTaken(b);
         double move = Math.Min(a.Garrison * 0.5, send * 0.6);
         a.Garrison -= move;
@@ -736,6 +778,7 @@ public static class Sim
         b.Pop *= 0.85;
         foreach (var k in b.Buildings.Keys.ToList()) b.Buildings[k] = Math.Floor(b.Buildings[k] * 0.7);
         b.Buildings["wall"] = 0;
+        b.Buildings["gate"] = 0; // stormed
         double spoils = Math.Max(0, fb.Treasury * 0.08);
         fb.Treasury -= spoils;
         fa.Treasury += spoils;
@@ -931,6 +974,12 @@ public static class Sim
             if (n >= 3 && f.Cohesion < 8) Collapse(w, f);
             else if (n >= 3 && f.Cohesion < 25 && w.Rng.Chance(0.12)) Secede(w, f);
             else if (n >= 3 && f.Cohesion < 45 && Hierarchy.HasRebelGovernor(f) && w.Rng.Chance(0.05)) Secede(w, f); // a disloyal governor raises the standard of revolt early
+        }
+        // An empire that split today, by a plot or as it fell apart, may have left somebody else on its throne: they take it today, not tomorrow.
+        foreach (var f in w.Factions.Values)
+        {
+            var r = f.Empire != null ? Hierarchy.RulerOf(f) : null;
+            if (r != null && r.House != "emperor") Empires.OnSuccession(w, f, r);
         }
     }
 
@@ -1533,7 +1582,9 @@ public static class Sim
         StepEconomy(w);
         Empires.StepEmpires(w);
         Colonies.StepColonies(w);
+        Cities.StepCities(w);
         Intrigue.StepIntrigue(w);
+        Spies.StepSpies(w);
         StepTrade(w);
         Trade.StepCaravans(w);
         StepVassals(w);

@@ -60,7 +60,7 @@ public static class Realm
 
         bool top = Empires.IsSovereign(w, f, m), empire = f.Empire is not null;
         var may = new List<string>();
-        foreach (var (k, d) in Empires.Imperial.Concat(Intrigue.Secrets).Concat(Colonies.Colonial))
+        foreach (var (k, d) in Empires.Imperial.Concat(Intrigue.Secrets).Concat(Colonies.Colonial).Concat(Spies.Orders))
         {
             bool can = k == "proclaim_empire" ? !empire && m.Rank == "ruler" && Sim.SitesOf(w, f).Count >= Empires.ProclaimAt
                 : Plotting.Contains(k) ? m.Rank != "ruler"
@@ -69,9 +69,10 @@ public static class Realm
         }
         if (m.Rank is "ruler" or "marshal" || m.Office == "field_commander") may.Add("raise_army");
         if (m.Rank == "ruler") may.Add("set_panic_law");
+        if (top || m.Rank is "steward" or "governor") may.AddRange(["appoint_magistrate", "dismiss_magistrate"]);
 
         var armies = Armies.ArmiesOf(w, f.Id);
-        if (armies.Any(a => Units.Commands(f, m, a))) may.AddRange(["march_army", "retreat_army", "disband_army", .. Units.UnitCommands.Keys, .. Duels.Commands.Keys, "war_cry"]);
+        if (armies.Any(a => Units.Commands(f, m, a))) may.AddRange(["march_army", "retreat_army", "disband_army", "station_troops", "muster_troops", .. Units.UnitCommands.Keys, .. Duels.Commands.Keys, "war_cry"]);
         else if (m.Rank != "ruler" && armies.Count > 0) // not a commander, but may join a unit, and fight for it with the general's leave
             may.AddRange(["serve_unit", .. Units.PostOf(w, f, m) is not null ? (string[])["duel", "answer_duel", "duel_plan", "duel_withdraw"] : []]);
         return may;
@@ -135,6 +136,18 @@ public static class Realm
         .Add("edicts", Arr(e.Edicts.TakeLast(12).Reverse(), x => new JObj().Add("id", x.Id).Add("type", x.Type).Add("text", Empires.Wording(w, x.Text, x.Type, x.Target))
             .Add("stage", x.Stage).Add("by", x.By).Add("until", N(x.Until)).Add("sendable", x.Sent is int sent && sent != 0)))
         .Add("prices", Each(Empires.Edicts.Keys.Select(k => KeyValuePair.Create(k, Empires.EdictCost(f, k))), v => new JNum(v)));
+
+    /// <summary>
+    /// One of the nation's spies, as whoever may send them sees them: where they serve and how they stand there.
+    /// </summary>
+    static JObj ShowAgent(World w, Agent a)
+    {
+        var g = w.Factions.Get(a.In);
+        var x = g is not null ? Hierarchy.MemberOf(g, a.Id) : null;
+        return new JObj().Add("id", a.Id).Add("name", a.Name).Add("in", a.In).Add("inName", S(g?.Name)).Add("rank", S(x?.Rank)).Add("job", S(x?.Job))
+            .Add("site", N(x?.Site)).Add("siteName", S(x is not null && x.Site >= 0 && x.Site < w.Sites.Count ? w.Sites[x.Site].Name : null))
+            .Add("since", a.Since).Add("reports", a.Reports).Add("last", N(a.Last)).Add("jailed", x?.Jail is not null);
+    }
 
     static JObj ShowColony(World w, Faction f, Site s, Colony c) => new JObj()
         .Add("site", s.Id).Add("name", S(s.Name)).Add("kind", c.Kind).Add("men", R(c.Men)).Add("women", R(c.Women)).Add("children", R(c.Children))
@@ -229,8 +242,20 @@ public static class Realm
                 .Add("colony", x.Colony is { } c ? new JObj().Add("site", c.Site).Add("role", c.Role) : JNull.Instance)
                 .Add("away", x.Mission is not null).Add("captive", x.Jail?.By is not null).Add("jailed", x.Jail is not null)))
             .Add("places", Arr(own, s => new JObj().Add("id", s.Id).Add("name", S(s.Name)).Add("garrison", R(s.Garrison)).Add("pop", R(s.Pop)).Add("capital", s.Id == f.Capital)
-                .Add("taken", Colonies.NewlyTaken(w, s)).Add("expanded", s.Expanded ?? 0).Add("expandCost", N(f.Empire is not null ? Empires.ExpandCost(f, s) : null))))
+                .Add("taken", Colonies.NewlyTaken(w, s)).Add("expanded", s.Expanded ?? 0).Add("expandCost", N(f.Empire is not null ? Empires.ExpandCost(f, s) : null))
+                .Add("magistrate", Cities.MagistrateOf(w, s) is { } k
+                    ? new JObj().Add("name", k.Name).Add("member", N(k.Member)).Add("skill", R(k.Skill * 100)).Add("loyalty", R(k.Loyalty)) : JNull.Instance)
+                .Add("works", new JObj().Add("wall", s.Buildings["wall"]).Add("fort", s.Buildings["fort"]).Add("tower", s.Buildings["tower"])
+                    .Add("turret", s.Buildings["turret"]).Add("gate", s.Buildings["gate"]))
+                .Add("occupied", Cities.IsOccupied(w, s)
+                    ? new JObj().Add("hold", Cities.HoldOf(s)).Add("unrest", JsMath.Round((s.Unrest is double u && u != 0 ? u : 0) * 10) / 10).Add("from", N(s.From)) : JNull.Instance)))
             .Add("colonies", Arr(Colonies.ColoniesOf(w, f), s => ShowColony(w, f, s, s.Colony!)))
+            // What the nation's spies have told of other nations' places, and, to whoever may send them, who they are and how they stand there.
+            .Add("intel", Arr(f.Intel, e => new JObj().Add("site", e.Site).Add("day", e.Day).Add("by", e.By).Add("owner", N(e.Owner)).Add("garrison", e.Garrison)
+                .Add("pop", e.Pop).Add("works", e.Works.Aggregate(new JObj(), (o, kv) => o.Add(kv.Key, kv.Value)))
+                .Add("magistrate", e.Magistrate is { } k ? new JObj().Add("name", k.Name).Add("skill", k.Skill).Add("loyalty", k.Loyalty) : JNull.Instance)
+                .Add("name", S(w.Sites[e.Site].Name)).Add("ownerName", S(e.Owner is int o ? w.Factions.Get(o)?.Name : null)).Add("age", w.Tick - e.Day)))
+            .Add("agents", may.Contains("send_spy") ? Arr(f.Agents, a => ShowAgent(w, a)) : new JArr([]))
             .Add("armies", Arr(Armies.ArmiesOf(w, f.Id), a => ShowArmy(w, f, m, a)))
             .Add("proposals", Arr(f.Proposals ?? [], x => new JObj().Add("id", x.Id).Add("from", x.From).Add("name", S(w.Factions.Get(x.From)?.Name)).Add("what", x.What).Add("until", x.Until)))
             .Add("messengers", Arr(w.Messengers.Values.Where(x => x.Faction == f.Id),

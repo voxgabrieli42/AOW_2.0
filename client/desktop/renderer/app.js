@@ -39,6 +39,7 @@
     if (p === 'hall') refreshHall();
     if (p === 'mods') aow.mods.state().then(showMods);
     if (p === 'battle') { drawBattle(); loadBattle(); }
+    if (p === 'places') { drawPlaces(); loadBattle(); }
   }
   window.aowShow = show;
   $$('.slip[data-page]').forEach((b) => b.addEventListener('click', () => show(b.dataset.page)));
@@ -247,7 +248,7 @@
   async function loadBattle() {
     try { realm = await aow.api('realm'); realmWhy = ''; }
     catch (e) { realm = null; realmWhy = e.code === 'offline' ? 'Take the field first: whoever is not in the game commands nobody. This page stays open beside it.' : why(e); }
-    AowBattle.tell(realm, duel); $('#callDot').hidden = !called(); if (page === 'battle') drawBattle();
+    AowBattle.tell(realm, duel); $('#callDot').hidden = !called(); if (page === 'battle') drawBattle(); if (page === 'places') drawPlaces();
   }
   async function act(what, data) {
     const order = AowBattle.act(what, data, realm, duel); drawBattle(); if (!order) return;
@@ -256,6 +257,20 @@
   }
   battlePage.addEventListener('click', (e) => { const b = e.target.closest('button[data-do]'); if (b) act(b.dataset.do, b.dataset); });
   battlePage.addEventListener('change', (e) => { const i = e.target; if (i.type === 'radio') act(i.name, { value: i.value }); else if (i.dataset.do) act(i.dataset.do, { on: i.checked }); });
+
+  // ── the nation's places, its armies' garrison duty and marches, and its spies (the realm is the one the battles page asks for) ──
+  const keep = AowPlaces.fresh(), placesPage = $('#placesPage'); let placesDrawn = '';
+  function drawPlaces() {
+    const html = AowPlaces.page(realm, mapDoc, keep, realmWhy); if (html === placesDrawn) return;
+    const top = placesPage.scrollTop; placesPage.innerHTML = placesDrawn = html; placesPage.scrollTop = top;
+  }
+  async function actPlaces(what, data) {
+    const order = AowPlaces.act(what, data, realm, keep); drawPlaces(); if (!order) return;
+    try { AowPlaces.answered(order, (await aow.api('order', order)).order, keep); } catch (e) { keep.message = why(e); }
+    await loadBattle(); drawPlaces();
+  }
+  placesPage.addEventListener('click', (e) => { const b = e.target.closest('button[data-do]'); if (b) actPlaces(b.dataset.do, b.dataset); });
+  placesPage.addEventListener('change', (e) => { const i = e.target; if (i.dataset.do === 'pick') actPlaces('pick', { key: i.dataset.key, value: i.value }); });
 
   // ── Meitou ──
   function showMeitou(s) {
@@ -355,8 +370,8 @@
     setInterval(refresh, 30000);
     setInterval(() => { if (serverOk === false) refresh(); }, 5000); // until the server answers
     setInterval(() => { if (page === 'hall' && !online && Date.now() < expecting) refreshMe(); }, 4000); // just pressed Play: show it soon after they arrive
-    setInterval(() => { if (page === 'battle') loadBattle(); }, 5000);
-    setInterval(() => { if (page !== 'battle' && online) loadBattle(); }, 20000); // somebody may call the player out while they look at another page
+    setInterval(() => { if (page === 'battle' || page === 'places') loadBattle(); }, 5000);
+    setInterval(() => { if (page !== 'battle' && page !== 'places' && online) loadBattle(); }, 20000); // somebody may call the player out while they look at another page
     setInterval(() => { if (page === 'battle' && realm?.battles.some((b) => AowBattle.told(b, duel)?.more)) { AowBattle.tell(realm, duel); drawBattle(); } }, 1700); // a day's exchanges, one by one
     aow.onOpenTable((a) => { if (a != null) army = a; show('table'); }); // from the tent in the game
   })();

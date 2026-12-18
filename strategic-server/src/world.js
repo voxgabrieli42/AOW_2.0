@@ -32,7 +32,7 @@ export function generateWorld({ seed = 1, sites = 120, size = 1000 } = {}) {
       id, x: p.x, y: p.y, terrain: t.name, defense: t.defense,
       fertility: rng.range(...t.fertility), ore: rng.range(...t.ore),
       name: null, neighbors: [], owner: null, pop: 0, tier: 0, garrison: 0,
-      buildings: { farm: 0, housing: 0, mine: 0, market: 0, wall: 0, barracks: 0, temple: 0, fort: 0 },
+      buildings: { farm: 0, housing: 0, mine: 0, market: 0, wall: 0, barracks: 0, temple: 0, fort: 0, tower: 0, turret: 0, gate: 0 },
     };
   });
   const used = new Set();

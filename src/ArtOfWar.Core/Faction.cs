@@ -49,6 +49,16 @@ public sealed class Faction
     public JsIdObject<double> Grudge { get; set; } = new();
 
     /// <summary>
+    /// Its people serving other nations under cover (spies.js <c>agents</c>).
+    /// </summary>
+    public List<Agent> Agents { get; set; } = [];
+
+    /// <summary>
+    /// What its spies last told of other nations' places, the latest of each (spies.js <c>intel</c>).
+    /// </summary>
+    public List<IntelReport> Intel { get; set; } = [];
+
+    /// <summary>
     /// Goodwill towards other factions, 0..1 (<c>favour</c>, made on first use), or null.
     /// </summary>
     public JsIdObject<double>? Favour { get; set; }
@@ -234,6 +244,11 @@ public sealed class Member
     public MemberColony? Colony { get; set; }
 
     public Sway? Sway { get; set; }
+
+    /// <summary>
+    /// The nation this member secretly serves, as its spy (spies.js <c>cover.for</c>), or null.
+    /// </summary>
+    public int? Cover { get; set; }
 
     /// <summary>
     /// The day the last threat stops working (<c>threatened</c>), or null.
