@@ -21,9 +21,9 @@ game.
 
 A tower or a turret shoots only when the garrison can man it: eight soldiers each. With fewer, they shoot less. Towers and turrets shoot both at armies
 that besiege the place and at the garrisons of neighbours that raid it. Ladders and trebuchets ([BATTLES.md](BATTLES.md)) count against walls, forts and
-gatehouses, not against towers. A place that is taken loses its walls and its gatehouse, and three in ten of everything else, as before. The AI raises
+gatehouses, not against towers. A place that is taken loses its walls and its gatehouse, and of everything else it keeps seven in ten, rounded down (a lone tower is lost), as before. The AI raises
 gatehouses, towers and turrets where it is threatened, and few elsewhere. Thirty worlds of 2,500 days ended with about 12 gatehouses, 3 towers and half a
-turret each, and with fewer walls than before (29 against 37), as the new works compete with them.
+turret each, and with a fifth fewer walls than before (30 against 37), as the new works compete with them.
 
 ## Magistrates
 
@@ -43,7 +43,8 @@ fool: see [spies](SPIES.md).
 For 180 days after it was taken, a place is **occupied**. It takes 4 soldiers, and 3 more for every hundred people, to hold it. Each day it has fewer, its
 unrest grows by (1 − garrison ÷ what it takes) × (1.5 − the magistrate's skill); with enough, it falls by half a point a day. At 10 the place **rises**:
 it goes back to the nation it was taken from, if that nation still exists and is at war with its masters, or else it is free; its garrison is what its
-people raise (2 in a hundred). The AI leaves troops of an army standing in such a place until there are enough.
+people raise (2 in a hundred). The AI leaves troops of an army standing in such a place until there are enough. In thirty worlds of 2,500 days, 46
+places rose in each.
 
 Any army may leave troops with a place of its own nation, all but three (`station_troops`), or take up to four in five of its garrison
 (`muster_troops`).

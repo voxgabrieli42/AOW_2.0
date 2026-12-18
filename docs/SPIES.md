@@ -31,11 +31,11 @@ Every ten days they tell their masters what they have seen, and each report repl
 
 - a recruit or a member: the place where they serve;
 - an officer: also the places of that nation round it;
-- a governor, a marshal, a steward or higher: every place of that nation.
+- a governor, a marshal or a steward: every place of that nation.
 
 A report holds the place's owner, its garrison and people counted, its works (walls, fort, towers, turrets, gatehouse) and its magistrate with their skill
-and loyalty. Each report also raises the nation's spy network there by five points. On the public map other nations' garrisons are rounded to the nearest
-ten; reports give the count.
+and loyalty. Each report also raises the nation's spy network there by five points. The public map rounds every place's garrison to the nearest
+ten, and a nation sees its own exactly on its Places page; reports give the count.
 
 A report less than thirty days old:
 
@@ -44,15 +44,17 @@ A report less than thirty days old:
 
 ## Opening a gate
 
-One of them of rank member or higher, posted in a place their masters' army besieges, opens its gate: that day the works count for nothing. Their cover is
-spent and they come home. Once.
+One of them of rank member or higher, posted in a place their masters' army besieges, opens its gate: that day its walls, fort and gatehouse add nothing
+to its defence and the besiegers do not pay to storm them; the archers on its towers still shoot. Their cover is spent and they come home. Once.
 
 ## Being unmasked
 
-Every day each of them may be unmasked, the more likely the higher they stand, the more watchful the nation (its censor and guard chamberlain), the better
-the magistrate where they serve (skill and loyalty), and the less skilled they are: from about one day in two thousand for a skilled recruit to one in
-seventy for a clumsy governor of a watchful empire, under a loyal and able magistrate. Unmasked, they are removed from that nation, whatever they led there
-left without them; that nation holds a grudge (1.5), and the spying nation's network there falls by 25 points. Then:
+Every day each of them may be unmasked. The chance is 0.12% × (1 + their rank: 0 for a recruit, 1 for a member, 2 for an officer, 3 for a governor,
+a marshal or a steward) × (1 + 2 × how watchful the nation is: 0.12, up to 0.62 in an empire whose censor and guard chamberlain are able and loyal)
+× (0.6 + 0.8 × the skill × the loyalty of the magistrate of the place where they serve) × (1.3 − their own skill). That is about one day in two thousand
+for a skilled recruit of a nation that is no empire, and about one in seventy for a clumsy marshal of a watchful empire, in a place an able and loyal
+magistrate keeps. Unmasked, they are removed from that nation, whatever they led there left without them; that nation holds a grudge (1.5), and the
+spying nation's network there falls by 25 points. Then:
 
 - by a warmonger nation, six times in ten, they are **put to death**;
 - otherwise they are **held captive**, and their nation may ransom them as any captive;
@@ -63,8 +65,8 @@ Nobody locked up and nobody in the middle of a duel is unmasked meanwhile.
 ## The AI
 
 Every fifteen days, one time in four, a nation the AI runs sends its most skilled free person (skill above 50%) to the first nation it is at war with or
-bears a grudge against, while fewer than two of its people are abroad. Thirty worlds of 2,500 days kept about ten spies abroad each at the end, with 260
-reports in hand; three gates were opened by treachery in each, and about 46 more spies were unmasked than the old networks were caught.
+bears a grudge against, while fewer than two of its people are abroad. Thirty worlds of 2,500 days ended with about ten spies abroad
+each and 240 reports in hand; two or three gates were opened by treachery in each, and the spies caught or unmasked rose from 158 to 198 a world.
 
 ## Where it is
 
