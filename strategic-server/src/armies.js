@@ -166,7 +166,7 @@ function siegeRound(w, army, f, here, b = null) {
   const works = opened ? 1 : 1 + worksOf(here) * Math.max(0, 1 - tac.works - kit.works) * (freshIntel(w, f, here.id) ? 0.85 : 1); // ladders and trebuchets, and spies who know where the works are weak
   const keeper = magistrateOf(w, here), D = (here.garrison + here.pop * 0.02 + militia(here)) * here.defense * works * getMods(def).defense * (keeper ? 0.9 + 0.2 * keeper.skill : 1); // a good magistrate holds a place better
   const dmgDef = (A * 0.12 * w.rng.range(0.8, 1.2)) / (works * here.defense);
-  const dmgAtk = (D * 0.1 * tac.loss / tac.defence) * w.rng.range(0.8, 1.2) + army.troops * 0.008 * (here.buildings.wall + here.buildings.fort) * kit.toll + army.troops * volleyOf(here); // storming walls is costly; ladders help; towers shoot
+  const dmgAtk = (D * 0.1 * tac.loss / tac.defence) * w.rng.range(0.8, 1.2) + (opened ? 0 : army.troops * 0.008 * (here.buildings.wall + here.buildings.fort) * kit.toll) + army.troops * volleyOf(here); // storming walls is costly, unless the gate was opened; ladders help; towers shoot
   const g0 = here.garrison; here.garrison = Math.max(0, here.garrison - shareLoss(here, dmgDef)); garrisonLoss(w, b, g0 - here.garrison, army);
   if (here.garrison === 0) here.pop = Math.max(1, here.pop - dmgDef * 0.1);
   const t0 = army.troops; army.troops = Math.max(0, army.troops - dmgAtk); casualties(w, b, army, t0 - army.troops, null, true); wearKit(army, t0);

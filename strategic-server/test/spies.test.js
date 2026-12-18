@@ -74,17 +74,18 @@ test('spies: called home, they come back with what they learned', () => {
 });
 
 test('spies: one posted in a besieged place opens its gate to their masters once, and a fresh report finds the weak works', () => {
-  const run = ({ inside = false, report = false } = {}) => {
-    const t = pair({ seed: 4 }), { w, a, b } = t; Object.assign(t.to.buildings, { wall: 2, fort: 1, gate: 1 }); t.to.garrison = 150; t.from.garrison = 900;
+  const run = ({ inside = false, report = false, bare = false } = {}) => {
+    const t = pair({ seed: 4 }), { w, a, b } = t; if (!bare) Object.assign(t.to.buildings, { wall: 2, fort: 1, gate: 1 }); t.to.garrison = 150; t.from.garrison = 900;
     if (inside) { const x = sent(t); x.site = t.to.id; x.rank = 'member'; } if (report) a.intel.push({ site: t.to.id, day: w.tick, by: 'Ren Ashgrave', owner: b.id, garrison: 150, pop: 0, works: {}, magistrate: null });
     declareWar(w, a.id, b.id); const A = w.armies.get(raiseArmy(w, a.id, { from: t.from.id, troops: 400 }).army); A.supply = 20; marchArmy(w, A.id, t.to.id);
-    let k = 0; while (t.to.garrison > 149.9 && k++ < 20) { w.tick++; stepArmies(w); } w.tick++; stepArmies(w); return { t, lost: 150 - t.to.garrison };
+    let k = 0; while (t.to.garrison > 149.9 && k++ < 20) { w.tick++; stepArmies(w); } const first = A.troops; w.tick++; stepArmies(w); return { t, lost: 150 - t.to.garrison, first };
   };
   const plain = run(), known = run({ report: true }), opened = run({ inside: true });
   assert.ok(known.lost > plain.lost, `with a fresh report ${known.lost.toFixed(1)} fell, without ${plain.lost.toFixed(1)}`);
   assert.ok(opened.lost > known.lost, `with the gate opened ${opened.lost.toFixed(1)}`);
   const { t } = opened; assert.ok(t.w.events.some((e) => e.type === 'treachery' && e.site === t.to.id)); assert.ok(memberOf(t.a, t.m.id), 'home, their cover spent'); assert.equal(agentsOf(t.a).length, 0);
   assert.equal(betray(t.w, t.a, t.to), false, 'once');
+  const bare = run({ inside: true, bare: true }); assert.equal(opened.first, bare.first, 'through the opened gate the walls cost the besiegers nothing that day');
 });
 
 test('spies: one who comes to rule the nation they serve rules it for their masters', () => {

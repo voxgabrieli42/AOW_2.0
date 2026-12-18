@@ -330,7 +330,7 @@ public static class Armies
         double d = (here.Garrison + here.Pop * 0.02 + Colonies.Militia(here)) * here.Defense * works * Hierarchy.GetMods(def).Defense * (keeper is { } k ? 0.9 + 0.2 * k.Skill : 1);
         double dmgDef = (a * 0.12 * w.Rng.Range(0.8, 1.2)) / (works * here.Defense);
         // storming walls is costly; ladders help; towers shoot
-        double dmgAtk = (d * 0.1 * tac.Loss / tac.Defence) * w.Rng.Range(0.8, 1.2) + army.Troops * 0.008 * (here.Buildings["wall"] + here.Buildings["fort"]) * kit.Toll + army.Troops * VolleyOf(here);
+        double dmgAtk = (d * 0.1 * tac.Loss / tac.Defence) * w.Rng.Range(0.8, 1.2) + (opened ? 0 : army.Troops * 0.008 * (here.Buildings["wall"] + here.Buildings["fort"]) * kit.Toll) + army.Troops * VolleyOf(here); // storming walls is costly, unless the gate was opened
         double g0 = here.Garrison;
         here.Garrison = Math.Max(0, here.Garrison - ShareLoss(here, dmgDef));
         Battles.GarrisonLoss(w, battle, g0 - here.Garrison, army);
