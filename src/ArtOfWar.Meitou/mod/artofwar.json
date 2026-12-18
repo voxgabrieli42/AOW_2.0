@@ -14,7 +14,7 @@
 
   // Events shown on screen as they happen, and how many of the latest the news keeps.
   "notices": ["war", "peace", "empire", "empire_fell", "collapse", "civil_war", "secession", "succession", "captured", "razed", "battle_end", "player_faction",
-    "challenge", "duel", "duel_foul"],
+    "challenge", "duel", "duel_foul", "revolt", "trespass", "treachery"],
   "news": 40,
 
   // On a server whose nations live in the strategic server (docs/MEITOU.md) the days run many times faster: the weightiest event since the last one,
