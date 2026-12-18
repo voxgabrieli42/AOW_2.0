@@ -25,6 +25,9 @@ They act loyal. Their own court remembers them as they were and takes them back 
 Nothing moves them up but the other nation's own promotions: its ruler, its AI, its governors. One who comes to **rule** it rules it for their masters:
 from the next day the nation is theirs to bleed (`sway`, as with a puppet), and they can no longer be called home.
 
+In ten worlds of 2,500 days the AI sent 1,175 spies. Three in four were promoted at least once, more than half became officers, a quarter rose to
+governor, marshal or steward, and 28 came to rule the nation they spied on.
+
 ## What they tell
 
 Every ten days they tell their masters what they have seen, and each report replaces the last one of that place (a nation keeps sixty):

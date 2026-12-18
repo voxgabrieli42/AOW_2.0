@@ -65,18 +65,23 @@ keeps it, whether an enemy army is at it or a day's march away, and whether one 
 not yet put on the game's towns writes no places.
 
 The magistrate itself is a **KenshiLua** script of the mod, `scripts/init/magistrate.lua`. KenshiLua is the Lua 5.2 that Meitou runs its Lua mods in
-(MoonSharp), in the world's tick, so on a server it is the server's world that runs it, and what it does reaches every player as orders of the game. Every
-five game seconds it reads `cities.json`, and once a strategic day, for each place:
+(MoonSharp). Meitou 0.31.1, the beta's, runs them in the world's tick: its assemblies add the Lua mods' step to every world it builds
+(`GameMods.AddLuaStep`, `LuaSimulationStep`), and a server's boot, without a window too, starts the mods. So on a server it is the server's world that
+runs the script, and what it does reaches every player as orders of the game. The script reads `cities.json` from the mod's own folder, where the game mod
+writes it. Every five game seconds it looks at the file, and when the strategic day changes it gives each place's gates their orders:
 
 - under threat, it closes and locks the town's gates (within 2,000 units of its centre, whole, and not a player's);
 - once the danger has passed, it unlocks the gates it locked, and only those;
-- where a spy opened the gate, it unlocks and opens it.
+- where a spy opened the gate, it unlocks and opens it;
+- the gates it locked in a town that leaves the file (lost, or no longer on the game's map) are unlocked.
 
-A game that runs no nations of its own (one joined to a server) has no `cities.json`, and the script does nothing there.
+KenshiLua lets a mod queue at most sixteen world actions a tick, which the world carries out after it. So once it has given orders, or when the actions
+run out, it looks again five seconds later, until a look finds nothing left to do; a lock that was refused is not counted as its own. Between two days it
+leaves the gates as they are. A game that runs no nations of its own (one joined to a server) has no `cities.json`, and the script does nothing there.
 
 **Why not MoonScript.** The request named "the lua moonscript mod implemented in the game". MeitouMoonscript (PZA, GPL-3.0-or-later; in our catalogue
 as `moonscript`) runs its packs in the player's interface (`PzaUi.EachFrame`), and a joined game refuses its world actions: on a dedicated server it does
-nothing, and the beta is one. KenshiLua, built into Meitou from the same author's work, runs in the world's tick on the server, and reads the same Lua.
+nothing, and the beta is one. KenshiLua, built into Meitou, runs in the world's tick on the server, and reads the same Lua.
 MoonScript itself is a language that compiles to Lua; nothing here needs it, so the script is plain Lua, which a MoonScript author reads as it is.
 
 **Not yet.** The magistrate is not a person in the game: KenshiLua cannot place characters, and the mod's own C# would have to spawn and keep them
