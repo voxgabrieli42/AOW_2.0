@@ -275,6 +275,8 @@ public static class Persist
             Name = Str(r["name"]), Capital = Int(r["capital"]), Treasury = Number(r["treasury"]), Cohesion = Number(r["cohesion"]), Parent = IntOrNull(r["parent"]),
             Born = Int(r["born"]), PeakSites = Int(r["peakSites"]), Momentum = NumberOrNull(r["momentum"]) ?? 0, Online = BoolOrNull(r["online"]) ?? true,
             OfflineLosses = IntOrNull(r["offlineLosses"]) ?? 0, Spies = IdObject(r["spies"]), Grudge = IdObject(r["grudge"]),
+            Agents = r["agents"] is JsonArray ags ? [.. ags.Select(n => ReadAgent(Obj(n)))] : [], // a save from before spies were people has none
+            Intel = r["intel"] is JsonArray its ? [.. its.Select(n => ReadIntel(Obj(n)))] : [],
             Members = List(r["members"], n => ReadMember(Obj(n))),
             Justice = Number(r["justice"]), Research = Number(r["research"]), Tech = Int(r["tech"]),
             Favour = IdObjectOrNull(r["favour"]), SpyLog = IdObjectOrNull(r["_spyLog"]),
@@ -300,6 +302,19 @@ public static class Persist
         f.Extra = r.Rest();
         return f;
     }
+
+    static Agent ReadAgent(Reader o) => new()
+    {
+        Id = Int(o["id"]), Name = Str(o["name"]), In = Int(o["in"]), Member = ReadMember(Obj(o["member"])), Since = Int(o["since"]),
+        Reports = Int(o["reports"]), Last = IntOrNull(o["last"]),
+    };
+
+    static IntelReport ReadIntel(Reader o) => new()
+    {
+        Site = Int(o["site"]), Day = Int(o["day"]), By = Str(o["by"]), Owner = IntOrNull(o["owner"]), Garrison = Number(o["garrison"]), Pop = Number(o["pop"]),
+        Works = Numbers(o["works"]),
+        Magistrate = o["magistrate"] is JsonObject k ? new IntelKeeper(Str(k["name"]), Number(k["skill"]), Number(k["loyalty"])) : null,
+    };
 
     static Member ReadMember(Reader r)
     {
@@ -336,6 +351,7 @@ public static class Persist
             var sr = new Reader(s);
             m.Sway = new Sway { By = Int(sr["by"]), S = Number(sr["s"]), How = Str(sr["how"]) };
         }
+        m.Cover = r["cover"] is JsonObject cv ? IntOrNull(cv["for"]) : null;
         m.Extra = r.Rest();
         return m;
     }

@@ -652,7 +652,7 @@ public static class Hierarchy
                 if (Battles.BattleCommands.TryGetValue(t, out var bc)) return actorM.Jail is not null ? OrderResult.Fail("you are locked up") : bc(w, f, actorM, order);
                 if (t == "set_panic_law") return Battles.SetPanicLaw(f, actorM, order.Punishment);
                 if (Cities.Commands.TryGetValue(t, out var cc)) return actorM.Jail is not null ? OrderResult.Fail("you are locked up") : cc(w, f, actorM, order);
-                var d = Empires.Imperial.GetValueOrDefault(t) ?? Intrigue.Secrets.GetValueOrDefault(t) ?? Colonies.Colonial.GetValueOrDefault(t);
+                var d = Empires.Imperial.GetValueOrDefault(t) ?? Intrigue.Secrets.GetValueOrDefault(t) ?? Colonies.Colonial.GetValueOrDefault(t) ?? Spies.Orders.GetValueOrDefault(t);
                 if (d is null) return OrderResult.Fail("unknown order");
                 if (f.Empire is null && !d.Any) return OrderResult.Fail("your nation is not an empire");
                 if (actorM.Jail is not null) return OrderResult.Fail("you are locked up");

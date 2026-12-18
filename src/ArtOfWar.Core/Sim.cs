@@ -121,7 +121,7 @@ public static class Sim
         ["trade"] = "trade", ["route_cut"] = "trade", ["raid"] = "trade",
         ["bounty_placed"] = "bounty", ["bounty_claimed"] = "bounty", ["bounty_expired"] = "bounty",
         ["spy"] = "intrigue", ["spy_caught"] = "intrigue",
-        ["revolt"] = "upheaval", ["trespass"] = "war", ["magistrate"] = "court",
+        ["revolt"] = "upheaval", ["trespass"] = "war", ["magistrate"] = "court", ["treachery"] = "intrigue",
         ["presence"] = "presence",
         ["tribute"] = "diplomacy", ["vassal"] = "diplomacy",
         ["army_raised"] = "war", ["army_arrived"] = "war", ["army_battle"] = "war", ["army_routed"] = "war", ["parley"] = "war", ["challenge"] = "war",
@@ -1578,6 +1578,7 @@ public static class Sim
         Colonies.StepColonies(w);
         Cities.StepCities(w);
         Intrigue.StepIntrigue(w);
+        Spies.StepSpies(w);
         StepTrade(w);
         Trade.StepCaravans(w);
         StepVassals(w);

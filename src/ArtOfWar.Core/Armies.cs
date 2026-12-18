@@ -323,7 +323,9 @@ public static class Armies
         var tac = Units.TacticsOf(f, army);
         var kit = Battles.KitEffect(army, Ground.Of(here));
         double a = tac.Attack * army.Troops * (0.5 + army.Morale / 200) * GeneralFactor(f, army, battle) * (army.Supply > 0 ? 1 : 0.6) * kit.Attack * Duels.Fervour(w, battle, army);
-        double works = 1 + WorksOf(here) * Math.Max(0, 1 - tac.Works - kit.Works); // ladders and trebuchets
+        bool opened = Spies.Betray(w, f, here); // one of theirs inside opens the gate
+        // ladders and trebuchets, and spies who know where the works are weak
+        double works = opened ? 1 : 1 + WorksOf(here) * Math.Max(0, 1 - tac.Works - kit.Works) * (Spies.FreshIntel(w, f, here.Id) is not null ? 0.85 : 1);
         var keeper = Cities.MagistrateOf(w, here); // a good magistrate holds a place better
         double d = (here.Garrison + here.Pop * 0.02 + Colonies.Militia(here)) * here.Defense * works * Hierarchy.GetMods(def).Defense * (keeper is { } k ? 0.9 + 0.2 * k.Skill : 1);
         double dmgDef = (a * 0.12 * w.Rng.Range(0.8, 1.2)) / (works * here.Defense);
@@ -500,7 +502,7 @@ public static class Armies
                 q.Enqueue(n);
                 var s = w.Sites[n];
                 if (s.Owner is not int so || so == f.Id || !AtWar(w, f.Id, so)) continue;
-                double lvl = Or0(f.Spies[so]), err = 0.5 * (1 - lvl); // fog of war: spies sharpen the estimate
+                double lvl = Or0(f.Spies[so]), err = Spies.FreshIntel(w, f, n) is not null ? 0.05 : 0.5 * (1 - lvl); // fog of war: spies sharpen the estimate, and a fresh report all but settles it
                 double est = (s.Garrison + s.Pop * 0.02) * s.Defense * (1 + WorksOf(s)) * (1 + w.Rng.Range(-err, err));
                 if (power / (est + 1) < 1.7) continue; // only attack when clearly stronger
                 double value = (1 + s.Pop * 0.02 + (w.Factions.Get(so)?.Capital == n ? 3 : 0)) / (est + 1) / (1 + 0.15 * (d + 1));
