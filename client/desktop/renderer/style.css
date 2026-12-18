@@ -243,3 +243,9 @@ legend { font-size: 14px; color: var(--paper-mute); }
 #battlePage h4 { margin: 14px 0 2px; font-size: 16px; } .choices input { accent-color: var(--cinnabar); }
 .others { margin: 0 0 14px; } #battleMsg:empty { display: none; }
 .code i { color: var(--paper-mute); font-size: 14px; } .code ol { margin: 4px 0 12px; padding-left: 22px; } .code li { margin: 6px 0; line-height: 1.35; }
+
+/* the Places page */
+.tag { display: inline-block; border: 1px solid #8a6a3a77; border-radius: 3px; padding: 0 6px; font-size: 13px; background: #fff6; }
+.panel.warn { border-color: #8e2314; background: #f6e0cccc; }
+.places li { padding: 8px 0; }
+input.num { width: 5em; }

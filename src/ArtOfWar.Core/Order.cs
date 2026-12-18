@@ -141,6 +141,12 @@ public sealed class OrderResult
 
     public static OrderResult Fail(string reason) => new() { Ok = false, Reason = reason };
 
+    /// <summary>
+    /// A refusal that says more than why: <c>{ ok: false, reason, ... }</c>.
+    /// </summary>
+    public static OrderResult Fail(string reason, params (string Key, object? Value)[] data) =>
+        new() { Ok = false, Reason = reason, Data = [.. data.Select(d => new KeyValuePair<string, object?>(d.Key, d.Value))] };
+
     public static OrderResult Success(params (string Key, object? Value)[] data) =>
         new() { Ok = true, Data = [.. data.Select(d => new KeyValuePair<string, object?>(d.Key, d.Value))] };
 
@@ -151,11 +157,7 @@ public sealed class OrderResult
     {
         var o = new JObj();
         o.Add("ok", Ok);
-        if (!Ok)
-        {
-            o.Add("reason", Reason);
-            return WorldJson.Json(o);
-        }
+        if (!Ok) o.Add("reason", Reason);
         foreach (var (k, v) in Data)
         {
             o.Fields.Add(new(k, v switch
@@ -165,6 +167,7 @@ public sealed class OrderResult
                 string s => new JStr(s),
                 int i => new JNum(i),
                 double d => new JNum(d),
+                IEnumerable<int> ns => new JArr([.. ns.Select(n => (JNode)new JNum(n))]),
                 _ => new JStr(v.ToString() ?? ""),
             }));
         }

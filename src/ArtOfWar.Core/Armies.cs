@@ -43,15 +43,16 @@ public static class Armies
     }
 
     /// <summary>
-    /// An army may enter its own land, allied land, empty land and the land of enemies it is at war with.
+    /// An army may enter its own land, allied land, empty land and the land of enemies it is at war with; with <paramref name="cross"/> also the
+    /// land of nations at peace with it (an army ordered across it keeps <see cref="Army.Cross"/> until it stops, and that is the default).
     /// </summary>
-    static bool Passable(World w, Army army, int id)
+    static bool Passable(World w, Army army, int id, bool? cross = null)
     {
         var o = w.Sites[id].Owner;
-        return o is not int i || i == army.Faction || Allied(w, army.Faction, i) || AtWar(w, army.Faction, i);
+        return o is not int i || i == army.Faction || Allied(w, army.Faction, i) || AtWar(w, army.Faction, i) || ((cross ?? army.Cross == true) && Cities.Crossable(w, army, i));
     }
 
-    internal static List<int>? FindPath(World w, Army army, int target)
+    internal static List<int>? FindPath(World w, Army army, int target, bool cross = false)
     {
         var prev = new Dictionary<int, int?> { [army.Site] = null };
         var q = new Queue<int>();
@@ -62,7 +63,7 @@ public static class Armies
             if (c == target) break;
             foreach (int n in w.Sites[c].Neighbors)
             {
-                if (prev.ContainsKey(n) || !Passable(w, army, n)) continue;
+                if (prev.ContainsKey(n) || !Passable(w, army, n, cross)) continue;
                 prev[n] = c;
                 q.Enqueue(n);
             }
@@ -146,14 +147,31 @@ public static class Armies
         return OrderResult.Success(("army", army.Id), ("general", id));
     }
 
-    public static OrderResult MarchArmy(World w, int armyId, int? target)
+    /// <summary>
+    /// With <paramref name="cross"/> also through the land of nations at peace with it, which is war on each of them as the army comes in. Without
+    /// it such a road is refused, and the answer names those nations.
+    /// </summary>
+    public static OrderResult MarchArmy(World w, int armyId, int? target, bool cross = false)
     {
         var army = w.Armies.Get(armyId);
         if (army is null) return Fail("unknown army");
         if (target is not int t || t < 0 || t >= w.Sites.Count) return Fail("unknown place");
         if (t == army.Site) return Fail("already there");
         var path = FindPath(w, army, t);
-        if (path is null) return Fail("no passable route there");
+        if (path is not null) army.Cross = null;
+        else
+        {
+            path = FindPath(w, army, t, true);
+            if (path is null) return Fail("no passable route there");
+            var lands = new List<int>();
+            foreach (int id in path)
+            {
+                if (w.Sites[id].Owner is int g && g != army.Faction && !Allied(w, army.Faction, g) && !AtWar(w, army.Faction, g) && !lands.Contains(g)) lands.Add(g);
+            }
+            if (!cross)
+                return OrderResult.Fail($"that road crosses the land of {string.Join(" and ", lands.Select(g => w.Factions.Get(g)!.Name))}: marching there is an act of war", ("code", "crossing"), ("lands", lands));
+            army.Cross = true;
+        }
         army.Path = path;
         army.Target = t;
         army.Progress = 0;
@@ -305,11 +323,14 @@ public static class Armies
         var tac = Units.TacticsOf(f, army);
         var kit = Battles.KitEffect(army, Ground.Of(here));
         double a = tac.Attack * army.Troops * (0.5 + army.Morale / 200) * GeneralFactor(f, army, battle) * (army.Supply > 0 ? 1 : 0.6) * kit.Attack * Duels.Fervour(w, battle, army);
-        double works = 1 + (0.35 * here.Buildings["wall"] + 0.6 * here.Buildings["fort"]) * Math.Max(0, 1 - tac.Works - kit.Works); // ladders and trebuchets
-        double d = (here.Garrison + here.Pop * 0.02 + Colonies.Militia(here)) * here.Defense * works * Hierarchy.GetMods(def).Defense;
+        bool opened = Spies.Betray(w, f, here); // one of theirs inside opens the gate
+        // ladders and trebuchets, and spies who know where the works are weak
+        double works = opened ? 1 : 1 + WorksOf(here) * Math.Max(0, 1 - tac.Works - kit.Works) * (Spies.FreshIntel(w, f, here.Id) is not null ? 0.85 : 1);
+        var keeper = Cities.MagistrateOf(w, here); // a good magistrate holds a place better
+        double d = (here.Garrison + here.Pop * 0.02 + Colonies.Militia(here)) * here.Defense * works * Hierarchy.GetMods(def).Defense * (keeper is { } k ? 0.9 + 0.2 * k.Skill : 1);
         double dmgDef = (a * 0.12 * w.Rng.Range(0.8, 1.2)) / (works * here.Defense);
-        // storming walls is costly; ladders help
-        double dmgAtk = (d * 0.1 * tac.Loss / tac.Defence) * w.Rng.Range(0.8, 1.2) + army.Troops * 0.008 * (here.Buildings["wall"] + here.Buildings["fort"]) * kit.Toll;
+        // storming walls is costly; ladders help; towers shoot
+        double dmgAtk = (d * 0.1 * tac.Loss / tac.Defence) * w.Rng.Range(0.8, 1.2) + (opened ? 0 : army.Troops * 0.008 * (here.Buildings["wall"] + here.Buildings["fort"]) * kit.Toll) + army.Troops * VolleyOf(here); // storming walls is costly, unless the gate was opened
         double g0 = here.Garrison;
         here.Garrison = Math.Max(0, here.Garrison - ShareLoss(here, dmgDef));
         Battles.GarrisonLoss(w, battle, g0 - here.Garrison, army);
@@ -424,16 +445,19 @@ public static class Armies
                         army.Path.RemoveAt(0);
                         here = w.Sites[army.Site];
                         var o = here.Owner;
+                        if (o is int po && po != f.Id && !AtWar(w, f.Id, po) && !Allied(w, f.Id, po)) Cities.ActOfWar(w, army, here); // into the land of a nation at peace with it
                         if (o is int oi && oi != f.Id && AtWar(w, f.Id, oi))
                         {
                             army.Path = [];
                             army.Mission = "siege";
+                            army.Cross = null;
                             Log(w, "army_arrived", $"{f.Name}'s army reached {SN(w, army.Site)} and laid siege to it", new(A: f.Id, B: oi, Site: army.Site));
                         }
                         else if (army.Path.Count == 0)
                         {
                             army.Mission = "idle";
                             army.IdleSince = w.Tick;
+                            army.Cross = null;
                         }
                     }
                 }
@@ -478,8 +502,8 @@ public static class Armies
                 q.Enqueue(n);
                 var s = w.Sites[n];
                 if (s.Owner is not int so || so == f.Id || !AtWar(w, f.Id, so)) continue;
-                double lvl = Or0(f.Spies[so]), err = 0.5 * (1 - lvl); // fog of war: spies sharpen the estimate
-                double est = (s.Garrison + s.Pop * 0.02) * s.Defense * (1 + 0.35 * s.Buildings["wall"] + 0.6 * s.Buildings["fort"]) * (1 + w.Rng.Range(-err, err));
+                double lvl = Or0(f.Spies[so]), err = Spies.FreshIntel(w, f, n) is not null ? 0.05 : 0.5 * (1 - lvl); // fog of war: spies sharpen the estimate, and a fresh report all but settles it
+                double est = (s.Garrison + s.Pop * 0.02) * s.Defense * (1 + WorksOf(s)) * (1 + w.Rng.Range(-err, err));
                 if (power / (est + 1) < 1.7) continue; // only attack when clearly stronger
                 double value = (1 + s.Pop * 0.02 + (w.Factions.Get(so)?.Capital == n ? 3 : 0)) / (est + 1) / (1 + 0.15 * (d + 1));
                 if (best is null || value > bestValue)

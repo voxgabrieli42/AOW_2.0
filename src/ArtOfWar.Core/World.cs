@@ -18,7 +18,7 @@ public sealed record Tier(string Name, double MinPop, int Slots);
 /// </summary>
 public sealed class Site : IGarrison
 {
-    public static readonly string[] BuildingKinds = ["farm", "housing", "mine", "market", "wall", "barracks", "temple", "fort"];
+    public static readonly string[] BuildingKinds = ["farm", "housing", "mine", "market", "wall", "barracks", "temple", "fort", "tower", "turret", "gate"];
 
     public int Id { get; init; }
 
@@ -70,6 +70,21 @@ public sealed class Site : IGarrison
     /// The highest tier already announced (<c>_announced</c>), or null.
     /// </summary>
     public int? Announced { get; set; }
+
+    /// <summary>
+    /// Who keeps the place for its nation when nobody of its court sits there (cities.js), or null for a place nobody holds.
+    /// </summary>
+    public Magistrate? Magistrate { get; set; }
+
+    /// <summary>
+    /// How restless an occupied place is: it rises at <see cref="Cities.Rises"/>. Null when it is not occupied.
+    /// </summary>
+    public double? Unrest { get; set; }
+
+    /// <summary>
+    /// The nation it was last taken from, while it is held by force (<c>from</c>), or null.
+    /// </summary>
+    public int? From { get; set; }
 
     /// <summary>
     /// Fields of a save this model does not know (written by a newer server, or by players.js), kept and written back as they were.

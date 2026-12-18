@@ -172,7 +172,9 @@ public static class WorldJson
         .Add("name", s.Name).Add("neighbors", Ints(s.Neighbors)).Add("owner", s.Owner).Add("pop", s.Pop).Add("tier", s.Tier).Add("garrison", s.Garrison)
         .Add("buildings", Numbers(s.Buildings))
         .Add("colony", s.Colony is { } c ? Colony(c) : null)
-        .Add("conquered", s.Conquered).Add("expanded", s.Expanded).Add("_announced", s.Announced), s.Extra);
+        .Add("conquered", s.Conquered).Add("expanded", s.Expanded).Add("_announced", s.Announced)
+        .Add("magistrate", s.Magistrate is { } k ? new JObj().Add("name", k.Name).Add("skill", k.Skill).Add("loyalty", k.Loyalty).Add("since", k.Since).Add("member", k.Member) : null)
+        .Add("unrest", s.Unrest).Add("from", s.From), s.Extra);
 
     static JObj Colony(Colony c) => new JObj()
         .Add("kind", c.Kind).Add("since", c.Since).Add("men", c.Men).Add("women", c.Women).Add("children", c.Children).Add("houses", c.Houses)
@@ -183,7 +185,7 @@ public static class WorldJson
         .Add("id", f.Id).Add("kind", f.Kind).Add("ai", f.Ai).Add("bot", f.Bot).Add("archetype", f.Archetype).Add("leader", f.Leader).Add("name", f.Name)
         .Add("capital", f.Capital).Add("treasury", f.Treasury).Add("cohesion", f.Cohesion).Add("parent", f.Parent).Add("born", f.Born)
         .Add("peakSites", f.PeakSites).Add("momentum", f.Momentum).Add("online", f.Online).Add("offlineLosses", f.OfflineLosses)
-        .Add("spies", IdObject(f.Spies)).Add("grudge", IdObject(f.Grudge))
+        .Add("spies", IdObject(f.Spies)).Add("grudge", IdObject(f.Grudge)).Add("agents", Arr(f.Agents, Agent)).Add("intel", Arr(f.Intel, Intel))
         .Add("members", Arr(f.Members, Member)).Add("laws", Ordered(f.Laws, v => new JStr(v))).Add("justice", f.Justice).Add("research", f.Research)
         .Add("tech", f.Tech)
         .Add("crime", new JObj().Add("committed", f.Crime.Committed).Add("caught", f.Crime.Caught)
@@ -207,7 +209,14 @@ public static class WorldJson
         .Add("born", m.Born).Add("ambition", m.Ambition).Add("wealth", m.Wealth).Add("horse", m.Horse)
         .Add("colony", m.Colony is { } c ? new JObj().Add("site", c.Site).Add("role", c.Role) : null)
         .Add("sway", m.Sway is { } s ? new JObj().Add("by", s.By).Add("s", s.S).Add("how", s.How) : null)
-        .Add("threatened", m.Threatened).Add("hurt", m.Hurt), m.Extra);
+        .Add("threatened", m.Threatened).Add("hurt", m.Hurt).Add("cover", m.Cover is int cover ? new JObj().Add("for", cover) : null), m.Extra);
+
+    static JObj Agent(Agent a) => new JObj()
+        .Add("id", a.Id).Add("name", a.Name).Add("in", a.In).Add("member", Member(a.Member)).Add("since", a.Since).Add("reports", a.Reports).Add("last", a.Last);
+
+    static JObj Intel(IntelReport x) => new JObj()
+        .Add("site", x.Site).Add("day", x.Day).Add("by", x.By).Add("owner", x.Owner).Add("garrison", x.Garrison).Add("pop", x.Pop).Add("works", x.Works.Aggregate(new JObj(), (o, kv) => o.Add(kv.Key, kv.Value))) // not "buildings": its keys are sorted
+        .Add("magistrate", x.Magistrate is { } k ? new JObj().Add("name", k.Name).Add("skill", k.Skill).Add("loyalty", k.Loyalty) : null);
 
     static JObj MemberOrder(MemberOrder o) => new JObj()
         .Add("type", o.Type).Add("site", o.Site).Add("building", o.Building).Add("from", o.From).Add("to", o.To).Add("amount", o.Amount)
@@ -297,7 +306,7 @@ public static class WorldJson
         .Add("levy", a.Levy).Add("detached", a.Detached).Add("name", a.Name)
         .Add("units", a.Units is { } us ? Arr(us, Unit) : null).Add("nextUnit", a.NextUnit)
         .Add("incoming", a.Incoming is { } i ? new JObj().Add("member", i.Member).Add("at", i.At) : null)
-        .Add("wounded", a.Wounded).Add("discipline", a.Discipline), a.Extra);
+        .Add("wounded", a.Wounded).Add("discipline", a.Discipline).Add("cross", a.Cross), a.Extra);
 
     static JObj Unit(Unit u) => new JObj()
         .Add("id", u.Id).Add("name", u.Name).Add("n", u.N).Add("order", u.Order)

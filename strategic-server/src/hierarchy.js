@@ -1,9 +1,11 @@
 // Faction hierarchy and law: ranked members with jobs, a ruler who issues orders, a legal code with
 // crime, police, trials and punishment. Imports from sim.js are only used inside functions (the two
 // modules import each other), so nothing here may call them at load time.
-import { log, sitesOf, atWar, SN, clamp, borderFactions, rankOf, BUILD } from './sim.js';
+import { log, sitesOf, atWar, SN, clamp, borderFactions, rankOf, BUILD, unbuildable } from './sim.js';
 import { personName } from './names.js';
-import { raiseArmy, marchArmy, retreatArmy, disbandArmy } from './armies.js';
+import { raiseArmy, marchArmy, retreatArmy, disbandArmy, armiesOf } from './armies.js';
+import { CITY_COMMANDS, holdOf, occupied, station, muster } from './cities.js';
+import { AGENT_ORDERS } from './spies.js';
 import { applyGovernment, onSuccession, heirOf, clearCourt, minor, isSovereign, IMPERIAL } from './empire.js';
 import { SECRETS } from './intrigue.js';
 import { COLONIAL } from './colonies.js';
@@ -322,7 +324,7 @@ export function issueOrder(w, factionId, order = {}) {
     case 'build': {
       if (!(order.building in BUILD)) return fail('unknown building');
       const site = own(w, f).find((s) => s.id === order.site); if (!site) return fail('not one of your places');
-      if ((err = allowed(w, f, actorM, 'build', null, { site: order.site }))) return fail(err);
+      if ((err = allowed(w, f, actorM, 'build', null, { site: order.site })) || (err = unbuildable(site, order.building))) return fail(err);
       const ex = target || f.members.filter((m) => ['builder', 'engineer'].includes(m.job) && !m.jail && !m.order).sort((a, b) => b.skill - a.skill)[0];
       if (!ex) return fail('no free builder or engineer');
       if (ex.order) return fail('that member is busy');
@@ -336,19 +338,22 @@ export function issueOrder(w, factionId, order = {}) {
       if (!ex) return fail('no free soldier to lead the march');
       return assign(w, f, ex, { type: 'reinforce', from: a.id, to: b.id, amount: Math.max(1, Math.floor(order.amount ?? a.garrison * 0.4)), remaining: Math.max(1, hops(w, a.id, b.id)) });
     }
-    case 'raise_army': case 'march_army': case 'retreat_army': case 'disband_army': {
+    case 'raise_army': case 'march_army': case 'retreat_army': case 'disband_army': case 'station_troops': case 'muster_troops': {
       const army = w.armies.get(order.army), mine = army?.faction === f.id;
       if ((err = allowed(w, f, actorM, 'reinforce')) && !(mine && commands(f, actorM, army))) return fail(err); // the ruler, a marshal, the high commanders, or the general for their own army
       if (t === 'raise_army') return raiseArmy(w, f.id, { from: order.from, troops: order.amount, general: order.general, escort: order.on === true, kit: order.kit ?? null, levy: order.levy === true });
       if (!mine) return fail('not one of your armies');
-      const duel = duelOf(w, f, (x) => x.army === army), r = t === 'march_army' ? marchArmy(w, army.id, order.to) : t === 'retreat_army' ? retreatArmy(w, army.id) : disbandArmy(w, army.id);
+      if (t === 'station_troops') return station(w, army, order.amount);
+      if (t === 'muster_troops') return muster(w, army, order.amount);
+      const duel = duelOf(w, f, (x) => x.army === army), r = t === 'march_army' ? marchArmy(w, army.id, order.to, { cross: order.force === true }) : t === 'retreat_army' ? retreatArmy(w, army.id) : disbandArmy(w, army.id);
       if (r.ok) forsake(w, duel); return r;
     }
     default: {
       if (UNIT_COMMANDS[t]) return actorM.jail ? fail('you are locked up') : UNIT_COMMANDS[t](w, f, actorM, order);
       const inBattle = BATTLE_COMMANDS[t] ?? DUEL_COMMANDS[t]; if (inBattle) return actorM.jail ? fail('you are locked up') : inBattle(w, f, actorM, order);
       if (t === 'set_panic_law') return setPanicLaw(f, actorM, order.punishment);
-      const d = IMPERIAL[t] ?? SECRETS[t] ?? COLONIAL[t]; if (!d) return fail('unknown order');
+      if (CITY_COMMANDS[t]) return actorM.jail ? fail('you are locked up') : CITY_COMMANDS[t](w, f, actorM, order);
+      const d = IMPERIAL[t] ?? SECRETS[t] ?? COLONIAL[t] ?? AGENT_ORDERS[t]; if (!d) return fail('unknown order');
       if (!f.empire && !d.any) return fail('your nation is not an empire');
       if (actorM.jail) return fail('you are locked up');
       if (!d.all && !isSovereign(w, f, actorM) && !(f.empire && d.who?.includes(actorM.office))) return fail('your office does not decide that');
@@ -381,6 +386,7 @@ function runOrder(w, f, m) {
   const s = w.sites[o.site ?? o.to];
   if (!s || s.owner !== f.id) return; // the place was lost while they travelled
   if (o.type === 'build') {
+    if (unbuildable(s, o.building)) return; // its wall fell, or somebody built the last one first
     const cost = Math.round(BUILD[o.building].cost * (1 - getMods(f).buildDiscount));
     if (f.treasury < cost) { log(w, 'court', `${m.name} could not afford the ${o.building} at ${SN(w, s.id)} for ${f.name}`, { faction: f.id }); return; }
     f.treasury -= cost; s.buildings[o.building]++; m.skill = Math.min(1, m.skill + 0.01);
@@ -461,7 +467,8 @@ function rule(w, f, sites) {
     if (m.record >= 3 && m.skill < 0.35 && m.job !== 'unassigned') { m.job = 'unassigned'; m.loyalty = clamp(m.loyalty - 8, 0, 100); log(w, 'fired', `${f.leader} dismissed ${m.name} after repeated offences`, { faction: f.id }); }
     else if (m.record >= 4 && m.loyalty < 25) expelMember(w, f, m, 'a record of crime and disloyalty');
   }
-  // 4. Orders: forts on threatened borders, reinforcements from the interior, civic works.
+  // 4. Orders: forts on threatened borders, reinforcements from the interior, civic works. A place lately taken keeps enough troops to hold it.
+  for (const s of sites) if (occupied(w, s) && s.garrison < holdOf(s)) { const a = armiesOf(w, f.id).find((x) => x.site === s.id && x.troops > 20); if (a) station(w, a, holdOf(s) - s.garrison + 2); }
   const threatened = sites.filter((s) => s.neighbors.some((n) => { const o = w.sites[n].owner; return o != null && o !== f.id && atWar(w, f.id, o); }));
   const fortChance = f.archetype === 'warmonger' ? 0.5 : 0.2;
   if (f.treasury > 150 && threatened.length && w.rng.chance(fortChance)) { const t = threatened.filter((s) => !s.buildings.fort).sort((a, b) => b.pop - a.pop)[0]; if (t) issueOrder(w, f.id, { type: 'build', site: t.id, building: 'fort' }); }

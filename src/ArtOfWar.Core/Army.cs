@@ -77,6 +77,11 @@ public sealed class Army
     public int? Discipline { get; set; }
 
     /// <summary>
+    /// Ordered across the land of nations at peace with it, which is war on each as it comes in (<c>cross</c>): true until it stops, else null.
+    /// </summary>
+    public bool? Cross { get; set; }
+
+    /// <summary>
     /// Fields of a save this model does not know, kept and written back as they were.
     /// </summary>
     public JsonObject? Extra { get; set; }

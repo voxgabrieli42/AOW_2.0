@@ -151,13 +151,13 @@ public static class PublicMap
     }
 
     /// <summary>
-    /// One document with all the clients draw.
+    /// One document with all the clients draw. A place's garrison is given as a traveller sees it, to the nearest ten: what spies report is the rest.
     /// </summary>
     public static JObj Document(World w, GameBounds? game, double? daysPerSecond, int events = 300) => new JObj()
         .Add("v", 1).Add("day", w.Tick).Add("season", Armies.SeasonOf(w.Tick)).Add("size", w.Size).Add("seq", w.Seq).Add("daysPerSecond", N(daysPerSecond))
         .Add("game", game is not null ? game.ToJson() : JNull.Instance).Add("regions", Arr(Regions, r => new JObj().Add("slug", r.Slug).Add("name", r.Name)))
         .Add("sites", Arr(w.Sites, s => new JObj().Add("id", s.Id).Add("name", S(s.Name)).Add("x", Fixed1(s.X)).Add("y", Fixed1(s.Y)).Add("owner", N(s.Owner)).Add("tier", s.Tier)
-            .Add("terrain", s.Terrain).Add("garrison", R(s.Garrison)).Add("region", RegionOf(w, s))))
+            .Add("terrain", s.Terrain).Add("garrison", R(s.Garrison / 10) * 10).Add("region", RegionOf(w, s))))
         .Add("factions", Nations(w)).Add("assets", Assets(w)).Add("battles", Arr(Battles.BattlesShown(w), b => Realm.ShowBattle(w, b)))
         .Add("wars", Arr(w.Wars.Values, x => new JObj().Add("a", x.A).Add("b", x.B).Add("since", x.Start).Add("civil", x.Civil)))
         .Add("alliances", Arr(w.Alliances, k => Ids(k.Split('-').Select(int.Parse))))
