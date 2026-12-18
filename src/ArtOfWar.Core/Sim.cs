@@ -74,7 +74,42 @@ public static class Sim
     public static readonly Dictionary<string, double> Build = new()
     {
         ["farm"] = 30, ["housing"] = 40, ["mine"] = 50, ["market"] = 60, ["wall"] = 45, ["barracks"] = 55, ["temple"] = 50, ["fort"] = 80,
+        ["tower"] = 50, ["turret"] = 70, ["gate"] = 60, // archers' towers on the walls, harpoon turrets, a gatehouse
     };
+
+    /// <summary>
+    /// What a building needs first, and how many of it a place may have.
+    /// </summary>
+    static readonly Dictionary<string, (string Needs, int Most)> BuildRule = new()
+    {
+        ["tower"] = ("wall", 4), ["turret"] = ("tower", 2), ["gate"] = ("wall", 1),
+    };
+
+    /// <summary>
+    /// Why a place cannot have one more of a building, or null.
+    /// </summary>
+    public static string? Unbuildable(Site s, string kind)
+    {
+        if (!Build.ContainsKey(kind)) return "unknown building";
+        if (!BuildRule.TryGetValue(kind, out var r)) return null;
+        if (!(s.Buildings[r.Needs] >= 1)) return $"a {kind} needs a {r.Needs} first";
+        return s.Buildings[kind] >= r.Most ? $"a place has at most {r.Most} {kind}{(r.Most > 1 ? "s" : "")}" : null;
+    }
+
+    /// <summary>
+    /// What a place's works add to its defence: walls, a fort, a gatehouse.
+    /// </summary>
+    public static double WorksOf(Site s) => 0.35 * s.Buildings["wall"] + 0.6 * s.Buildings["fort"] + 0.25 * s.Buildings["gate"];
+
+    /// <summary>
+    /// The share of an army before a place that the archers on its towers and its harpoon turrets bring down in a day. A post shoots only when
+    /// the garrison can man it: eight soldiers each.
+    /// </summary>
+    public static double VolleyOf(Site s)
+    {
+        double posts = s.Buildings["tower"] + s.Buildings["turret"];
+        return posts != 0 ? (0.004 * s.Buildings["tower"] + 0.007 * s.Buildings["turret"]) * Math.Min(1, s.Garrison / (8 * posts)) : 0;
+    }
 
     static readonly Dictionary<string, string> Category = new()
     {
@@ -580,6 +615,9 @@ public static class Sim
             ("wall", (threatened ? 3 : 0.3) / (1 + b["wall"])),
             ("barracks", (threatened ? 2.2 : 0.3) * Archetypes[f.Archetype].Mil / (1 + b["barracks"])),
             ("temple", (f.Cohesion < 60 ? 2.5 : 0.5) / (1 + b["temple"])),
+            ("tower", b["wall"] >= 1 && b["tower"] < 4 ? (threatened ? 2 : 0.15) / (1 + b["tower"]) : 0),
+            ("turret", b["tower"] >= 1 && b["turret"] < 2 ? (threatened ? 1.6 : 0.1) / (1 + b["turret"]) : 0),
+            ("gate", b["wall"] >= 1 && b["gate"] < 1 ? (threatened ? 2.4 : 0.25) : 0),
         ];
         int best = -1;
         for (int i = 0; i < score.Length; i++)
@@ -687,10 +725,10 @@ public static class Sim
                 double send = a.Garrison * 0.35 * Supply(fa, a) * (0.7 + fa.Cohesion / 300) * (1 + 0.025 * Math.Min(fa.Momentum, 16));
                 if (send < 0.5) continue;
                 double people = b.Pop * 0.02 + Colonies.Militia(b);
-                double def = (b.Garrison + people) * b.Defense * (1 + 0.35 * b.Buildings["wall"] + 0.6 * b.Buildings["fort"]) * Hierarchy.GetMods(fb).Defense * Supply(fb, b);
+                double def = (b.Garrison + people) * b.Defense * (1 + WorksOf(b)) * Hierarchy.GetMods(fb).Defense * Supply(fb, b);
                 double rnd = w.Rng.Range(0.8, 1.2);
                 double dmgToDef = (send * 0.3 * rnd) / (b.Defense * (1 + 0.6 * b.Buildings["fort"])) * (Shielded(fb) ? 0.35 : 1);
-                double dmgToAtk = def * 0.12 * w.Rng.Range(0.8, 1.2);
+                double dmgToAtk = def * 0.12 * w.Rng.Range(0.8, 1.2) + send * VolleyOf(b);
                 b.Garrison = Math.Max(0, b.Garrison - ShareLoss(b, dmgToDef));
                 if (b.Garrison == 0) b.Pop = Math.Max(1, b.Pop - dmgToDef * 0.1);
                 a.Garrison = Math.Max(0, a.Garrison - dmgToAtk);
@@ -736,6 +774,7 @@ public static class Sim
         b.Pop *= 0.85;
         foreach (var k in b.Buildings.Keys.ToList()) b.Buildings[k] = Math.Floor(b.Buildings[k] * 0.7);
         b.Buildings["wall"] = 0;
+        b.Buildings["gate"] = 0; // stormed
         double spoils = Math.Max(0, fb.Treasury * 0.08);
         fb.Treasury -= spoils;
         fa.Treasury += spoils;

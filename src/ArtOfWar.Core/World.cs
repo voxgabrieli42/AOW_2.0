@@ -18,7 +18,7 @@ public sealed record Tier(string Name, double MinPop, int Slots);
 /// </summary>
 public sealed class Site : IGarrison
 {
-    public static readonly string[] BuildingKinds = ["farm", "housing", "mine", "market", "wall", "barracks", "temple", "fort"];
+    public static readonly string[] BuildingKinds = ["farm", "housing", "mine", "market", "wall", "barracks", "temple", "fort", "tower", "turret", "gate"];
 
     public int Id { get; init; }
 

@@ -603,7 +603,7 @@ public static class Hierarchy
                 if (order.Building is null || !Build.ContainsKey(order.Building)) return OrderResult.Fail("unknown building");
                 var site = Own(w, f).Find(s => s.Id == order.Site);
                 if (site is null) return OrderResult.Fail("not one of your places");
-                if ((err = Allowed(f, actorM, "build", null, site: order.Site)) is not null) return OrderResult.Fail(err);
+                if ((err = Allowed(f, actorM, "build", null, site: order.Site)) is not null || (err = Unbuildable(site, order.Building)) is not null) return OrderResult.Fail(err);
                 var ex = target ?? f.Members.Where(m => m.Job is "builder" or "engineer" && m.Jail is null && m.Order is null).ToList().SortJs((a, b) => b.Skill - a.Skill).FirstOrDefault();
                 if (ex is null) return OrderResult.Fail("no free builder or engineer");
                 if (ex.Order is not null) return OrderResult.Fail("that member is busy");
@@ -708,6 +708,7 @@ public static class Hierarchy
         if (s.Owner != f.Id) return; // the place was lost while they travelled
         if (o.Type == "build")
         {
+            if (Unbuildable(s, o.Building!) is not null) return; // its wall fell, or somebody built the last one first
             double cost = JsMath.Round(Build[o.Building!] * (1 - GetMods(f).BuildDiscount));
             if (f.Treasury < cost)
             {

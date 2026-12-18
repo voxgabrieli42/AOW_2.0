@@ -246,7 +246,7 @@ public static class Persist
             Ore = Number(r["ore"]), Name = StrOrNull(r["name"]), Neighbors = Ints(r["neighbors"]), Owner = IntOrNull(r["owner"]), Pop = Number(r["pop"]),
             Tier = Int(r["tier"]), Garrison = Number(r["garrison"]), Buildings = Numbers(r["buildings"]),
         };
-        if (!s.Buildings.Has("fort")) s.Buildings.Set("fort", 0); // migrate: forts came later
+        foreach (var k in (string[])["fort", "tower", "turret", "gate"]) if (!s.Buildings.Has(k)) s.Buildings.Set(k, 0); // migrate: forts came later, and towers, turrets and gates after them
         s.Colony = r["colony"] is JsonObject c ? ReadColony(new Reader(c)) : null;
         s.Conquered = IntOrNull(r["conquered"]);
         s.Expanded = NumberOrNull(r["expanded"]);

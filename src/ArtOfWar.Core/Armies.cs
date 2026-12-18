@@ -305,11 +305,11 @@ public static class Armies
         var tac = Units.TacticsOf(f, army);
         var kit = Battles.KitEffect(army, Ground.Of(here));
         double a = tac.Attack * army.Troops * (0.5 + army.Morale / 200) * GeneralFactor(f, army, battle) * (army.Supply > 0 ? 1 : 0.6) * kit.Attack * Duels.Fervour(w, battle, army);
-        double works = 1 + (0.35 * here.Buildings["wall"] + 0.6 * here.Buildings["fort"]) * Math.Max(0, 1 - tac.Works - kit.Works); // ladders and trebuchets
+        double works = 1 + WorksOf(here) * Math.Max(0, 1 - tac.Works - kit.Works); // ladders and trebuchets
         double d = (here.Garrison + here.Pop * 0.02 + Colonies.Militia(here)) * here.Defense * works * Hierarchy.GetMods(def).Defense;
         double dmgDef = (a * 0.12 * w.Rng.Range(0.8, 1.2)) / (works * here.Defense);
-        // storming walls is costly; ladders help
-        double dmgAtk = (d * 0.1 * tac.Loss / tac.Defence) * w.Rng.Range(0.8, 1.2) + army.Troops * 0.008 * (here.Buildings["wall"] + here.Buildings["fort"]) * kit.Toll;
+        // storming walls is costly; ladders help; towers shoot
+        double dmgAtk = (d * 0.1 * tac.Loss / tac.Defence) * w.Rng.Range(0.8, 1.2) + army.Troops * 0.008 * (here.Buildings["wall"] + here.Buildings["fort"]) * kit.Toll + army.Troops * VolleyOf(here);
         double g0 = here.Garrison;
         here.Garrison = Math.Max(0, here.Garrison - ShareLoss(here, dmgDef));
         Battles.GarrisonLoss(w, battle, g0 - here.Garrison, army);
@@ -479,7 +479,7 @@ public static class Armies
                 var s = w.Sites[n];
                 if (s.Owner is not int so || so == f.Id || !AtWar(w, f.Id, so)) continue;
                 double lvl = Or0(f.Spies[so]), err = 0.5 * (1 - lvl); // fog of war: spies sharpen the estimate
-                double est = (s.Garrison + s.Pop * 0.02) * s.Defense * (1 + 0.35 * s.Buildings["wall"] + 0.6 * s.Buildings["fort"]) * (1 + w.Rng.Range(-err, err));
+                double est = (s.Garrison + s.Pop * 0.02) * s.Defense * (1 + WorksOf(s)) * (1 + w.Rng.Range(-err, err));
                 if (power / (est + 1) < 1.7) continue; // only attack when clearly stronger
                 double value = (1 + s.Pop * 0.02 + (w.Factions.Get(so)?.Capital == n ? 3 : 0)) / (est + 1) / (1 + 0.15 * (d + 1));
                 if (best is null || value > bestValue)
