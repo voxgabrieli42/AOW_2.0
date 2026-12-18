@@ -7,7 +7,8 @@ namespace ArtOfWar.Core.Tests;
 /// <summary>
 /// The magistrates in the game (docs/CITIES.md "In the game"): what the game mod writes for them each strategic day (<see cref="CityFeed"/>), and
 /// the KenshiLua script that reads it (src/ArtOfWar.Meitou/mod/scripts/init/magistrate.lua), run in MoonSharp, as the game runs its KenshiLua
-/// mods, against the parts of KenshiLua's API it uses: a mod's own files, json, the doors near a point, and coroutines that wait.
+/// mods, against the parts of KenshiLua's API it uses: a mod's own files, json, the world's doors, door orders (queued, at most 16 a tick, and
+/// carried out by the world after the tick, as KenshiLuaHost.MaxActionsPerTick and the world's commands have it), and coroutines that wait.
 /// </summary>
 public class MagistrateTests
 {
@@ -71,36 +72,48 @@ public class MagistrateTests
 
     const string KenshiLua = """
         itemType = { BUILDING = 1, CHARACTER = 2, DOOR = 9 }
+        budget, budget_next, most = 16, nil, 0
+        local queued = {}
+        local function order(d, field, value) -- a world action: queued while the tick has some left, carried out after it
+          if budget <= 0 then return false end
+          budget = budget - 1
+          queued[#queued + 1] = function() d[field] = value end
+          return true
+        end
         local DoorMT = { __index = {
           isGate = function(d) return d.gate end, isBroken = function(d) return d.broken end, isPlayer = function(d) return d.player end,
           isOpen = function(d) return d.open end, isLocked = function(d) return d.locked end,
-          openDoor = function(d) d.open = true end, closeDoor = function(d) d.open = false end,
-          lockDoor = function(d) d.locked = true end, unlockDoor = function(d) d.locked = false end,
+          openDoor = function(d) return order(d, "open", true) end, closeDoor = function(d) return order(d, "open", false) end,
+          lockDoor = function(d) return order(d, "locked", true) end, unlockDoor = function(d) return order(d, "locked", false) end,
         } }
         doors = {}
         function door(t) t.gate = t.gate ~= false; t.open = t.open == true; t.locked = t.locked == true; doors[t.building] = setmetatable(t, DoorMT) end
         function getGameWorld()
-          return { getObjectsWithinSphere = function(_, pos, r, kind)
-            local out = {}
-            if kind ~= itemType.DOOR then return out end
-            for _, d in pairs(doors) do
-              local dx, dz = d.x - pos.x, d.z - pos.z
-              if dx * dx + dz * dz <= r * r then out[#out + 1] = d end
-            end
-            return out
-          end }
+          local function all() local out = {}; for _, d in pairs(doors) do out[#out + 1] = d end; return out end
+          return { getDoors = function() return all() end,
+            getObjectsWithinSphere = function(_, pos, r, kind) -- as KenshiLua has it: a circle on the ground, round x and z (or y)
+              local out, cx, cz = {}, pos.x or 0, pos.z or pos.y or 0
+              if kind ~= itemType.DOOR and kind ~= itemType.BUILDING then return out end
+              for _, d in ipairs(all()) do if (d.x - cx) ^ 2 + (d.z - cz) ^ 2 <= r * r then out[#out + 1] = d end end
+              return out
+            end }
         end
         io = { open = function(path) local t = __file(path); if t == nil then return nil end; return { read = function() return t end, close = function() return true end } end }
         json = { decode = function(s) return __decode(s) end }
         local tasks = {}
         Meitou = { spawn = function(fn) tasks[#tasks + 1] = coroutine.create(fn); return #tasks end, wait = function(s) coroutine.yield(s) end }
-        function step()
+        function step() -- one look of the script: a tick, after which the world carries out what was queued
+          local start = budget_next or 16
+          budget, budget_next = start, nil
           for _, t in ipairs(tasks) do
             if coroutine.status(t) ~= "dead" then
               local ok, err = coroutine.resume(t)
               if not ok then error(err) end
             end
           end
+          most = math.max(most, start - budget)
+          for _, f in ipairs(queued) do f() end
+          queued = {}
         end
         function state(id) local d = doors[id]; return (d.open and "open" or "shut") .. "," .. (d.locked and "locked" or "free") end
         """;
@@ -187,6 +200,7 @@ public class MagistrateTests
         Assert.Equal("shut,locked", g.State("gate"));
         Assert.Equal(("open,free", "open,free", "open,free", "open,free"), (g.State("far"), g.State("theirs"), g.State("house"), g.State("broken")));
         Assert.Equal("shut,locked", g.State("barred"));
+        g.Step(); // it looks once more after giving orders, and finds them carried out
 
         g.Lua.DoString("doors.gate.open = true"); g.Step();
         Assert.Equal("open,locked", g.State("gate")); // the same day: left as it is
@@ -199,6 +213,50 @@ public class MagistrateTests
         Assert.Equal("shut,locked", g.State("gate"));
         g.Cities = Feed(13, (0, 0, true, true)); g.Step();
         Assert.Equal(("open,free", "open,free"), (g.State("gate"), g.State("barred"))); // a spy opened them
+    }
+
+    [Fact]
+    public void With_more_gates_than_a_tick_has_actions_it_gets_through_them_over_a_few_looks()
+    {
+        var g = new Game();
+        for (int i = 0; i < 12; i++) g.Door($"g{i}", 100 * Math.Cos(i), 100 * Math.Sin(i), ", open = true");
+        g.Cities = Feed(1, (0, 0, true, false));
+        g.Start();
+        g.Step();
+        Assert.Equal(8, Enumerable.Range(0, 12).Count(i => g.State($"g{i}") == "shut,locked")); // 16 orders: 8 gates closed and locked
+        g.Step();
+        Assert.All(Enumerable.Range(0, 12), i => Assert.Equal("shut,locked", g.State($"g{i}")));
+        g.Cities = Feed(2, (0, 0, false, false));
+        g.Step();
+        Assert.All(Enumerable.Range(0, 12), i => Assert.Equal("shut,free", g.State($"g{i}")));
+        Assert.Equal(16, g.Lua.Globals.Get("most").Number);
+    }
+
+    [Fact]
+    public void A_lock_the_tick_had_no_action_left_for_is_not_the_magistrates_to_undo()
+    {
+        var g = new Game();
+        g.Door("gate", 0, 0, ", open = true");
+        g.Cities = Feed(1, (0, 0, true, false));
+        g.Start();
+        g.Lua.DoString("budget_next = 1"); g.Step();
+        Assert.Equal("shut,free", g.State("gate")); // closed; the lock was refused
+        g.Lua.DoString("doors.gate.locked = true"); g.Step(); // somebody else locked it
+        g.Cities = Feed(2, (0, 0, false, false)); g.Step();
+        Assert.Equal("shut,locked", g.State("gate"));
+    }
+
+    [Fact]
+    public void The_gates_of_a_town_that_leaves_the_feed_are_let_go()
+    {
+        var g = new Game();
+        g.Door("gate", 0, 0, ", open = true");
+        g.Cities = Feed(1, (0, 0, true, false));
+        g.Start();
+        g.Step();
+        Assert.Equal("shut,locked", g.State("gate"));
+        g.Cities = Feed(2); g.Step();
+        Assert.Equal("shut,free", g.State("gate"));
     }
 
     [Fact]

@@ -5,11 +5,16 @@
 --
 -- KenshiLua (built into Meitou) runs this in the world's tick, so on a server the server's world does it, and the gates' orders reach every
 -- player. A game that runs no nations of its own has no cities.json, and this does nothing there. Players' own gates are never touched.
+--
+-- The orders are given once a strategic day. A mod may queue only so many world actions in a tick (KenshiLua's MaxActionsPerTick, 16): when they
+-- run out, or when orders were given, the magistrate looks again a few seconds later, until a look finds nothing left to do.
 local RADIUS = 2000 -- how far from a town's centre its gates may stand, in the game's units
 local EVERY = 5     -- game seconds between two looks at cities.json
 
-local locked = {}   -- the gates this script locked and has not unlocked: building id -> true
-local seen = nil    -- the strategic day last acted on
+local mine = {}        -- place id -> { x, z, gates = { [building id] = true } }: the gates this magistrate locked, which it alone unlocks
+local seen = nil       -- the strategic day the orders were given for
+local pending = false  -- the last look gave orders or ran out of actions: look again
+local acted, spent = false, false
 
 local function read()
   local f = io.open("cities.json", "r")
@@ -21,41 +26,62 @@ local function read()
   return doc
 end
 
--- The town's gates: within RADIUS of its centre, whole, and not a player's.
-local function gatesOf(place)
-  local out = {}
-  for _, d in ipairs(getGameWorld():getObjectsWithinSphere({ x = place.x, z = place.z }, RADIUS, itemType.DOOR) or {}) do
-    if d:isGate() and not d:isBroken() and not d:isPlayer() then out[#out + 1] = d end
+-- A world action, queued or not: false when this tick's actions have run out.
+local function act(queued)
+  if queued then acted = true else spent = true end
+  return queued == true
+end
+
+-- The town's gates among the doors of the world: within RADIUS of its centre, whole, and not a player's.
+local function gatesOf(place, doors)
+  local out, r2 = {}, RADIUS * RADIUS
+  for _, d in ipairs(doors) do
+    local dx, dz = d.x - place.x, d.z - place.z
+    if dx * dx + dz * dz <= r2 and d:isGate() and not d:isBroken() and not d:isPlayer() then out[#out + 1] = d end
   end
   return out
 end
 
-local function keep(place)
-  for _, g in ipairs(gatesOf(place)) do
+local function keep(place, doors)
+  local own = mine[place.id] or { x = place.x, z = place.z, gates = {} }
+  for _, g in ipairs(gatesOf(place, doors)) do
+    if spent then break end
     local id = g.building or g.id
     if place.opened then -- treachery: one of the besiegers' own opened it
-      if g:isLocked() then g:unlockDoor() end
-      if not g:isOpen() then g:openDoor() end
-      locked[id] = nil
+      if g:isLocked() then act(g:unlockDoor()) end
+      if not spent and not g:isOpen() then act(g:openDoor()) end
+      if not spent then own.gates[id] = nil end
     elseif place.threat then
-      if g:isOpen() then g:closeDoor() end
-      if not g:isLocked() then
-        g:lockDoor()
-        locked[id] = true
-      end
-    elseif locked[id] then
-      g:unlockDoor()
-      locked[id] = nil
+      if g:isOpen() then act(g:closeDoor()) end
+      if not spent and not g:isLocked() and act(g:lockDoor()) then own.gates[id] = true end
+    elseif own.gates[id] then
+      if act(g:unlockDoor()) then own.gates[id] = nil end
     end
   end
+  mine[place.id] = next(own.gates) and own or nil
 end
 
 Meitou.spawn(function()
   while true do
     local doc = read()
-    if doc and doc.day ~= seen then
-      seen = doc.day
-      for _, place in ipairs(doc.places) do keep(place) end
+    if doc and (doc.day ~= seen or pending) then
+      seen, acted, spent = doc.day, false, false
+      local todo, listed = {}, {}
+      for _, place in ipairs(doc.places) do
+        listed[place.id] = true
+        if place.opened or place.threat or mine[place.id] then todo[#todo + 1] = place end
+      end
+      for id, own in pairs(mine) do -- a town no longer held, or no longer on the game's map: its gates are let go
+        if not listed[id] then todo[#todo + 1] = { id = id, x = own.x, z = own.z } end
+      end
+      if #todo > 0 then
+        local doors = getGameWorld():getDoors() or {}
+        for _, place in ipairs(todo) do
+          if spent then break end
+          keep(place, doors)
+        end
+      end
+      pending = acted or spent
     end
     Meitou.wait(EVERY)
   end
