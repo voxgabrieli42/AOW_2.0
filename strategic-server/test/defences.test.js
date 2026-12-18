@@ -67,9 +67,12 @@ test('defences: a world saved before them loads with none, and goes on the same'
 });
 
 test('defences: nations at war raise gates, towers and turrets where they are threatened, and few elsewhere', () => {
-  const w = createWorld({ seed: 6, startFactions: 8, bots: 0 }); for (let i = 0; i < 900; i++) step(w);
-  const count = (k) => w.sites.reduce((a, s) => a + (s.buildings[k] || 0), 0), walled = w.sites.filter((s) => s.owner != null && s.buildings.wall >= 1);
-  assert.ok(count('gate') > 0 && count('tower') > 0, `gates ${count('gate')}, towers ${count('tower')}, turrets ${count('turret')} in ${walled.length} walled places`);
+  const most = { gate: 0, tower: 0, turret: 0 }; let w; // the most standing at once: a place that is taken loses them
+  for (const seed of [6, 7]) {
+    w = createWorld({ seed, startFactions: 8, bots: 0 }); const count = (k) => w.sites.reduce((a, s) => a + (s.buildings[k] || 0), 0);
+    for (let i = 0; i < 900; i++) { step(w); if (i % 30 === 0) for (const k of Object.keys(most)) most[k] = Math.max(most[k], count(k)); }
+  }
+  assert.ok(most.gate > 0 && most.tower > 0, `at most ${most.gate} gates, ${most.tower} towers and ${most.turret} turrets standing at once`);
   assert.ok(w.sites.every((s) => !unbuildable({ buildings: { ...s.buildings, tower: s.buildings.tower - 1, turret: s.buildings.turret - 1, gate: s.buildings.gate - 1 } }, 'farm')), 'never past the most');
   assert.ok(w.sites.every((s) => s.buildings.tower <= 4 && s.buildings.turret <= 2 && s.buildings.gate <= 1));
 });

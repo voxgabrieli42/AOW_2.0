@@ -16,6 +16,7 @@ export const REPORT = 10; // days between two reports
 export const FRESH = 30; // days a report helps a siege
 export const MOST_AGENTS = 4; // of a nation's people abroad at a time
 const KEEP = 60; // reports a nation keeps, the latest of each place
+const COURT = 40; // no court is larger: one that is this large takes nobody back
 const fail = (reason) => ({ ok: false, reason });
 
 export const agentsOf = (f) => f.agents ?? [];
@@ -51,10 +52,10 @@ export function sendSpy(w, f, g, m) {
   return { ok: true, agent: x.id };
 }
 
-// Back home: the person they always were, with what they learned. A court that has no room for them any more does not take them back.
+// Back home: the person they always were, with what they learned; their court takes them back above the number it recruits to, but not above forty.
 function home(w, f, a, x) {
   const m = a.member; f.agents.splice(f.agents.indexOf(a), 1);
-  if (f.members.length >= memberCap(w, f)) return null;
+  if (f.members.length >= COURT) return null;
   if (x) m.skill = Math.max(m.skill, x.skill);
   m.site = f.capital; m.order = null; m.job = 'unassigned'; f.members.push(m); return m;
 }
@@ -137,7 +138,7 @@ export const AGENT_ORDERS = { // any: also for nations that are no empire
     if (x.jail) return fail('they are locked up there');
     if (x.rank === 'ruler') return fail('they rule that nation now'); // and from tomorrow they rule it for you
     if (fighting(w, g, x)) return fail(BUSY);
-    if (f.members.length >= memberCap(w, f)) return fail('your court has no room for them now');
+    if (f.members.length >= COURT) return fail('your court has no room for them now');
     removeMember(w, g, x); home(w, f, a, x); log(w, 'court', `${x.name} left the service of ${g.name}`, { faction: g.id });
     return { ok: true };
   } },

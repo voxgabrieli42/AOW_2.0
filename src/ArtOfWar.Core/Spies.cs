@@ -78,6 +78,11 @@ public static class Spies
     /// </summary>
     const int Keep = 60;
 
+    /// <summary>
+    /// No court is larger: one that is this large takes nobody back.
+    /// </summary>
+    const int Court = 40;
+
     static OrderResult Fail(string reason) => OrderResult.Fail(reason);
 
     public static IntelReport? IntelOf(Faction f, int site) => f.Intel.Find(x => x.Site == site);
@@ -122,13 +127,14 @@ public static class Spies
     }
 
     /// <summary>
-    /// Back home: the person they always were, with what they learned. A court that has no room for them any more does not take them back.
+    /// Back home: the person they always were, with what they learned; their court takes them back above the number it recruits to, but not
+    /// above forty.
     /// </summary>
     static Member? Home(World w, Faction f, Agent a, Member? x)
     {
         var m = a.Member;
         f.Agents.Remove(a);
-        if (f.Members.Count >= Hierarchy.MemberCap(w, f)) return null;
+        if (f.Members.Count >= Court) return null;
         if (x is not null) m.Skill = Math.Max(m.Skill, x.Skill);
         m.Site = f.Capital;
         m.Order = null;
@@ -296,7 +302,7 @@ public static class Spies
             if (x.Jail is not null) return Fail("they are locked up there");
             if (x.Rank == "ruler") return Fail("they rule that nation now"); // and from tomorrow they rule it for you
             if (Fighting(w, g!, x)) return Fail(Duels.Busy);
-            if (f.Members.Count >= Hierarchy.MemberCap(w, f)) return Fail("your court has no room for them now");
+            if (f.Members.Count >= Court) return Fail("your court has no room for them now");
             Battles.RemoveMember(w, g!, x);
             Home(w, f, a!, x);
             Log(w, "court", $"{x.Name} left the service of {g!.Name}", new(Faction: g.Id));
