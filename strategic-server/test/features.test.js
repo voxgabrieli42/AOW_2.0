@@ -80,8 +80,8 @@ test('bounties: hunters are paid in recruits, and a dead target refunds the issu
   for (let i = 0; i < 300 && w.bounties.length; i++) { w.squads.get(900) || w.squads.set(900, { id: 900, size: 5, site: 0, born: w.tick }); step(w); }
   if (w.events.some((e) => e.type === 'bounty_claimed')) assert.ok([...w.squads.values()].some((q) => q.size > 5), 'paid hunters recruit more of their band');
   // Target destroyed: issuer gets 70% back.
-  const w2 = arena(5); const t = w2.a.treasury;
-  placeBounty(w2.w, w2.a.id, w2.b.id, 100);
+  const w2 = arena(5); w2.a.treasury = 100; const t = w2.a.treasury; // with nothing left over for anything else that day
+  placeBounty(w2.w, w2.a.id, w2.b.id, 100); w2.w.sites[w2.b.capital].garrison = 1e6; // nobody gets near enough to claim it first
   for (const s of w2.w.sites) if (s.owner === w2.b.id) s.owner = null;
   for (let i = 0; i < 6 && w2.w.bounties.length; i++) step(w2.w); // stop the moment it resolves (later ticks spend gold on buildings)
   assert.equal(w2.w.bounties.length, 0);

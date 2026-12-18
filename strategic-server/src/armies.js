@@ -9,6 +9,7 @@ import { tactics, settleUnits, eliteFactor, commandBonus, marchFactor, aiCommand
 import { joinBattle, ready, fighting, casualties, garrisonLoss, kitEffect, wearKit, cleanKit, stepBattles } from './battle.js';
 import { awayFrom, fervour } from './duel.js';
 import { groundOf } from './ground.js';
+import { actOfWar, crossable, magistrateOf } from './cities.js';
 
 const TERRAIN_MOVE = { plains: 1, forest: 1.3, desert: 1.2, hills: 1.5, swamp: 1.8, mountain: 2.2 };
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
@@ -25,14 +26,15 @@ export function hopCost(w, from, to) {
 }
 
 // An army may enter its own land, allied land, empty land and the land of enemies it is at war with.
-const passable = (w, army, id) => { const o = w.sites[id].owner; return o == null || o === army.faction || allied(w, army.faction, o) || atWar(w, army.faction, o); };
+// cross: also the land of nations at peace with it (an army ordered across it keeps army.cross until it stops)
+const passable = (w, army, id, cross = army.cross === true) => { const o = w.sites[id].owner; return o == null || o === army.faction || allied(w, army.faction, o) || atWar(w, army.faction, o) || (cross && crossable(w, army, o)); };
 
-function findPath(w, army, target) {
+function findPath(w, army, target, cross = false) {
   const prev = new Map([[army.site, null]]), q = [army.site];
   while (q.length) {
     const c = q.shift();
     if (c === target) break;
-    for (const n of w.sites[c].neighbors) if (!prev.has(n) && passable(w, army, n)) { prev.set(n, c); q.push(n); }
+    for (const n of w.sites[c].neighbors) if (!prev.has(n) && passable(w, army, n, cross)) { prev.set(n, c); q.push(n); }
   }
   if (!prev.has(target)) return null;
   const path = []; for (let c = target; c !== army.site; c = prev.get(c)) path.unshift(c);
@@ -81,13 +83,21 @@ export function raiseArmy(w, factionId, { from, troops, general, escort = false,
   return { ok: true, army: army.id, general: g.id };
 }
 
-export function marchArmy(w, armyId, target) {
+// cross: also through the land of nations at peace with it, which is war on each of them as the army comes in. Without it such a road is refused,
+// and the answer names those nations.
+export function marchArmy(w, armyId, target, { cross = false } = {}) {
   const army = w.armies.get(armyId);
   if (!army) return fail('unknown army');
   if (!w.sites[target]) return fail('unknown place');
   if (target === army.site) return fail('already there');
-  const path = findPath(w, army, target);
-  if (!path) return fail('no passable route there');
+  let path = findPath(w, army, target);
+  if (path) delete army.cross;
+  else {
+    path = findPath(w, army, target, true); if (!path) return fail('no passable route there');
+    const lands = [...new Set(path.map((id) => w.sites[id].owner).filter((o) => o != null && o !== army.faction && !allied(w, army.faction, o) && !atWar(w, army.faction, o)))];
+    if (!cross) return { ok: false, reason: `that road crosses the land of ${lands.map((o) => w.factions.get(o).name).join(' and ')}: marching there is an act of war`, code: 'crossing', lands };
+    army.cross = true;
+  }
   army.path = path; army.target = target; army.progress = 0;
   const o = w.sites[target].owner;
   army.mission = o != null && o !== army.faction && atWar(w, army.faction, o) ? 'attack' : 'march';
@@ -152,7 +162,7 @@ function siegeRound(w, army, f, here, b = null) {
   const def = w.factions.get(here.owner), tac = tactics(f, army), kit = kitEffect(army, groundOf(here));
   const A = tac.attack * army.troops * (0.5 + army.morale / 200) * generalFactor(w, f, army, b) * (army.supply > 0 ? 1 : 0.6) * kit.attack * fervour(w, b, army);
   const works = 1 + worksOf(here) * Math.max(0, 1 - tac.works - kit.works); // ladders and trebuchets
-  const D = (here.garrison + here.pop * 0.02 + militia(here)) * here.defense * works * getMods(def).defense;
+  const keeper = magistrateOf(w, here), D = (here.garrison + here.pop * 0.02 + militia(here)) * here.defense * works * getMods(def).defense * (keeper ? 0.9 + 0.2 * keeper.skill : 1); // a good magistrate holds a place better
   const dmgDef = (A * 0.12 * w.rng.range(0.8, 1.2)) / (works * here.defense);
   const dmgAtk = (D * 0.1 * tac.loss / tac.defence) * w.rng.range(0.8, 1.2) + army.troops * 0.008 * (here.buildings.wall + here.buildings.fort) * kit.toll + army.troops * volleyOf(here); // storming walls is costly; ladders help; towers shoot
   const g0 = here.garrison; here.garrison = Math.max(0, here.garrison - shareLoss(here, dmgDef)); garrisonLoss(w, b, g0 - here.garrison, army);
@@ -199,8 +209,9 @@ export function stepArmies(w) {
         else if (++army.progress >= Math.max(1, Math.round(hopCost(w, army.site, next) * marchFactor(f, army)))) {
           army.progress = 0; army.site = army.path.shift(); here = w.sites[army.site];
           const o = here.owner;
-          if (o != null && o !== f.id && atWar(w, f.id, o)) { army.path = []; army.mission = 'siege'; log(w, 'army_arrived', `${f.name}'s army reached ${SN(w, army.site)} and laid siege to it`, { a: f.id, b: o, site: army.site }); }
-          else if (!army.path.length) { army.mission = 'idle'; army.idleSince = w.tick; }
+          if (o != null && o !== f.id && !atWar(w, f.id, o) && !allied(w, f.id, o)) actOfWar(w, army, here); // into the land of a nation at peace with it
+          if (o != null && o !== f.id && atWar(w, f.id, o)) { army.path = []; army.mission = 'siege'; delete army.cross; log(w, 'army_arrived', `${f.name}'s army reached ${SN(w, army.site)} and laid siege to it`, { a: f.id, b: o, site: army.site }); }
+          else if (!army.path.length) { army.mission = 'idle'; army.idleSince = w.tick; delete army.cross; }
         }
       } else if (army.mission !== 'idle') { army.mission = 'idle'; army.idleSince = w.tick; }
     }

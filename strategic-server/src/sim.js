@@ -5,6 +5,7 @@ import { stepArmies, aiArmies, seasonOf, armiesOf } from './armies.js';
 import { initHierarchy, stepHierarchy, rulerOf as rulerOfFaction, refreshLeader, getMods, succeedRuler, onSiteCaptured, recruitMembers, distributeMembers, pickRebelGovernor, hasRebelGovernor, titleOf } from './hierarchy.js';
 import { stepEmpires, available, spend, note } from './empire.js';
 import { stepColonies, militia, onColonyTaken } from './colonies.js';
+import { stepCities } from './cities.js';
 import { stepIntrigue, heldBack } from './intrigue.js';
 import { stepCommanders } from './units.js';
 import { stepCaravans } from './trade.js';
@@ -45,6 +46,7 @@ const CATEGORY = {
   trade: 'trade', route_cut: 'trade', raid: 'trade',
   bounty_placed: 'bounty', bounty_claimed: 'bounty', bounty_expired: 'bounty',
   spy: 'intrigue', spy_caught: 'intrigue',
+  revolt: 'upheaval', trespass: 'war', magistrate: 'court',
   presence: 'presence',
   tribute: 'diplomacy', vassal: 'diplomacy',
   army_raised: 'war', army_arrived: 'war', army_battle: 'war', army_routed: 'war', parley: 'war', challenge: 'war', duel: 'war', duel_foul: 'war', terms_broken: 'war', war_cry: 'war', fright: 'war', battle_end: 'war',
@@ -202,7 +204,7 @@ function spawnSquad(w, size) {
 // A nation founded by a real person cannot be attacked for its first days (an hour of play at SPEED=0.1).
 export const NEWCOMER_DAYS = 360;
 export const newcomer = (w, f) => (f?.protectedUntil ?? 0) > w.tick;
-const REASON = { conquest: 'to seize its lands', revenge: 'to avenge old wrongs', liberation: 'to throw off its yoke', oath: 'honouring an oath to their lord', defence: 'in defence of an ally' };
+const REASON = { conquest: 'to seize its lands', revenge: 'to avenge old wrongs', liberation: 'to throw off its yoke', oath: 'honouring an oath to their lord', defence: 'in defence of an ally', trespass: 'for crossing its land' };
 export function declareWar(w, a, b, { civil = false, reason = 'conquest' } = {}) {
   if (a === b || atWar(w, a, b)) return false;
   if (bound(w, a, b) && reason !== 'liberation') return false; // a vassal and its lord only fight in a war of liberation
@@ -419,7 +421,7 @@ export function shareLoss(s, n) { // the soldiers of a colony take their part of
 
 export function capture(w, a, b, fa, fb, send) {
   const wasCap = fb.capital === b.id;
-  b.owner = fa.id; b.conquered = w.tick; onColonyTaken(b);
+  b.owner = fa.id; b.conquered = w.tick; b.from = fb.id; delete b.magistrate; delete b.unrest; onColonyTaken(b);
   const move = Math.min(a.garrison * 0.5, send * 0.6);
   a.garrison -= move; b.garrison = move;
   b.pop *= 0.85;
@@ -899,6 +901,7 @@ export function step(w) {
   stepEconomy(w);
   stepEmpires(w);
   stepColonies(w);
+  stepCities(w);
   stepIntrigue(w);
   stepTrade(w);
   stepCaravans(w);
