@@ -72,7 +72,7 @@ public static class Realm
         if (top || m.Rank is "steward" or "governor") may.AddRange(["appoint_magistrate", "dismiss_magistrate"]);
 
         var armies = Armies.ArmiesOf(w, f.Id);
-        if (armies.Any(a => Units.Commands(f, m, a))) may.AddRange(["march_army", "retreat_army", "disband_army", "station_troops", "muster_troops", .. Units.UnitCommands.Keys, .. Duels.Commands.Keys, "war_cry"]);
+        if (armies.Any(a => Units.Commands(f, m, a))) may.AddRange(["march_army", "retreat_army", "disband_army", "station_troops", "muster_troops", "remount", .. Units.UnitCommands.Keys, .. Duels.Commands.Keys, "war_cry"]);
         else if (m.Rank != "ruler" && armies.Count > 0) // not a commander, but may join a unit, and fight for it with the general's leave
             may.AddRange(["serve_unit", .. Units.PostOf(w, f, m) is not null ? (string[])["duel", "answer_duel", "duel_plan", "duel_withdraw"] : []]);
         return may;
@@ -120,7 +120,7 @@ public static class Realm
             .Add("coming", a.Incoming is { } i ? new JObj().Add("name", S(Hierarchy.MemberOf(f, i.Member)?.Name)).Add("days", i.At - w.Tick) : JNull.Instance)
             .Add("yours", Units.Commands(f, m, a)).Add("units", ShowUnits(f, a))
             .Add("kit", a.Kit is { } kit ? Each(kit, v => new JNum(v)) : JNull.Instance)
-            .Add("levy", a.Levy == true).Add("wounded", R(Or0(a.Wounded ?? 0)));
+            .Add("levy", a.Levy == true).Add("wounded", R(Or0(a.Wounded ?? 0))).Add("horses", Or0(a.Horses ?? 0));
     }
 
     static JNode Who(Member? m) => m is not null ? new JObj().Add("id", m.Id).Add("name", m.Name) : JNull.Instance;
@@ -236,6 +236,8 @@ public static class Realm
                 .Add("laws", Each(f.Laws, S)).Add("memberCap", Hierarchy.MemberCap(w, f)).Add("maxArmies", Armies.MaxArmies(w, f)).Add("inPerson", Units.InPerson(w, f))
                 .Add("proclaimAt", Empires.ProclaimAt))
             .Add("empire", f.Empire is { } e ? ShowEmpire(w, f, e) : JNull.Instance)
+            .Add("horses", new JObj().Add("stock", Math.Floor(Or0(f.Horses))).Add("stables", HorseRules.StablesOf(w, f))
+                .Add("trainers", f.Members.Count(x => x.Job == "horse_trainer" && x.Jail is null)).Add("most", HorseRules.Most)) // horses.js
             .Add("people", Arr(people, x => new JObj().Add("id", x.Id).Add("name", x.Name).Add("player", x.Kind == "player").Add("rank", x.Rank).Add("style", Empires.StyleOf(w, f, x))
                 .Add("office", S(x.Office)).Add("house", S(x.House)).Add("age", N(x.Born is not null ? Empires.AgeOf(w, x) : null)).Add("child", Empires.Minor(w, x))
                 .Add("skill", Pct(x.Skill)).Add("loyalty", R(x.Loyalty)).Add("site", x.Site).Add("fief", N(x.Fief)).Add("guard", R(Or0(x.Guard ?? 0))).Add("warden", N(x.Warden))
@@ -248,7 +250,8 @@ public static class Realm
                 .Add("works", new JObj().Add("wall", s.Buildings["wall"]).Add("fort", s.Buildings["fort"]).Add("tower", s.Buildings["tower"])
                     .Add("turret", s.Buildings["turret"]).Add("gate", s.Buildings["gate"]))
                 .Add("occupied", Cities.IsOccupied(w, s)
-                    ? new JObj().Add("hold", Cities.HoldOf(s)).Add("unrest", JsMath.Round((s.Unrest is double u && u != 0 ? u : 0) * 10) / 10).Add("from", N(s.From)) : JNull.Instance)))
+                    ? new JObj().Add("hold", Cities.HoldOf(s)).Add("unrest", JsMath.Round((s.Unrest is double u && u != 0 ? u : 0) * 10) / 10).Add("from", N(s.From)) : JNull.Instance)
+                .Add("herd", JsMath.Round(Or0(s.Herd))).Add("pasture", HorseRules.HerdCap(s)))) // horses.js: the wild horses round it, and what its land carries
             .Add("colonies", Arr(Colonies.ColoniesOf(w, f), s => ShowColony(w, f, s, s.Colony!)))
             // What the nation's spies have told of other nations' places, and, to whoever may send them, who they are and how they stand there.
             .Add("intel", Arr(f.Intel, e => new JObj().Add("site", e.Site).Add("day", e.Day).Add("by", e.By).Add("owner", N(e.Owner)).Add("garrison", e.Garrison)

@@ -153,6 +153,13 @@ public static class Cities
         if (!(n >= 1)) return Fail("how many?");
         double k = Math.Min(n!.Value, army.Troops - 3);
         if (k < 1) return Fail("the army has nobody to spare");
+        if (HorseRules.Truthy(army.Horses)) // their horses go to the stables
+        {
+            var f = w.Factions.Get(army.Faction)!;
+            double back = army.Horses!.Value - Math.Floor(army.Horses.Value * (army.Troops - k) / army.Troops + 0.5);
+            army.Horses -= back;
+            f.Horses = Sim.Or0(f.Horses) + back;
+        }
         army.Troops -= k;
         s.Garrison += k;
         return OrderResult.Success(("troops", JsMath.Round(k)));

@@ -174,7 +174,7 @@ public static class WorldJson
         .Add("colony", s.Colony is { } c ? Colony(c) : null)
         .Add("conquered", s.Conquered).Add("expanded", s.Expanded).Add("_announced", s.Announced)
         .Add("magistrate", s.Magistrate is { } k ? new JObj().Add("name", k.Name).Add("skill", k.Skill).Add("loyalty", k.Loyalty).Add("since", k.Since).Add("member", k.Member) : null)
-        .Add("unrest", s.Unrest).Add("from", s.From), s.Extra);
+        .Add("unrest", s.Unrest).Add("from", s.From).Add("herd", s.Herd).Add("pasture", s.Pasture), s.Extra);
 
     static JObj Colony(Colony c) => new JObj()
         .Add("kind", c.Kind).Add("since", c.Since).Add("men", c.Men).Add("women", c.Women).Add("children", c.Children).Add("houses", c.Houses)
@@ -185,7 +185,7 @@ public static class WorldJson
         .Add("id", f.Id).Add("kind", f.Kind).Add("ai", f.Ai).Add("bot", f.Bot).Add("archetype", f.Archetype).Add("leader", f.Leader).Add("name", f.Name)
         .Add("capital", f.Capital).Add("treasury", f.Treasury).Add("cohesion", f.Cohesion).Add("parent", f.Parent).Add("born", f.Born)
         .Add("peakSites", f.PeakSites).Add("momentum", f.Momentum).Add("online", f.Online).Add("offlineLosses", f.OfflineLosses)
-        .Add("spies", IdObject(f.Spies)).Add("grudge", IdObject(f.Grudge)).Add("agents", Arr(f.Agents, Agent)).Add("intel", Arr(f.Intel, Intel))
+        .Add("spies", IdObject(f.Spies)).Add("grudge", IdObject(f.Grudge)).Add("agents", Arr(f.Agents, Agent)).Add("intel", Arr(f.Intel, Intel)).Add("horses", f.Horses)
         .Add("members", Arr(f.Members, Member)).Add("laws", Ordered(f.Laws, v => new JStr(v))).Add("justice", f.Justice).Add("research", f.Research)
         .Add("tech", f.Tech)
         .Add("crime", new JObj().Add("committed", f.Crime.Committed).Add("caught", f.Crime.Caught)
@@ -306,7 +306,7 @@ public static class WorldJson
         .Add("levy", a.Levy).Add("detached", a.Detached).Add("name", a.Name)
         .Add("units", a.Units is { } us ? Arr(us, Unit) : null).Add("nextUnit", a.NextUnit)
         .Add("incoming", a.Incoming is { } i ? new JObj().Add("member", i.Member).Add("at", i.At) : null)
-        .Add("wounded", a.Wounded).Add("discipline", a.Discipline).Add("cross", a.Cross), a.Extra);
+        .Add("wounded", a.Wounded).Add("discipline", a.Discipline).Add("cross", a.Cross).Add("horses", a.Horses), a.Extra);
 
     static JObj Unit(Unit u) => new JObj()
         .Add("id", u.Id).Add("name", u.Name).Add("n", u.N).Add("order", u.Order)

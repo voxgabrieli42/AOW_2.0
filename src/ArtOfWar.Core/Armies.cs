@@ -110,7 +110,8 @@ public static class Armies
     /// Raises an army. <paramref name="kit"/>: what it takes along (battle.js KIT); <paramref name="levy"/>: fresh recruits, half the price,
     /// and quicker to panic.
     /// </summary>
-    public static OrderResult RaiseArmy(World w, int factionId, int? from, double? troops, int? general = null, bool escort = false, JsonNode? kit = null, bool levy = false)
+    public static OrderResult RaiseArmy(World w, int factionId, int? from, double? troops, int? general = null, bool escort = false, JsonNode? kit = null, bool levy = false,
+        double? horses = null)
     {
         var f = w.Factions.Get(factionId);
         var s = from is int fi && fi >= 0 && fi < w.Sites.Count ? w.Sites[fi] : null;
@@ -123,6 +124,8 @@ public static class Armies
         var gear = Battles.CleanKit(kit, n);
         if (gear.Err is not null) return Fail(gear.Err);
         double price = (levy ? 1 : 2) * n + gear.Cost;
+        if (horses is not null && !(horses >= 0)) return Fail("how many horses?");
+        if (horses > Math.Floor(n * HorseRules.Most)) return Fail($"an army of {N(n)} can mount at most {N(Math.Floor(n * HorseRules.Most))}");
         if (Empires.Available(f, "war") < price) return Fail(gear.Cost != 0 ? $"not enough gold to equip them ({N(price)})" : "not enough gold to equip them");
         var (err, id) = ChooseGeneral(w, f, general);
         if (err is not null) return Fail(err);
@@ -131,11 +134,13 @@ public static class Armies
         s.Garrison -= n;
         Empires.Spend(f, "war", price);
         if (Or0(elite) != 0) f.Empire!.Guard -= elite;
+        double mounts = HorseRules.MountsFor(f, n + elite, horses is double asked ? Math.Floor(asked) : null); // horses.js: all it can use, unless told
+        if (mounts != 0) f.Horses -= mounts;
         var army = new Army
         {
             Id = w.NextArmyId++, Faction = factionId, General = id, Troops = n + elite, Elite = Or0(elite) != 0 ? elite : null, Morale = leader?.Rank == "ruler" ? 92 : 80,
             Supply = 20, Site = s.Id, Path = [], Progress = 0, Mission = "idle", Target = null, Born = w.Tick, IdleSince = w.Tick, Fought = 0, Kit = gear.Kit,
-            Levy = levy ? true : null,
+            Levy = levy ? true : null, Horses = mounts != 0 ? mounts : null,
         };
         w.Armies.Set(army.Id, army);
         var gm = id is not null ? Hierarchy.MemberOf(f, id) : null;
@@ -236,6 +241,7 @@ public static class Armies
         double elite = f.Empire is not null ? Math.Min(Or0(army.Elite ?? 0), army.Troops) : 0;
         if (Or0(elite) != 0) f.Empire!.Guard += elite;
         s.Garrison += army.Troops - elite + Or0(army.Wounded ?? 0);
+        if (HorseRules.Truthy(army.Horses)) f.Horses = Or0(f.Horses) + army.Horses!.Value; // and the horses go back to the stables
     }
 
     // ───────────── Per-day simulation ─────────────
@@ -246,6 +252,7 @@ public static class Armies
         army.Troops *= 0.7;
         army.Morale = 30;
         f.ArmyCooldown = w.Tick + 25; // a beaten nation needs time to recover
+        if (HorseRules.Truthy(army.Horses)) army.Horses = Math.Floor(army.Horses!.Value * 0.7 + 0.5);
         string lost = "";
         if (gm?.Rank == "ruler")
         {
@@ -321,7 +328,7 @@ public static class Armies
     {
         var def = w.Factions.Get(here.Owner!.Value)!;
         var tac = Units.TacticsOf(f, army);
-        var kit = Battles.KitEffect(army, Ground.Of(here));
+        var kit = Battles.KitEffect(army, Ground.Of(here), siege: true);
         double a = tac.Attack * army.Troops * (0.5 + army.Morale / 200) * GeneralFactor(f, army, battle) * (army.Supply > 0 ? 1 : 0.6) * kit.Attack * Duels.Fervour(w, battle, army);
         bool opened = Spies.Betray(w, f, here); // one of theirs inside opens the gate
         // ladders and trebuchets, and spies who know where the works are weak
@@ -478,6 +485,10 @@ public static class Armies
             if (army.Morale < 15 && army.Mission != "return") Rout(w, army, f);
         }
         Battles.StepBattles(w);
+        foreach (var army in w.Armies.Values) // hunger and desertion thin the men: no more horses than riders
+        {
+            if (army.Horses > army.Troops * HorseRules.Most) army.Horses = Math.Floor(army.Troops * HorseRules.Most);
+        }
     }
 
     // ───────────── The AI as commander ─────────────
@@ -544,6 +555,7 @@ public static class Armies
             }
             if (a.Mission == "idle")
             {
+                if (ownIds.Contains(a.Site) && f.Horses >= 1) HorseRules.RemountArmy(w, a.Id, null); // fresh horses while it stands at home
                 int? t = atWarNow ? PickTarget(w, f, a) : null;
                 if (t is not null) MarchArmy(w, a.Id, t);
                 else if (ownIds.Contains(a.Site) && w.Tick - a.IdleSince > 30) DisbandArmy(w, a.Id);

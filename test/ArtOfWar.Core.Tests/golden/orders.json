@@ -1,10 +1,11 @@
 {
  "source": "strategic-server hierarchy.js issueOrder",
  "node": "v18.19.1",
- "seed": 17,
+ "seed": 22,
  "bots": 3,
  "warmup": 400,
  "accepted": [
+  "abduct",
   "adopt",
   "agitate",
   "appoint_colony",
@@ -23,7 +24,6 @@
   "dismiss_office",
   "duel",
   "enfeoff",
-  "enlist",
   "expand_city",
   "expel",
   "fire",
@@ -36,16 +36,17 @@
   "join_armies",
   "join_plot",
   "lead_unit",
-  "leave_plot",
   "march_army",
   "name_heir",
   "name_unit",
   "promote",
   "quarter_troops",
   "raise_army",
+  "recruit",
   "recruit_official",
   "reinforce",
   "release",
+  "release_captive",
   "retreat_army",
   "revoke_fief",
   "send_edict",
@@ -66,6 +67,7 @@
   "war_cry"
  ],
  "produced": [
+  "abduction",
   "agro_colony",
   "alliance",
   "alliance_broken",
@@ -74,17 +76,14 @@
   "army_raised",
   "army_routed",
   "battle_end",
-  "bounty_claimed",
   "bounty_placed",
   "captured",
-  "civil_war",
   "colony",
   "command",
   "court",
   "crisis",
   "demotion",
   "disaster",
-  "duel",
   "edict",
   "empire",
   "enlisted",
@@ -99,16 +98,14 @@
   "parley",
   "peace",
   "player_faction",
-  "presence",
+  "plot_found",
   "promotion",
-  "raid",
   "razed",
   "refusal",
   "revolt",
   "route_cut",
   "rumour",
   "scandal",
-  "secession",
   "settlement",
   "spy",
   "spy_caught",
@@ -122,10 +119,10 @@
  ],
  "entries": [
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "assign_job",
-    "member": 22,
+    "member": 245,
     "job": "builder"
    },
    "result": {
@@ -133,10 +130,10 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "assign_job",
-    "member": 22,
+    "member": 245,
     "job": "astronaut"
    },
    "result": {
@@ -145,20 +142,20 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "fire",
-    "member": 128
+    "member": 358
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "jail",
-    "member": 128,
+    "member": 358,
     "days": 15,
     "offence": "theft"
    },
@@ -167,20 +164,20 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "release",
-    "member": 128
+    "member": 358
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "promote",
-    "member": 170,
+    "member": 363,
     "rank": "officer"
    },
    "result": {
@@ -188,22 +185,22 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "promote",
-    "member": 170,
+    "member": 363,
     "rank": "governor",
-    "site": 50
+    "site": 25
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "demote",
-    "member": 170,
+    "member": 363,
     "rank": "member"
    },
    "result": {
@@ -211,7 +208,7 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "set_law",
     "offence": "trespass",
@@ -222,7 +219,7 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "set_law",
     "offence": "trespass",
@@ -234,10 +231,10 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "set_law",
-    "actor": 170,
+    "actor": 363,
     "offence": "theft",
     "punishment": "none"
    },
@@ -247,36 +244,35 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "recruit",
     "name": "Trace Recruit of the Long Road Who Has A Name Too Long",
-    "kind": "player",
-    "actor": 21
+    "kind": "player"
    },
    "result": {
-    "ok": false,
-    "reason": "the faction is at its member limit"
+    "ok": true,
+    "member": 465
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "build",
-    "site": 74,
+    "site": 80,
     "building": "farm"
    },
    "result": {
     "ok": true,
-    "member": 533,
-    "days": 7
+    "member": 424,
+    "days": 6
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "build",
-    "site": 74,
+    "site": 80,
     "building": "spaceport"
    },
    "result": {
@@ -285,31 +281,31 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "reinforce",
-    "from": 74,
-    "to": 50,
+    "from": 80,
+    "to": 25,
     "amount": 3
    },
    "result": {
     "ok": true,
-    "member": 545,
+    "member": 16,
     "days": 1
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "expel",
-    "member": 128
+    "member": 358
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "summon_dragons"
    },
@@ -319,7 +315,7 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 4,
    "order": {
     "type": "set_panic_law",
     "punishment": "execute"
@@ -329,10 +325,10 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "assign_job",
-    "member": 65,
+    "member": 168,
     "job": "builder"
    },
    "result": {
@@ -340,10 +336,10 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "assign_job",
-    "member": 65,
+    "member": 168,
     "job": "astronaut"
    },
    "result": {
@@ -352,20 +348,20 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "fire",
-    "member": 218
+    "member": 169
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "jail",
-    "member": 218,
+    "member": 169,
     "days": 15,
     "offence": "theft"
    },
@@ -374,20 +370,20 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "release",
-    "member": 218
+    "member": 169
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "promote",
-    "member": 546,
+    "member": 420,
     "rank": "officer"
    },
    "result": {
@@ -395,22 +391,22 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "promote",
-    "member": 546,
-    "rank": "governor"
+    "member": 420,
+    "rank": "governor",
+    "site": 14
    },
    "result": {
-    "ok": false,
-    "reason": "a governor needs one of your provinces"
+    "ok": true
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "demote",
-    "member": 546,
+    "member": 420,
     "rank": "member"
    },
    "result": {
@@ -418,18 +414,7 @@
    }
   },
   {
-   "faction": 9,
-   "order": {
-    "type": "promote",
-    "rank": "marshal"
-   },
-   "result": {
-    "ok": false,
-    "reason": "unknown member"
-   }
-  },
-  {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "set_law",
     "offence": "trespass",
@@ -440,7 +425,7 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "set_law",
     "offence": "trespass",
@@ -452,10 +437,10 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "set_law",
-    "actor": 546,
+    "actor": 420,
     "offence": "theft",
     "punishment": "none"
    },
@@ -465,12 +450,12 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "recruit",
     "name": "Trace Recruit of the Long Road Who Has A Name Too Long",
     "kind": "player",
-    "actor": 31
+    "actor": 25
    },
    "result": {
     "ok": false,
@@ -478,23 +463,23 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "build",
-    "site": 119,
+    "site": 31,
     "building": "farm"
    },
    "result": {
     "ok": true,
-    "member": 65,
-    "days": 7
+    "member": 27,
+    "days": 6
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "build",
-    "site": 119,
+    "site": 31,
     "building": "spaceport"
    },
    "result": {
@@ -503,17 +488,31 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
+   "order": {
+    "type": "reinforce",
+    "from": 31,
+    "to": 14,
+    "amount": 3
+   },
+   "result": {
+    "ok": true,
+    "member": 26,
+    "days": 1
+   }
+  },
+  {
+   "faction": 7,
    "order": {
     "type": "expel",
-    "member": 218
+    "member": 169
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "summon_dragons"
    },
@@ -523,7 +522,7 @@
    }
   },
   {
-   "faction": 9,
+   "faction": 7,
    "order": {
     "type": "set_panic_law",
     "punishment": "execute"
@@ -535,19 +534,19 @@
   {
    "days": 6,
    "hashes": [
-    "0288429cd50a4b82",
-    "a47938d1aec10e2f",
-    "fd32d6ce5a6dfec1",
-    "ef91fc5811489c95",
-    "de012b0a770689b9",
-    "c04a5d4bdf24744b"
+    "a30eac2bd2a938cb",
+    "623886db14f54e15",
+    "8a0a0ddfbeefc9b2",
+    "ff64608b1aaa176a",
+    "e4a3bdde7e250a77",
+    "681f4a1dfd33ea1c"
    ]
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "raise_army",
-    "from": 10,
+    "from": 109,
     "amount": 24,
     "kit": {
      "ladders": 2,
@@ -558,15 +557,15 @@
    },
    "result": {
     "ok": true,
-    "army": 64,
-    "general": 377
+    "army": 35,
+    "general": 24
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "raise_army",
-    "from": 10,
+    "from": 109,
     "amount": 10,
     "kit": {
      "rockets": 3
@@ -574,26 +573,26 @@
    },
    "result": {
     "ok": false,
-    "reason": "you cannot field more armies"
+    "reason": "unknown equipment: rockets"
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "raise_army",
-    "from": 10,
+    "from": 109,
     "amount": 1
    },
    "result": {
     "ok": false,
-    "reason": "you cannot field more armies"
+    "reason": "too few troops to form an army"
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "unit_order",
-    "army": 64,
+    "army": 35,
     "order": "hold"
    },
    "result": {
@@ -601,10 +600,10 @@
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "unit_order",
-    "army": 64,
+    "army": 35,
     "order": "dance"
    },
    "result": {
@@ -613,10 +612,10 @@
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "unit_order",
-    "army": 64,
+    "army": 35,
     "unit": 1,
     "order": "assault"
    },
@@ -625,10 +624,10 @@
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "split_unit",
-    "army": 64,
+    "army": 35,
     "unit": 1,
     "amount": 4
    },
@@ -638,10 +637,10 @@
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "split_unit",
-    "army": 64,
+    "army": 35,
     "unit": 1,
     "amount": 3
    },
@@ -651,10 +650,10 @@
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "special_unit",
-    "army": 64,
+    "army": 35,
     "unit": 4
    },
    "result": {
@@ -662,10 +661,10 @@
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "name_unit",
-    "army": 64,
+    "army": 35,
     "unit": 1,
     "name": "The Trace Guard"
    },
@@ -674,11 +673,11 @@
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "serve_unit",
-    "army": 64,
-    "member": 19
+    "army": 35,
+    "member": 22
    },
    "result": {
     "ok": true,
@@ -686,35 +685,35 @@
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "lead_unit",
-    "army": 64,
+    "army": 35,
     "unit": 4,
-    "member": 20
+    "member": 23
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "detach_unit",
-    "army": 64,
+    "army": 35,
     "unit": 4
    },
    "result": {
     "ok": true,
-    "army": 65
+    "army": 36
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "join_armies",
-    "army": 64,
-    "with": 65
+    "army": 35,
+    "with": 36
    },
    "result": {
     "ok": true,
@@ -722,10 +721,10 @@
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "merge_units",
-    "army": 64,
+    "army": 35,
     "unit": 1,
     "with": 4
    },
@@ -735,11 +734,11 @@
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "march_army",
-    "army": 64,
-    "to": 59
+    "army": 35,
+    "to": 39
    },
    "result": {
     "ok": true,
@@ -750,28 +749,28 @@
   {
    "days": 5,
    "hashes": [
-    "ed44b7a497ba7c1d",
-    "933d71b488c3652d",
-    "166472747b8760d2",
-    "d071e21d7fc34196",
-    "4b2b5e30976f15cf"
+    "192505d2444011d1",
+    "52b5a88ffe74613c",
+    "25d1dfc6190b9629",
+    "6725ce63488b7d47",
+    "d74b9d1225c0cdfb"
    ]
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "retreat_army",
-    "army": 64
+    "army": 35
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "war_cry",
-    "army": 64
+    "army": 35
    },
    "result": {
     "ok": false,
@@ -781,277 +780,367 @@
   {
    "days": 8,
    "hashes": [
-    "8dc9a4034cf0e9bd",
-    "903d8b53e799b28e",
-    "4713fde5e4f1eb5b",
-    "bacaa6d3b9183974",
-    "45225239a02cb5a4",
-    "965f5a6e4154e6d8",
-    "d86172e03883291e",
-    "1b05abe40624a2d4"
+    "85c09a5c0218941f",
+    "7c975ea9c01b3d18",
+    "d005f55c52a2a324",
+    "fdb230a5ab08126d",
+    "f1374ce5e45aaa1e",
+    "274fe8725db82c2c",
+    "7f6a0987b66c9ae7",
+    "bcb91c181f5d0806"
    ]
   },
   {
-   "faction": 5,
+   "faction": 6,
    "order": {
     "type": "disband_army",
-    "army": 64
+    "army": 35
    },
    "result": {
     "ok": true,
-    "returned": 24
+    "returned": 0
    }
   },
   {
    "days": 1,
    "hashes": [
-    "9bf4c3a8b3a08a41"
+    "5306ee9ee92034c6"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "c028296759dadc9a"
+    "8312ba31d880baab"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "728671f94057156a"
+    "ea87afa3a934626f"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "bd648b0dadcf7aa8"
+    "0db12eaccb46c809"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "f1b0056e9f0474c8"
+    "4794459e1b0778ea"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "70fce295cfd7a6a3"
+    "be3a611b9e16518e"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "e71500e6f0019b83"
+    "17cd9d1c8769d299"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "44ffae8fc96798fb"
+    "99b759455e3d3de2"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "b40488a98926b7c5"
+    "2423d061bc3ca9fe"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "63bc53113940c423"
+    "5795be008ad833b5"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "82c26860d973adac"
+    "2720b3644bbb2130"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "85b8895baf7b40ec"
+    "b03ee7aa9ae8fafb"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "c4500e76571dbbfa"
+    "4d63c86170c7f10a"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "361f01402217e834"
+    "c04a0e2e2b0bcfe2"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "393baf0d41753b33"
+    "aa95fed7d4ed7f74"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "dcaf266f288f3fa2"
+    "8f9d93dda6d4168a"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "ae624e00c3f515ec"
+    "e1210423f31a466c"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "3bae9950baf1cf8b"
+    "7a8a0c12f84ac40e"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "2c4be19002255e57"
+    "e2ebf92bc0834895"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "2b850415c36e0baa"
+    "f9c12266e764d35e"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "46f293bfef71f59b"
+    "e481404439e8aaff"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "be197232a13c651b"
+    "a3d26de594eb8b44"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "e9ca1a42b84cb6c4"
+    "130240c096161421"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "f54945aa1f080c8f"
+    "e93dc02b2da84364"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "0a2921c2cf11a2fb"
+    "941a80b14bd4b966"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "70bef03357810f76"
+    "cd06f256d0fb2b71"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "1d28b6c1f7eedc95"
+    "f3c9b9e3a6857bcf"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "47e82c1b6b6d3c26"
+    "fe25fa11d3947677"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "d8d14c9376b359bb"
+    "dd298d4b2f54e7f8"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "7f2da679b0f2b038"
+    "fde7931fafcfa028"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "9b75b3be701e8385"
+    "39f3102cc1a16e62"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "26056ea2b8c754b2"
+    "76f3458f5cd58131"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "daad9bd77ceadbff"
+    "7d82f0457d6a9767"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "4f1319b0ef84045b"
+    "7de4ffeaeeab7c51"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "715ea150806e3b5a"
+    "b19a96936ec57508"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "fea577a797d309d4"
+    "440ee85b7ce35012"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "9854b50277e46e71"
+    "94dc031ea7369ad3"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "a028bae9bd0ea06f"
+    "8d9739febede32a2"
    ]
   },
   {
    "days": 1,
    "hashes": [
-    "d05612ce42f52daf"
+    "f4c03fd4cff2380b"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "a1cf611a40593eba"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "274a40a4f599891d"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "23f021bc7b7657ff"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "f3d291b63677f716"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "8639cb15126c4535"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "df226c3d681d2aa5"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "a836b1232df8e386"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "a6de1bf18718a790"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "26d7c9fd1d713826"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "757fa984902646d6"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "1f400bfbb6a656d9"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "df2d68a30c767e5f"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "48e9075f7f9bb3a4"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "a4f8efe1304839fa"
+   ]
+  },
+  {
+   "days": 1,
+   "hashes": [
+    "871cba084bdb806c"
    ]
   },
   {
    "faction": 1,
    "order": {
     "type": "duel",
-    "army": 92,
-    "actor": 3
+    "army": 53,
+    "actor": 213
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 5,
+   "faction": 8,
    "order": {
     "type": "answer_duel",
-    "army": 41,
+    "army": 47,
     "on": true
    },
    "result": {
@@ -1062,22 +1151,16 @@
   {
    "days": 2,
    "hashes": [
-    "6c72481f62339163",
-    "b0a0bbefa49ed8ff"
+    "65badb261623bb65",
+    "469747686cd67e16"
    ]
   },
   {
-   "days": 1,
-   "hashes": [
-    "991a4c95cee42e84"
-   ]
-  },
-  {
-   "faction": 1,
+   "faction": 15,
    "order": {
     "type": "war_cry",
-    "army": 66,
-    "actor": 163
+    "army": 51,
+    "actor": 493
    },
    "result": {
     "ok": true
@@ -1086,18 +1169,18 @@
   {
    "days": 5,
    "hashes": [
-    "7e8233c6a1926643",
-    "b502919273dd5a9c",
-    "49aaf2676f709a98",
-    "3df72354b3b5ed22",
-    "33f63307e73c5293"
+    "ce6b41ae17ed94be",
+    "903dcebb19cfe9e8",
+    "094eabe01ab7bd17",
+    "da33f8f1730333bf",
+    "66339338b50e2e05"
    ]
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "appoint_office",
-    "member": 4,
+    "member": 14,
     "office": "chancellor"
    },
    "result": {
@@ -1105,10 +1188,10 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "appoint_office",
-    "member": 52,
+    "member": 15,
     "office": "treasurer"
    },
    "result": {
@@ -1116,10 +1199,10 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "appoint_office",
-    "member": 52,
+    "member": 15,
     "office": "grand_vizier"
    },
    "result": {
@@ -1128,7 +1211,7 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "set_budget",
     "war": 40,
@@ -1140,7 +1223,7 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "set_budget",
     "war": 90,
@@ -1153,7 +1236,7 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "set_pay",
     "amount": 120
@@ -1163,7 +1246,7 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "set_recruitment",
     "method": "examination"
@@ -1173,17 +1256,17 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "recruit_official"
    },
    "result": {
     "ok": true,
-    "member": 721
+    "member": 570
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "delegate",
     "on": false
@@ -1194,11 +1277,23 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "issue_edict",
     "edict": "proclamation",
     "text": "Let the roads be repaired, and the caravans be guarded."
+   },
+   "result": {
+    "ok": true,
+    "edict": 3,
+    "days": 4
+   }
+  },
+  {
+   "faction": 4,
+   "order": {
+    "type": "issue_edict",
+    "edict": "public_works"
    },
    "result": {
     "ok": true,
@@ -1207,22 +1302,11 @@
    }
   },
   {
-   "faction": 1,
-   "order": {
-    "type": "issue_edict",
-    "edict": "public_works"
-   },
-   "result": {
-    "ok": false,
-    "reason": "that edict is already under way or in force"
-   }
-  },
-  {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "issue_edict",
     "edict": "condemn",
-    "target": 18
+    "target": 20
    },
    "result": {
     "ok": true,
@@ -1231,7 +1315,7 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "sponsor_movement",
     "movement": "reform",
@@ -1242,90 +1326,90 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "expand_city",
-    "site": 79
+    "site": 80
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "name_heir",
-    "member": 273
+    "member": 334
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "adopt",
-    "member": 98
+    "member": 16
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "enfeoff",
-    "member": 98,
-    "site": 17
+    "member": 16,
+    "site": 4
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "assign_warden",
-    "member": 255,
-    "site": 17
+    "member": 46,
+    "site": 4
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "call_banners"
    },
    "result": {
     "ok": true,
-    "troops": 17
+    "troops": 11
    }
   },
   {
    "days": 12,
    "hashes": [
-    "0283254feafd5167",
-    "30e6009b739bafc1",
-    "6fda4a90b33e2d8e",
-    "944cbd4f776ec8ff",
-    "4939a7e5feb6da12",
-    "ce17a8b76bcf8606",
-    "6e6878963d9efb1d",
-    "a8eb097d974a60a5",
-    "b437037f04b64f95",
-    "6b057f7b43cb0706",
-    "9121a10bd647e644",
-    "95915c6d8336ea58"
+    "e85229a606801182",
+    "67da15364919f10e",
+    "e4c23ff127daad24",
+    "c60b8dae3583e366",
+    "eea3378cd9d8bc87",
+    "a1d97ff3379f4dca",
+    "76e54d3052865576",
+    "63d36958fc51bd52",
+    "d8e56471332bd16e",
+    "873b089b337ffe30",
+    "38cc0189391d222f",
+    "37a770a3d6043c7a"
    ]
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "send_edict",
     "id": 1,
-    "faction": 18
+    "faction": 20
    },
    "result": {
     "ok": true,
@@ -1334,11 +1418,11 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "send_envoy",
-    "member": 217,
-    "faction": 18,
+    "member": 337,
+    "faction": 20,
     "proposal": "trade"
    },
    "result": {
@@ -1348,37 +1432,37 @@
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "revoke_fief",
-    "member": 98
+    "member": 16
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "dismiss_office",
-    "member": 52
+    "member": 15
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "declare_war",
-    "faction": 18
+    "faction": 20
    },
    "result": {
     "ok": true
    }
   },
   {
-   "faction": 1,
+   "faction": 4,
    "order": {
     "type": "answer_proposal",
     "id": 1,
@@ -1392,59 +1476,59 @@
   {
    "days": 10,
    "hashes": [
-    "9c373c632f019f65",
-    "c23f081faec9e642",
-    "620cfcd572c02bb4",
-    "52c1a45bec1d68b4",
-    "a9da213e3928d110",
-    "660053ebee16ef10",
-    "b441e39d1626b76b",
-    "5a353301abdfd9bf",
-    "b0815a8245bc229a",
-    "3d4f23bd91d76f8f"
+    "3f1586f958359e38",
+    "a3dbebab0733a421",
+    "4ae70036f7f02395",
+    "be68379b4a2dade3",
+    "19f8848fb3c73dc5",
+    "be791148796d4fdf",
+    "8147b364d8fc46a4",
+    "a4e646727f4af931",
+    "acc89928463c966c",
+    "c89245b58fc40072"
    ]
   },
   {
-   "faction": 44,
+   "faction": 15,
    "order": {
     "type": "send_spies",
-    "faction": 3
+    "faction": 51
    },
    "result": {
     "ok": true,
-    "spies": 49
+    "spies": 18
    }
   },
   {
-   "faction": 44,
+   "faction": 15,
    "order": {
     "type": "bribe",
-    "faction": 3,
-    "member": 10,
+    "faction": 51,
+    "member": 325,
     "amount": 120
    },
    "result": {
     "ok": true,
-    "hold": 13
+    "hold": 100
    }
   },
   {
-   "faction": 44,
+   "faction": 15,
    "order": {
     "type": "gift",
-    "faction": 3,
+    "faction": 51,
     "amount": 40
    },
    "result": {
     "ok": true,
-    "favour": 7
+    "favour": 25
    }
   },
   {
-   "faction": 44,
+   "faction": 15,
    "order": {
     "type": "agitate",
-    "faction": 3,
+    "faction": 51,
     "amount": 60
    },
    "result": {
@@ -1455,29 +1539,86 @@
   {
    "days": 15,
    "hashes": [
-    "319162e7cf6a7873",
-    "4297a1c1ccd32a36",
-    "850e3ef3cd893613",
-    "10af166fae764528",
-    "076727b49eb4ee59",
-    "d1d2f5c69d6d0837",
-    "1d3381fc563fc929",
-    "40921064a4d06505",
-    "f9bcde1f6df82c3d",
-    "78033524779c223d",
-    "7d263aceb92c3f7d",
-    "74f524d4c5143e7c",
-    "4f8c756cad576fe9",
-    "0decc7e538527c04",
-    "c5fa2d73b68eed05"
+    "91b378ef79b15621",
+    "5d3375ed003fcb82",
+    "6f73146ed23fed30",
+    "3e8d3ae600a87c64",
+    "8f9f07a1f95434af",
+    "f8bbd185f6cf94d4",
+    "1a70e6c1c5786672",
+    "933d5c272cfbf7e1",
+    "7786dbfed7e33335",
+    "5bd4d6d877c9959d",
+    "c48f024c99bb175b",
+    "2e77bd70c3a837aa",
+    "3a35bed2de945317",
+    "93f21d857c4320b8",
+    "7c15cd495fa15cd1"
    ]
   },
   {
-   "faction": 44,
+   "faction": 15,
    "order": {
     "type": "threaten",
-    "faction": 3,
-    "member": 10
+    "faction": 51,
+    "member": 325
+   },
+   "result": {
+    "ok": true,
+    "hold": 100
+   }
+  },
+  {
+   "faction": 15,
+   "order": {
+    "type": "abduct",
+    "faction": 51,
+    "member": 325
+   },
+   "result": {
+    "ok": true,
+    "captive": 325
+   }
+  },
+  {
+   "faction": 15,
+   "order": {
+    "type": "enlist",
+    "faction": 51,
+    "means": "goodwill"
+   },
+   "result": {
+    "ok": false,
+    "reason": "they do not trust you enough yet: send them gifts"
+   }
+  },
+  {
+   "faction": 4,
+   "order": {
+    "type": "conspire",
+    "actor": 15
+   },
+   "result": {
+    "ok": true,
+    "plot": 74590
+   }
+  },
+  {
+   "faction": 4,
+   "order": {
+    "type": "join_plot",
+    "actor": 69,
+    "id": 74590
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "faction": 4,
+   "order": {
+    "type": "fund_plot",
+    "actor": 15
    },
    "result": {
     "ok": true,
@@ -1485,137 +1626,69 @@
    }
   },
   {
-   "faction": 44,
-   "order": {
-    "type": "abduct",
-    "faction": 3,
-    "member": 10
-   },
-   "result": {
-    "ok": false,
-    "reason": "you need a spy network there first (40%)"
-   }
-  },
-  {
-   "faction": 5,
-   "order": {
-    "type": "gift",
-    "band": 109,
-    "amount": 25
-   },
-   "result": {
-    "ok": true,
-    "favour": 22
-   }
-  },
-  {
-   "faction": 5,
-   "order": {
-    "type": "enlist",
-    "band": 109,
-    "means": "gold"
-   },
-   "result": {
-    "ok": true,
-    "troops": 8
-   }
-  },
-  {
-   "faction": 44,
-   "order": {
-    "type": "enlist",
-    "faction": 3,
-    "means": "goodwill"
-   },
-   "result": {
-    "ok": false,
-    "reason": "only small nations (up to 3 places) can be enlisted"
-   }
-  },
-  {
-   "faction": 3,
-   "order": {
-    "type": "conspire",
-    "actor": 10
-   },
-   "result": {
-    "ok": true,
-    "plot": 61512
-   }
-  },
-  {
-   "faction": 3,
-   "order": {
-    "type": "join_plot",
-    "actor": 11,
-    "id": 61512
-   },
-   "result": {
-    "ok": true
-   }
-  },
-  {
-   "faction": 3,
-   "order": {
-    "type": "fund_plot",
-    "actor": 10
-   },
-   "result": {
-    "ok": true,
-    "support": 18
-   }
-  },
-  {
-   "faction": 3,
+   "faction": 4,
    "order": {
     "type": "rise",
-    "actor": 10
+    "actor": 15
    },
    "result": {
     "ok": false,
-    "reason": "too few would follow you yet (50% needed)"
+    "reason": "you are locked up"
    }
   },
   {
-   "faction": 3,
+   "faction": 4,
    "order": {
     "type": "leave_plot",
-    "actor": 10
+    "actor": 15
    },
    "result": {
-    "ok": true
+    "ok": false,
+    "reason": "you are locked up"
    }
   },
   {
    "days": 8,
    "hashes": [
-    "a276dc8868a3c302",
-    "ca2c4db57938ad6b",
-    "c100ba016e9d8bc3",
-    "030a161a6106a289",
-    "0dcfd886ea1e378b",
-    "ed615c0fd77c15f2",
-    "2ad15d7a4d9bcda9",
-    "5abcaae769d95033"
+    "2ac62e0e2686fbf5",
+    "3fc81e1bd3ebed15",
+    "e9942a0d9e39a58f",
+    "a616f41e8f80d424",
+    "fb07fd2a244c60a3",
+    "ea2440f90ce4d17f",
+    "0066a68527e4492c",
+    "23d507ce87931bfe"
    ]
   },
   {
-   "faction": 1,
+   "faction": 15,
+   "order": {
+    "type": "release_captive",
+    "faction": 51,
+    "member": 325,
+    "as": "puppet"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "faction": 15,
    "order": {
     "type": "gift",
-    "faction": 6,
+    "faction": 20,
     "amount": 300
    },
    "result": {
     "ok": true,
-    "favour": 43
+    "favour": 54
    }
   },
   {
-   "faction": 6,
+   "faction": 20,
    "order": {
     "type": "found_colony",
-    "site": 75,
+    "site": 19,
     "kind": "farm",
     "amount": 12
    },
@@ -1625,10 +1698,10 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 20,
    "order": {
     "type": "found_colony",
-    "site": 75,
+    "site": 19,
     "kind": "orchard"
    },
    "result": {
@@ -1637,11 +1710,11 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 20,
    "order": {
     "type": "appoint_colony",
-    "site": 75,
-    "member": 22,
+    "site": 19,
+    "member": 119,
     "role": "magistrate"
    },
    "result": {
@@ -1649,10 +1722,10 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 20,
    "order": {
     "type": "quarter_troops",
-    "site": 75,
+    "site": 19,
     "amount": 2
    },
    "result": {
@@ -1660,10 +1733,10 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 20,
    "order": {
     "type": "set_remittance",
-    "site": 75,
+    "site": 19,
     "on": false
    },
    "result": {
@@ -1671,10 +1744,10 @@
    }
   },
   {
-   "faction": 6,
+   "faction": 20,
    "order": {
     "type": "give_livestock",
-    "site": 75,
+    "site": 19,
     "amount": 5
    },
    "result": {
@@ -1684,26 +1757,26 @@
   {
    "days": 20,
    "hashes": [
-    "c2a5edeb3e7c0910",
-    "24a760272b9bcfb5",
-    "7900d52fa16310dd",
-    "db8da492c8efbe58",
-    "763ceb32345e89b8",
-    "a49264ea82ef2169",
-    "448e5c38fcb9000a",
-    "309593697ef822d6",
-    "0f0ddedb5f60d7d5",
-    "df21b7c36d920290",
-    "5629a0d81e5819a8",
-    "1a86781f1f0fd670",
-    "597f8cfc02bcb529",
-    "92adb1efe8d60d9c",
-    "6e5d97bba4aada25",
-    "aef5e5fa6236fc89",
-    "a83e1a2a2dd9711e",
-    "ed545ee9ccdabb1e",
-    "a36bbf987156758a",
-    "c268cbbf58635cd0"
+    "5c889e786b7907a6",
+    "ca5279609526f6fc",
+    "e2988a9f27eedee3",
+    "01d78381b973a645",
+    "a686e978b73437fa",
+    "48ade1b0f4ed1d9f",
+    "8ca68973e7b2eee8",
+    "e5b05b38cd3198b3",
+    "2372e3ef6d6e5e52",
+    "5933df752b5b696e",
+    "b525fef574b08fcd",
+    "d2ac115bf5d4a18f",
+    "b25d8b9d73fde3c4",
+    "fc434eda381ad8f5",
+    "b64f8bca551cf6f3",
+    "6c84f273c29de01d",
+    "068ff04779bd1d3f",
+    "80951cc275a55541",
+    "686e1a96e8e06f84",
+    "12c239ce16717dc5"
    ]
   }
  ]
