@@ -85,6 +85,69 @@ public class HorsesTests
     }
 
     [Fact]
+    public void A_biome_carries_horses_by_the_share_of_its_roaming_squads_that_are_herds()
+    {
+        Assert.Equal(1, Hosting.Grazing.Pasture(herds: 30, all: 100, shareAtBest: 0.3), 9);
+        Assert.Equal(0.5, Hosting.Grazing.Pasture(15, 100, 0.3), 9);
+        Assert.Equal(1, Hosting.Grazing.Pasture(60, 100, 0.3)); // never more than the best land
+        Assert.Equal(1, Hosting.Grazing.Pasture(10, 10, 0.3));  // nothing but herds roams there
+        Assert.Equal(0, Hosting.Grazing.Pasture(0, 100, 0.3));
+        Assert.Equal(0, Hosting.Grazing.Pasture(0, 0, 0.3));    // nothing roams there at all
+        Assert.Equal(0, Hosting.Grazing.Pasture(-4, 100, 0.3)); // a weight the data gives below nothing is nothing
+        Assert.Equal(0.2, Hosting.Grazing.Pasture(6, 100, 0.3), 9);
+    }
+
+    [Fact]
+    public void A_game_that_hosts_the_world_says_what_the_land_round_each_place_carries()
+    {
+        var w = Sim.CreateWorld(new WorldOptions(Seed: 3));
+        var rng = new Rng(5);
+        List<RealPlace> real = [.. Enumerable.Range(0, 200).Select(i =>
+            new RealPlace($"Town {i}", (i % 5 + rng.Range(0, 0.8)) / 5, (i % 3 + rng.Range(0, 0.9)) / 3, i % 3, i % 60) { Pasture = i % 5 * 0.25 })];
+        Assert.Equal(0, Anchoring.Graze(w, real)); // not on the game's towns yet: its own terrain decides
+        Assert.All(w.Sites, s => Assert.Null(s.Pasture));
+
+        Assert.True(Anchoring.Anchor(w, real));
+        Assert.Equal(w.Sites.Count, Anchoring.Graze(w, real));
+        Assert.All(w.Sites, s =>
+        {
+            var place = real.Single(p => p.X * w.Size == s.X && p.Y * w.Size == s.Y);
+            Assert.Equal(place.Pasture, s.Pasture);
+            Assert.Equal(Math.Round(HorseRules.Cap * place.Pasture!.Value, MidpointRounding.AwayFromZero), HorseRules.HerdCap(s));
+        });
+        Assert.Contains(w.Sites, s => s.Pasture == 0);
+        Assert.Contains(w.Sites, s => s.Pasture == 1);
+        Assert.Equal(0, Anchoring.Graze(w, real)); // said already
+
+        // A herd larger than its land now carries is down to it the next day, and gone where the land carries none.
+        foreach (var s in w.Sites) s.Herd = HorseRules.Cap;
+        HorseRules.StepHorses(w);
+        Assert.All(w.Sites, s => Assert.True(s.Herd <= HorseRules.HerdCap(s), $"{s.Herd} horses on land for {HorseRules.HerdCap(s)}"));
+        Assert.All(w.Sites.Where(s => s.Pasture == 0), s => Assert.Equal(0, s.Herd));
+
+        // It is kept with the world.
+        var again = Persist.Deserialize(Persist.Serialize(w));
+        Assert.Equal(w.Sites.Select(s => s.Pasture), again.Sites.Select(s => s.Pasture));
+
+        // A game that says nothing of pasture (no horse mod runs) leaves it to the terrain again.
+        List<RealPlace> silent = [.. real.Select(p => p with { Pasture = null })];
+        Assert.Equal(w.Sites.Count, Anchoring.Graze(w, silent));
+        Assert.All(w.Sites, s => Assert.Null(s.Pasture));
+    }
+
+    [Fact]
+    public void The_settings_name_the_wild_herds_whose_share_says_what_the_land_carries()
+    {
+        var s = new Hosting.HostSettings();
+        Assert.Equal(("aow_wild_horse_herd", 0.3), (s.HerdSquads, s.HerdShareAtBest));
+        var other = Hosting.HostSettings.Parse("{\"herdSquads\": \"\", \"herdShareAtBest\": 0.5}");
+        Assert.Equal(("", 0.5), (other.HerdSquads, other.HerdShareAtBest)); // empty: the game says nothing of pasture, the terrain decides
+        Assert.Throws<InvalidDataException>(() => Hosting.HostSettings.Parse("{\"herdShareAtBest\": 0}"));
+        Assert.Throws<InvalidDataException>(() => Hosting.HostSettings.Parse("{\"herdShareAtBest\": 1.5}"));
+        Assert.Throws<InvalidDataException>(() => Hosting.HostSettings.Parse("{\"herdSquads\": \" aow\"}"));
+    }
+
+    [Fact]
     public void A_players_order_may_say_how_many_horses_and_nothing_it_should_not()
     {
         var order = Citizens.CleanOrder(JsonNode.Parse("""{"type":"raise_army","from":3,"amount":40,"horses":6,"stock":999}"""));

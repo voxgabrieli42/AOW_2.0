@@ -99,12 +99,14 @@ public sealed class TownSystem(HostSettings settings, string mod, Action<string>
     bool ReadDay(StrategicSystem strategic, PopulationData data)
     {
         List<TownState> places;
+        int pastured, barren;
         lock (strategic.Host.Gate)
         {
             if (strategic.Host.World is not { } w || w.Tick == _day || !ArtOfWar.Core.Anchoring.Is(w)) return false; // a world not on the game's towns says nothing of them
 
             _day = w.Tick;
             places = CityFeed.Places(w, WarMap.MapExtent);
+            (pastured, barren) = (w.Sites.Count(s => s.Pasture is not null), w.Sites.Count(s => s.Pasture == 0));
         }
         _stateOf.Clear();
         foreach (var place in places)
@@ -122,6 +124,9 @@ public sealed class TownSystem(HostSettings settings, string mod, Action<string>
         if (_told.Add("towns"))
         {
             log($"{_stateOf.Count} of the nations' {places.Count} places stand on towns of the game: their magistrates and works are kept there as the towns load");
+            log(pastured > 0
+                ? $"horses: the game's biomes say what the land round {pastured} places carries ({barren} of them carry none): the herds, trainers and stables follow it"
+                : "horses: the game's biomes hold no wild herds, so the land round each place carries horses by its terrain");
         }
         return true;
     }
