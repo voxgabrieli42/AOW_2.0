@@ -114,6 +114,8 @@ strategic server's and the mod runs none of its own:
 | `mapInset` | 0 | The fraction of each edge of the game's world map the strategic map leaves out. |
 | `notices`, `news` | see the file | Event types shown on screen, and how many of the latest events a view keeps. |
 | `servedNotices`, `servedEvery` | see the file, 120 | The same [on a server](#on-a-server): the types in order of weight, and the seconds between two. |
+| `magistrateSquad` | `1122-gamedata.base` | The squad template whose leader stands in a town as its magistrate (Kenshi's "Civilian solo"); empty, nobody does ([below](#the-magistrates)). |
+| `towerBuilding`, `turretBuilding` | `2881-gamedata.base`, `2870-gamedata.base` | The buildings that stand in a town for each archers' tower and each harpoon turret of the place (Kenshi's "Mounted Crossbow" and "Harpoon Turret"); empty, none is raised any more. |
 
 An unknown setting or a value out of range stops the mod at start with the reason in the log, rather than being ignored.
 
@@ -169,8 +171,17 @@ the report. Not seen: siege damage, for which the beta has no engines, and the W
 
 ## The magistrates
 
-The towns' magistrates close and lock their gates when an enemy army is near, and open them again when it has gone: the game mod writes `cities.json`
-each strategic day, and its KenshiLua script `scripts/init/magistrate.lua` acts on it in the world's tick ([CITIES.md](../mechanics/CITIES.md) "In the game").
+In the game's towns the strategic world's magistrates are at work in three ways ([CITIES.md](../mechanics/CITIES.md) "In the game"):
+
+- **The gates.** The towns' magistrates close and lock their gates when an enemy army is near, and open them again when it has gone: the game mod
+  writes `cities.json` each strategic day, and its KenshiLua script `scripts/init/magistrate.lua` acts on it in the world's tick.
+- **In person.** Whoever keeps a place stands in its town, as one of the town's own faction and under the magistrate's name (`TownSystem`, with
+  the game's `PopulationSystem.SpawnPlatoon`). Killed there, they are not back for ten strategic days.
+- **The works.** A place's archers' towers and harpoon turrets stand in its town as buildings of the town (`PlannedBuilding.TownOwned`), beside its
+  gates first. Nobody mans them yet.
+
+The last two happen where a town is loaded, so where somebody plays. `AOW_TOWNS_LOG=1` in the environment has the log say where each work was put
+and why nobody stands in a town.
 
 ## Not yet
 
