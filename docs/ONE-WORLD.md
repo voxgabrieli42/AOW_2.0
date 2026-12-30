@@ -127,7 +127,7 @@ of them. This is a later stage, and only worth starting once one server is regul
 |---|---|---|
 | 1. Mod on API 9: **done** 2026-12-16 | `Meitou.References` 0.31.1, `apiVersion` 9 | The mod loads in a `--server --no-gpu` world and in a joined game |
 | 2. Shared view: **done**, not yet seen on a screen | `StrategicView` as a networked snapshot extra; `WarMap`, `Notices` and the report read it on a joined game | A joined game shows the server's nations, armies and news |
-| 3. Orders: **done** 2026-12-30, not yet seen on a screen | Player orders and the war table as networked commands with rank checks; a clan tied to a nation member ([MEITOU.md](MEITOU.md#the-orders-window)) | A player joins a nation, rises, and marches an army from inside the game |
+| 3. Orders: **done** 2026-12-30; the window not yet seen on a screen, and promote-then-march run in Smoke and the tests, not between two game processes | Player orders and the war table as networked commands with rank checks; a clan tied to a nation member ([MEITOU.md](MEITOU.md#the-orders-window)) | A player joins a nation, rises, and marches an army from inside the game |
 | 4. Robust server | Supervised container, RCON saves and stops, off-machine backups, a tested restore, the bad-save rule | Killing the container or the machine loses at most a few minutes and never the season |
 | 5. Map API from the world: **done** 2026-12-17 | `/v1/map`, `/v1/table`, `/v1/me` from the server's world, over TLS ([MEITOU.md](MEITOU.md#on-a-server)) | The desktop client's Hall and War Table show the live server |
 | 6. Load test | Meitou's bot swarm (`--connect --bots n`) against our server with the mod on, spread and crowded | Figures for 50, 100 and 200 players in this document |

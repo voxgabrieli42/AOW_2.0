@@ -144,12 +144,14 @@ public class OrdersDeskTests
                 foreach (var order in orders)
                 {
                     var o = new Order { Type = order.Type, Actor = actor.Id, Member = order.Member, Job = order.Job, Rank = order.Rank, Offence = order.Offence, Punishment = order.Punishment, Name = order.Name, Site = order.Site, Building = order.Building, From = order.From, To = order.To, Amount = order.Amount, Army = order.Army };
+                    string before = Persist.Serialize(w);
                     string? why = Hierarchy.RankRefusal(w, f, actor, o);
                     tried++;
+                    Assert.Equal(before, Persist.Serialize(w)); // asking only reads
                     if (why is null) continue;
 
                     turned++;
-                    string before = Persist.Serialize(w);
+                    Assert.Contains(why, CitizenDesk.PublicReasons); // the words of a rank rule are fit to tell everybody
                     var got = Hierarchy.IssueOrder(w, f.Id, o);
                     Assert.False(got.Ok);
                     Assert.Equal(why, got.Reason);
@@ -332,5 +334,40 @@ public class OrdersDeskTests
         Assert.False(panel.Hear(new ReplyView(1, 1, false, "Refused: only the ruler writes law.")));
         Assert.Equal("Server: Refused: only the ruler writes law.", panel.Status);
         Assert.True(panel.Hear(new ReplyView(1, 2, true, "The order is given.")));
+    }
+
+    [Fact]
+    public void What_everybody_is_told_of_an_answer_names_no_army_no_nation_and_no_number()
+    {
+        var (host, w, ana, nation) = Start();
+        Assert.True(Hierarchy.IssueOrder(w, nation.Id, new Order { Type = "promote", Member = Citizens.SeatOf(w, ana)!.Value.Member.Id, Rank = "marshal" }).Ok);
+        f_raise(w, nation);
+        var army = Armies.ArmiesOf(w, nation.Id).First();
+        string[] fixedLines = [OrdersDeskLine.Given, OrdersDeskLine.Marked, CitizenDesk.Private, "The table is listed in your messages.", "The tables are listed in your messages.", "The court is listed in your messages.", "A nation is founded from your own town."];
+
+        // a refusal that names an army, a place or a nation (a road across the land of nations at peace names them) is for the player alone
+        var lost = CitizenDesk.Run(host, ana, OrderForms.March(army.Id, 99999), null);
+        Assert.Equal("Refused: unknown place.", lost.Text);
+        Assert.Equal(CitizenDesk.Private, lost.Brief);
+        Assert.DoesNotContain(CitizenDesk.PublicReasons, r => r.Contains("road") || r.Contains(nation.Name));
+        var marked = CitizenDesk.Run(host, ana, OrderForms.Mark(army.Id, "camp", nation.Capital, "north camp"), null);
+        Assert.Equal(OrdersDeskLine.Marked, marked.Brief);
+        Assert.Contains("army " + army.Id, marked.Text);
+        Assert.Equal(OrdersDeskLine.Given, CitizenDesk.Run(host, ana, OrderForms.Hold(army.Id), null).Brief);
+        foreach (var request in (CitizenRequest[])[OrderForms.Table(), OrderForms.Table(army.Id), OrderForms.Court(), OrderForms.March(9999, 1), OrderForms.Remove(army.Id, 40), OrderForms.Table(9999), new(CitizenAct.Enlist, nation.Id)])
+        {
+            string brief = CitizenDesk.Run(host, ana, request, null).Brief;
+            Assert.True(fixedLines.Contains(brief) || CitizenDesk.PublicReasons.Contains(brief.Replace("Refused: ", "").TrimEnd('.')), brief);
+        }
+        var town = new OwnTown(1, 3, 0.5, 0.5);
+        CitizenDesk.Run(host, ana, new(CitizenAct.Resign), null);
+        var small = CitizenDesk.Run(host, ana, new(CitizenAct.Found, 0, "The Red Sun"), town);
+        Assert.Contains("(now 1 and 3)", small.Text);
+        Assert.Equal("A nation is founded from your own town.", small.Brief);
+    }
+
+    static class OrdersDeskLine
+    {
+        public const string Given = "The order is given.", Marked = "The war table is marked.";
     }
 }

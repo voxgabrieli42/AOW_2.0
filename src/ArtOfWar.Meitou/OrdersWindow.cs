@@ -16,7 +16,7 @@ namespace ArtOfWar.MeitouMod;
 internal sealed class OrdersWindow(string modId, Action<SimCommand> enqueue, Func<long> tick) : IUiExtension
 {
     /// <summary>The key that opens and shuts it, which the Controls page may rebind.</summary>
-    public const Key Opens = Key.Y;
+    public const Key Opens = Key.Z;
 
     const float Width = 400, Row = 22;
 

@@ -8,7 +8,7 @@ namespace ArtOfWar.MeitouMod;
 
 /// <summary>
 /// The mod's entry (meitou.json): the strategic world as a system of the game's tick, its places, armies and battles on the world map, the
-/// news of the nations on the notice line, siege damage to town buildings (walls breached into ruins), a key (U by default) that reports on the nations, the orders window (Y by default), and the War table button on a headquarters tent.
+/// news of the nations on the notice line, siege damage to town buildings (walls breached into ruins), a key (U by default) that reports on the nations, the orders window (Z by default), and the War table button on a headquarters tent.
 /// On a server whose environment names the strategic server, the nations are that server's: they are read from its map and sent to every player's game.
 /// </summary>
 public sealed class ArtOfWarMod : IMod

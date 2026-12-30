@@ -162,8 +162,23 @@ public static class CitizenDesk
     /// <param name="town">Their own town, for <see cref="CitizenAct.Found"/>.</param>
     public static string Do(StrategicHost host, Account account, CitizenRequest request, OwnTown? town) => Run(host, account, request, town).Text;
 
-    static Answer Refuse(string why) => new(false, $"Refused: {why}.", $"Refused: {why}.");
+    /// <summary>
+    /// What may be told to everybody of a refusal: the rank rules' reasons, which are the same fixed words for every nation (<see cref="Hierarchy.RankRefusal"/>).
+    /// Any other reason names an army, a place or a nation, and goes to the player's own messages only.
+    /// </summary>
+    public static readonly IReadOnlySet<string> PublicReasons = new HashSet<string>
+    {
+        "the ruler cannot be targeted", "only the ruler writes law", "only the ruler may expel", "cannot act on someone of equal or higher rank",
+        "a marshal commands only soldiers, guards and police", "a governor commands only their own province", "not permitted", "unknown action",
+        "only the ruler, marshal or police officers may jail", "only the ruler or a marshal moves troops", "you are not in a faction", "you are no longer a member",
+    };
 
+    /// <summary>The line for everybody when the reason is not for everybody.</summary>
+    public const string Private = "Refused: the reason is in your messages.";
+
+    static Answer Refuse(string why) => new(false, $"Refused: {why}.", PublicReasons.Contains(why) ? $"Refused: {why}." : Private);
+
+    /// <summary>An answer that holds nothing of the player's own: what it says to them it says to everybody.</summary>
     static Answer Said(bool ok, string text) => new(ok, text, text);
 
     /// <summary>
@@ -210,8 +225,8 @@ public static class CitizenDesk
                     var need = Banners.Founding;
                     if (town is null || town.Buildings < need.Buildings || town.People < need.People)
                     {
-                        return Said(false, $"A nation is founded from your own town: at least {need.Buildings} buildings and {need.People} people of yours there "
-                            + $"(now {town?.Buildings ?? 0} and {town?.People ?? 0}).");
+                        return new Answer(false, $"A nation is founded from your own town: at least {need.Buildings} buildings and {need.People} people of yours there "
+                            + $"(now {town?.Buildings ?? 0} and {town?.People ?? 0}).", "A nation is founded from your own town.");
                     }
                     var (x, y) = StrategicHost.WorldPoint(w, town.MapX, town.MapY, host.Settings.MapInset);
                     var f = Citizens.Found(w, account, request.Text, Players.HeroOf(account), x, y);
@@ -252,7 +267,7 @@ public static class CitizenDesk
 
     /// <summary>
     /// The war table and the court: what a member of a nation may look at and write on. The pieces and the people are the nation's own, so they are told to
-    /// the player alone, and the line for everybody holds none of them.
+    /// the player alone, and the line for everybody holds none of them, nor an army's number.
     /// </summary>
     static Answer Desk(StrategicHost host, World w, Account account, CitizenRequest request)
     {
@@ -281,7 +296,7 @@ public static class CitizenDesk
                 var edit = WithPlaces(w, request.Text);
                 var done = WarTables.Edit(w, f, m, request.Nation, edit);
                 host.Changed();
-                return Said(true, $"The war table of army {request.Nation} is marked (revision {Num(done, "rev")}).");
+                return new Answer(true, $"The war table of army {request.Nation} is marked (revision {Num(done, "rev")}).", "The war table is marked.");
         }
     }
 
