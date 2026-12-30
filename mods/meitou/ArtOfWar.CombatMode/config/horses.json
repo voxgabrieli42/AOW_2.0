@@ -9,7 +9,8 @@
 //     Wild horses can be tamed by a horse trainer (right-click, "Tame"): Beast Taming against the horse's fear ("trainers" below).
 //   - "traders": livestock caravans that lead horses in their string, sold through their trader's "Buying animals" window.
 //   - "stable": a horse traders' squad copied from a caravan: it roams where that caravan roams and stays as residents (the stable) in "towns".
-// "tuning" overrides the horse formulas (Rules/HorseRules.cs, HorseTuning): age curves, experience, fear, panic, Beast Taming.
+// "tuning" overrides the horse formulas (Rules/HorseRules.cs, HorseTuning): age curves, experience, fear, panic, Beast Taming, the trade
+// ("trainerSkill", what looking on teaches, how trainers who are no player's go about it) and their riding ("npcRiding" and its figures).
 // "habitat" overrides where horses live (Rules/HorseHabitat.cs, HabitatTuning): what scrub, swamp and dry land are worth, what acid and storms
 // take, and from which suitability (0 to 1) a land has "few" (0.15), "some" (0.3) and "many" (0.6).
 {

@@ -127,7 +127,8 @@ trade to everybody).
   whose Beast Taming is high enough counts too. Every two seconds each of them who is free (in no fight, not down, keeping fewer than six horses,
   those of their squad and those they broke in, and rested 40 s from the last horse) goes for the nearest wild horse within 150 m that nobody is
   at: they walk to it, by whatever way leads to the ground it stands on, calm it and roll, exactly as a player's character does. A horse they could
-  not come near in 60 s they let be for five minutes.
+  not come near in 60 s they let be for five minutes. A town whose trainer was killed gets another when it next loads; one whose town changes hands
+  stays of the faction that put them there.
 - **A faction's horse.** The horse they break in leaves Wildlife for **their faction**: into their own squad where the game lets a newcomer in (a
   squad made in this session), else into a squad of its own beside them, a *string* (`aow_faction_horses`), whose horses keep within 22 m of their
   keeper while the keeper is about (the game takes no newcomer into a squad it loaded from a save). The horse carries its keeper's lasting id as a tag, saved with it. The log says each one:
