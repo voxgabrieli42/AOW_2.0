@@ -10,11 +10,12 @@ import { applyGovernment, onSuccession, heirOf, clearCourt, minor, isSovereign, 
 import { SECRETS } from './intrigue.js';
 import { COLONIAL } from './colonies.js';
 import { UNIT_COMMANDS, commands } from './units.js';
+import { bestPasture, herdCap, remountArmy } from './horses.js';
 import { BATTLE_COMMANDS, setPanicLaw } from './battle.js';
 import { BUSY, DUEL_COMMANDS, duelOf, forsake } from './duel.js';
 
 export const RANK_LEVEL = { recruit: 0, member: 1, officer: 2, governor: 3, marshal: 3, steward: 3, ruler: 4 };
-export const JOBS = ['unassigned', 'gatherer', 'builder', 'engineer', 'researcher', 'scientist', 'soldier', 'guard', 'merchant', 'police'];
+export const JOBS = ['unassigned', 'gatherer', 'builder', 'engineer', 'researcher', 'scientist', 'soldier', 'guard', 'merchant', 'police', 'horse_trainer'];
 // Offence -> seriousness (1 minor .. 5 grave). Punishments in increasing severity.
 export const OFFENCES = { trespass: 1, theft: 2, smuggling: 2, assault: 3, desertion: 3, corruption: 4, sedition: 5 };
 export const PUNISHMENTS = ['none', 'fine', 'jail', 'banish'];
@@ -26,9 +27,9 @@ const TITLES = {
   opportunist: { gang: 'Boss', band: 'Broker', kingdom: 'Lord Factor', realm: 'Grand Factor', empire: 'Autarch' },
 };
 const JOB_WEIGHTS = {
-  warmonger:   { soldier: 0.28, guard: 0.1, engineer: 0.12, builder: 0.07, gatherer: 0.12, police: 0.1, researcher: 0.05, scientist: 0.03, merchant: 0.13 },
-  builder:     { soldier: 0.1, guard: 0.08, engineer: 0.14, builder: 0.2, gatherer: 0.14, police: 0.08, researcher: 0.1, scientist: 0.06, merchant: 0.1 },
-  opportunist: { soldier: 0.12, guard: 0.1, engineer: 0.06, builder: 0.08, gatherer: 0.12, police: 0.06, researcher: 0.06, scientist: 0.04, merchant: 0.36 },
+  warmonger:   { soldier: 0.28, guard: 0.1, engineer: 0.12, builder: 0.07, gatherer: 0.12, police: 0.1, researcher: 0.05, scientist: 0.03, merchant: 0.13, horse_trainer: 0.06 },
+  builder:     { soldier: 0.1, guard: 0.08, engineer: 0.14, builder: 0.2, gatherer: 0.14, police: 0.08, researcher: 0.1, scientist: 0.06, merchant: 0.1, horse_trainer: 0.04 },
+  opportunist: { soldier: 0.12, guard: 0.1, engineer: 0.06, builder: 0.08, gatherer: 0.12, police: 0.06, researcher: 0.06, scientist: 0.04, merchant: 0.36, horse_trainer: 0.04 },
 };
 const DEFAULT_LAWS = {
   warmonger:   { trespass: 'fine', theft: 'jail', smuggling: 'jail', assault: 'fine', desertion: 'banish', corruption: 'jail', sedition: 'banish' },
@@ -338,13 +339,14 @@ export function issueOrder(w, factionId, order = {}) {
       if (!ex) return fail('no free soldier to lead the march');
       return assign(w, f, ex, { type: 'reinforce', from: a.id, to: b.id, amount: Math.max(1, Math.floor(order.amount ?? a.garrison * 0.4)), remaining: Math.max(1, hops(w, a.id, b.id)) });
     }
-    case 'raise_army': case 'march_army': case 'retreat_army': case 'disband_army': case 'station_troops': case 'muster_troops': {
+    case 'raise_army': case 'march_army': case 'retreat_army': case 'disband_army': case 'station_troops': case 'muster_troops': case 'remount': {
       const army = w.armies.get(order.army), mine = army?.faction === f.id;
       if ((err = allowed(w, f, actorM, 'reinforce')) && !(mine && commands(f, actorM, army))) return fail(err); // the ruler, a marshal, the high commanders, or the general for their own army
-      if (t === 'raise_army') return raiseArmy(w, f.id, { from: order.from, troops: order.amount, general: order.general, escort: order.on === true, kit: order.kit ?? null, levy: order.levy === true });
+      if (t === 'raise_army') return raiseArmy(w, f.id, { from: order.from, troops: order.amount, general: order.general, escort: order.on === true, kit: order.kit ?? null, levy: order.levy === true, horses: order.horses ?? null });
       if (!mine) return fail('not one of your armies');
       if (t === 'station_troops') return station(w, army, order.amount);
       if (t === 'muster_troops') return muster(w, army, order.amount);
+      if (t === 'remount') return remountArmy(w, army.id, order.amount);
       const duel = duelOf(w, f, (x) => x.army === army), r = t === 'march_army' ? marchArmy(w, army.id, order.to, { cross: order.force === true }) : t === 'retreat_army' ? retreatArmy(w, army.id) : disbandArmy(w, army.id);
       if (r.ok) forsake(w, duel); return r;
     }
@@ -455,13 +457,25 @@ function rule(w, f, sites) {
   const have = {}; for (const m of workers) have[m.job] = (have[m.job] || 0) + 1;
   const wts = { ...JOB_WEIGHTS[f.archetype] };
   const atWarNow = [...w.wars.values()].some((x) => x.a === f.id || x.b === f.id);
-  if (atWarNow) { wts.soldier *= 1.6; wts.engineer *= 1.3; }
+  if (atWarNow) { wts.soldier *= 1.6; wts.engineer *= 1.3; wts.horse_trainer *= 1.5; }
   if (f.justice < 45) wts.police *= 2;
+  const pasture = bestPasture(w, f); if (!pasture) wts.horse_trainer = 0; // no land of theirs feeds a herd: nobody to train
+  if (pasture && !have.horse_trainer && workers.length >= 6) { // a court with pasture keeps one horse trainer at least: somebody idle, else one of the trade it has most too many of
+    let pick = workers.find((x) => x.job === 'unassigned');
+    if (!pick) {
+      let trade = null, surplus = -Infinity;
+      for (const [j, v] of Object.entries(wts)) { if (j === 'horse_trainer') continue; const sp = (have[j] || 0) - v * workers.length; if (sp > surplus) { surplus = sp; trade = j; } }
+      pick = workers.filter((x) => x.job === trade).sort((a, b) => a.skill - b.skill || a.id - b.id)[0];
+    }
+    if (pick) { have[pick.job] -= 1; pick.job = 'horse_trainer'; have.horse_trainer = 1; }
+  }
   for (const m of workers.filter((x) => x.job === 'unassigned')) {
     let best = null, gap = -Infinity;
     for (const [j, v] of Object.entries(wts)) { const g = v * workers.length - (have[j] || 0); if (g > gap) { gap = g; best = j; } }
     m.job = best; have[best] = (have[best] || 0) + 1;
   }
+  // Horse trainers go where the herds are: the nation's best pasture, or one at least half as good.
+  if (pasture) for (const m of workers) if (m.job === 'horse_trainer' && (w.sites[m.site]?.owner !== f.id || herdCap(w.sites[m.site]) < herdCap(pasture) * 0.5)) m.site = bestPasture(w, f, m).id;
   // 3. Dismiss the incorrigible, expel the seditious.
   for (const m of [...workers]) {
     if (m.record >= 3 && m.skill < 0.35 && m.job !== 'unassigned') { m.job = 'unassigned'; m.loyalty = clamp(m.loyalty - 8, 0, 100); log(w, 'fired', `${f.leader} dismissed ${m.name} after repeated offences`, { faction: f.id }); }

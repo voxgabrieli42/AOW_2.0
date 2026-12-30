@@ -3,6 +3,7 @@
 import { sitesOf, borderFactions, atWar, allied, rankOf } from './sim.js';
 import { memberOf, titleOf, memberCap, RANK_LEVEL } from './hierarchy.js';
 import { armiesOf, maxArmies, hopCost } from './armies.js';
+import { HORSES, herdCap, stablesOf } from './horses.js';
 import { OFFICES, EDICTS, RECRUITMENT, MOVEMENTS, PROPOSALS, IMPERIAL, PROCLAIM_AT, ageOf, styleOf, isSovereign, regentOf, heirOf, priceLevel, edictCost, expandCost, wording, likes, minor } from './empire.js';
 import { SECRETS, plotOf, bandsNear, bandPrice, tribePrice } from './intrigue.js';
 import { COLONIAL, coloniesOf, officer, leak, newlyTaken, peopleOf } from './colonies.js';
@@ -36,7 +37,7 @@ export function mayGive(w, f, m) {
   if (['ruler', 'marshal'].includes(m.rank) || m.office === 'field_commander') out.push('raise_army');
   if (m.rank === 'ruler') out.push('set_panic_law');
   if (top || m.rank === 'steward' || m.rank === 'governor') out.push('appoint_magistrate', 'dismiss_magistrate');
-  if (armiesOf(w, f.id).some((a) => commands(f, m, a))) out.push('march_army', 'retreat_army', 'disband_army', 'station_troops', 'muster_troops', ...Object.keys(UNIT_COMMANDS), ...Object.keys(DUEL_COMMANDS), 'war_cry');
+  if (armiesOf(w, f.id).some((a) => commands(f, m, a))) out.push('march_army', 'retreat_army', 'disband_army', 'station_troops', 'muster_troops', 'remount', ...Object.keys(UNIT_COMMANDS), ...Object.keys(DUEL_COMMANDS), 'war_cry');
   else if (m.rank !== 'ruler' && armiesOf(w, f.id).length) out.push('serve_unit', ...(postOf(w, f, m) ? ['duel', 'answer_duel', 'duel_plan', 'duel_withdraw'] : [])); // not a commander, but may join a unit, and fight for it with the general's leave
   return out;
 }
@@ -46,7 +47,7 @@ function showArmy(w, f, m, a) {
   return {
     id: a.id, name: a.name ?? null, type: z.type, troops: R(a.troops), elite: R(a.elite || 0), morale: R(a.morale), supply: R(a.supply), site: a.site, next: next ?? null, days: next != null ? Math.max(0, hopCost(w, a.site, next) - a.progress) : 0, target: a.target, mission: a.mission, detached: !!a.detached,
     general: g ? { id: g.id, name: g.name, title: g.rank === 'ruler' ? titleOf(f, sitesOf(w, f).length) : g.office === 'field_commander' || g.office === 'cavalry_general' ? OFFICES[g.office].name : z.lead } : null,
-    coming: a.incoming ? { name: memberOf(f, a.incoming.member)?.name ?? null, days: a.incoming.at - w.tick } : null, yours: commands(f, m, a), units: showUnits(f, a), kit: a.kit ?? null, levy: !!a.levy, wounded: R(a.wounded || 0),
+    coming: a.incoming ? { name: memberOf(f, a.incoming.member)?.name ?? null, days: a.incoming.at - w.tick } : null, yours: commands(f, m, a), units: showUnits(f, a), kit: a.kit ?? null, levy: !!a.levy, wounded: R(a.wounded || 0), horses: a.horses || 0,
   };
 }
 const each = (o, fn) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fn(v)]));
@@ -84,11 +85,12 @@ export function realmOf(w, f, m) {
     battles: battlesShown(w, f.id).map((b) => ({ ...b, room: duelRoom(w, w.battles.get(b.id), f, m) })), // room: what single combat offers this person there
     nation: { panicLaw: panicLawOf(f), faithless: f.faithless > w.tick ? f.faithless : null, id: f.id, name: f.name, rank: rankOf(own.length), leader: f.leader, treasury: R(f.treasury), cohesion: R(f.cohesion), justice: R(f.justice), places: own.length, capital: f.capital, laws: f.laws, memberCap: memberCap(w, f), maxArmies: maxArmies(w, f), inPerson: inPerson(w, f), proclaimAt: PROCLAIM_AT },
     empire: f.empire ? showEmpire(w, f) : null,
+    horses: { stock: Math.floor(f.horses || 0), stables: stablesOf(w, f), trainers: f.members.filter((x) => x.job === 'horse_trainer' && !x.jail).length, most: HORSES.most }, // horses.js
     people: [...f.members].sort((a, b) => order(b) - order(a) || a.id - b.id).map((x) => ({
       id: x.id, name: x.name, player: x.kind === 'player', rank: x.rank, style: styleOf(w, f, x), office: x.office ?? null, house: x.house ?? null, age: x.born != null ? ageOf(w, x) : null, child: minor(w, x), skill: pct(x.skill), loyalty: R(x.loyalty), site: x.site,
       fief: x.fief ?? null, guard: R(x.guard || 0), warden: x.warden ?? null, colony: x.colony ?? null, away: x.mission != null, captive: x.jail?.by != null, jailed: !!x.jail,
     })),
-    places: own.map((s) => ({ id: s.id, name: s.name, garrison: R(s.garrison), pop: R(s.pop), capital: s.id === f.capital, taken: newlyTaken(w, s), expanded: s.expanded || 0, expandCost: f.empire ? expandCost(f, s) : null, ...keeping(w, s) })),
+    places: own.map((s) => ({ id: s.id, name: s.name, garrison: R(s.garrison), pop: R(s.pop), capital: s.id === f.capital, taken: newlyTaken(w, s), expanded: s.expanded || 0, expandCost: f.empire ? expandCost(f, s) : null, ...keeping(w, s), herd: Math.round(s.herd || 0), pasture: herdCap(s) })),
     colonies: coloniesOf(w, f).map((s) => showColony(w, f, s)),
     // What the nation's spies have told of other nations' places, and, to whoever may send them, who they are and how they stand there.
     intel: f.intel.map((e) => ({ ...e, name: w.sites[e.site].name, ownerName: w.factions.get(e.owner)?.name ?? null, age: w.tick - e.day })),
