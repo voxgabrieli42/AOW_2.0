@@ -20,5 +20,12 @@
   // On a server whose nations live in the strategic server (docs/MEITOU.md) the days run many times faster: the weightiest event since the last one,
   // in this order, every so many seconds.
   "servedNotices": ["empire", "empire_fell", "collapse", "civil_war", "secession", "player_faction", "war", "peace"],
-  "servedEvery": 120
+  "servedEvery": 120,
+
+  // In the game's towns (docs/CITIES.md "In the game"), by the ids of the game's records. The squad whose leader stands in a town as its
+  // magistrate (Kenshi's "Civilian solo"), and the buildings that stand there for each archers' tower (a "Mounted Crossbow") and each harpoon
+  // turret (a "Harpoon Turret") of the place. "" leaves one out: the magistrates then leave; works are raised no more, and those that stand stay.
+  "magistrateSquad": "1122-gamedata.base",
+  "towerBuilding": "2881-gamedata.base",
+  "turretBuilding": "2870-gamedata.base"
 }
