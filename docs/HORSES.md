@@ -283,6 +283,9 @@ beta's mode) to see that both mods load there ("17 enabled, 17 loaded, 0 problem
   zones with eight soldiers mounted at once, off their horses at a halt and on again (about 30 mounts in ten minutes of the game). *Escaped holy
   servants* and *slave hunters* rode too. In Stack nobody rode (a first build, without the rule of the towns, had the garrison on and off its
   horses 320 times in two and a half minutes; that build also gave the garrisons horses).
+- **A foal's stats.** Five of the horses listed over the map were newborn foals whose strength in the game's own terms came out under 1, one of
+  them below nothing: the mod's change for a weak foal was larger than the stat itself. A change now never takes a stat under 1; four horses made
+  newborn in the game (`animalage 0.01`) then had a strength of 1.0 to 3.4 and an athletics of 6.9 to 11.4.
 - **The nations follow the game's land.** The log: `horses: the game's biomes say what the land round 120 places carries (25 of them carry
   none)`. In the save, every one of the nations' 120 places had the pasture of its biome: 1 at World's End, Okran's Fist and the farms of Blister
   Hill, 0.19 to 0.3 in the deserts, and 0 with no herd left at the hive villages, the Black Desert's waystation and the Barrier Tower.

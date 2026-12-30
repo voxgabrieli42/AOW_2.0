@@ -100,6 +100,22 @@ public class HorseTests
     }
 
     [Fact]
+    public void A_weak_foals_changes_never_take_a_stat_of_the_game_under_one()
+    {
+        var foal = new HorseProfile(0.7f, 0.42f, 1.5f, 0);
+        var (athletics, strength, carry) = Rules.StatChanges(foal, storedAthletics: 12, storedStrength: 22);
+        Assert.Equal(-11, athletics, 3); // (0.7 - 1) x 60 would be -18: it stops at 1
+        Assert.Equal(-21, strength, 3);  // (0.42 - 1) x 40 would be -23.2
+        Assert.Equal(-0.58f, carry, 3);  // what it carries is its own figure, as before
+
+        var (a2, s2, _) = Rules.StatChanges(new HorseProfile(1.1f, 0.9f, 1, 0), storedAthletics: 30, storedStrength: 30);
+        Assert.Equal((6f, -4f), (MathF.Round(a2, 3), MathF.Round(s2, 3))); // a grown horse: as before
+
+        var (a3, s3, _) = Rules.StatChanges(foal, storedAthletics: 0.5f, storedStrength: 0.2f);
+        Assert.Equal((0f, 0f), (a3, s3)); // one the game already has under one is not lowered further
+    }
+
+    [Fact]
     public void Rolls_repeat_and_spread()
     {
         Assert.Equal(HorseRules.Roll(100, 3, 7), HorseRules.Roll(100, 3, 7));

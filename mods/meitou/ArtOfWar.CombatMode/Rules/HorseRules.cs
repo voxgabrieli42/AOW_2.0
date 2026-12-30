@@ -198,6 +198,16 @@ public sealed class HorseRules(HorseTuning tuning)
         ((p.Speed - 1) * Tuning.AthleticsPerSpeed, (p.Strength - 1) * Tuning.StrengthPerStrength, (p.Strength - 1) * Tuning.CarryPerStrength);
 
     /// <summary>
+    /// The same changes for a horse whose stats the game stores as <paramref name="storedAthletics"/> and <paramref name="storedStrength"/>:
+    /// none of them takes a stat under 1 (a newborn foal's strength would go below nothing), nor lowers one that is under 1 already.
+    /// </summary>
+    public (float Athletics, float Strength, float CarryScale) StatChanges(HorseProfile p, float storedAthletics, float storedStrength)
+    {
+        var (athletics, strength, carry) = StatChanges(p);
+        return (MathF.Max(athletics, MathF.Min(0, 1 - storedAthletics)), MathF.Max(strength, MathF.Min(0, 1 - storedStrength)), carry);
+    }
+
+    /// <summary>
     /// How much danger a horse feels this read: enemies it senses, fights around it, a recent hit on it or its rider. 0 to 2.
     /// </summary>
     public float Danger(int enemies, int fighters, bool recentHit) =>

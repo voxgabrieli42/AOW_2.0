@@ -295,7 +295,7 @@ partial class CombatModeSystem
     {
         if (cold.Stats is not { } stats) return;
 
-        var (athletics, strength, carry) = HorseFormulas.StatChanges(h.Profile);
+        var (athletics, strength, carry) = HorseFormulas.StatChanges(h.Profile, stats.Stored(StatsEnumerated.Athletics), stats.Stored(StatsEnumerated.Strength));
         var applied = h.Applied;
         if (MathF.Abs(applied.Athletics - athletics) < 0.25f && MathF.Abs(applied.Strength - strength) < 0.25f && MathF.Abs(applied.Carry - carry) < 0.005f)
             return;
