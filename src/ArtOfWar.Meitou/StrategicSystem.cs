@@ -58,11 +58,48 @@ public sealed class StrategicSystem(HostSettings settings, Action<string> logErr
     }
 
     /// <summary>
-    /// The towns, villages, outposts, camps and ruins that stand in this world, where the game's data has them.
+    /// What each biome group of the game's map carries for horses (<see cref="Grazing"/>), by the group's number: the share of its roaming
+    /// squads that are the wild herds the settings name. Null when no biome has any such herd (no mod spreads horses here): the game then says
+    /// nothing of pasture.
     /// </summary>
-    static RealPlace[]? Towns(World world)
+    double[]? Pastures(PopulationData data)
+    {
+        if (settings.HerdSquads.Length == 0 || data.Biomes is not { } map) return null;
+
+        var pasture = new double[map.Groups.Count];
+        bool any = false;
+        for (int g = 0; g < pasture.Length; g++)
+        {
+            double herds = 0, all = 0;
+            foreach (var spawn in map.Groups[g].HomelessSpawns)
+            {
+                double weight = Math.Max(0, spawn.V0);
+                all += weight;
+                if (spawn.Id.StartsWith(settings.HerdSquads, StringComparison.Ordinal)) herds += weight;
+            }
+            pasture[g] = Grazing.Pasture(herds, all, settings.HerdShareAtBest);
+            any |= herds > 0;
+        }
+        return any ? pasture : null;
+    }
+
+    /// <summary>
+    /// The towns, villages, outposts, camps and ruins that stand in this world, where the game's data has them, each with what its biome carries
+    /// for horses where the game says so.
+    /// </summary>
+    RealPlace[]? Towns(World world)
     {
         if (world.SystemOf<PopulationSystem>()?.Data is not { } data) return null;
+
+        var pastures = Pastures(data);
+        double? PastureAt(System.Numerics.Vector3 at)
+        {
+            if (pastures is null) return null;
+
+            var zone = Meitou.Data.World.WorldLayout.ZoneOf(at.X, at.Z);
+            int group = data.Biomes!.GroupOf(zone.X, zone.Y);
+            return group >= 0 && group < pastures.Length ? pastures[group] : 0;
+        }
 
         static int? Rank(TownType type) => type switch
         {
@@ -75,7 +112,10 @@ public sealed class StrategicSystem(HostSettings settings, Action<string> logErr
                    let rank = Rank(town.Record.Type)
                    where rank is not null
                    let at = town.Position
-                   select new RealPlace(town.Record.Name, (at.X / WarMap.MapExtent + 1) / 2, (at.Z / WarMap.MapExtent + 1) / 2, rank.Value, town.Buildings.Count)];
+                   select new RealPlace(town.Record.Name, (at.X / WarMap.MapExtent + 1) / 2, (at.Z / WarMap.MapExtent + 1) / 2, rank.Value, town.Buildings.Count)
+                   {
+                       Pasture = PastureAt(at),
+                   }];
     }
 
     void Advance(World world)

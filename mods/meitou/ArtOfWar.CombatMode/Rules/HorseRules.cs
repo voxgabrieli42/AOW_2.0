@@ -1,7 +1,8 @@
 // Horses: each one is its own animal. Its speed, strength and fear of danger come from three things it carries: its age (the game's animal age,
 // 0 a foal, 1 a grown horse, 1.5 an old one), how young it still is (a young horse is quick but skittish, an old one steady but slow) and its
 // combat experience (battles it lived through). A per-horse breed roll, fixed by the horse's lasting id, makes two horses of one age differ. The
-// rider's Beast Taming skill calms a frightened horse and is what tames a wild one. config/horses.json overrides any default here.
+// rider's Beast Taming skill calms a frightened horse and is what tames a wild one. Breaking in a wild horse is a trade: only a horse trainer
+// (Beast Taming at the trade's level) does it, and the trade is learnt by looking on while one works. config/horses.json overrides any default here.
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -88,6 +89,36 @@ public sealed record HorseTuning
     public float TameGain { get; init; } = 2;
     public float TameFailGain { get; init; } = 0.6f;
     public float RidingGainPerDangerSecond { get; init; } = 0.04f;
+
+    // The trade. Only a horse trainer breaks in a wild horse: somebody with Beast Taming at TrainerSkill (0 opens it to everybody). Whoever stands
+    // within WatchRange while a wild horse is broken in learns WatchLevels levels of it, up to the trade's level and no further.
+    public float TrainerSkill { get; init; } = 20;
+    public float WatchRange { get; init; } = 400;
+    public float WatchLevels { get; init; } = 2;
+
+    // Trainers who are no player's: the skill of those whose trade it is (each has their own between the two), how far they see a wild horse,
+    // how many horses of their own they keep about them before they let the others be, and their rest between one horse and the next.
+    public float TrainerLevelMin { get; init; } = 40;
+    public float TrainerLevelMax { get; init; } = 75;
+    public float TrainerSight { get; init; } = 1500;
+    public int TrainerString { get; init; } = 6;
+    public float TrainerRestSeconds { get; init; } = 40;
+
+    // A horse such a trainer could not come near (it kept away, or stands where no path leads) is let be for this long.
+    public float TrainerGiveUpSeconds { get; init; } = 300;
+
+    // Riding for those who are no player's: the people of a squad that has horses ride them while the squad travels in peace. It travels once
+    // its leader has kept moving (faster than NpcMoveSpeed units a second) for NpcMarchSeconds, outside every town (NpcTownRange units round a
+    // town's buildings count as the town); they get off at the first danger, when the squad has stood for NpcStandSeconds, or in a town.
+    public bool NpcRiding { get; init; } = true;
+    public float NpcMoveSpeed { get; init; } = 6;
+    public float NpcMarchSeconds { get; init; } = 6;
+    public float NpcStandSeconds { get; init; } = 8;
+    public float NpcTownRange { get; init; } = 300;
+
+    // How near a free horse such a rider gets on, and how far from the squad's leader its horse may fall behind before it gets off and runs.
+    public float NpcMountRange { get; init; } = 60;
+    public float NpcStrayRange { get; init; } = 450;
 }
 
 /// <summary>
@@ -167,6 +198,16 @@ public sealed class HorseRules(HorseTuning tuning)
         ((p.Speed - 1) * Tuning.AthleticsPerSpeed, (p.Strength - 1) * Tuning.StrengthPerStrength, (p.Strength - 1) * Tuning.CarryPerStrength);
 
     /// <summary>
+    /// The same changes for a horse whose stats the game stores as <paramref name="storedAthletics"/> and <paramref name="storedStrength"/>:
+    /// none of them takes a stat under 1 (a newborn foal's strength would go below nothing), nor lowers one that is under 1 already.
+    /// </summary>
+    public (float Athletics, float Strength, float CarryScale) StatChanges(HorseProfile p, float storedAthletics, float storedStrength)
+    {
+        var (athletics, strength, carry) = StatChanges(p);
+        return (MathF.Max(athletics, MathF.Min(0, 1 - storedAthletics)), MathF.Max(strength, MathF.Min(0, 1 - storedStrength)), carry);
+    }
+
+    /// <summary>
     /// How much danger a horse feels this read: enemies it senses, fights around it, a recent hit on it or its rider. 0 to 2.
     /// </summary>
     public float Danger(int enemies, int fighters, bool recentHit) =>
@@ -205,6 +246,96 @@ public sealed class HorseRules(HorseTuning tuning)
         Math.Clamp((Tuning.TameChanceBase + Tuning.TameChancePerSkill * Math.Clamp(beastTaming, 0, 100)) / MathF.Max(fear, 0.3f), 0.02f, 0.97f);
 
     /// <summary>
+    /// Whether somebody with that much Beast Taming has the horse trainer's trade: only they break in a wild horse.
+    /// </summary>
+    public bool IsTrainer(float beastTaming) => beastTaming >= Tuning.TrainerSkill;
+
+    /// <summary>
+    /// The Beast Taming of somebody who looked on while a wild horse was broken in: a little more, up to the trade's level; somebody of the
+    /// trade learns nothing by looking.
+    /// </summary>
+    public float Watched(float beastTaming) =>
+        beastTaming >= Tuning.TrainerSkill ? beastTaming : MathF.Min(Tuning.TrainerSkill, beastTaming + MathF.Max(0, Tuning.WatchLevels));
+
+    /// <summary>
+    /// The Beast Taming of somebody whose trade it is and who is no player's, with lasting id <paramref name="seed"/>: their own, and always the
+    /// same; never under the trade's level.
+    /// </summary>
+    public float TradeLevel(ulong seed)
+    {
+        float roll = (Mix(seed ^ 0x7472616465UL) >> 40) / (float)(1 << 24);
+        return MathF.Max(Tuning.TrainerSkill, Lerp(Tuning.TrainerLevelMin, MathF.Max(Tuning.TrainerLevelMin, Tuning.TrainerLevelMax), roll));
+    }
+
+    /// <summary>
+    /// The wild horse a trainer who is no player's goes for: the nearest one in sight that nobody is at already; null when there is none.
+    /// </summary>
+    public int? PickHorse(IEnumerable<(int Horse, float Distance, bool Free)> seen)
+    {
+        (int Horse, float Distance)? best = null;
+        foreach (var (horse, distance, free) in seen)
+        {
+            if (!free || distance > Tuning.TrainerSight) continue;
+            if (best is null || distance < best.Value.Distance || (distance == best.Value.Distance && horse < best.Value.Horse)) best = (horse, distance);
+        }
+        return best?.Horse;
+    }
+
+    /// <summary>
+    /// Whether such a trainer goes for another horse now: not with <see cref="HorseTuning.TrainerString"/> horses of their own about them, nor
+    /// before they have rested from the last one.
+    /// </summary>
+    public bool TrainerGoes(int kept, long tick, long restUntil) => kept < Tuning.TrainerString && tick >= restUntil;
+
+    /// <summary>
+    /// Ticks such a trainer rests after a horse, broken in or not.
+    /// </summary>
+    public int RestTicks => Math.Max(1, CombatRules.Ticks(Tuning.TrainerRestSeconds));
+
+    /// <summary>
+    /// Ticks such a trainer lets a horse be that they could not come near.
+    /// </summary>
+    public int GiveUpTicks => Math.Max(1, CombatRules.Ticks(Tuning.TrainerGiveUpSeconds));
+
+    /// <summary>
+    /// Whether a tamer has reached a horse: within <see cref="HorseTuning.TameReach"/> of it over the ground (<paramref name="flat"/>), and no
+    /// further than that above or below it (<paramref name="height"/>): somebody on a ledge over the horse is not beside it.
+    /// </summary>
+    public bool Reached(float flat, float height) => flat <= Tuning.TameReach && MathF.Abs(height) <= Tuning.TameReach;
+
+    /// <summary>
+    /// Whether somebody who is no player's gets on a free horse of their squad: not its leader, whom the others follow on foot or mounted;
+    /// <paramref name="fit"/> (up, in no fight, at no work that holds them); the horse feels no danger; and the squad has marched a while
+    /// (<see cref="Marched"/>), outside every town.
+    /// </summary>
+    public bool NpcMounts(bool leader, bool fit, float danger, int marchedTicks, bool inTown) =>
+        Tuning.NpcRiding && !leader && fit && danger <= 0 && marchedTicks >= NpcMarchTicks && !inTown;
+
+    /// <summary>
+    /// How long a squad has marched: <paramref name="marched"/> ticks before, and <paramref name="ticks"/> more while its leader kept moving;
+    /// a halt starts the count again.
+    /// </summary>
+    public int Marched(int marched, float leaderSpeed, int ticks) => leaderSpeed >= Tuning.NpcMoveSpeed ? marched + Math.Max(0, ticks) : 0;
+
+    /// <summary>
+    /// Ticks a squad marches before its people get on their horses.
+    /// </summary>
+    public int NpcMarchTicks => Math.Max(1, CombatRules.Ticks(Tuning.NpcMarchSeconds));
+
+    /// <summary>
+    /// Whether such a rider gets off: at the first danger its horse feels (it fights on foot), when the squad has stood still for a while (it
+    /// has arrived, or camps), when its horse has fallen <paramref name="fromLeader"/> too far behind the squad's leader, or when the squad
+    /// has come into a town.
+    /// </summary>
+    public bool NpcGetsOff(float danger, int stoodTicks, float fromLeader, bool inTown) =>
+        danger > 0 || stoodTicks >= NpcStandTicks || fromLeader > Tuning.NpcStrayRange || inTown;
+
+    /// <summary>
+    /// Ticks a squad stands before its riders get off.
+    /// </summary>
+    public int NpcStandTicks => Math.Max(1, CombatRules.Ticks(Tuning.NpcStandSeconds));
+
+    /// <summary>
     /// A deterministic roll in [0, 1) for one decision: the same inputs give the same roll on every machine.
     /// </summary>
     public static float Roll(long tick, int slot, ulong salt) =>
@@ -216,6 +347,11 @@ public sealed class HorseRules(HorseTuning tuning)
         z = (z ^ (z >> 27)) * 0x94d049bb133111ebUL;
         return z ^ (z >> 31);
     }
+
+    /// <summary>
+    /// A word for a horse's age (the game's animal age: 0 newborn, 1 grown, 1.5 the oldest a spawn makes).
+    /// </summary>
+    public static string AgeWord(float age) => age switch { < 0.4f => "foal", < 0.8f => "young", < 1.15f => "prime", < 1.35f => "mature", _ => "old" };
 
     static float Lerp(float a, float b, float t) => a + (b - a) * Math.Clamp(t, 0, 1);
 }

@@ -270,6 +270,7 @@ public static class Sim
         {
             Id = id, Kind = o.Kind, Ai = o.Kind == "npc", Bot = o.Bot, Archetype = arch, Leader = leaderN, Name = name, Capital = o.SiteId,
             Treasury = o.Treasury, Cohesion = o.Cohesion, Parent = o.Parent, Born = w.Tick, PeakSites = 1, Momentum = 0, Online = true, OfflineLosses = 0,
+            Horses = 0,
         };
         if (!string.IsNullOrEmpty(o.Name)) w.UsedNames.Add(o.Name);
         w.Factions.Set(f.Id, f);
@@ -1583,6 +1584,7 @@ public static class Sim
         Empires.StepEmpires(w);
         Colonies.StepColonies(w);
         Cities.StepCities(w);
+        HorseRules.StepHorses(w);
         Intrigue.StepIntrigue(w);
         Spies.StepSpies(w);
         StepTrade(w);

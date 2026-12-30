@@ -59,6 +59,11 @@ public sealed class Faction
     public List<IntelReport> Intel { get; set; } = [];
 
     /// <summary>
+    /// The horses in its stables (horses.js <c>horses</c>): broken in by its trainers, ridden by its armies.
+    /// </summary>
+    public double Horses { get; set; }
+
+    /// <summary>
     /// Goodwill towards other factions, 0..1 (<c>favour</c>, made on first use), or null.
     /// </summary>
     public JsIdObject<double>? Favour { get; set; }
