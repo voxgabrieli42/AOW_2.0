@@ -67,6 +67,41 @@ public class OrdersDeskTests
     }
 
     [Fact]
+    public void Hostile_bytes_and_hostile_orders_end_in_a_refusal_and_never_in_a_crash_or_a_big_allocation()
+    {
+        var rng = new Random(38);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 20_000; i++)
+        {
+            var junk = new byte[rng.Next(0, 40)];
+            rng.NextBytes(junk);
+            if (junk.Length > 5 && i % 2 == 0) { junk[5] = 0xFF; junk[6 % junk.Length] |= 0x80; } // a length that runs on
+            try
+            {
+                var read = Read(junk);
+                Assert.True(read.Text.Length <= CitizenRequest.MaxText * 3);
+            }
+            catch (Exception e) when (e is InvalidDataException or EndOfStreamException or FormatException) { }
+        }
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - before < 200_000_000, "a request must not make a server allocate by what it claims");
+
+        // the door runs on the thread that receives the bytes: whatever the text, it answers, it does not throw
+        var (_, w, ana, _) = Start();
+        string[] keys = ["type", "member", "job", "rank", "army", "from", "to", "site", "amount", "days", "actor", "kit", "on", "name", "building", "__proto__"];
+        string[] types = ["fire", "expel", "jail", "release", "promote", "demote", "assign_job", "set_law", "recruit", "build", "reinforce", "raise_army", "march_army", "unit_order", "x", "toString"];
+        string[] values = ["null", "-1", "1e300", "0.5", "7", "\"ruler\"", "\"governor\"", "true", "[]", "{}", "[1,[2]]", "\"\"", "99999999999"];
+        for (int i = 0; i < 5_000; i++)
+        {
+            var fields = Enumerable.Range(0, rng.Next(0, 6)).Select(_ => $"\"{keys[rng.Next(keys.Length)]}\":{values[rng.Next(values.Length)]}");
+            string text = $"{{\"type\":\"{types[rng.Next(types.Length)]}\"{string.Concat(fields.Select(f => "," + f))}}}";
+            if (i % 7 == 0) text = text[..rng.Next(text.Length)];
+            var request = new CitizenRequest(i % 5 == 0 ? CitizenAct.Edit : CitizenAct.Order, rng.Next(-5, 5), text);
+            var why = CitizenDesk.Refusal(w, ana, request); // a duplicate key or a cut-off text is not an order: the world says so, the door lets it by
+            if (why is not null) Assert.Contains(why, CitizenDesk.PublicReasons);
+        }
+    }
+
+    [Fact]
     public void The_citizens_view_carries_ranks_and_answers_to_each_seat()
     {
         var view = new CitizensView([new(1, 4, 12, "Ana", "Emperor", "ruler"), new(2, 4, 13, "关羽", "recruit", "member")])
