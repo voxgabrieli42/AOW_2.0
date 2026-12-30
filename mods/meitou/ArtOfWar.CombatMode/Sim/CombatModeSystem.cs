@@ -343,6 +343,7 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
             HorseStep(world, tick);
             PublishHorses(world, tick);
         }
+        CensusStep(world, tick);
         Steer(world, tick);
         if (tick % ScanTicks == 0) Scan(world, tick);
         foreach (var f in _fighters.Values) f.Regen(rules, tick);

@@ -42,6 +42,18 @@ public class HorseTests
     }
 
     [Fact]
+    public void An_age_has_a_word()
+    {
+        Assert.Equal("foal", HorseRules.AgeWord(0.1f));
+        Assert.Equal("young", HorseRules.AgeWord(0.4f));
+        Assert.Equal("prime", HorseRules.AgeWord(0.8f));
+        Assert.Equal("prime", HorseRules.AgeWord(1.1f));
+        Assert.Equal("mature", HorseRules.AgeWord(1.2f));
+        Assert.Equal("old", HorseRules.AgeWord(1.35f));
+        Assert.Equal("old", HorseRules.AgeWord(1.5f));
+    }
+
+    [Fact]
     public void A_breed_is_fixed_by_the_horse_and_stays_within_its_spread()
     {
         Assert.Equal(Rules.Breed(42), Rules.Breed(42));

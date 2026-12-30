@@ -128,7 +128,7 @@ sealed class CombatHud(CombatModeView view, CombatController controller) : IUiEx
     {
         var p = h.Profile;
         string fear = p.Fear switch { < 0.45f => "steady", < 0.8f => "calm", < 1.1f => "wary", < 1.4f => "skittish", _ => "flighty" };
-        string age = h.Age switch { < 0.4f => "foal", < 0.8f => "young", < 1.15f => "prime", < 1.35f => "mature", _ => "old" };
+        string age = HorseRules.AgeWord(h.Age);
         string state = h.Bolting ? " (bolting!)" : h.Wild ? " (wild: right-click to tame)" : "";
         return
         [

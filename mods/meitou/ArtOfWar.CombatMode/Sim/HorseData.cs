@@ -1,5 +1,6 @@
 // Horses in the game data (the data phase). config/horses.json says what to make: the horse race and animal (copies of a vanilla mount, drawn with
-// the pipeline's stand-in horse), its barding, a wild herd that roams the biomes where cattle already graze, horses in the livestock caravans'
+// the pipeline's stand-in horse), its barding, wild herds that roam the biomes whose climate lets a horse live (Rules/HorseHabitat.cs: many and
+// large where the grass is rich, few and small in deserts and swamps, none where the land is acid or dead), horses in the livestock caravans'
 // strings, and a horse traders' squad that roams with the caravans and keeps a stable in the towns named. Every record keeps its id when the real
 // art replaces the stand-in, so saves keep their horses. Meitou surfaces: "Data phase" (MeitouClient docs/modding.md), SQUAD_TEMPLATE "animals"
 // (docs/game/factions-squads-towns.md), BIOME_GROUP "homeless spawns", "Buying animals" (docs/game/animals.md).
@@ -46,30 +47,59 @@ public sealed record HorseGroup
 }
 
 /// <summary>
-/// The wild herd: a squad template of horses only, added to biomes' roaming spawns.
+/// The wild herds: squad templates of horses only, added to the roaming spawns of the biomes where a horse can live. Three sizes, by how well
+/// the land carries them (<see cref="HorseLand"/>).
 /// </summary>
 public sealed record HorseHerd
 {
+    /// <summary>
+    /// The herd of a land with some horses. Those of lands with few and with many are this id with "_few" and "_many".
+    /// </summary>
     public string Id { get; init; } = "aow_wild_horse_herd";
     public string Name { get; init; } = "Wild Horses";
     public HorseGroup Horses { get; init; } = new() { Min = 3, Max = 7, AgeBase = 10 };
+
+    /// <summary>
+    /// The herds of a poor land and of a rich one.
+    /// </summary>
+    public HorseGroup Few { get; init; } = new() { Min = 2, Max = 4, AgeBase = 10 };
+    public HorseGroup Many { get; init; } = new() { Min = 5, Max = 10, AgeBase = 10 };
+
     public float AgeRandom { get; init; } = 1.2f;
 
     /// <summary>
-    /// The herd's share of a biome's spawn weights, against the average entry there.
+    /// The share of a land's roaming squads that are herds where the land is best (suitability 1); a poorer land has fewer in proportion
+    /// (<see cref="HorseHabitat.Share"/>).
     /// </summary>
-    public float WeightShare { get; init; } = 0.6f;
+    public float ShareAtBest { get; init; } = 0.3f;
 
     /// <summary>
-    /// Biome group names (any case) that get the herd, besides those found by <see cref="BesideAnimals"/>.
+    /// Biome group names (any case) where horses live whatever the climate says: at least some.
     /// </summary>
     public List<string> Biomes { get; init; } = [];
 
     /// <summary>
-    /// A biome whose roaming spawns already hold a squad with one of these animals (name contains, any case) gets the herd: where cattle graze,
-    /// horses roam.
+    /// Biome group names (any case) where no horse lives, whatever the climate says.
+    /// </summary>
+    public List<string> Never { get; init; } = [];
+
+    /// <summary>
+    /// For a biome whose data says nothing of its climate: one whose roaming spawns already hold a squad with one of these animals (name
+    /// contains, any case) carries horses as a middling land does (<see cref="HabitatTuning.Unknown"/>): where cattle graze, horses can.
     /// </summary>
     public List<string> BesideAnimals { get; init; } = [];
+
+    /// <summary>
+    /// The squad template of a land's herds.
+    /// </summary>
+    public string IdFor(HorseLand land) => land switch { HorseLand.Few => Id + "_few", HorseLand.Many => Id + "_many", _ => Id };
+
+    public HorseGroup GroupFor(HorseLand land) => land switch { HorseLand.Few => Few, HorseLand.Many => Many, _ => Horses };
+
+    /// <summary>
+    /// Whether a squad template is one of the wild herds.
+    /// </summary>
+    public bool IsHerd(string? template) => Id.Length > 0 && template is not null && (template == Id || template == Id + "_few" || template == Id + "_many");
 }
 
 /// <summary>
@@ -113,6 +143,11 @@ public sealed record HorseConfig
     public HorseTuning Tuning { get; init; } = new();
 
     /// <summary>
+    /// Where horses can live (Rules/HorseHabitat.cs).
+    /// </summary>
+    public HabitatTuning Habitat { get; init; } = new();
+
+    /// <summary>
     /// Wildlife's faction, which the herd belongs to.
     /// </summary>
     public string WildFaction { get; init; } = "3943-gamedata.base";
@@ -144,6 +179,68 @@ public sealed record HorseConfig
     /// </summary>
     public bool IsHorseRace(string? raceName) =>
         !string.IsNullOrEmpty(raceName) && Race.Name.Length > 0 && string.Equals(raceName, Race.Name, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// What a squad of that template, called <paramref name="name"/>, has to do with horses: "wild" a wild herd, "stable" the horse traders,
+    /// "caravan" a livestock caravan that leads horses for sale; null any other squad.
+    /// </summary>
+    public string? SquadKind(string? template, string? name)
+    {
+        if (Herd.IsHerd(template)) return "wild";
+        if (template is not null && Stable.Id.Length > 0 && template == Stable.Id) return "stable";
+        return Traders.AddTo.Any(t => string.Equals(t, name, StringComparison.OrdinalIgnoreCase) || t == template) ? "caravan" : null;
+    }
+
+    #region Where horses live
+
+    /// <summary>
+    /// How horses do in a biome group called <paramref name="name"/>: by its <paramref name="climate"/> (<see cref="HorseHabitat"/>); where the
+    /// data says nothing of it, as a middling land when <paramref name="cattle"/> already roam there; never in a biome of
+    /// <see cref="HorseHerd.Never"/>, and at least some in one of <see cref="HorseHerd.Biomes"/>. <paramref name="others"/> are the weights of its
+    /// roaming squads that are no herds.
+    /// </summary>
+    public HorseBiome Judge(string id, string name, BiomeClimate? climate, bool cattle, IReadOnlyList<int> others, float spawnAmount)
+    {
+        float suitability = climate is { } c ? HorseHabitat.Suitability(c, Habitat) : cattle ? Habitat.Unknown : 0;
+        if (Herd.Biomes.Contains(name, StringComparer.OrdinalIgnoreCase)) suitability = MathF.Max(suitability, Habitat.Some);
+        if (Herd.Never.Contains(name, StringComparer.OrdinalIgnoreCase)) suitability = 0;
+
+        int sum = others.Sum(w => Math.Max(0, w));
+        int weight = HorseHabitat.Weight(suitability, sum, Herd.ShareAtBest, Habitat);
+        return new HorseBiome(id, name, climate, suitability, HorseHabitat.Land(suitability, Habitat), weight, sum + weight, spawnAmount);
+    }
+
+    /// <summary>
+    /// What the game's data says of a biome group's climate: its resources' ground and water, whether its ground and water are acid, and the
+    /// weathers of its seasons. Null when it names no resources: the data says nothing of what grows there.
+    /// </summary>
+    public static BiomeClimate? ClimateOf(GameDatabase db, GameRecord biome)
+    {
+        var resources = biome.GetReferences("resources").Select(r => db.Find(r.TargetStringId)).FirstOrDefault(r => r is not null);
+        if (resources is null) return null;
+
+        var weathers = biome.GetReferences("seasons").SelectMany(s => db.Find(s.TargetStringId)?.GetReferences("weathers") ?? [])
+            .Select(w => db.Find(w.TargetStringId)).Where(w => w is not null).Select(w => (w!.GetInt("affect type"), w.GetFloat("affect strength")));
+        return HorseHabitat.Climate(resources.GetFloat("green"), resources.GetFloat("arid"), resources.GetFloat("swamp"), resources.GetFloat("water mult"),
+            biome.GetFloat("acidic ground"), biome.GetFloat("acidic water"), weathers);
+    }
+
+    /// <summary>
+    /// How horses do in a biome group of the game's data (<see cref="Judge"/>).
+    /// </summary>
+    public HorseBiome BiomeOf(GameDatabase db, GameRecord biome)
+    {
+        var spawns = biome.GetReferences("homeless spawns").Where(s => !Herd.IsHerd(s.TargetStringId)).ToList();
+        return Judge(biome.StringId, biome.BaseName, ClimateOf(db, biome), spawns.Any(s => HasAnimal(db, s.TargetStringId, Herd.BesideAnimals)),
+            [.. spawns.Select(s => s.Values.Value0)], biome.GetFloat("homeless spawn amount", 1));
+    }
+
+    /// <summary>
+    /// Every biome group of the game's data, in the game's order.
+    /// </summary>
+    public IEnumerable<HorseBiome> Biomes(GameDatabase db) => db.OfTypeInGameOrder(FcsRecordType.BiomeGroup).Select(b => BiomeOf(db, b));
+
+    #endregion
 
     #region Data phase
 
@@ -209,24 +306,23 @@ public sealed record HorseConfig
     {
         if (Herd.Id.Length == 0 || data.Data.Find(Herd.Id) is not null) return;
 
-        var herd = data.Add(Herd.Id, FcsRecordType.SquadTemplate, Herd.Name);
-        herd.References["faction"] = [new FcsReference(WildFaction, 0, 0, 0)];
-        herd.References["animals"] = [Entry(Herd.Horses)];
-        herd.Floats["animal age random"] = Herd.AgeRandom;
-
-        var named = new HashSet<string>(Herd.Biomes, StringComparer.OrdinalIgnoreCase);
-        int biomes = 0;
-        foreach (var biome in data.Data.OfTypeInGameOrder(FcsRecordType.BiomeGroup))
+        var lands = new SortedDictionary<HorseLand, int>();
+        foreach (var horses in Biomes(data.Data).ToList())
         {
-            var spawns = biome.GetReferences("homeless spawns");
-            if (!named.Contains(biome.BaseName) && !spawns.Any(s => HasAnimal(data.Data, s.TargetStringId, Herd.BesideAnimals))) continue;
+            if (horses.Land == HorseLand.None) continue;
 
-            float average = spawns.Count > 0 ? (float)spawns.Average(s => Math.Max(0, s.Values.Value0)) : 10;
-            int weight = Math.Max(1, (int)MathF.Round(average * Herd.WeightShare));
-            data.Edit(biome.StringId).References["homeless spawns"] = [new FcsReference(Herd.Id, weight, 0, 0)];
-            biomes++;
+            if (!lands.ContainsKey(horses.Land))
+            {
+                var herd = data.Add(Herd.IdFor(horses.Land), FcsRecordType.SquadTemplate, Herd.Name);
+                herd.References["faction"] = [new FcsReference(WildFaction, 0, 0, 0)];
+                herd.References["animals"] = [Entry(Herd.GroupFor(horses.Land))];
+                herd.Floats["animal age random"] = Herd.AgeRandom;
+            }
+            data.Edit(horses.Id).References["homeless spawns"] = [new FcsReference(Herd.IdFor(horses.Land), horses.HerdWeight, 0, 0)];
+            lands[horses.Land] = lands.GetValueOrDefault(horses.Land) + 1;
         }
-        data.Log($"horses: wild herds roam {biomes} biome group(s)");
+        data.Log($"horses: wild herds roam {lands.Values.Sum()} biome group(s) by their climate: many in {lands.GetValueOrDefault(HorseLand.Many)}, some in "
+            + $"{lands.GetValueOrDefault(HorseLand.Some)}, few in {lands.GetValueOrDefault(HorseLand.Few)}");
     }
 
     void AddToTraders(ModDataContext data)

@@ -217,5 +217,10 @@ public sealed class HorseRules(HorseTuning tuning)
         return z ^ (z >> 31);
     }
 
+    /// <summary>
+    /// A word for a horse's age (the game's animal age: 0 newborn, 1 grown, 1.5 the oldest a spawn makes).
+    /// </summary>
+    public static string AgeWord(float age) => age switch { < 0.4f => "foal", < 0.8f => "young", < 1.15f => "prime", < 1.35f => "mature", _ => "old" };
+
     static float Lerp(float a, float b, float t) => a + (b - a) * Math.Clamp(t, 0, 1);
 }

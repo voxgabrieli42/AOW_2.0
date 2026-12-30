@@ -11,10 +11,12 @@ using ArtOfWar.CombatMode.Rules;
 using Meitou.Data.Gameplay;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.Gameplay.Bodies;
+using Meitou.Data.World;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Dialogue;
+using Meitou.Simulation.Factions;
 using Meitou.Simulation.Perception;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Saving;
@@ -94,6 +96,7 @@ partial class CombatModeSystem
         _horses.Clear();
         _tamings.Clear();
         _horseIds = [];
+        _censusBiomes = null;
     }
 
     void HashHorses(ref Meitou.Simulation.StateHasher hasher)
@@ -406,6 +409,151 @@ partial class CombatModeSystem
 
         h.LastHitTick = hit.Tick;
         h.Experience += HorseFormulas.Tuning.ExperiencePerHit;
+    }
+
+    #endregion
+
+    #region Census
+
+    /// <summary>
+    /// The environment variable that names the file the horse census is written to (Sim/HorseCensus.cs); unset, none is written.
+    /// </summary>
+    public const string CensusVariable = "AOW_HORSE_CENSUS";
+
+    /// <summary>
+    /// The census is written every ten seconds of the world.
+    /// </summary>
+    const int CensusTicks = 10 * CombatRules.TicksPerSecond, CensusPhase = 11;
+
+    readonly string? _censusFile = Environment.GetEnvironmentVariable(CensusVariable) is { Length: > 0 } file ? file : null;
+    bool _censusFailed;
+
+    /// <summary>
+    /// The census's rows of the map's biomes: the game's data does not change while a world runs.
+    /// </summary>
+    IReadOnlyList<CensusBiome>? _censusBiomes;
+
+    /// <summary>
+    /// Writes the census whole or not at all: a reader never finds half of it.
+    /// </summary>
+    void CensusStep(World world, long tick)
+    {
+        if (_censusFile is null || tick % CensusTicks != CensusPhase) return;
+
+        try
+        {
+            string tmp = _censusFile + ".tmp";
+            File.WriteAllText(tmp, TakeCensus(world, tick).Json());
+            File.Move(tmp, _censusFile, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            if (!_censusFailed) log($"horses: the census could not be written ({e.Message})");
+            _censusFailed = true;
+        }
+    }
+
+    /// <summary>
+    /// The census of this moment: the zones in the world, how horses do in every biome of the map, every squad with horses (loaded or not) and
+    /// every horse of the loaded world.
+    /// </summary>
+    HorseCensus TakeCensus(World world, long tick)
+    {
+        var data = world.SystemOf<PopulationSystem>()?.Data ?? horses.Population;
+        var map = data?.Biomes;
+        var config = horses.Config;
+
+        static string ZoneAt(float x, float z)
+        {
+            var zone = WorldLayout.ZoneOf(x, z);
+            return HorseCensus.ZoneName(zone.X, zone.Y);
+        }
+        string BiomeAt(float x, float z)
+        {
+            var zone = WorldLayout.ZoneOf(x, z);
+            int group = map?.GroupOf(zone.X, zone.Y) ?? -1;
+            return group >= 0 && group < map!.Groups.Count ? map.Groups[group].Name : "";
+        }
+        string FactionName(int faction) => data is not null && faction >= 0 && faction < data.Factions.Count ? data.ShownFactionName(faction) : "";
+        static List<string> Names(IReadOnlyCollection<ZoneCoordinate>? zones) =>
+            zones is null ? [] : [.. zones.OrderBy(z => z.X).ThenBy(z => z.Y).Select(z => HorseCensus.ZoneName(z.X, z.Y))];
+        static float R(float v) => HorseCensus.Round(v);
+
+        _censusBiomes ??= data is null || map is null ? [] : BiomeRows(data, map);
+
+        var table = world.Characters;
+        var squads = new List<CensusSquad>();
+
+        // The squads in the world: a wild squad a sector made is a squad of no platoon while it is loaded.
+        foreach (var squad in world.Squads.All.OrderBy(s => s.Id))
+        {
+            if (squad.Dead || SquadKindOf(squad.TemplateId) is not { } kind) continue;
+
+            var living = squad.Members.Where(table.IsAlive).ToList();
+            if (living.Count == 0) continue;
+
+            var at = table.TryResolveNext(living.Contains(squad.Leader) ? squad.Leader : living[0], out int first) ? table.Previous[first].Position : squad.Position;
+            squads.Add(new CensusSquad(kind, squad.TemplateId, ZoneAt(at.X, at.Z), BiomeAt(at.X, at.Z), FactionName(squad.Faction), living.Count, Loaded: true));
+        }
+
+        // The stand-ins of the squads that are not: what the world keeps of them while nobody is near.
+        foreach (var p in world.Platoons.All.OrderBy(p => p.Id))
+        {
+            if (p.State == PlatoonState.Loaded || SquadKindOf(p.TemplateId) is not { } kind) continue;
+
+            squads.Add(new CensusSquad(kind, p.TemplateId, ZoneAt(p.Position.X, p.Position.Y), BiomeAt(p.Position.X, p.Position.Y), FactionName(p.Faction), p.Size, Loaded: false));
+        }
+
+        string? SquadKindOf(string? template) =>
+            template is { Length: > 0 } ? config.SquadKind(template, data?.Db.Find(template)?.BaseName) : null;
+
+        var rows = new List<CensusHorse>();
+        int wildFaction = data?.WildlifeFaction ?? -1;
+        for (int slot = 0; slot < table.HighWater; slot++)
+        {
+            if (table.Cold(slot) is not { Animal: not null } cold || !config.IsHorseRace(cold.Race?.Name)) continue;
+
+            var id = table.IdOf(slot);
+            var at = table.Previous[slot].Position;
+            _horses.TryGetValue(id, out var h);
+            var profile = h?.Profile ?? HorseFormulas.Profile(cold.Age, 0, HorseBreed.Average);
+            rows.Add(new CensusHorse(FormattableString.Invariant($"c:{id.Slot}.{id.Generation}"), cold.Name ?? "", ZoneAt(at.X, at.Z), BiomeAt(at.X, at.Z), FactionName(cold.Faction),
+                cold.Faction == wildFaction, world.Squads.Find(cold.SquadId)?.TemplateId ?? "", R(cold.Age), HorseRules.AgeWord(cold.Age), R(profile.Speed), R(profile.Strength),
+                R(profile.Fear), R(profile.Seasoned), R(h?.Experience ?? 0), R(h?.Panic ?? 0), R(cold.Stats?.Athletics ?? 0), R(cold.Stats?.Strength ?? 0), R(cold.Stats?.Toughness ?? 0),
+                table.Previous[slot].Alive && cold.Medical is not { Dead: true }));
+        }
+
+        return new HorseCensus(tick, world.GameHours, Names(world.LoadedZones), Names(world.RequestedZones), _censusBiomes, squads, rows);
+    }
+
+    /// <summary>
+    /// How horses do in every biome group of the map: what the mod makes of its climate, the herd's weight as the game's merged data has it, and
+    /// how many of the map's zones are the biome's.
+    /// </summary>
+    List<CensusBiome> BiomeRows(PopulationData data, BiomeMap map)
+    {
+        var zones = new List<string>[map.Groups.Count];
+        for (int g = 0; g < zones.Length; g++) zones[g] = [];
+        for (int x = 0; x < WorldLayout.ZoneCount; x++)
+        {
+            for (int y = 0; y < WorldLayout.ZoneCount; y++)
+            {
+                int group = map.GroupOf(x, y);
+                if (group >= 0 && group < zones.Length) zones[group].Add(HorseCensus.ZoneName(x, y));
+            }
+        }
+
+        var herd = horses.Config.Herd;
+        var rows = new List<CensusBiome>(map.Groups.Count);
+        for (int g = 0; g < map.Groups.Count; g++)
+        {
+            var group = map.Groups[g];
+            var judged = data.Db.Find(group.Id) is { } record ? horses.Config.BiomeOf(data.Db, record) : null;
+            rows.Add(new CensusBiome(group.Name, (judged?.Land ?? HorseLand.None).ToString(), HorseCensus.Round(judged?.Suitability ?? 0),
+                group.HomelessSpawns.Where(s => herd.IsHerd(s.Id)).Sum(s => Math.Max(0, s.V0)), group.HomelessSpawns.Sum(s => Math.Max(0, s.V0)),
+                group.HomelessSpawnAmount, zones[g], group.HomelessSpawns.Count(s => !herd.IsHerd(s.Id))));
+        }
+        return rows;
     }
 
     #endregion
