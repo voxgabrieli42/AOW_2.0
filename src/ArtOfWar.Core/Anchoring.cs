@@ -7,7 +7,14 @@ namespace ArtOfWar.Core;
 /// </summary>
 /// <param name="Rank">0 a town, 1 a village, an outpost or a camp, 2 a ruin.</param>
 /// <param name="Buildings">How many buildings stand there.</param>
-public sealed record RealPlace(string Name, double X, double Y, int Rank, int Buildings);
+public sealed record RealPlace(string Name, double X, double Y, int Rank, int Buildings)
+{
+    /// <summary>
+    /// What the land round the place carries for horses, 0 to 1, as the game's own data has it (<see cref="Hosting.Grazing"/>); null when the
+    /// game says nothing of it, and the place's terrain decides.
+    /// </summary>
+    public double? Pasture { get; init; }
+}
 
 /// <summary>
 /// Puts the strategic world on the game's: its places, made up by <see cref="WorldGen"/>, become towns that stand in Kenshi, under their own names.
@@ -18,13 +25,40 @@ public static class Anchoring
     const string Done = "anchored";
 
     /// <summary>
+    /// Whether <paramref name="w"/> stands on the game's towns (<see cref="Anchor"/> has put it there).
+    /// </summary>
+    public static bool Is(World w) => w.Extra?.ContainsKey(Done) == true;
+
+    /// <summary>
+    /// Each place of a world that stands on the game's towns takes what the game says its land carries for horses
+    /// (<see cref="RealPlace.Pasture"/>; null where it says nothing, and the terrain decides again): how many changed. A world not on the
+    /// game's towns keeps its own.
+    /// </summary>
+    public static int Graze(World w, IReadOnlyList<RealPlace> places)
+    {
+        if (!Is(w)) return 0;
+
+        var at = new Dictionary<(double X, double Y), RealPlace>();
+        foreach (var p in places) at.TryAdd((p.X * w.Size, p.Y * w.Size), p);
+        int changed = 0;
+        foreach (var s in w.Sites)
+        {
+            if (!at.TryGetValue((s.X, s.Y), out var place) || s.Pasture == place.Pasture) continue;
+
+            s.Pasture = place.Pasture;
+            changed++;
+        }
+        return changed;
+    }
+
+    /// <summary>
     /// Moves <paramref name="w"/> onto <paramref name="places"/>, once; false when it was already, or when there are fewer of them than it needs. Each
     /// of its places goes to one near it, with little way for all together, and those of a nation stay together. The links between the places are made
     /// anew, and whoever is on the way somewhere takes the new roads there.
     /// </summary>
     public static bool Anchor(World w, IReadOnlyList<RealPlace> places)
     {
-        if (w.Extra?.ContainsKey(Done) == true || places.Count < w.Sites.Count) return false;
+        if (Is(w) || places.Count < w.Sites.Count) return false;
 
         var chosen = places.OrderBy(p => p.Rank).ThenByDescending(p => p.Buildings).ThenBy(p => p.X).ThenBy(p => p.Y).Take(w.Sites.Count).ToList();
         var names = NamesOf(chosen);
