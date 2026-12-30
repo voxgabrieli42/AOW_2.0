@@ -3,6 +3,7 @@ using ArtOfWar.Core.Hosting;
 using Meitou.Game.Host.Input;
 using Meitou.Game.Ui;
 using Meitou.Modding;
+using Meitou.Simulation;
 
 namespace ArtOfWar.MeitouMod;
 
@@ -12,7 +13,7 @@ namespace ArtOfWar.MeitouMod;
 /// <see cref="CitizenCommand"/> and shows the server's one-line answer (<see cref="ReplyView"/>); the full answer, with a table's pieces or the court's
 /// people, comes among the player's messages, as it does for the console's <c>nation</c>. An overlay of the HUD, opened and shut by a key.
 /// </summary>
-sealed class OrdersWindow(ModContext context) : IUiExtension
+internal sealed class OrdersWindow(string modId, Action<SimCommand> enqueue, Func<long> tick) : IUiExtension
 {
     /// <summary>The key that opens and shuts it, which the Controls page may rebind.</summary>
     public const Key Opens = Key.Y;
@@ -28,20 +29,24 @@ sealed class OrdersWindow(ModContext context) : IUiExtension
     bool _open;
     string _plate = "", _button = "", _field = "";
 
-    public string Id => $"{context.Id}.orders";
+    public string Id => $"{modId}.orders";
 
     /// <summary>
     /// What the game's frame tells it: the nations and who serves them, read from the snapshot on the host's thread, and the server's answer to this seat.
     /// </summary>
-    public void Frame(ModFrame frame)
+    public void Frame(ModFrame frame) => Show(frame.Snapshot.Extra<StrategicView>(), frame.Snapshot.Extra<CitizensView>(), frame.Snapshot.Viewer.SeatId);
+
+    internal void Show(StrategicView? view, CitizensView? citizens, int seat)
     {
-        _view = frame.Snapshot.Extra<StrategicView>();
-        _citizens = frame.Snapshot.Extra<CitizensView>();
-        _seat = frame.Snapshot.Viewer.SeatId;
-        _panel.Hear(_citizens?.ReplyTo(_seat));
+        (_view, _citizens, _seat) = (view, citizens, seat);
+        _panel.Hear(citizens?.ReplyTo(seat));
     }
 
-    public void Toggle(ModKeyContext _) => _open = !_open;
+    public void Toggle(ModKeyContext _) => Toggle();
+
+    internal void Toggle() => _open = !_open;
+
+    internal string Status => _panel.Status;
 
     public void Register(UiRegistration registration)
     {
@@ -92,7 +97,7 @@ sealed class OrdersWindow(ModContext context) : IUiExtension
             _panel.Sent = ask.Error ?? "";
             return;
         }
-        context.Enqueue(new CitizenCommand(ask.Request) { Tick = context.Tick });
+        enqueue(new CitizenCommand(ask.Request) { Tick = tick() });
         _panel.Sent = "Sent: waiting for the server's answer.";
     }
 

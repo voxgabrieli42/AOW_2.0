@@ -37,7 +37,7 @@ public sealed class ArtOfWarMod : IMod
         context.AddKeyAction("report", "Art of War: the nations", Report, Key.U); // N is taken by Storage, G by our Combat Mode (docs/MODS.md)
         context.AddUi(new WarMap(context.Id));
         context.AddUi(new WarTable($"{context.Id}.table"));
-        var orders = new OrdersWindow(context);
+        var orders = new OrdersWindow(context.Id, context.Enqueue, () => context.Tick);
         context.AddUi(orders);
         context.AddFrame(orders.Frame);
         context.AddKeyAction("orders", "Art of War: the orders window", orders.Toggle, OrdersWindow.Opens);
