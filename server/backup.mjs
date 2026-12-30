@@ -23,7 +23,7 @@ const HOUR = 3600000, DAY = 24 * HOUR;
 async function look(dir, base = dir, out = new Map()) {
   for (const e of await fsp.readdir(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) await look(p, base, out); else if (e.isFile()) { const s = await fsp.stat(p); out.set(path.relative(base, p), `${s.size}:${s.mtimeMs}`); }
+    if (e.isDirectory()) await look(p, base, out); else if (e.isSymbolicLink()) out.set(path.relative(base, p), 'link'); else if (e.isFile()) { const s = await fsp.stat(p); out.set(path.relative(base, p), `${s.size}:${s.mtimeMs}`); }
   }
   return out;
 }
@@ -73,10 +73,14 @@ export class Backups {
   }
   newest() { return this.list().find((b) => b.kind === 'hourly')?.t ?? 0; }
 
-  async #lock() {
+  async #lock() { // made exclusively; one whose program is gone is taken over
     await fsp.mkdir(this.dir, { recursive: true }); const lock = path.join(this.dir, '.lock');
-    try { const pid = Number(fs.readFileSync(lock, 'utf8')); if (pid) { process.kill(pid, 0); throw new Error('another backup is running'); } } catch (e) { if (e.message === 'another backup is running') throw e; /* none, or a dead one's */ }
-    fs.writeFileSync(lock, String(process.pid)); return () => fs.rmSync(lock, { force: true });
+    for (let i = 0; i < 2; i++) {
+      try { fs.writeFileSync(lock, String(process.pid), { flag: 'wx' }); return () => fs.rmSync(lock, { force: true }); } catch (e) { if (e.code !== 'EEXIST') throw e; }
+      const pid = Number(fs.readFileSync(lock, 'utf8').trim() || 0); let alive = false; if (pid) { try { process.kill(pid, 0); alive = true; } catch (e) { alive = e.code === 'EPERM'; } }
+      if (alive) throw new Error('another backup is running'); fs.rmSync(lock, { force: true });
+    }
+    throw new Error('another backup is running');
   }
 
   // One backup of every finished save folder. A folder that is being written (it changes while it is copied) is looked at again, and left out if it keeps changing;
@@ -113,24 +117,37 @@ export class Backups {
     await fsp.cp(from, tmp, { recursive: true, preserveTimestamps: true }); await fsp.rm(to, { recursive: true, force: true }); await fsp.rename(tmp, to);
   }
 
-  // Hourly ones older than two days and daily ones older than fourteen go; nothing else in the folder is touched.
+  // Hourly ones older than two days and daily ones older than fourteen go; nothing else in the folder is touched. The newest three of each kind always stay, and nothing goes
+  // while the clock is behind the newest copy: a clock that jumped must not take the real backups with it.
   async prune() {
-    const t = this.now(), gone = [];
-    for (const b of this.list()) if (t - b.t > (b.kind === 'hourly' ? this.keepHourly : this.keepDaily)) { await fsp.rm(b.dir, { recursive: true, force: true }); gone.push(b.name); }
+    const t = this.now(), gone = [], all = this.list();
+    if (all.some((b) => b.t > t + HOUR)) return gone;
+    for (const kind of ['hourly', 'daily']) {
+      for (const b of all.filter((x) => x.kind === kind).slice(3)) if (t - b.t > (kind === 'hourly' ? this.keepHourly : this.keepDaily)) { await fsp.rm(b.dir, { recursive: true, force: true }); gone.push(b.name); }
+    }
     for (const kind of ['hourly', 'daily']) { // a copy that broke off in an earlier life
       let names = []; try { names = fs.readdirSync(path.join(this.dir, kind)); } catch { continue; }
-      for (const n of names) { const p = path.join(this.dir, kind, n); if (/\.partial-|^\.partial-/.test(n) && t - fs.statSync(p).mtimeMs > HOUR) await fsp.rm(p, { recursive: true, force: true }); }
+      for (const n of names) { const p = path.join(this.dir, kind, n); if (/^\.partial-|\.partial-\d+$/.test(n) && t - fs.statSync(p).mtimeMs > HOUR) await fsp.rm(p, { recursive: true, force: true }); }
     }
     return gone;
   }
 
-  // The off-machine copy: the whole folder mirrored, so what pruning removed here goes there too. Its failure is told, and is not the backup's.
-  #mirror(log) {
-    return new Promise((resolve) => {
-      const p = spawn('rsync', ['-a', '--delete', '--exclude', '.lock', `${this.dir}/`, `${this.rsync.replace(/\/?$/, '/')}`], { stdio: ['ignore', 'ignore', 'pipe'] }); let err = '';
-      p.stderr.on('data', (d) => { err += d; }); p.on('error', (e) => { log(`rsync: ${e.message}`); resolve(`failed: ${e.message}`); });
-      p.on('exit', (code) => { if (code === 0) resolve('ok'); else { log(`rsync to ${this.rsync} failed (${code}): ${err.trim()}`); resolve(`failed: ${code}`); } });
+  // The off-machine copy: the hourly and daily folders mirrored, so what pruning removed here goes there too. Only those two folders over there are ever pruned by rsync,
+  // not what else is at the target, and nothing is mirrored from a folder with no backup in it. The target is one argument, after `--`, never a shell's. Its failure
+  // is told, and is not the backup's.
+  async #mirror(log) {
+    const target = this.rsync.replace(/\/+$/, '');
+    if (!target || target.startsWith('-')) { log(`rsync: not a target: ${this.rsync}`); return 'failed: bad target'; }
+    if (!this.list().length) return 'failed: nothing to mirror';
+    if (!/^[^/]*:/.test(target)) { try { if (!fs.existsSync(target) && fs.existsSync(path.dirname(target))) fs.mkdirSync(target); } catch { /* rsync tells */ } } // a folder here is made if its parent is there; a host:path must be there already
+    const one = (kind) => new Promise((resolve) => {
+      fs.mkdirSync(path.join(this.dir, kind), { recursive: true });
+      const p = spawn('rsync', ['-a', '--delete', '--timeout=120', '--exclude', '.partial-*', '--exclude', '*.partial-*', '--', `${path.join(this.dir, kind)}/`, `${target}/${kind}/`], { stdio: ['ignore', 'ignore', 'pipe'] }); let err = '';
+      const kill = setTimeout(() => p.kill('SIGKILL'), 30 * 60000); p.stderr.on('data', (d) => { err += d; });
+      p.on('error', (e) => { clearTimeout(kill); log(`rsync: ${e.message}`); resolve(`failed: ${e.message}`); });
+      p.on('exit', (code) => { clearTimeout(kill); if (code === 0) resolve('ok'); else { log(`rsync to ${this.rsync} failed (${code}): ${err.trim()}`); resolve(`failed: ${code}`); } });
     });
+    const a = await one('hourly'); return a === 'ok' ? one('daily') : a;
   }
 }
 

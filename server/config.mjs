@@ -41,3 +41,12 @@ export function writeJson(file, value) { // write then rename, so a reader never
 }
 export function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Whether the keeper is held (restore.mjs writes its own pid first in the hold file). A hold whose writer is gone, as when restore.mjs was killed, is stale and is removed,
+// so that the keeper is never held for ever by a dead program; a hold without a pid (made by hand) stays until somebody removes it.
+export function holdActive(file) {
+  let text; try { text = fs.readFileSync(file, 'utf8'); } catch { return false; }
+  const pid = Number(/^\s*(\d+)\b/.exec(text)?.[1] ?? 0);
+  if (pid) { try { process.kill(pid, 0); } catch (e) { if (e.code === 'ESRCH') { fs.rmSync(file, { force: true }); return false; } } }
+  return true;
+}

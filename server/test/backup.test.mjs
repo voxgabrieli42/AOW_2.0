@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { Backups, dailyName, hourlyName, verify } from '../backup.mjs';
+import { holdActive } from '../config.mjs';
 import { restore, stopGame } from '../restore.mjs';
 import { Keeper } from '../game.mjs';
 import { FAKE } from './fake.mjs';
@@ -126,3 +127,38 @@ test('the keeper does not start the game server while the hold file is there, an
   await until('held', () => fs.existsSync(files.game) && JSON.parse(fs.readFileSync(files.game, 'utf8')).state === 'held'); await new Promise((r) => setTimeout(r, 1500)); assert.ok(!fs.existsSync(path.join(files.saves, 'lives.jsonl')), 'nothing started');
   fs.rmSync(files.hold); await until('up', () => JSON.parse(fs.readFileSync(files.game, 'utf8')).state === 'up', 20000); keeper.leaving = true; await over;
 }, { timeout: 60000 });
+
+test('review: a hold left by a dead restore does not hold the keeper for ever; a live one, or one made by hand, does; restore refuses a second', async () => {
+  const dir = tmp(), hold = path.join(dir, 'hold'), dead = spawnSync(process.execPath, ['-e', '']).pid;
+  assert.equal(holdActive(hold), false); write(hold, `${dead} restoring x\n`); assert.equal(holdActive(hold), false, 'its writer is gone'); assert.ok(!fs.existsSync(hold), 'and the file with it');
+  write(hold, `${process.pid} restoring x\n`); assert.equal(holdActive(hold), true); write(hold, 'by hand\n'); assert.equal(holdActive(hold), true);
+  const files = { saves: path.join(dir, 'game'), hold }, src = path.join(files.saves, 'save'); saves(src); const r = await new Backups({ saves: src, dir: path.join(dir, 'backups') }).run();
+  await assert.rejects(restore({ backup: r.dir, files, log: quiet, stop: async () => { throw new Error('must not be reached'); } }), /already held/); assert.equal(read(hold), 'by hand\n', 'the other hold is not removed');
+});
+
+test('review: a restore of a backup with no save in it changes nothing', async () => {
+  const dir = tmp(), files = { saves: path.join(dir, 'game'), hold: path.join(dir, 'hold') }, src = path.join(files.saves, 'save'), empty = path.join(dir, 'empty'); saves(src); fs.mkdirSync(path.join(empty, 'save'), { recursive: true });
+  write(path.join(empty, 'manifest.json'), JSON.stringify({ format: 1, files: [] }));
+  await assert.rejects(restore({ backup: empty, files, log: quiet, stop: async () => { throw new Error('must not be reached'); } }), /holds no save/); assert.deepEqual(fs.readdirSync(files.saves), ['save']);
+});
+
+test('review: pruning keeps the newest three of each kind, and does nothing when the clock is behind a copy', async () => {
+  const dir = tmp(), src = saves(path.join(dir, 'save')), root = path.join(dir, 'backups'), t0 = Date.parse('2026-12-01T00:00:00Z'); let now = t0;
+  const b = new Backups({ saves: src, dir: root, now: () => now }); for (let i = 0; i < 5; i++, now += HOUR) await b.run();
+  now = t0 + 400 * DAY; await b.prune(); assert.equal(b.list().filter((x) => x.kind === 'hourly').length, 3, 'a clock that jumped years ahead leaves the three newest'); assert.equal(b.list().filter((x) => x.kind === 'daily').length, 1);
+  now = t0 - 10 * DAY; const before = b.list().length; assert.deepEqual(await b.prune(), []); assert.equal(b.list().length, before, 'a clock behind the copies prunes nothing');
+});
+
+test('review: a stale lock is taken over, a live one is respected', async () => {
+  const dir = tmp(), src = saves(path.join(dir, 'save')), root = path.join(dir, 'backups'), b = new Backups({ saves: src, dir: root });
+  write(path.join(root, '.lock'), String(spawnSync(process.execPath, ['-e', '']).pid)); await b.run(); assert.ok(!fs.existsSync(path.join(root, '.lock')));
+  write(path.join(root, '.lock'), String(process.pid)); await assert.rejects(b.run(), /another backup is running/); assert.ok(fs.existsSync(path.join(root, '.lock')), 'not removed by the one refused');
+});
+
+test('review: the mirror prunes only hourly and daily over there, and a target that looks like an option is refused', { skip: spawnSync('rsync', ['--version']).error != null && 'no rsync here' }, async () => {
+  const dir = tmp(), src = saves(path.join(dir, 'save')), root = path.join(dir, 'backups'), far = path.join(dir, 'far'), now = Date.parse('2026-12-30T09:00:00Z');
+  write(path.join(far, 'precious', 'file'), 'not a backup'); write(path.join(far, 'notes.txt'), 'mine'); write(path.join(far, 'hourly', '20200101T000000Z', 'old'), 'gone with pruning');
+  const r = await new Backups({ saves: src, dir: root, rsync: `${far}/`, now: () => now }).run(); assert.equal(r.mirrored, 'ok');
+  assert.equal(read(far, 'precious', 'file'), 'not a backup'); assert.equal(read(far, 'notes.txt'), 'mine'); assert.ok(!fs.existsSync(path.join(far, 'hourly', '20200101T000000Z')), 'a copy pruned here is pruned there');
+  const bad = await new Backups({ saves: src, dir: root, rsync: '--remove-source-files', now: () => now + HOUR }).run(); assert.equal(bad.mirrored, 'failed: bad target'); assert.ok(fs.existsSync(path.join(root, 'hourly', bad.name)));
+});

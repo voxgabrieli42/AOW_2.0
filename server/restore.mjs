@@ -12,7 +12,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { Rcon } from '../strategic-server/src/rcon.js';
 import { Backups, hourlyName, verify } from './backup.mjs';
-import { BACKUP, FILES, PORTS, isMain, readJson, sleep } from './config.mjs';
+import { BACKUP, FILES, PORTS, holdActive, isMain, readJson, sleep } from './config.mjs';
 
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 
@@ -34,6 +34,8 @@ export async function stopGame({ files = FILES, ports = PORTS, within = 120000, 
 
 export async function restore({ backup, files = FILES, stop = () => stopGame({ files }), release = (hold) => fs.rmSync(hold, { force: true }), now = Date.now, log = console.log }) {
   const checked = await verify(backup); if (!checked.ok) throw new Error(`the backup does not match its checksums, nothing was changed:\n${checked.problems.join('\n')}`);
+  if (!checked.manifest.files.some((f) => f.path.startsWith('save/'))) throw new Error('the backup holds no save, nothing was changed');
+  if (holdActive(files.hold)) throw new Error(`the keeper is already held (${files.hold}: another restore, or a hold made by hand); nothing was changed`);
   const saves = path.join(files.saves, 'save'), stamp = hourlyName(now()), staged = path.join(files.saves, `.restoring-${stamp}`), aside = path.join(files.saves, `save-aside-${stamp}`);
   await fsp.rm(staged, { recursive: true, force: true }); await fsp.mkdir(files.saves, { recursive: true });
   await fsp.cp(path.join(backup, 'save'), staged, { recursive: true, preserveTimestamps: true });
@@ -41,7 +43,7 @@ export async function restore({ backup, files = FILES, stop = () => stopGame({ f
     const p = path.join(staged, f.path.replace(/^save\//, ''));
     if (crypto.createHash('sha256').update(await fsp.readFile(p)).digest('hex') !== f.sha256) { await fsp.rm(staged, { recursive: true, force: true }); throw new Error(`${f.path} was damaged in copying, nothing was changed`); }
   }
-  fs.mkdirSync(path.dirname(files.hold), { recursive: true }); fs.writeFileSync(files.hold, `restoring ${backup}\n`); log('the keeper is held');
+  fs.mkdirSync(path.dirname(files.hold), { recursive: true }); fs.writeFileSync(files.hold, `${process.pid} restoring ${backup}\n`, { flag: 'wx' }); log('the keeper is held');
   try {
     await stop(); log('the game server is stopped, its saves are written');
     const had = fs.existsSync(saves); if (had) fs.renameSync(saves, aside);

@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { Rcon } from '../strategic-server/src/rcon.js';
-import { BACKUP, BETA, FILES, PORTS, isMain, sleep, writeJson } from './config.mjs';
+import { BACKUP, BETA, FILES, PORTS, holdActive, isMain, sleep, writeJson } from './config.mjs';
 import { Backups } from './backup.mjs';
 import { survey, whenReady } from './kenshi.mjs';
 import { installMeitou } from './meitou.mjs';
@@ -42,7 +42,8 @@ export function nationsEnv({ beta = BETA, ports = PORTS, files = FILES }) {
 
 export class Keeper {
   constructor({ beta = BETA, ports = PORTS, files = FILES, ready = whenReady, install = installMeitou, mods = readyMods, env = process.env, backups = null, saveEvery = 5 * 60000, checkEvery = 2 * 60000, stopWithin = 60000, mostMemory = 7 * 2 ** 30, log = console.log } = {}) {
-    Object.assign(this, { beta, ports, files, ready, install, mods, env, backups, saveEvery, checkEvery, stopWithin, mostMemory, log }); this.child = null; this.leaving = false; this.backedUp = backups?.newest() ?? 0; this.last = ''; this.bad = new Set(); // bad: saves that did not load
+    Object.assign(this, { beta, ports, files, ready, install, mods, env, backups, saveEvery, checkEvery, stopWithin, mostMemory, log }); this.child = null; this.leaving = false; this.backedUp = Math.min(backups?.newest() ?? 0, Date.now()); // a copy named in the future (a clock that was wrong) does not stop the next ones
+    this.last = ''; this.bad = new Set(); // bad: saves that did not load
     this.rcon = new Rcon({ port: ports.rcon, password: () => secret(files.rcon) });
   }
 
@@ -56,6 +57,7 @@ export class Keeper {
         const kenshi = await this.ready({ tell: (s) => this.tell(s), stop: () => this.leaving }); if (!kenshi) break;
         this.tell({ state: 'installing Meitou' }); const exe = await this.install({ version: this.beta.meitou, dir: this.files.meitou, log: this.log });
         const modded = await this.mods({ kenshi, beta: this.beta, dir: this.files.view, log: this.log, tell: (state) => this.tell({ state }) });
+        if (await this.#held()) continue; // a restore began while this was getting ready: the saves are not read before it is done
         const ran = await this.#play(exe, kenshi, modded); if (this.leaving) break; if (ran === 'another save') continue;
         wait = ran > 10 * 60000 ? 5000 : Math.min(wait * 2, 5 * 60000); this.tell({ state: 'down', again: `in ${wait / 1000} s` });
       } catch (e) { wait = Math.min(wait * 2, 5 * 60000); this.tell({ state: 'down', why: e.message, again: `in ${wait / 1000} s` }); }
@@ -66,8 +68,8 @@ export class Keeper {
 
   // restore.mjs asks the keeper not to start the game server while it changes the saves: true after waiting, so that the caller looks again
   async #held() {
-    if (!this.files.hold || !fs.existsSync(this.files.hold)) return false;
-    this.tell({ state: 'held' }); for (let t = 0; t < 1000 && !this.leaving && fs.existsSync(this.files.hold); t += 250) await sleep(250); return true;
+    if (!this.files.hold || !holdActive(this.files.hold)) return false;
+    this.tell({ state: 'held' }); for (let t = 0; t < 1000 && !this.leaving && holdActive(this.files.hold); t += 250) await sleep(250); return true;
   }
 
   // One life of the server. Resolves with how long it lasted, or with 'another save' when the one it was to go on from does not load.

@@ -108,11 +108,11 @@ pm2 stop aow-game aow-gate aow-tunnel              # stop it all; aow-game saves
 (saves through the console first if the game server is up).
 
 **Where.** `AOW_BACKUP_DIR`, default `~/aow-server-backups`; that is the second place and may be a mounted remote disk. `AOW_BACKUP_RSYNC=user@host:dir` also mirrors the folder
-there after every backup (`rsync -a --delete`; a failure is logged and does not undo the backup). The same machine's disk is not off the machine: **point one of the two at
+there after every backup (`rsync -a --delete` of the `hourly/` and `daily/` folders only, so nothing else at the target is removed; the target must not start with `-`, a local folder is made if its parent exists, a `host:dir` must exist; a failure is logged and does not undo the backup). The same machine's disk is not off the machine: **point one of the two at
 another machine before the server holds anything that matters.**
 
 ```
-<dir>/hourly/20261230T091530Z/     kept 2 days (48 hours back)
+<dir>/hourly/20261230T091530Z/     kept 2 days (48 hours back); the newest three of each kind are never pruned, and nothing is pruned while the clock is behind a copy
 <dir>/daily/20261230/              the day's first one, kept 14 days
     save/<folders>/…   manifest.json (every file: size, SHA-256, time)   SHA256SUMS (`sha256sum -c SHA256SUMS` in the folder checks it)
 ```
@@ -125,7 +125,7 @@ another machine before the server holds anything that matters.**
 **Restore.** `node server/restore.mjs latest` (or `hourly/<name>`, `daily/<name>`, a backup folder; `--wait` until the game server is up again).
 
 1. The backup is read against its checksums and copied beside the saves and read again: a damaged one changes nothing.
-2. The keeper is held (the file `data/hold`) so that it does not start the game server, which is stopped through its console: `stop` saves first.
+2. The keeper is held (the file `data/hold`, which starts with the restore's pid: a hold whose pid is gone is removed by the keeper, one made by hand stays until removed; a second restore refuses while one is there) so that it does not start the game server, which is stopped through its console: `stop` saves first.
 3. The saves are set aside as `~/aow-server/game/save-aside-<time>`, never deleted (delete them yourself once the restored world is the one you want), and the copy takes their place with its file times,
    so the newest save is still the newest.
 4. The keeper is let go and starts the game server from the newest save, which is the backup's. Without a keeper, start it with `server/start.sh`.
