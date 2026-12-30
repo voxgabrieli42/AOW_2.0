@@ -61,6 +61,23 @@ public sealed record HostSettings
     /// </summary>
     public int News { get; init; } = 40;
 
+    /// <summary>
+    /// In the game's towns (docs/CITIES.md "In the game"): the SQUAD_TEMPLATE whose leader stands in a town as its magistrate, under the
+    /// magistrate's own name, in the town's faction. Kenshi's "Civilian solo"; empty, nobody stands there, and those who did leave.
+    /// </summary>
+    public string MagistrateSquad { get; init; } = "1122-gamedata.base";
+
+    /// <summary>
+    /// The BUILDING that stands in a town for each archers' tower of the place. Kenshi's "Mounted Crossbow"; empty, none is raised any more
+    /// (those that stand stay: without the id they are not known for ours).
+    /// </summary>
+    public string TowerBuilding { get; init; } = "2881-gamedata.base";
+
+    /// <summary>
+    /// The BUILDING that stands in a town for each harpoon turret of the place. Kenshi's "Harpoon Turret"; empty, none is raised any more.
+    /// </summary>
+    public string TurretBuilding { get; init; } = "2870-gamedata.base";
+
     static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -99,5 +116,7 @@ public sealed record HostSettings
         Need(Notices is not null && Notices.All(n => !string.IsNullOrWhiteSpace(n)), "notices must be a list of event types");
         Need(ServedNotices is not null && ServedNotices.All(n => !string.IsNullOrWhiteSpace(n)), "servedNotices must be a list of event types");
         Need(double.IsFinite(ServedEvery) && ServedEvery is >= 0 and <= 86400, "servedEvery must be 0 to 86400 seconds");
+        foreach (var (key, id) in new[] { ("magistrateSquad", MagistrateSquad), ("towerBuilding", TowerBuilding), ("turretBuilding", TurretBuilding) })
+            Need(id is not null && id.Length <= 200 && id == id.Trim(), $"{key} must be a record's id, or empty for none");
     }
 }

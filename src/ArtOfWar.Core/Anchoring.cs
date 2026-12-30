@@ -18,13 +18,18 @@ public static class Anchoring
     const string Done = "anchored";
 
     /// <summary>
+    /// Whether <paramref name="w"/> stands on the game's towns (<see cref="Anchor"/> has put it there).
+    /// </summary>
+    public static bool Is(World w) => w.Extra?.ContainsKey(Done) == true;
+
+    /// <summary>
     /// Moves <paramref name="w"/> onto <paramref name="places"/>, once; false when it was already, or when there are fewer of them than it needs. Each
     /// of its places goes to one near it, with little way for all together, and those of a nation stay together. The links between the places are made
     /// anew, and whoever is on the way somewhere takes the new roads there.
     /// </summary>
     public static bool Anchor(World w, IReadOnlyList<RealPlace> places)
     {
-        if (w.Extra?.ContainsKey(Done) == true || places.Count < w.Sites.Count) return false;
+        if (Is(w) || places.Count < w.Sites.Count) return false;
 
         var chosen = places.OrderBy(p => p.Rank).ThenByDescending(p => p.Buildings).ThenBy(p => p.X).ThenBy(p => p.Y).Take(w.Sites.Count).ToList();
         var names = NamesOf(chosen);
