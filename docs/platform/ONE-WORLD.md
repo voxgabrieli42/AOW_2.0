@@ -104,7 +104,7 @@ the `worktree-kenshi-client-integration` branch, and `src/ArtOfWar.Steam`, reser
 | Losing play on a stop | Meitou autosaves every 10 minutes; `docker stop` (SIGTERM) exits **without saving** | Stop only through RCON `stop` (saves first); a timed RCON `save` every few minutes; a supervisor that restarts it (`--restart unless-stopped`) |
 | A damaged save | Kept as `autosave0`-`2` on the volume; the Node server renames a bad `world.json` and **starts a new world** | **Done** except the machine: hourly copies kept 2 days and daily ones 14, with checksums, and a restore that sets the saves aside, tested on a real server ([server/README.md](../../server/README.md#backups-and-restore)). The target is a folder or an rsync address: a second machine is still to be set up |
 | A bad AOW save | The mod logs it and starts a new strategic world | **Done** for a server that serves its nations: it runs without any, says so, and its saves keep the bad data |
-| Crowding | 100 bots spread out fit; a town full of players is unmeasured | **Measured** with 50 and 100 bots, spread and in one town, the mod on ([results](#load-test-results)); 200 not tried, and bots are not players |
+| Crowding | 100 bots spread out fit; a town full of players is unmeasured | **Measured** with 50 and 100 bots in one town, the mod on (the spread runs may not have loaded the bots' towns: [results](#load-test-results)); 200 not tried, and bots are not players |
 | Eavesdropping | UDP and TCP are in the clear (Meitou's own note); only Steam's transport is encrypted | Accept for now and say so; never send passwords over the game link (the map API uses TLS) |
 | Version drift | A client of another game or mod version is refused with the reason | The client updates Meitou and the mod to the server's versions before Play |
 
@@ -123,7 +123,7 @@ ArtOfWar 0.8.0, the same arguments), from a copy of the beta's newest save, on t
 the 1.4 to 2.5 KB/s a client here is far under Meitou's own 22 to 43 KB/s (table above), measured in a world with 3,000 extra characters. Read these as what the server costs with the clients connected, not as its limit.
 
 - **Crowded**: Meitou starts every new clan in The Hub, so the bots are all in that one town and nothing had to be done for it.
-- **Spread**: each bot's clan was moved with the console's `tp` to a town of its own (the map has 261), so up to 100 zones load at once.
+- **Spread**: each bot's clan was moved with the console's `tp` to a town of its own (the map has 261). Whether those towns then loaded was **not checked** (the server log's `town <name>:` lines were not counted). A later observation on the same Meitou build saw a bot moved with `tp` leave its town unloaded, only the towns round the save's camera focus loading, so these runs may have loaded no more of the world than the crowded ones, which fits their equal cost.
 
 | Bots, layout | World tick, ms | Capture / encode, ms | KB/s a client | Skipped sends in 100 s | Frames failed | Server RSS peak | CPU, % of one core (server / bots) |
 |---|---|---|---|---|---|---|---|
