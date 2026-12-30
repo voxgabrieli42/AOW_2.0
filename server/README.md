@@ -97,9 +97,51 @@ pm2 stop aow-game aow-gate aow-tunnel              # stop it all; aow-game saves
 - **A cut link ends the game** that was open; the player presses *Take the field* again. The tunnel that measured it longest lost its link twice in four days, for
   two seconds each.
 - **The same Kenshi.** Meitou compares the core data files, so a player with another edition of Kenshi than the server's copy may be refused, and the game says why.
-- **Backups** are the game's own saves and Meitou's autosaves, on the same disk.
+- **Backups** go to a folder on the same machine unless `AOW_BACKUP_DIR` or `AOW_BACKUP_RSYNC` points elsewhere, and nothing sets that up by itself: until it does, a lost disk loses the world ([Backups and restore](#backups-and-restore)).
+
+## Backups and restore
+
+**What is saved.** Every folder of `~/aow-server/game/save` (the newest save, Meitou's three autosaves, the shutdown save). The mod world, the nations, is in each of them as
+`meitou-mods/art-of-war.dat`, so one copy holds both worlds and they cannot disagree after a restore. Not saved: the passwords and keys in `data/`, the caches, Kenshi and the mods.
+
+**When.** `aow-game` makes a backup every hour (`AOW_BACKUP_EVERY`, minutes; 0 for none), right after its own `save beta` through the console. By hand: `node server/backup.mjs`
+(saves through the console first if the game server is up).
+
+**Where.** `AOW_BACKUP_DIR`, default `~/aow-server-backups`; that is the second place and may be a mounted remote disk. `AOW_BACKUP_RSYNC=user@host:dir` also mirrors the folder
+there after every backup (`rsync -a --delete`; a failure is logged and does not undo the backup). The same machine's disk is not off the machine: **point one of the two at
+another machine before the server holds anything that matters.**
+
+```
+<dir>/hourly/20261230T091530Z/     kept 2 days (48 hours back)
+<dir>/daily/20261230/              the day's first one, kept 14 days
+    save/<folders>/…   manifest.json (every file: size, SHA-256, time)   SHA256SUMS (`sha256sum -c SHA256SUMS` in the folder checks it)
+```
+
+- **Never while Meitou writes.** The copy follows a save of the keeper's own, whose command waits until the save is written. Meitou's autosave (every 10 minutes) can still land during
+  the copy, so each save folder is looked at before and after it (files, sizes, times); one that changed is copied again, and left out, and told, if it keeps changing. A backup
+  without the newest save (`beta`) is no backup and is not made. A copy is made as `.partial-…` and renamed when whole.
+- `node server/backup.mjs list`, `node server/backup.mjs verify [hourly/<name>]`.
+
+**Restore.** `node server/restore.mjs latest` (or `hourly/<name>`, `daily/<name>`, a backup folder; `--wait` until the game server is up again).
+
+1. The backup is read against its checksums and copied beside the saves and read again: a damaged one changes nothing.
+2. The keeper is held (the file `data/hold`) so that it does not start the game server, which is stopped through its console: `stop` saves first.
+3. The saves are set aside as `~/aow-server/game/save-aside-<time>`, never deleted (delete them yourself once the restored world is the one you want), and the copy takes their place with its file times,
+   so the newest save is still the newest.
+4. The keeper is let go and starts the game server from the newest save, which is the backup's. Without a keeper, start it with `server/start.sh`.
+
+Both ends are pluggable for tests (`restore({ stop, release })`); no pm2 is involved.
+
+**Tested.**
+- `npm test` has stand-ins for the game server: the copy and its checksums, retention against an injected clock (20 days of hourly backups leave 49 hourly and 14 daily), a save being written
+  (a separate process rewriting it) is never copied, the rsync mirror, a restore that sets aside and keeps, one that refuses a damaged backup or a game that will not stop, and a keeper with a game server
+  taking a backup, being stopped through its console, held, and starting again from the restored save.
+- **A real run**, 2026-12-30, on a throwaway Meitou 0.31.1 server of our own (a copy of the beta's newest save, own data folder, ports 4030 to 4032, the beta's mods): `server/prove-restore.mjs`
+  noted day 6 01:33 and the mod world (read back with `StrategicHost.Read`, `tools/meitou/ReadWorld`: day 9087 of the strategic world, 18 nations, state hash `bcf44864aa05d192`), made a backup, ran the world on
+  (game day 8 02:16, strategic day 9135, 22 nations), restored, and the game server came up again at day 6 01:33; the mod world read from its next save was the same (9087, 18 nations, the same hash, and the same hash again after 30 more days stepped from both).
+  Not tested: an rsync target on another machine, a restore with players connected, and a backup taken during a real autosave (only a writer of our own).
 
 ## Tests
 
-`cd server && npm ci && npm test` (the door, the copy of Kenshi, the keeper, the tunnel, with stand-ins; ports 4060 to 4099).
+`cd server && npm ci && npm test` (the door, the copy of Kenshi, the keeper, the tunnel, backups and restore, with stand-ins; ports 4060 to 4099, or the range in `AOW_TEST_PORTS=4033-4039`).
 `client/desktop/scripts/e2e-beta.mjs` runs the packaged client against this door and a real strategic server.

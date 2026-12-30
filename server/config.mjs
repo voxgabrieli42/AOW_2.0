@@ -23,6 +23,13 @@ export const FILES = {
   address: path.join(HOME, 'data', 'server.json'),  // where the players find this server now
   saves: path.join(HOME, 'game'), meitou: path.join(HOME, 'meitou'),
   view: path.join(HOME, 'kenshi-with-mods'),        // links to the copy of Kenshi, and the mods (mods.mjs)
+  hold: path.join(HOME, 'data', 'hold'),            // while this file exists the keeper does not start the game server (restore.mjs makes it)
+};
+// Backups (backup.mjs): where they go, which may be a mounted remote disk, and an optional rsync target the folder is mirrored to after each one.
+export const BACKUP = {
+  dir: process.env.AOW_BACKUP_DIR || path.join(os.homedir(), 'aow-server-backups'),
+  rsync: process.env.AOW_BACKUP_RSYNC || null,
+  everyMinutes: process.env.AOW_BACKUP_EVERY == null ? 60 : Number(process.env.AOW_BACKUP_EVERY), // 0: none
 };
 
 // Whether a module is the program being run. pm2 starts programs through a module of its own, and says which one it is in pm_exec_path.
