@@ -63,6 +63,15 @@ public sealed class CombatModeView
 
     internal void PublishHorses(IReadOnlyDictionary<CharacterId, HorseView> horses) => _horses = horses;
 
+    volatile IReadOnlyDictionary<CharacterId, float> _tamers = new Dictionary<CharacterId, float>();
+
+    /// <summary>
+    /// The Beast Taming of every player's character, refreshed every two seconds: the host says who may break in a wild horse.
+    /// </summary>
+    public IReadOnlyDictionary<CharacterId, float> Tamers => _tamers;
+
+    internal void PublishTamers(IReadOnlyDictionary<CharacterId, float> tamers) => _tamers = tamers;
+
     internal void Publish(IReadOnlyDictionary<CharacterId, FighterView> fighters, IReadOnlyList<CharacterId> controlled)
     {
         _fighters = fighters;
@@ -80,7 +89,7 @@ public sealed class CombatModeView
 sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, MountList mounts, CarrierId carrier, string bowArrowMesh,
     string brainFolder, HorseSetup horses, CombatModeView view, Action<string> log)
     : ITickSystem, IWorldReady, IStateHashed, ICombatDefenceFilter, ICombatDefenceObserver, ICombatHitFilter, IBlowReactionFilter,
-        ICombatSpeedFilter, ICombatEngageFilter, ICombatHitObserver
+        ICombatSpeedFilter, ICombatEngageFilter, ICombatHitObserver, Meitou.Simulation.Population.ITownLifecycleObserver
 {
     public const string Name = "combat-mode";
 
@@ -135,7 +144,7 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
         _fighters.Clear();
         _controlled.Clear();
         _orders.Clear();
-        _riding.Clear();
+        ResetRiders(world);
         _controlledIds = [];
         ResetHorses();
         if (world.SystemOf<CombatSystem>() is { } combat)
@@ -177,6 +186,7 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
             hasher.Add(rider);
             hasher.Add(riding.Mount);
         }
+        HashRiders(ref hasher);
         HashHorses(ref hasher);
     }
 
@@ -341,8 +351,10 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
         if (tick % HorseTicks == HorsePhase)
         {
             HorseStep(world, tick);
+            NpcRidingStep(world, tick);
             PublishHorses(world, tick);
         }
+        TrainerStep(world, tick);
         CensusStep(world, tick);
         Steer(world, tick);
         if (tick % ScanTicks == 0) Scan(world, tick);

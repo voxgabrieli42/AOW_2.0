@@ -130,6 +130,134 @@ public sealed record HorseStable
 }
 
 /// <summary>
+/// Horses at war: the game's armies (its squad templates marked "roaming military") take war horses along, a share of their people by how well
+/// horses live where the army roams. An army of the rich grasslands has a horse for every two, one of the deserts a few, one of a land where no
+/// horse lives none.
+/// </summary>
+public sealed record HorseArmies
+{
+    public bool Enabled { get; init; } = true;
+
+    /// <summary>
+    /// Horses for each person of an army, by the land it is of.
+    /// </summary>
+    public float Many { get; init; } = 0.5f;
+    public float Some { get; init; } = 0.3f;
+    public float Few { get; init; } = 0.15f;
+
+    /// <summary>
+    /// The age base of an army's horses (percent): grown ones.
+    /// </summary>
+    public int AgeBase { get; init; } = 60;
+
+    /// <summary>
+    /// Factions (names, any case) whose armies take no horses: those who do not ride.
+    /// </summary>
+    public List<string> Never { get; init; } = ["Fogmen", "Western Hive", "Southern Hive", "Skeletons"];
+
+    /// <summary>
+    /// Where a people is from, for a faction none of whose armies roams a biome of its own in the game's data: "many", "some", "few" or "none".
+    /// </summary>
+    public Dictionary<string, string> From { get; init; } = [];
+
+    /// <summary>
+    /// The land of an army of a faction whose armies' land nothing says.
+    /// </summary>
+    public string Else { get; init; } = "few";
+
+    /// <summary>
+    /// How many horses an army of <paramref name="minPeople"/> to <paramref name="maxPeople"/> takes, at least and at most.
+    /// </summary>
+    public (int Min, int Max) Horses(int minPeople, int maxPeople, HorseLand land)
+    {
+        float share = land switch { HorseLand.Many => Many, HorseLand.Some => Some, HorseLand.Few => Few, _ => 0 };
+        if (!(share > 0) || maxPeople <= 0) return (0, 0);
+
+        int min = (int)MathF.Round(Math.Max(0, minPeople) * share, MidpointRounding.AwayFromZero);
+        int max = (int)MathF.Round(maxPeople * share, MidpointRounding.AwayFromZero);
+        return (min, Math.Max(min, max));
+    }
+
+    /// <summary>
+    /// Whether the armies of that faction ride. A squad of no faction is whoever puts it there's: left alone.
+    /// </summary>
+    public bool Rides(string? faction) => !string.IsNullOrEmpty(faction) && !Never.Contains(faction, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Whether an army takes the road, and so war horses: one that <paramref name="roams"/> a biome, or that no town keeps (a force sent
+    /// against somebody). A garrison, a headquarters or a watchtower stays where it is and has none.
+    /// </summary>
+    public static bool TakesTheRoad(bool roams, bool ofATown) => roams || !ofATown;
+
+    /// <summary>
+    /// The best of some lands; null of none.
+    /// </summary>
+    public static HorseLand? Best(IEnumerable<HorseLand> lands)
+    {
+        HorseLand? best = null;
+        foreach (var land in lands)
+        {
+            if (best is null || land > best) best = land;
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// The land an army is of: the best it roams itself (<paramref name="own"/>), else the best the faction's <paramref name="others"/> roam,
+    /// else where the config says the people is from, else <see cref="Else"/>.
+    /// </summary>
+    public HorseLand LandOf(string faction, HorseLand? own, HorseLand? others)
+    {
+        if (own is { } o) return o;
+        if (others is { } f) return f;
+
+        string word = From.FirstOrDefault(p => string.Equals(p.Key, faction, StringComparison.OrdinalIgnoreCase)).Value ?? Else;
+        return Enum.TryParse<HorseLand>(word, ignoreCase: true, out var land) ? land : HorseLand.Few;
+    }
+}
+
+/// <summary>
+/// The horse trainers: whose trade it is among those who are no player's, the lone trainer a nation's own stands as in its town, and the strings
+/// of horses they break in.
+/// </summary>
+public sealed record HorseTrainers
+{
+    /// <summary>
+    /// The squad of one who is a horse trainer and nothing else: a copy of a lone civilian. Another mod puts it where a trainer should stand
+    /// (the Art of War mod, for each nation's own, in the nation's town and faction).
+    /// </summary>
+    public HorseRecord Trainer { get; init; } = new() { Id = "aow_horse_trainer", Name = "Horse Trainer", Template = ["1122-gamedata.base", "Civilian solo"] };
+
+    /// <summary>
+    /// The squad the horses a trainer broke in stand in when the trainer's own squad takes no newcomer: theirs, beside them.
+    /// </summary>
+    public HorseRecord Strings { get; init; } = new() { Id = "aow_faction_horses", Name = "Horses" };
+
+    /// <summary>
+    /// More squad templates whose leader has the trade, beside the lone trainer's and the horse traders'.
+    /// </summary>
+    public List<string> Squads { get; init; } = [];
+
+    /// <summary>
+    /// Whether the towns keep a trainer of their own: one lone Horse Trainer of the town's faction in every town or village of a people that
+    /// rides, on land that carries horses. They break in the wild horses that come near, for the town's faction.
+    /// </summary>
+    public bool InTowns { get; init; } = true;
+
+    /// <summary>
+    /// Whether a place keeps a trainer: a <paramref name="town"/> (no camp, ruin or nest) on land where horses live, of a faction that
+    /// <paramref name="rides"/> and is no player's (<paramref name="players"/>: a player's people are their town's trainers).
+    /// </summary>
+    public bool KeepsAt(bool town, HorseLand land, bool rides, bool players) => InTowns && town && land != HorseLand.None && rides && !players;
+
+    /// <summary>
+    /// The tag of the squad that is a town's trainer: the town's name and where it stands, to the unit.
+    /// </summary>
+    public static string TownTag(string town, float x, float z) =>
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"trainer:{town}@{MathF.Round(x):0}.{MathF.Round(z):0}");
+}
+
+/// <summary>
 /// config/horses.json.
 /// </summary>
 public sealed record HorseConfig
@@ -140,6 +268,8 @@ public sealed record HorseConfig
     public HorseHerd Herd { get; init; } = new();
     public HorseTraders Traders { get; init; } = new();
     public HorseStable Stable { get; init; } = new();
+    public HorseTrainers Trainers { get; init; } = new();
+    public HorseArmies Armies { get; init; } = new();
     public HorseTuning Tuning { get; init; } = new();
 
     /// <summary>
@@ -181,13 +311,23 @@ public sealed record HorseConfig
         !string.IsNullOrEmpty(raceName) && Race.Name.Length > 0 && string.Equals(raceName, Race.Name, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
+    /// Whether the leader of a squad of that template has the horse trainer's trade: the lone trainer, the horse traders, and those the config
+    /// names.
+    /// </summary>
+    public bool IsTradeSquad(string? template) =>
+        template is { Length: > 0 } && (template == Trainers.Trainer.Id || template == Stable.Id || Trainers.Squads.Contains(template));
+
+    /// <summary>
     /// What a squad of that template, called <paramref name="name"/>, has to do with horses: "wild" a wild herd, "stable" the horse traders,
-    /// "caravan" a livestock caravan that leads horses for sale; null any other squad.
+    /// "caravan" a livestock caravan that leads horses for sale, "trainer" a lone horse trainer, "string" the horses a trainer broke in; null
+    /// any other squad.
     /// </summary>
     public string? SquadKind(string? template, string? name)
     {
         if (Herd.IsHerd(template)) return "wild";
         if (template is not null && Stable.Id.Length > 0 && template == Stable.Id) return "stable";
+        if (template is { Length: > 0 } && template == Trainers.Trainer.Id) return "trainer";
+        if (template is { Length: > 0 } && template == Trainers.Strings.Id) return "string";
         return Traders.AddTo.Any(t => string.Equals(t, name, StringComparison.OrdinalIgnoreCase) || t == template) ? "caravan" : null;
     }
 
@@ -257,6 +397,9 @@ public sealed record HorseConfig
 
         var race = Make(data, Race, FcsRecordType.Race);
         var barding = Barding.Id.Length > 0 ? Make(data, Barding, FcsRecordType.Container) : null;
+        // The copy is cut for the animal it was copied from (its "races" are the bull's): a horse wears a horse's barding, so that the one a horse
+        // carries fits again when a save loads (the game checks who may wear what then, and left a bull's pack out of a horse's save).
+        if (barding is not null) barding.References["races"] = [new FcsReference(Race.Id, 0, 0, 0)];
         var animal = Make(data, Animal, FcsRecordType.AnimalCharacter);
         if (animal is not null)
         {
@@ -272,6 +415,95 @@ public sealed record HorseConfig
         MakeHerd(data);
         AddToTraders(data);
         MakeStable(data);
+        MakeTrainers(data);
+        AddToArmies(data);
+    }
+
+    /// <summary>
+    /// The game's armies take war horses along (<see cref="HorseArmies"/>): each squad template marked "roaming military", of a faction that
+    /// rides, gets horses among its animals by its people and by the best horse land of the biomes it roams.
+    /// </summary>
+    void AddToArmies(ModDataContext data)
+    {
+        if (!Armies.Enabled) return;
+
+        var landOf = Biomes(data.Data).ToDictionary(b => b.Id, b => b.Land);
+        var biomes = data.Data.OfTypeInGameOrder(FcsRecordType.BiomeGroup).ToList();
+        HorseLand? Roams(string template) =>
+            HorseArmies.Best(biomes.Where(b => b.GetReferences("homeless spawns").Any(s => s.TargetStringId == template)).Select(b => landOf.GetValueOrDefault(b.StringId)));
+
+        var towns = data.Data.OfTypeInGameOrder(FcsRecordType.Town).ToList();
+        bool OfATown(string template) => towns.Any(town => town.ReferenceLists.Any(list => town.GetReferences(list).Any(r => r.TargetStringId == template)));
+
+        var armies = new List<(GameRecord Squad, string Faction, HorseLand? Own)>();
+        int stay = 0;
+        foreach (var squad in data.Data.OfTypeInGameOrder(FcsRecordType.SquadTemplate))
+        {
+            if (!squad.GetBool("roaming military")) continue;
+
+            string? faction = squad.GetReferences("faction").Select(f => data.Data.Find(f.TargetStringId)?.BaseName).FirstOrDefault(n => n is not null);
+            if (!Armies.Rides(faction)) continue;
+            if (new[] { "animals", "animals2" }.Any(list => squad.GetReferences(list).Any(a => a.TargetStringId == Animal.Id))) continue;
+
+            var own = Roams(squad.StringId);
+            if (!HorseArmies.TakesTheRoad(own is not null, OfATown(squad.StringId)))
+            {
+                stay++; // a garrison, a headquarters, a watchtower
+                continue;
+            }
+            armies.Add((squad, faction!, own));
+        }
+
+        var ofFaction = armies.GroupBy(a => a.Faction, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => HorseArmies.Best(g.Where(a => a.Own is not null).Select(a => a.Own!.Value)), StringComparer.OrdinalIgnoreCase);
+        var counts = new SortedDictionary<HorseLand, int>();
+        foreach (var (squad, faction, own) in armies)
+        {
+            int min = 0, max = 0;
+            foreach (string list in (string[])["leader", "squad", "squad2"])
+            {
+                foreach (var who in squad.GetReferences(list))
+                {
+                    int least = Math.Max(list == "leader" ? 1 : 0, who.Values.Value0);
+                    min += least;
+                    max += Math.Max(least, who.Values.Value1);
+                }
+            }
+            var land = Armies.LandOf(faction, own, ofFaction.GetValueOrDefault(faction));
+            var (fewest, most) = Armies.Horses(min, max, land);
+            counts[land] = counts.GetValueOrDefault(land) + 1;
+            if (most <= 0) continue;
+
+            data.Edit(squad.StringId).References["animals"] = [new FcsReference(Animal.Id, fewest, most, Armies.AgeBase)];
+        }
+        data.Log($"horses: {armies.Count} army squad(s) take war horses by the land they are of: a horse for every two people in {counts.GetValueOrDefault(HorseLand.Many)} (rich land), "
+            + $"about one for three in {counts.GetValueOrDefault(HorseLand.Some)}, one for seven in {counts.GetValueOrDefault(HorseLand.Few)}, none in {counts.GetValueOrDefault(HorseLand.None)}; "
+            + $"{stay} that a town keeps (garrisons, headquarters) take none");
+    }
+
+    /// <summary>
+    /// The lone horse trainer's squad (a copy of a lone civilian's, so whoever stands as one is somebody of the faction it is put in) and the
+    /// squad of the strings: no members of its own, for the game makes none of it; a trainer's horses are put in one.
+    /// </summary>
+    void MakeTrainers(ModDataContext data)
+    {
+        var lone = Trainers.Trainer;
+        if (lone.Id.Length > 0 && data.Data.Find(lone.Id) is null)
+        {
+            if (Pick(data, lone.Template, FcsRecordType.SquadTemplate) is { } template)
+            {
+                Copy(template, data.Add(lone.Id, FcsRecordType.SquadTemplate, lone.Name.Length > 0 ? lone.Name : "Horse Trainer"));
+                data.Log($"horses: {lone.Id} \"{lone.Name}\" made from {template}: the squad a horse trainer stands as");
+            }
+            else data.Log($"horses: no squad to copy for {lone.Id} ({string.Join(", ", lone.Template)}), no lone horse trainers");
+        }
+
+        var strings = Trainers.Strings;
+        if (strings.Id.Length > 0 && data.Data.Find(strings.Id) is null)
+        {
+            var record = data.Add(strings.Id, FcsRecordType.SquadTemplate, strings.Name.Length > 0 ? strings.Name : "Horses");
+            record.Floats["animal age random"] = 0;
+        }
     }
 
     /// <summary>

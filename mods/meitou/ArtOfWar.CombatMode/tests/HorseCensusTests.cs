@@ -48,6 +48,36 @@ public class HorseCensusTests
     }
 
     [Fact]
+    public void The_census_names_the_horse_trainers_and_whose_horse_each_broken_in_one_is()
+    {
+        var census = Sample() with
+        {
+            Trainers = [new CensusTrainer("c:40.2", "Old Wen", "18.31", "Vain", "Horse Traders", BeastTaming: 61.5f, Player: false, Taming: "c:12.0")],
+            BrokenIn = 3,
+            Mounted = 7,
+            Horses = [Sample().Horses[0] with { Wild = false, Faction = "Horse Traders", Squad = "aow_faction_horses", Keeper = "c:40.2", Rider = "c:41.0" }],
+        };
+        using var doc = JsonDocument.Parse(census.Json());
+        var root = doc.RootElement;
+        Assert.Equal(3, root.GetProperty("brokenIn").GetInt32());
+        Assert.Equal(7, root.GetProperty("mounted").GetInt32()); // times somebody who is no player's got on a horse
+        var trainer = root.GetProperty("trainers")[0];
+        Assert.Equal(("c:40.2", "Old Wen", "Horse Traders", false, "c:12.0"), (trainer.GetProperty("id").GetString(), trainer.GetProperty("name").GetString(),
+            trainer.GetProperty("faction").GetString(), trainer.GetProperty("player").GetBoolean(), trainer.GetProperty("taming").GetString()));
+        Assert.Equal(61.5, trainer.GetProperty("beastTaming").GetDouble(), 3);
+        Assert.Equal("c:40.2", root.GetProperty("horses")[0].GetProperty("keeper").GetString());
+        Assert.Equal("c:41.0", root.GetProperty("horses")[0].GetProperty("rider").GetString()); // who sits on it now
+
+        // A census with no trainer about says so with an empty list, and a horse nobody keeps has no keeper.
+        using var plain = JsonDocument.Parse(Sample().Json());
+        Assert.Equal(0, plain.RootElement.GetProperty("trainers").GetArrayLength());
+        Assert.Equal(0, plain.RootElement.GetProperty("brokenIn").GetInt32());
+        Assert.Equal(0, plain.RootElement.GetProperty("mounted").GetInt32());
+        Assert.Equal("", plain.RootElement.GetProperty("horses")[0].GetProperty("keeper").GetString());
+        Assert.Equal("", plain.RootElement.GetProperty("horses")[0].GetProperty("rider").GetString());
+    }
+
+    [Fact]
     public void Its_numbers_read_the_same_on_a_machine_of_any_language()
     {
         var was = CultureInfo.CurrentCulture;

@@ -32,8 +32,8 @@ public sealed class CombatModeMod : IMod, IModDataPhase
     static ModSkill BeastTaming(ModContext context) => context.AddSkill(new ModSkill("artofwar.beasttaming", "Beast Taming", SkillColumn.Thievery)
     {
         Description = "Handling animals: calming a horse under fire and taming wild ones.",
-        Affects = ["A ridden horse's fear (up to 75% less at 100)", "Chance a panicked horse throws you", "Taming chance and time"],
-        Training = ["Taming wild horses (more when it works)", "Riding through danger"],
+        Affects = ["A ridden horse's fear (up to 75% less at 100)", "Chance a panicked horse throws you", "Taming chance and time", "At 20 you are a horse trainer: only one breaks in a wild horse"],
+        Training = ["Standing near while a horse trainer breaks in a wild horse (up to 20)", "Taming wild horses (more when it works)", "Riding through danger"],
         Start = 1,
         Group = "Riding",
     });
@@ -69,13 +69,39 @@ public sealed class CombatModeMod : IMod, IModDataPhase
             });
         }
 
+        // The dev console (and whoever drives the game through its control channel): what horses and trainers are about, and the menu's "Tame".
+        context.AddConsoleCommand("horses", "horses", "the horses of the loaded world and who of the players' has the horse trainer's trade", _ =>
+        {
+            var all = view.Horses;
+            var wild = all.Where(h => h.Value.Wild).Select(h => h.Key).OrderBy(id => id.Slot).ToList();
+            string trainers = string.Join(", ", view.Tamers.OrderBy(p => p.Key.Slot).Select(p =>
+                $"{HorseConsole.Name(p.Key.Slot, p.Key.Generation)} Beast Taming {p.Value:0}{(horses.Rules.IsTrainer(p.Value) ? " (a horse trainer)" : "")}"));
+            return $"{all.Count} horse(s), {wild.Count} of them wild{(wild.Count > 0 ? ": " + string.Join(" ", wild.Take(12).Select(id => HorseConsole.Name(id.Slot, id.Generation))) : "")}. "
+                + $"The trade asks Beast Taming {horses.Rules.Tuning.TrainerSkill:0}. The players' characters: {(trainers.Length > 0 ? trainers : "none read yet")}";
+        });
+        context.AddConsoleCommand("horse-tame", "horse-tame <c:slot.gen>", "the first selected character goes to break in that wild horse (a horse trainer's work), as the menu's Tame does", c =>
+        {
+            if (c.Selected.Count == 0) return "select a character first";
+            if (c.Arguments.Count == 0 || HorseConsole.ParseId(c.Arguments[0]) is not { } named) return "which horse? horse-tame <c:slot.gen> (the horses command lists the wild ones)";
+
+            var tamer = c.Selected[0];
+            var horse = new CharacterId(named.Slot, named.Generation);
+            string who = HorseConsole.Name(tamer.Slot, tamer.Generation);
+            if (HorseConsole.Refusal(who, view.Tamers.TryGetValue(tamer, out float level) ? level : null, horses.Rules.Tuning.TrainerSkill,
+                    view.Horses.TryGetValue(horse, out var seen) ? seen.Wild : null) is { } no)
+                return no;
+
+            c.Enqueue(new HorseTame(tamer, horse) { Tick = c.Tick });
+            return $"{who} goes to break in {c.Arguments[0]}";
+        });
+
         var controller = new CombatController(context, view, tuning);
         var toggle = context.AddKeyAction("toggle", "Combat mode", controller.Toggle, Binding.Of(Key.F));
         toggle.After = InputAction.ToggleSneak;
         context.AddKeyAction("view", "Combat mode: first / third person", controller.ToggleView, Binding.Of(Key.V));
         context.AddKeyAction("mount", "Combat mode: mount / dismount", controller.ToggleMount, Binding.Of(Key.G));
         context.AddFrame(controller.Frame);
-        context.AddUi(new CombatHud(view, controller));
+        context.AddUi(new CombatHud(view, controller, horses.Rules));
         HostBridge.Patch(context.Harmony, context.Log);
     }
 }
@@ -83,7 +109,7 @@ public sealed class CombatModeMod : IMod, IModDataPhase
 /// <summary>
 /// Stamina and poise bars on the character panel, and combat mode's keys while it is on.
 /// </summary>
-sealed class CombatHud(CombatModeView view, CombatController controller) : IUiExtension
+sealed class CombatHud(CombatModeView view, CombatController controller, HorseRules trade) : IUiExtension
 {
     /// <summary>
     /// Keys combat mode takes from the game while a character is in it (Space would pause, Tab and Q have their own meanings).
@@ -111,13 +137,16 @@ sealed class CombatHud(CombatModeView view, CombatController controller) : IUiEx
         registration.AddCharacterPanelLines(context =>
             view.Horses.TryGetValue(context.Character.Id, out var horse) ? HorseLines(horse) : []);
 
-        // "Tame" on a wild horse, for the first selected character.
+        // "Tame" on a wild horse, for the first selected character: only a horse trainer breaks one in, and the row says so to anybody else.
         registration.AddCharacterMenuVerbs(context =>
         {
             if (context.Selected.Count == 0 || !view.Horses.TryGetValue(context.Target.Id, out var horse) || !horse.Wild) return [];
 
             var tamer = context.Selected[0];
             var target = context.Target.Id;
+            if (view.Tamers.TryGetValue(tamer, out float level) && !trade.IsTrainer(level))
+                return [new UiMenuVerb($"Tame (a horse trainer's work: Beast Taming {trade.Tuning.TrainerSkill:0}, yours {level:0})", () => { }) { Unavailable = true }];
+
             return [new UiMenuVerb("Tame", () => context.Enqueue(new HorseTame(tamer, target) { Tick = context.Tick }))];
         });
 
@@ -129,7 +158,7 @@ sealed class CombatHud(CombatModeView view, CombatController controller) : IUiEx
         var p = h.Profile;
         string fear = p.Fear switch { < 0.45f => "steady", < 0.8f => "calm", < 1.1f => "wary", < 1.4f => "skittish", _ => "flighty" };
         string age = HorseRules.AgeWord(h.Age);
-        string state = h.Bolting ? " (bolting!)" : h.Wild ? " (wild: right-click to tame)" : "";
+        string state = h.Bolting ? " (bolting!)" : h.Wild ? " (wild: a horse trainer can break it in)" : "";
         return
         [
             new UiCharacterLine("Horse", $"{age} ({h.Age * 100:0}){state}",
