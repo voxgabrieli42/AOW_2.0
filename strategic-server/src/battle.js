@@ -8,6 +8,7 @@ import { memberOf } from './hierarchy.js';
 import { unitsOf, TRAINING, trainOf, TRAIN_LADDER } from './units.js';
 import { personName } from './names.js';
 import { GROUND, groundOf } from './ground.js';
+import { HORSES as RIDING } from './horses.js';
 import { agreed, awayFrom, begin as startDuel, breakOff, daring, fightersOf, MOST, offer, PER_DAY, running, seekDuel, showDuel, stepDuel, unanswered } from './duel.js';
 
 const fail = (reason) => ({ ok: false, reason });
@@ -37,20 +38,23 @@ export function cleanKit(raw, troops) {
   }
   return { kit: Object.keys(kit).length ? kit : null, cost: Math.ceil(cost) };
 }
-// What the equipment does. Without any it changes nothing, so battles without it are the same as before.
-export function kitEffect(army, ground = GROUND.plains) { // beasts charge best on open ground
-  const k = army.kit, out = { attack: 1, works: 0, toll: 1, fear: 1, wounded: 0.4, heal: 1 }; if (!k) return out;
-  const n = Math.max(1, army.troops), beasts = ground.beasts * BEASTS.reduce((a, b) => a + (k[b] || 0) * KIT[b].power, 0);
-  out.attack = (k.fire_arrows ? 1.12 : 1) * (1 + Math.min(0.4, beasts / n));
+// What the equipment does, and the horses the army rides (horses.js). Without any of it nothing changes, so battles without it are the same as before.
+// siege: the army storms a place. Horses climb no walls, so there they count for nothing.
+export function kitEffect(army, ground = GROUND.plains, siege = false) { // beasts and horses charge best on open ground
+  const k = army.kit, horses = siege ? 0 : army.horses || 0, out = { attack: 1, works: 0, toll: 1, fear: 1, wounded: 0.4, heal: 1 }; if (!k && !horses) return out;
+  const n = Math.max(1, army.troops), beasts = k ? ground.beasts * BEASTS.reduce((a, b) => a + (k[b] || 0) * KIT[b].power, 0) : 0;
+  out.attack = (k?.fire_arrows ? 1.12 : 1) * (1 + Math.min(0.4, (beasts + ground.beasts * horses * RIDING.power) / n));
+  if (!k) return out; // men are used to horses: they frighten nobody as elephants do
   const ladders = Math.min(1, ((k.ladders || 0) * 4) / n); out.works = Math.min(0.5, 0.12 * (k.trebuchets || 0) + 0.25 * ladders); out.toll = 1 - 0.5 * ladders;
   out.fear = 1 + Math.min(0.6, (beasts / n) * 2); // beasts frighten the other side
   if (k.medicine) { out.wounded = 0.5; out.heal = 1.5; }
   return out;
 }
-// Beasts and ladders are lost with the men.
+// Beasts, ladders and horses are lost with the men.
 export function wearKit(army, before) {
-  if (!army.kit || before <= 0) return; const left = Math.max(0, army.troops / before);
-  for (const b of [...BEASTS, 'ladders']) if (army.kit[b]) army.kit[b] = Math.floor(army.kit[b] * left + 0.5);
+  if ((!army.kit && !army.horses) || before <= 0) return; const left = Math.max(0, army.troops / before);
+  if (army.kit) for (const b of [...BEASTS, 'ladders']) if (army.kit[b]) army.kit[b] = Math.floor(army.kit[b] * left + 0.5);
+  if (army.horses) army.horses = Math.floor(army.horses * left + 0.5);
 }
 
 // ── fear, and the law that answers it ──

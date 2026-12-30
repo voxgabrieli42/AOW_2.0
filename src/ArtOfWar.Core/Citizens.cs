@@ -51,7 +51,7 @@ public static class Citizens
 
     static readonly string[] Ids = ["member", "site", "from", "to", "army", "general", "faction", "unit", "with", "band", "id", "target"];
 
-    static readonly string[] Amounts = ["amount", "days", "war", "cities", "politics"];
+    static readonly string[] Amounts = ["amount", "days", "war", "cities", "politics", "horses"];
 
     /// <summary>
     /// The names every JavaScript object answers to. The server takes none of them for a word of an order, as they would be found in each of its tables.
