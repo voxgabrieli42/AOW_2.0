@@ -2,7 +2,7 @@
 
 Scope: what the KenshiMP game server (C++, patched) and the Node strategic server save today; crash safety; supervision on the shared Linux VM; the client plugin's Kenshi saves; good practice from other persistent-world games; and a concrete design.
 
-Repository root for all paths: `/home/gabriel/art-of-war-kenshi/.claude/worktrees/kenshi-client-integration`. Local facts observed read-only on 2026-12-10 (no server was started, stopped or changed).
+Repository root for all paths: `<repo>`. Local facts observed read-only on 2026-12-10 (no server was started, stopped or changed).
 
 ## Q1. What does each server persist today, how often, where, in which format, how atomically, and with what backups?
 
@@ -35,7 +35,7 @@ The strategic server is the real persistent world. It writes one ~3.7 MB JSON sn
 - After a resume, every account is marked offline (`server.js:35`; `bridge.js:94-96`).
 
 **Operational backups**
-- `~/aow-restart` copies `strategic-server/data/world.json` and `loadtest/run/play/world.kmpsave` to `~/aow-backups/<UTC timestamp>/{before,stopped}/`, only when the restart script is run manually — `/home/gabriel/aow-restart:5-11`. Observed: 3 backup directories, 12 MB, no pruning.
+- `~/aow-restart` copies `strategic-server/data/world.json` and `loadtest/run/play/world.kmpsave` to `~/aow-backups/<UTC timestamp>/{before,stopped}/`, only when the restart script is run manually — `~/aow-restart:5-11`. Observed: 3 backup directories, 12 MB, no pruning.
 
 ### Inferences
 - "Player positions remembered after log-off" works today only through two stores. The player's own Kenshi save holds exact positions and inventory. The strategic `accounts[].pos` holds a coarse x/z. The game server holds nothing about offline players, so other players cannot see them while they are away, by design: AOW removed the KenshiMP ghost-squad behaviour because it duplicated squads.
@@ -52,7 +52,7 @@ The strategic server is the real persistent world. It writes one ~3.7 MB JSON sn
 A process crash loses at most about 30 s of the strategic world and about 60 s of game-server time/weather; the temp-plus-rename pattern prevents half-written files. Power loss or a VM hard reset is weaker. Neither server fsyncs, the filesystem is ext4 with `commit=30`, and there is no journal or backup ring, so the recent saves can all be lost together. A corrupt strategic save silently starts a new world. Only the client trade "handover" has a real write-ahead journal.
 
 ### Cited Findings
-- On this host, `/home/gabriel` is ext4 mounted `rw,relatime,discard,errors=remount-ro,commit=30` (local `findmnt`). The ext4 default is `commit=5`: "This setting limits the maximum age of the running transaction to 'nrsec' seconds… The default value is 5 seconds" — [Linux kernel ext4 docs](https://docs.kernel.org/admin-guide/ext4.html).
+- On this host, `~` is ext4 mounted `rw,relatime,discard,errors=remount-ro,commit=30` (local `findmnt`). The ext4 default is `commit=5`: "This setting limits the maximum age of the running transaction to 'nrsec' seconds… The default value is 5 seconds" — [Linux kernel ext4 docs](https://docs.kernel.org/admin-guide/ext4.html).
 - ext4 `auto_da_alloc` (on by default) detects replace-via-rename. "the data blocks of the new file are forced to disk before the rename() operation is committed", which avoids zero-length files after a crash. It does not replace `fsync()`, and the rename itself is only durable once the journal commits — [kernel ext4 docs](https://docs.kernel.org/admin-guide/ext4.html).
 - The game server never fsyncs on Linux; `MOVEFILE_WRITE_THROUGH` is `#define`d to 0 — `world_persistence.cpp:17-20`. The strategic server never fsyncs either — `persist.js:47-54`.
 - Strategic: an unreadable save leads to rename to `.corrupt-<ts>` and a fresh world — `server.js:23-28`. There is no `uncaughtException`/`unhandledRejection` handler; only SIGINT and SIGTERM trigger a final save — `server.js:116`.
@@ -74,7 +74,7 @@ Today nothing restarts a crashed server. play.sh exits when any child dies, exce
 ### Cited Findings
 **Current supervision**
 - `loadtest/tools/play.sh` starts the strategic server, then the game server, then waits with `wait -n`. If any child exits with a code other than 75, it prints "a server stopped" and `exit 1`, and the EXIT trap kills the other server — `play.sh:30-34,42,46-49`. It restarts only after a season ends (code 75) — `play.sh:48-49`.
-- `~/aow-play` execs play.sh — `/home/gabriel/aow-play`. `~/aow-restart` stops the tmux sessions `bots` and `aow` with Ctrl-C, waits up to 20 s, backs up the saves, starts `aow` again, and uses `GET :4043/v1/season` as its readiness check — `/home/gabriel/aow-restart:7-16`.
+- `~/aow-play` execs play.sh — `~/aow-play`. `~/aow-restart` stops the tmux sessions `bots` and `aow` with Ctrl-C, waits up to 20 s, backs up the saves, starts `aow` again, and uses `GET :4043/v1/season` as its readiness check — `~/aow-restart:7-16`.
 - Observed tmux sessions: `0`, `aow` and `bots`, created Dec 8.
 
 **Host constraints (observed)**
