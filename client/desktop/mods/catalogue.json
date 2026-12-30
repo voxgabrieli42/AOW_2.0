@@ -188,9 +188,10 @@
      "id": "storage",
      "version": "0.1.42",
      "folder": "Storage",
-     "url": "https://github.com/Meitou-Modding-Ecosystem/Storage/releases/download/storage-0.1.42-beta.3013477/Storage-0.1.42-beta.3013477.zip",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.0/Storage-0.1.42-beta.3013477.zip",
      "size": 7098039,
-     "sha256": "64f9562ff905319044bf918e37182aa6e242f57bd59b227075afafd511fe5f25"
+     "sha256": "64f9562ff905319044bf918e37182aa6e242f57bd59b227075afafd511fe5f25",
+     "built": "https://github.com/Meitou-Modding-Ecosystem/Storage/tree/3013477404b426ff096253a9fe501e9b6df549ac"
     }
    ]
   },
@@ -210,9 +211,10 @@
      "id": "kenzzz",
      "version": "0.12.0",
      "folder": "KenZzz",
-     "url": "https://github.com/Meitou-Modding-Ecosystem/KenZzz/releases/download/kenzzz-0.12.0-beta.9e79e1e/KenZzz-0.12.0-beta.9e79e1e.zip",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.0/KenZzz-0.12.0-beta.9e79e1e.zip",
      "size": 50841,
-     "sha256": "1620f218612f9a07af6a8068ff8c065333ea4ca348bce5f07f8f131e6619363d"
+     "sha256": "1620f218612f9a07af6a8068ff8c065333ea4ca348bce5f07f8f131e6619363d",
+     "built": "https://github.com/Meitou-Modding-Ecosystem/KenZzz/tree/9e79e1ed8e25fe99580964e7f3ee42d9c1e895a5"
     }
    ]
   },
