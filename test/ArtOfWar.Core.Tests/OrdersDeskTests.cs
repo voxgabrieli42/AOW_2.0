@@ -175,7 +175,7 @@ public class OrdersDeskTests
                     new() { Type = "demote", Member = other.Id, Rank = "member" }, new() { Type = "recruit", Name = "X" }, new() { Type = "build", Site = f.Capital, Building = "wall" },
                     new() { Type = "reinforce", From = f.Capital, To = Sim.SitesOf(w, f).Last().Id, Amount = 1 }, new() { Type = "raise_army", From = f.Capital, Amount = 5 },
                 };
-                if (army is not null) orders.AddRange([new() { Type = "march_army", Army = army.Id, To = army.Site == 0 ? 1 : 0 }, new() { Type = "retreat_army", Army = army.Id }]);
+                if (army is not null) orders.AddRange([new() { Type = "march_army", Army = army.Id, To = army.Site == 0 ? 1 : 0 }, new() { Type = "retreat_army", Army = army.Id }, new() { Type = "remount", Army = army.Id }]);
                 foreach (var order in orders)
                 {
                     var o = new Order { Type = order.Type, Actor = actor.Id, Member = order.Member, Job = order.Job, Rank = order.Rank, Offence = order.Offence, Punishment = order.Punishment, Name = order.Name, Site = order.Site, Building = order.Building, From = order.From, To = order.To, Amount = order.Amount, Army = order.Army };

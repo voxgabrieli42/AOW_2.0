@@ -15,6 +15,7 @@ docs/
     CITIES.md               places: works, magistrates, garrisons, borders
     TRADE.md                Crimson Caravan: goods and cats, in the game or on Discord
     COMBAT-MODE.md          first-person, manual combat mod
+    HORSES.md               herds by the land, horse trainers, stables, mounted armies
   genesis/                  why and how the project came to be
     DESIGN.md               the original design doc (v0.1) and the first edition's measurements
     PORT.md                 porting the strategic server from Node to C#

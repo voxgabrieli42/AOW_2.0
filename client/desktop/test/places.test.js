@@ -52,6 +52,21 @@ test('places: an army leaves troops with its place and takes them back, and the 
   t.click('march', { army: String(army) }); assert.equal(t.click('cross').ok, true); assert.equal(t.w.armies.get(army).cross, true); assert.doesNotMatch(text(t.look()), /An act of war/);
 });
 
+test('places: the horses of the nation, the herds round its places, and an army that takes fresh ones', async () => {
+  const t = await realm(), { raiseArmy } = await src('sim'); t.a.horses = 0;
+  let page = text(t.look());
+  assert.match(page, /Our horses 0 horses in the stables, room for \d+ · (no horse trainer|\d+ horse trainers?)/);
+  assert.match(page, new RegExp(`${t.from.name}.*· (\\d+ wild horses, of \\d+ the land carries|no pasture)`));
+  const army = raiseArmy(t.w, t.a.id, { from: t.from.id, troops: 200 }).army; // nothing in the stables: it goes on foot
+  page = text(t.look()); assert.match(page, /200 troops on foot at/); assert.doesNotMatch(page, /Remount/, 'no horses to give');
+  t.a.horses = 50.7;
+  page = text(t.look()); assert.match(page, /Our horses 50 horses in the stables/); assert.match(page, /Remount/);
+  assert.deepEqual(t.click('remount', { army: String(army) }), { ok: true, horses: 50 });
+  page = text(t.look()); assert.match(page, /200 troops, 50 of them mounted, at/); assert.match(page, /Our horses 0 horses in the stables/); assert.doesNotMatch(page, /Remount/);
+  t.a.horses = 500; assert.deepEqual(t.click('remount', { army: String(army) }), { ok: true, horses: 50 }, 'half its men at most');
+  assert.match(text(t.look()), /200 troops, 100 of them mounted, at/); assert.doesNotMatch(text(t.look()), /Remount/, 'it has all it can use');
+});
+
 test('places: a spy is sent, reports, and is called home', async () => {
   const t = await realm(); let page = text(t.look()); assert.match(page, /Our people abroad.*Nobody yet/);
   t.click('pick', { key: 'spy', value: String(t.spy.id) }); t.click('pick', { key: 'nation', value: String(t.b.id) }); const r = t.click('send'); assert.equal(r.ok, true);
@@ -70,8 +85,9 @@ test('places: nothing a name may hold gets into the page, and the page stands wi
 test('places: a server older than this client, with no keepers, works or spies, still shows its places', async () => {
   const t = await realm(), { mapDocument } = await src('mapapi'), old = t.view(), map = JSON.parse(JSON.stringify(mapDocument(t.w)));
   delete old.intel; delete old.agents; old.you.may = old.you.may.filter((x) => !['appoint_magistrate', 'dismiss_magistrate', 'station_troops', 'muster_troops', 'send_spy', 'recall_spy'].includes(x));
-  for (const p of old.places) { delete p.magistrate; delete p.works; delete p.occupied; }
+  for (const p of old.places) { delete p.magistrate; delete p.works; delete p.occupied; delete p.herd; delete p.pasture; }
+  delete old.horses; for (const a of old.armies) delete a.horses; old.you.may = old.you.may.filter((x) => x !== 'remount');
   const page = text(Places.page(old, map, Places.fresh()));
-  assert.match(page, /older than this client/); assert.match(page, new RegExp(t.from.name)); assert.doesNotMatch(page, /Kept by|no works|undefined|NaN|Build an?/);
+  assert.match(page, /older than this client/); assert.match(page, new RegExp(t.from.name)); assert.doesNotMatch(page, /Kept by|no works|undefined|NaN|Build an?|horse|mounted|on foot|pasture/);
   assert.doesNotMatch(text(t.look()), /older than this client/);
 });

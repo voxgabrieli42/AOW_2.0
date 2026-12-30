@@ -2,13 +2,17 @@
 // left or right from the saddle and shoots a bow. The rider is held by the mod (CharacterCold.ModHold) at the mount's place each tick and drawn on
 // the mount's bone (DrawAnchor); the mount walks on the player's move orders. Strikes and arrows are the game's bolts fired in the rider's name
 // (CombatSystem.ModShot), so armour, hit filters, XP, crime and relations apply as to a crossbow bolt; a saddle strike is a fast, short, unseen
-// bolt along the swing. Meitou surfaces: "Carriers", "Bone anchors", "Bone meshes", "Shots" (MeitouClient docs/modding.md).
+// bolt along the swing. Those who are no player's ride too: the people of a squad that has horses (an army with its war horses, a caravan) get
+// on them while the squad travels in peace, each on a free horse near it, and get off at the first danger to fight on foot, when the squad has
+// stood a while, or when their horse falls behind; the squad's leader walks, and the horses follow the leader as any animal of a squad does.
+// Meitou surfaces: "Carriers", "Bone anchors", "Bone meshes", "Shots" (MeitouClient docs/modding.md).
 using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ArtOfWar.CombatMode.Rules;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation;
+using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Carriers;
 using Meitou.Simulation.Combat;
 
@@ -117,7 +121,187 @@ partial class CombatModeSystem
 
     readonly Dictionary<CharacterId, Riding> _riding = [];
 
+    /// <summary>Riders who are no player's, each with the ticks their squad has stood still. Hashed.</summary>
+    readonly Dictionary<CharacterId, int> _npcRiders = [];
+
+    /// <summary>Where the leader of each squad with horses stood at the last look, when, and how long the squad has marched. Hashed.</summary>
+    readonly Dictionary<int, (Vector3 At, long Tick, int Marched)> _leaderAt = [];
+
+    /// <summary>Every town of the world as a circle round its buildings, within which nobody rides (made once a world).</summary>
+    List<(Vector2 Centre, float Radius)>? _townCircles;
+
+    /// <summary>
+    /// Whether a point lies in a town: within <see cref="HorseTuning.NpcTownRange"/> of the circle round a town's buildings.
+    /// </summary>
+    bool InTown(World world, Vector3 at)
+    {
+        if (_townCircles is null)
+        {
+            _townCircles = [];
+            foreach (var site in world.SystemOf<Meitou.Simulation.Population.PopulationSystem>()?.Data.Sites ?? [])
+            {
+                if (site.Town.Type is Meitou.Data.Gameplay.TownType.Nest or Meitou.Data.Gameplay.TownType.NestMarker or Meitou.Data.Gameplay.TownType.Null) continue;
+
+                var houses = site.Buildings.Where(b => !b.IsWall && !b.IsGate).ToList();
+                var centre = houses.Count == 0 ? new Vector2(site.Position.X, site.Position.Z) : new Vector2(houses.Average(b => b.Position.X), houses.Average(b => b.Position.Z));
+                float reach = site.Buildings.Count == 0 ? 0 : site.Buildings.Max(b => Vector2.Distance(centre, new Vector2(b.Position.X, b.Position.Z)));
+                _townCircles.Add((centre, reach + HorseFormulas.Tuning.NpcTownRange));
+            }
+        }
+        var point = new Vector2(at.X, at.Z);
+        foreach (var (centre, radius) in _townCircles)
+        {
+            if (Vector2.DistanceSquared(point, centre) <= radius * radius) return true;
+        }
+        return false;
+    }
+
+    /// <summary>How many times somebody who is no player's got on a horse since the world started.</summary>
+    public int NpcMounted { get; private set; }
+
     bool Mounted(CharacterId rider) => _riding.ContainsKey(rider);
+
+    /// <summary>
+    /// After a load nobody rides: whoever the mod still holds on a horse is let go, so nobody is left sitting in the air.
+    /// </summary>
+    void ResetRiders(World world)
+    {
+        _riding.Clear();
+        _npcRiders.Clear();
+        _leaderAt.Clear();
+        _townCircles = null;
+        NpcMounted = 0;
+        var table = world.Characters;
+        for (int slot = 0; slot < table.HighWater; slot++)
+        {
+            if (table.Cold(slot) is not { ModHold: { } hold } cold || hold.By != carrier) continue;
+
+            cold.ModHold = null;
+            cold.DrawAnchor = null;
+            cold.ModClip = null;
+        }
+    }
+
+    void HashRiders(ref Meitou.Simulation.StateHasher hasher)
+    {
+        foreach (var (rider, stood) in _npcRiders.OrderBy(p => p.Key.Slot).ThenBy(p => p.Key.Generation))
+        {
+            hasher.Add(rider);
+            hasher.Add(stood);
+        }
+        foreach (var (squad, (at, tick, marched)) in _leaderAt.OrderBy(p => p.Key))
+        {
+            hasher.Add(squad);
+            hasher.Add(at.X);
+            hasher.Add(at.Z);
+            hasher.Add(tick);
+            hasher.Add(marched);
+        }
+    }
+
+    /// <summary>
+    /// Twice a second, for those who are no player's: riders get off at danger, when their squad has stood, or when their horse fell behind; and
+    /// each free horse of a squad on the move takes one of the squad's people who stands near it.
+    /// </summary>
+    void NpcRidingStep(World world, long tick)
+    {
+        var table = world.Characters;
+        var t = HorseFormulas.Tuning;
+
+        // Each squad's leader: how fast it went since the last look, how long the squad has marched, and whether it is in a town (where it
+        // stood at the last look and its march are kept from look to look).
+        var looked = new Dictionary<int, (int Slot, float Speed, Vector3 At, int Marched, bool InTown)?>();
+        (int Slot, float Speed, int Marched, bool InTown)? LeaderOf(int squadId)
+        {
+            if (!looked.TryGetValue(squadId, out var found))
+            {
+                found = null;
+                if (world.Squads.Find(squadId) is { Dead: false } squad && !squad.Leader.IsNone && WorldReads.Live(world, squad.Leader, out int slot))
+                {
+                    var at = table.Previous[slot].Position;
+                    float speed = 0;
+                    int marched = 0;
+                    if (_leaderAt.TryGetValue(squadId, out var last) && tick > last.Tick)
+                    {
+                        float dx = at.X - last.At.X, dz = at.Z - last.At.Z;
+                        speed = MathF.Sqrt(dx * dx + dz * dz) * CombatRules.TicksPerSecond / (tick - last.Tick);
+                        marched = HorseFormulas.Marched(last.Marched, speed, (int)(tick - last.Tick));
+                    }
+                    found = (slot, speed, at, marched, InTown(world, at));
+                }
+                looked[squadId] = found;
+            }
+            return found is { } f ? (f.Slot, f.Speed, f.Marched, f.InTown) : null;
+        }
+        void Remember()
+        {
+            _leaderAt.Clear();
+            foreach (var (squadId, found) in looked)
+            {
+                if (found is { } f) _leaderAt[squadId] = (f.At, tick, f.Marched);
+            }
+        }
+
+        foreach (var (riderId, stood) in _npcRiders.OrderBy(p => p.Key.Slot).ThenBy(p => p.Key.Generation).ToList())
+        {
+            if (!_riding.TryGetValue(riderId, out var riding) || !WorldReads.Live(world, riderId, out int slot) || !WorldReads.Live(world, riding.Mount, out int mountSlot))
+            {
+                Dismount(world, riderId);
+                _npcRiders.Remove(riderId);
+                continue;
+            }
+
+            var rider = table.Cold(slot)!;
+            float danger = _horses.TryGetValue(riding.Mount, out var h) ? h.Danger : 0;
+            var leader = LeaderOf(rider.SquadId);
+            int now = leader is { Speed: var speed } && speed >= t.NpcMoveSpeed ? 0 : stood + HorseTicks;
+            float away = leader is { Slot: var leaderSlot } ? Vector3.Distance(table.Previous[mountSlot].Position, table.Previous[leaderSlot].Position) : float.MaxValue;
+            if (!t.NpcRiding || rider.InCombat || Bolting(riding.Mount, tick) || HorseFormulas.NpcGetsOff(danger, now, away, leader is { InTown: true }))
+            {
+                Dismount(world, riderId);
+                _npcRiders.Remove(riderId);
+            }
+            else _npcRiders[riderId] = now;
+        }
+        if (!t.NpcRiding)
+        {
+            Remember();
+            return;
+        }
+
+        var taken = _riding.Values.Select(r => r.Mount).ToHashSet();
+        var riders = _riding.Keys.ToHashSet();
+        foreach (var (horseId, h) in _horses.OrderBy(p => p.Key.Slot).ThenBy(p => p.Key.Generation))
+        {
+            if (h.Wild || taken.Contains(horseId) || Bolting(horseId, tick) || !WorldReads.Live(world, horseId, out int horseSlot)) continue;
+            if (table.Cold(horseSlot) is not { IsPlayer: false, ModHold: null } horse || CharacterFacts.Down(horse)) continue;
+            if (mounts.For(horse.Race?.Name) is not { } kind) continue;
+            if (world.Squads.Find(horse.SquadId) is not { Dead: false } squad || LeaderOf(squad.Id) is not { } leader) continue;
+
+            var at = table.Previous[horseSlot].Position;
+            (CharacterId Id, int Slot, float Distance) best = (CharacterId.None, -1, float.MaxValue);
+            foreach (var member in squad.Members)
+            {
+                if (riders.Contains(member) || _tamings.ContainsKey(member) || !WorldReads.Live(world, member, out int slot)) continue;
+                if (table.Cold(slot) is not { Animal: null, IsPlayer: false } who) continue;
+
+                bool fit = !who.InCombat && !CharacterFacts.Down(who) && !who.IsImprisoned && who.SlaveState == 0 && who.ModHold is null && who.CarriedBy.IsNone;
+                if (!HorseFormulas.NpcMounts(member == squad.Leader, fit, h.Danger, leader.Marched, leader.InTown)) continue;
+
+                float d = Vector3.Distance(at, table.Previous[slot].Position);
+                if (d <= t.NpcMountRange && (d < best.Distance || (d == best.Distance && slot < best.Slot))) best = (member, slot, d);
+            }
+            if (best.Id.IsNone) continue;
+
+            _riding[best.Id] = new Riding(horseId, kind);
+            _npcRiders[best.Id] = 0;
+            table.Cold(best.Slot)!.ModHold = new CharacterHold(carrier);
+            riders.Add(best.Id);
+            taken.Add(horseId);
+            NpcMounted++;
+        }
+        Remember();
+    }
 
     void ToggleMount(World world, CombatMountToggle command)
     {
@@ -176,7 +360,7 @@ partial class CombatModeSystem
     {
         foreach (var (riderId, riding) in _riding.OrderBy(p => p.Key.Slot).ToList())
         {
-            bool riderOk = WorldReads.Live(world, riderId, out int slot) && _controlled.ContainsKey(riderId);
+            bool riderOk = WorldReads.Live(world, riderId, out int slot) && (_controlled.ContainsKey(riderId) || _npcRiders.ContainsKey(riderId));
             bool mountOk = WorldReads.Live(world, riding.Mount, out int mountSlot)
                 && world.Characters.Cold(mountSlot) is { } m && m.Medical is not { Dead: true } && m.ModHold is null;
             if (!riderOk || !mountOk)

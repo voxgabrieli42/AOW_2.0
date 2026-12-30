@@ -2,8 +2,9 @@
 // combat experience, plus a breed rolled from its lasting id. Horses never start fights, on their own or under a rider (the engagement filter).
 // Twice a second each horse reads the danger around it (enemies it senses, fights nearby, a hit on it or its rider); fear turns danger into panic,
 // eased by the rider's Beast Taming, and a panicked horse bolts, or throws its rider. Living through danger is its combat experience, kept in the
-// save. Wild horses (Wildlife's) can be tamed: a character right-clicks one, walks up, calms it for a few seconds (shorter with skill) and the
-// horse joins the player on a roll of Beast Taming against the horse's fear. Bought horses come through the game's "Buying animals" window.
+// save. Wild horses (Wildlife's) can be tamed by a horse trainer (Sim/Trainers.cs): a character of the trade right-clicks one, walks up, calms it
+// for a few seconds (shorter with skill) and the horse joins the player on a roll of Beast Taming against the horse's fear; one who is no
+// player's does the same for their faction. Bought horses come through the game's "Buying animals" window.
 // Meitou surfaces (MeitouClient docs/modding.md): "Stat modifiers", "Carry capacity", "Skills", "Character save fields", "Character ids",
 // "Resolved combat", "Engagements", "Task bars", "Right-click menu rows".
 using System.Numerics;
@@ -11,10 +12,12 @@ using ArtOfWar.CombatMode.Rules;
 using Meitou.Data.Gameplay;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.Gameplay.Bodies;
+using Meitou.Data.World;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Dialogue;
+using Meitou.Simulation.Factions;
 using Meitou.Simulation.Perception;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Saving;
@@ -64,6 +67,9 @@ partial class CombatModeSystem
         public float Experience = experience;
         public float SavedExperience = experience;
         public float Panic;
+
+        /// <summary>The danger it felt at its last look about (0 none).</summary>
+        public float Danger;
         public long BoltUntil = -1;
         public long LastHitTick = long.MinValue / 2;
         public bool Wild;
@@ -74,8 +80,13 @@ partial class CombatModeSystem
     sealed class Taming(CharacterId horse, int seat)
     {
         public CharacterId Horse = horse;
+
+        /// <summary>The player's seat the horse joins; -1 for a trainer who is no player's, whose faction it joins.</summary>
         public int Seat = seat;
         public long Start = -1, End = -1;
+
+        /// <summary>The tick such a trainer set out for the horse (-1: a player's character, who goes after it as long as told).</summary>
+        public long Asked = -1;
     }
 
     readonly Dictionary<CharacterId, HorseState> _horses = [];
@@ -94,6 +105,8 @@ partial class CombatModeSystem
         _horses.Clear();
         _tamings.Clear();
         _horseIds = [];
+        _censusBiomes = null;
+        ResetTrainers();
     }
 
     void HashHorses(ref Meitou.Simulation.StateHasher hasher)
@@ -111,6 +124,7 @@ partial class CombatModeSystem
             hasher.Add(t.Horse);
             hasher.Add(t.End);
         }
+        HashTrainers(ref hasher);
     }
 
     bool Bolting(CharacterId horse, long tick) => _horses.TryGetValue(horse, out var h) && tick < h.BoltUntil;
@@ -167,6 +181,7 @@ partial class CombatModeSystem
 
             var (danger, from) = DangerAround(world, slot, riderSlot: rider is null ? -1 : riderSlot, h, tick);
             h.Profile = HorseFormulas.Profile(cold.Age, h.Experience, h.Breed);
+            h.Danger = danger;
             h.Panic = HorseFormulas.Panic(h.Panic, danger, h.Profile.Fear, calm);
             if (danger > 0)
             {
@@ -280,7 +295,7 @@ partial class CombatModeSystem
     {
         if (cold.Stats is not { } stats) return;
 
-        var (athletics, strength, carry) = HorseFormulas.StatChanges(h.Profile);
+        var (athletics, strength, carry) = HorseFormulas.StatChanges(h.Profile, stats.Stored(StatsEnumerated.Athletics), stats.Stored(StatsEnumerated.Strength));
         var applied = h.Applied;
         if (MathF.Abs(applied.Athletics - athletics) < 0.25f && MathF.Abs(applied.Strength - strength) < 0.25f && MathF.Abs(applied.Carry - carry) < 0.005f)
             return;
@@ -299,6 +314,7 @@ partial class CombatModeSystem
     {
         if (!CombatCommandRules.Owns(world, command, command.Character)) return;
         if (!WorldReads.Live(world, command.Character, out int slot) || world.Characters.Cold(slot) is not { Animal: null } tamer) return;
+        if (!HorseFormulas.IsTrainer(TamingLevel(tamer))) return; // breaking in a wild horse is a trade (the menu row says so)
         if (!_horses.TryGetValue(command.Horse, out var h) || !h.Wild || !WorldReads.Live(world, command.Horse, out _)) return;
         if (_tamings.Values.Any(other => other.Horse == command.Horse)) return;
 
@@ -329,6 +345,11 @@ partial class CombatModeSystem
             bool tamerOk = WorldReads.Live(world, tamerId, out int slot) && table.Cold(slot) is { } c && !c.InCombat && !CharacterFacts.Down(c);
             bool horseOk = WorldReads.Live(world, taming.Horse, out int horseSlot) && _horses.TryGetValue(taming.Horse, out var h) && h.Wild
                 && !Bolting(taming.Horse, tick);
+            if (taming.Asked >= 0 && taming.Start < 0 && tick - taming.Asked > ChaseTicks)
+            {
+                horseOk = false; // it never let them near: they let it be for a while
+                _gaveUp[tamerId] = (taming.Horse, tick + HorseFormulas.GiveUpTicks);
+            }
             if (!tamerOk || !horseOk)
             {
                 EndTaming(world, tamerId, null);
@@ -339,13 +360,16 @@ partial class CombatModeSystem
             var horse = _horses[taming.Horse];
             var at = table.Previous[slot].Position;
             var horseAt = table.Previous[horseSlot].Position;
-            float d = Vector3.Distance(at, horseAt);
+            var flat = new Vector3(at.X - horseAt.X, 0, at.Z - horseAt.Z);
+            float d = flat.Length();
 
             if (taming.Start < 0)
             {
-                if (d > t.TameReach)
+                if (!HorseFormulas.Reached(d, at.Y - horseAt.Y))
                 {
-                    if (tick % HorseTicks == 0) world.GiveOrder(tamerId, TaskType.MoveCusOrdered, point: horseAt + Vector3.Normalize(at - horseAt) * (t.TameReach * 0.6f));
+                    // To the horse's own ground, a little to this side of it: the game finds the way there, round a wall or down a slope.
+                    if (tick % HorseTicks == 0)
+                        world.GiveOrder(tamerId, TaskType.MoveCusOrdered, point: horseAt + (d > 1e-3f ? flat / d : Vector3.UnitX) * (t.TameReach * 0.6f));
                     continue;
                 }
                 taming.Start = tick;
@@ -367,13 +391,17 @@ partial class CombatModeSystem
             EndTaming(world, tamerId, tamed);
             if (tamed)
             {
-                var seat = world.Players.Seat(taming.Seat) ?? world.Player.Seat;
-                if (horses.Population is { } population && DialogueSystem.JoinPlayer(world, population, horseSlot, seat, tamer))
+                // A player's character takes the horse into the player's squad; anybody else into their faction (Sim/Trainers.cs).
+                bool joined = taming.Seat >= 0 || tamer.IsPlayer
+                    ? horses.Population is { } population && DialogueSystem.JoinPlayer(world, population, horseSlot, world.Players.Seat(taming.Seat) ?? world.Player.Seat, tamer)
+                    : JoinFaction(world, taming.Horse, horseSlot, tamerId, tamer);
+                if (joined)
                 {
                     horse.Wild = false;
                     horse.Panic = 0;
                     TrainTaming(tamer, t.TameGain);
                     view.Moment(taming.Horse, CombatMoment.Tamed);
+                    TeachWatchers(world, horseAt, tamerId);
                 }
             }
             else
@@ -387,7 +415,7 @@ partial class CombatModeSystem
 
     void EndTaming(World world, CharacterId tamerId, bool? tamed)
     {
-        _tamings.Remove(tamerId);
+        if (_tamings.Remove(tamerId, out var ended) && ended.Seat < 0) _trainerRest[tamerId] = world.Tick + HorseFormulas.RestTicks;
         if (world.Characters.TryResolveNext(tamerId, out int slot) && world.Characters.Cold(slot) is { } tamer && tamer.ModTaskBar is { Text: "Taming" })
             tamer.ModTaskBar = null;
     }
@@ -406,6 +434,175 @@ partial class CombatModeSystem
 
         h.LastHitTick = hit.Tick;
         h.Experience += HorseFormulas.Tuning.ExperiencePerHit;
+    }
+
+    #endregion
+
+    #region Census
+
+    /// <summary>
+    /// The environment variable that names the file the horse census is written to (Sim/HorseCensus.cs); unset, none is written.
+    /// </summary>
+    public const string CensusVariable = "AOW_HORSE_CENSUS";
+
+    /// <summary>
+    /// The census is written every ten seconds of the world.
+    /// </summary>
+    const int CensusTicks = 10 * CombatRules.TicksPerSecond, CensusPhase = 11;
+
+    readonly string? _censusFile = Environment.GetEnvironmentVariable(CensusVariable) is { Length: > 0 } file ? file : null;
+    bool _censusFailed;
+
+    /// <summary>
+    /// The census's rows of the map's biomes: the game's data does not change while a world runs.
+    /// </summary>
+    IReadOnlyList<CensusBiome>? _censusBiomes;
+
+    /// <summary>
+    /// Writes the census whole or not at all: a reader never finds half of it.
+    /// </summary>
+    void CensusStep(World world, long tick)
+    {
+        if (_censusFile is null || tick % CensusTicks != CensusPhase) return;
+
+        try
+        {
+            string tmp = _censusFile + ".tmp";
+            File.WriteAllText(tmp, TakeCensus(world, tick).Json());
+            File.Move(tmp, _censusFile, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            if (!_censusFailed) log($"horses: the census could not be written ({e.Message})");
+            _censusFailed = true;
+        }
+    }
+
+    /// <summary>
+    /// The census of this moment: the zones in the world, how horses do in every biome of the map, every squad with horses (loaded or not) and
+    /// every horse of the loaded world.
+    /// </summary>
+    HorseCensus TakeCensus(World world, long tick)
+    {
+        var data = world.SystemOf<PopulationSystem>()?.Data ?? horses.Population;
+        var map = data?.Biomes;
+        var config = horses.Config;
+
+        static string ZoneAt(float x, float z)
+        {
+            var zone = WorldLayout.ZoneOf(x, z);
+            return HorseCensus.ZoneName(zone.X, zone.Y);
+        }
+        string BiomeAt(float x, float z)
+        {
+            var zone = WorldLayout.ZoneOf(x, z);
+            int group = map?.GroupOf(zone.X, zone.Y) ?? -1;
+            return group >= 0 && group < map!.Groups.Count ? map.Groups[group].Name : "";
+        }
+        string FactionName(int faction) => data is not null && faction >= 0 && faction < data.Factions.Count ? data.ShownFactionName(faction) : "";
+        static List<string> Names(IReadOnlyCollection<ZoneCoordinate>? zones) =>
+            zones is null ? [] : [.. zones.OrderBy(z => z.X).ThenBy(z => z.Y).Select(z => HorseCensus.ZoneName(z.X, z.Y))];
+        static float R(float v) => HorseCensus.Round(v);
+
+        _censusBiomes ??= data is null || map is null ? [] : BiomeRows(data, map);
+
+        var table = world.Characters;
+        var squads = new List<CensusSquad>();
+
+        // The squads in the world: a wild squad a sector made is a squad of no platoon while it is loaded.
+        foreach (var squad in world.Squads.All.OrderBy(s => s.Id))
+        {
+            if (squad.Dead) continue;
+
+            var living = squad.Members.Where(table.IsAlive).ToList();
+            if (living.Count == 0) continue;
+
+            // A squad the config knows for its horses; else any squad of somebody's that has horses with it: an army's war horses, or another's.
+            string? kind = SquadKindOf(squad.TemplateId);
+            if (kind is null && squad.Faction != (data?.WildlifeFaction ?? -1) && living.Any(m => _horses.ContainsKey(m)))
+                kind = data?.Db.Find(squad.TemplateId)?.GetBool("roaming military") == true ? "army" : "other";
+            if (kind is null) continue;
+
+            var at = table.TryResolveNext(living.Contains(squad.Leader) ? squad.Leader : living[0], out int first) ? table.Previous[first].Position : squad.Position;
+            squads.Add(new CensusSquad(kind, squad.TemplateId, ZoneAt(at.X, at.Z), BiomeAt(at.X, at.Z), FactionName(squad.Faction), living.Count, Loaded: true));
+        }
+
+        // The stand-ins of the squads that are not: what the world keeps of them while nobody is near.
+        foreach (var p in world.Platoons.All.OrderBy(p => p.Id))
+        {
+            if (p.State == PlatoonState.Loaded || SquadKindOf(p.TemplateId) is not { } kind) continue;
+
+            squads.Add(new CensusSquad(kind, p.TemplateId, ZoneAt(p.Position.X, p.Position.Y), BiomeAt(p.Position.X, p.Position.Y), FactionName(p.Faction), p.Size, Loaded: false));
+        }
+
+        string? SquadKindOf(string? template) =>
+            template is { Length: > 0 } ? config.SquadKind(template, data?.Db.Find(template)?.BaseName) : null;
+
+        static string IdName(CharacterId id) => FormattableString.Invariant($"c:{id.Slot}.{id.Generation}");
+
+        var rows = new List<CensusHorse>();
+        int wildFaction = data?.WildlifeFaction ?? -1;
+        for (int slot = 0; slot < table.HighWater; slot++)
+        {
+            if (table.Cold(slot) is not { Animal: not null } cold || !config.IsHorseRace(cold.Race?.Name)) continue;
+
+            var id = table.IdOf(slot);
+            var at = table.Previous[slot].Position;
+            _horses.TryGetValue(id, out var h);
+            var profile = h?.Profile ?? HorseFormulas.Profile(cold.Age, 0, HorseBreed.Average);
+            rows.Add(new CensusHorse(FormattableString.Invariant($"c:{id.Slot}.{id.Generation}"), cold.Name ?? "", ZoneAt(at.X, at.Z), BiomeAt(at.X, at.Z), FactionName(cold.Faction),
+                cold.Faction == wildFaction, world.Squads.Find(cold.SquadId)?.TemplateId ?? "", R(cold.Age), HorseRules.AgeWord(cold.Age), R(profile.Speed), R(profile.Strength),
+                R(profile.Fear), R(profile.Seasoned), R(h?.Experience ?? 0), R(h?.Panic ?? 0), R(cold.Stats?.Athletics ?? 0), R(cold.Stats?.Strength ?? 0), R(cold.Stats?.Toughness ?? 0),
+                table.Previous[slot].Alive && cold.Medical is not { Dead: true }, KeeperOf(world, id) is { IsNone: false } keeper ? IdName(keeper) : "",
+                RiderOf(id) is { IsNone: false } rider ? IdName(rider) : ""));
+        }
+
+        // Everybody about who has the trade.
+        var trainers = new List<CensusTrainer>();
+        for (int slot = 0; slot < table.HighWater; slot++)
+        {
+            if (table.Cold(slot) is not { Animal: null } cold || !table.Previous[slot].Alive || cold.Medical is { Dead: true }) continue;
+
+            float level = TamingLevel(cold);
+            if (horses.Taming is null || !HorseFormulas.IsTrainer(level)) continue;
+
+            var id = table.IdOf(slot);
+            var at = table.Previous[slot].Position;
+            trainers.Add(new CensusTrainer(IdName(id), cold.Name ?? "", ZoneAt(at.X, at.Z), BiomeAt(at.X, at.Z), FactionName(cold.Faction), R(level), cold.IsPlayer,
+                _tamings.TryGetValue(id, out var taming) ? IdName(taming.Horse) : ""));
+        }
+
+        return new HorseCensus(tick, world.GameHours, Names(world.LoadedZones), Names(world.RequestedZones), _censusBiomes, squads, rows, trainers, BrokenIn, NpcMounted);
+    }
+
+    /// <summary>
+    /// How horses do in every biome group of the map: what the mod makes of its climate, the herd's weight as the game's merged data has it, and
+    /// how many of the map's zones are the biome's.
+    /// </summary>
+    List<CensusBiome> BiomeRows(PopulationData data, BiomeMap map)
+    {
+        var zones = new List<string>[map.Groups.Count];
+        for (int g = 0; g < zones.Length; g++) zones[g] = [];
+        for (int x = 0; x < WorldLayout.ZoneCount; x++)
+        {
+            for (int y = 0; y < WorldLayout.ZoneCount; y++)
+            {
+                int group = map.GroupOf(x, y);
+                if (group >= 0 && group < zones.Length) zones[group].Add(HorseCensus.ZoneName(x, y));
+            }
+        }
+
+        var herd = horses.Config.Herd;
+        var rows = new List<CensusBiome>(map.Groups.Count);
+        for (int g = 0; g < map.Groups.Count; g++)
+        {
+            var group = map.Groups[g];
+            var judged = data.Db.Find(group.Id) is { } record ? horses.Config.BiomeOf(data.Db, record) : null;
+            rows.Add(new CensusBiome(group.Name, (judged?.Land ?? HorseLand.None).ToString(), HorseCensus.Round(judged?.Suitability ?? 0),
+                group.HomelessSpawns.Where(s => herd.IsHerd(s.Id)).Sum(s => Math.Max(0, s.V0)), group.HomelessSpawns.Sum(s => Math.Max(0, s.V0)),
+                group.HomelessSpawnAmount, zones[g], group.HomelessSpawns.Count(s => !herd.IsHerd(s.Id))));
+        }
+        return rows;
     }
 
     #endregion

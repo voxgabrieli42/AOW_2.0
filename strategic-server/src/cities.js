@@ -67,6 +67,7 @@ export function station(w, army, n) {
   if (s.owner !== army.faction) return fail('only in a place of your own');
   if (!(n >= 1)) return fail('how many?');
   const k = Math.min(n, army.troops - 3); if (k < 1) return fail('the army has nobody to spare');
+  if (army.horses) { const f = w.factions.get(army.faction), back = army.horses - Math.floor(army.horses * (army.troops - k) / army.troops + 0.5); army.horses -= back; f.horses = (f.horses || 0) + back; } // their horses go to the stables
   army.troops -= k; s.garrison += k; return { ok: true, troops: Math.round(k) };
 }
 export function muster(w, army, n) {

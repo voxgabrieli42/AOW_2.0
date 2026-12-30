@@ -91,19 +91,26 @@ public static class Battles
     }
 
     /// <summary>
-    /// What the equipment does. Without any it changes nothing, so battles without it are the same as before. Beasts charge best on open
-    /// ground.
+    /// What the equipment does, and the horses the army rides (<see cref="HorseRules"/>). Without any of it nothing changes, so battles without
+    /// it are the same as before. Beasts and horses charge best on open ground. <paramref name="siege"/>: the army storms a place; horses climb
+    /// no walls, so there they count for nothing. Men are used to horses: they frighten nobody as elephants do.
     /// </summary>
-    public static KitEffects KitEffect(Army army, Ground? ground = null)
+    public static KitEffects KitEffect(Army army, Ground? ground = null, bool siege = false)
     {
         ground ??= Ground.Plains;
         var k = army.Kit;
-        if (k is null) return new KitEffects(1, 0, 1, 1, 0.4, 1);
+        double horses = siege ? 0 : Or0(army.Horses ?? 0);
+        if (k is null && horses == 0) return new KitEffects(1, 0, 1, 1, 0.4, 1);
 
         double n = Math.Max(1, army.Troops), beasts = 0;
-        foreach (var b in Beasts) beasts += Or0(k[b]) * Kit[b].Power;
-        beasts = ground.Beasts * beasts;
-        double attack = (Or0(k["fire_arrows"]) != 0 ? 1.12 : 1) * (1 + Math.Min(0.4, beasts / n));
+        if (k is not null)
+        {
+            foreach (var b in Beasts) beasts += Or0(k[b]) * Kit[b].Power;
+            beasts = ground.Beasts * beasts;
+        }
+        double attack = (k is not null && Or0(k["fire_arrows"]) != 0 ? 1.12 : 1) * (1 + Math.Min(0.4, (beasts + ground.Beasts * horses * HorseRules.Power) / n));
+        if (k is null) return new KitEffects(attack, 0, 1, 1, 0.4, 1);
+
         double ladders = Math.Min(1, (Or0(k["ladders"]) * 4) / n);
         double works = Math.Min(0.5, 0.12 * Or0(k["trebuchets"]) + 0.25 * ladders), toll = 1 - 0.5 * ladders;
         double fear = 1 + Math.Min(0.6, (beasts / n) * 2); // beasts frighten the other side
@@ -112,17 +119,21 @@ public static class Battles
     }
 
     /// <summary>
-    /// Beasts and ladders are lost with the men.
+    /// Beasts, ladders and horses are lost with the men.
     /// </summary>
     public static void WearKit(Army army, double before)
     {
-        if (army.Kit is not { } kit || before <= 0) return;
+        if ((army.Kit is null && !HorseRules.Truthy(army.Horses)) || before <= 0) return;
 
         double left = Math.Max(0, army.Troops / before);
-        foreach (var b in (string[])["dogs", "bulls", "elephants", "ladders"])
+        if (army.Kit is { } kit)
         {
-            if (Or0(kit[b]) != 0) kit[b] = Math.Floor(kit[b] * left + 0.5);
+            foreach (var b in (string[])["dogs", "bulls", "elephants", "ladders"])
+            {
+                if (Or0(kit[b]) != 0) kit[b] = Math.Floor(kit[b] * left + 0.5);
+            }
         }
+        if (HorseRules.Truthy(army.Horses)) army.Horses = Math.Floor(army.Horses!.Value * left + 0.5);
     }
 
     // ── fear, and the law that answers it ──
