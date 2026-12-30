@@ -77,8 +77,9 @@ Copy `build/ArtOfWar/` into the game's `mods` folder and enable it in the launch
 against `Meitou.References` 0.31.1 (code-mod API 10) and uses no internals; `gameVersion` in `meitou.json` is `>=0.31.0` (a bare `0.31.0` would
 be refused by every later release, nightlies included).
 
-On a server, every player needs the same build of the mod: Meitou refuses a game whose mods differ. Version 0.9.0 changes the citizens' extra (rank and answers), so a 0.8.0 client
-cannot read what a 0.9.0 server sends: the catalogue pins the package of a release, which is made when the mod is published (not by this change).
+On a server, every player needs the same build of the mod: Meitou refuses a game whose mods differ. The citizens' extra now carries rank and answers, so a client of the mod before this change
+cannot read what a server with it sends. The mod's version number (0.9.0 and after) and the package the catalogue pins are given when the mod is published, in the release
+commit, not by this change: so this change meets no other change to `meitou.json` (the release of Combat Mode, say) in a conflict.
 
 ## On a server
 
