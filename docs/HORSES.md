@@ -306,6 +306,11 @@ beta's mode) to see that both mods load there ("17 enabled, 17 loaded, 0 problem
 - **The client's page** was tested against the real rules (`client/desktop/test/places.test.js`), not against a running server.
 
 
+## Who has it
+
+The Combat Mode mod is in the client's catalogue (`combat-mode`) and among the mods of the beta server (`server/beta.json`) since Art of War 0.8.1,
+Combat Mode 0.2.0 and the client 0.7.1 (the release `mods-v0.5.1`): a player's client fetches it by itself when it takes the field.
+
 ## Where it is
 
 | | |

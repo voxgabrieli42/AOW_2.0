@@ -27,7 +27,10 @@ dotnet build -c Release -p:MeitouTfm=net10.0  # legacy macOS set; also a compile
 dotnet test tests -p:MeitouTfm=net10.0        # the unit tests
 ```
 
-Copy `bin/Release/<tfm>/` (`ArtOfWar.CombatMode.dll`, `meitou.json`, `lua/`, `config/`) into `mods/ArtOfWar.CombatMode/` of the game, together
-with an `ArtOfWar.CombatMode.mod` data file (it may be empty). Then enable it in `mods.cfg`.
+Copy `bin/Release/<tfm>/` (`ArtOfWar.CombatMode.dll`, `meitou.json`, `lua/`, `config/`, `assets/`) into `mods/ArtOfWar.CombatMode/` of the game,
+together with an `ArtOfWar.CombatMode.mod` data file (it may be empty). Then enable it in `mods.cfg`, after Art of War.
+
+Players and servers need none of that: `tools/mods/pack.sh` packs it as `ArtOfWar.CombatMode-<version>.zip`, the client's catalogue has it as
+`combat-mode` (`client/desktop/mods/catalogue.json`), and a server whose `beta.json` names it has every client fetch the same file.
 
 Built against Meitou.References 0.31.1 (`-p:MeitouVersion=` for another release), manifest API 10, `gameVersion >=0.31.0`.
