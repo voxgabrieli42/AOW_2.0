@@ -1,0 +1,2743 @@
+zone,x,y,biome group,land for horses,suitability,designed herd share,loaded in the test,herds standing at the census,wild horses standing at the census
+0.46,0,46,Shun,Some,0.302,0.083,yes,1,3
+0.47,0,47,Shun,Some,0.302,0.083,yes,0,0
+0.48,0,48,Shun,Some,0.302,0.083,no,,
+1.45,1,45,Shun,Some,0.302,0.083,yes,0,0
+1.46,1,46,Shun,Some,0.302,0.083,yes,0,0
+1.47,1,47,Shun,Some,0.302,0.083,yes,0,0
+1.48,1,48,Shun,Some,0.302,0.083,no,,
+2.45,2,45,Shun,Some,0.302,0.083,yes,0,0
+2.46,2,46,Shun,Some,0.302,0.083,yes,0,0
+2.47,2,47,Shun,Some,0.302,0.083,yes,0,0
+2.48,2,48,Shun,Some,0.302,0.083,no,,
+2.49,2,49,Shun,Some,0.302,0.083,no,,
+2.50,2,50,Shun,Some,0.302,0.083,no,,
+2.51,2,51,Shun,Some,0.302,0.083,no,,
+3.27,3,27,Vain,Some,0.35,0.094,no,,
+3.33,3,33,Vain,Some,0.35,0.094,no,,
+3.45,3,45,Shun,Some,0.302,0.083,yes,0,0
+3.46,3,46,Shun,Some,0.302,0.083,yes,0,0
+3.47,3,47,Shun,Some,0.302,0.083,yes,0,0
+3.48,3,48,Shun,Some,0.302,0.083,no,,
+3.49,3,49,Shun,Some,0.302,0.083,no,,
+3.50,3,50,Shun,Some,0.302,0.083,no,,
+3.51,3,51,Shun,Some,0.302,0.083,yes,0,0
+3.52,3,52,Shun,Some,0.302,0.083,yes,0,0
+4.31,4,31,Vain,Some,0.35,0.094,no,,
+4.34,4,34,Vain,Some,0.35,0.094,no,,
+4.43,4,43,Watcher's Rim,None,0,0,yes,0,0
+4.44,4,44,Watcher's Rim,None,0,0,yes,0,0
+4.45,4,45,Arach,None,0,0.0,yes,0,0
+4.46,4,46,Arach,None,0,0.0,yes,0,0
+4.47,4,47,Shun,Some,0.302,0.083,yes,1,5
+4.48,4,48,Shun,Some,0.302,0.083,no,,
+4.49,4,49,Shun,Some,0.302,0.083,no,,
+4.50,4,50,Shun,Some,0.302,0.083,no,,
+4.51,4,51,Shun,Some,0.302,0.083,yes,1,7
+4.52,4,52,Shun,Some,0.302,0.083,yes,0,0
+4.53,4,53,Shun,Some,0.302,0.083,yes,0,0
+4.54,4,54,Shun,Some,0.302,0.083,no,,
+5.5,5,5,The Iron Trail,Some,0.56,0.167,no,,
+5.6,5,6,The Iron Trail,Some,0.56,0.167,no,,
+5.18,5,18,Raptor Island,Some,0.3,1.0,yes,3,12
+5.19,5,19,Raptor Island,Some,0.3,1.0,yes,0,0
+5.22,5,22,Dreg,None,0,0.0,no,,
+5.32,5,32,Vain,Some,0.35,0.094,no,,
+5.33,5,33,Vain,Some,0.35,0.094,no,,
+5.34,5,34,Vain,Some,0.35,0.094,no,,
+5.35,5,35,Vain,Some,0.35,0.094,no,,
+5.42,5,42,Watcher's Rim,None,0,0,yes,0,0
+5.43,5,43,Arach,None,0,0.0,yes,0,0
+5.44,5,44,Arach,None,0,0.0,yes,0,0
+5.45,5,45,Arach,None,0,0.0,yes,0,0
+5.46,5,46,Arach,None,0,0.0,yes,0,0
+5.47,5,47,Arach,None,0,0.0,yes,0,0
+5.48,5,48,Shun,Some,0.302,0.083,no,,
+5.49,5,49,Shun,Some,0.302,0.083,no,,
+5.50,5,50,Shun,Some,0.302,0.083,no,,
+5.51,5,51,Shun,Some,0.302,0.083,yes,0,0
+5.52,5,52,Shun,Some,0.302,0.083,yes,0,0
+5.53,5,53,Shun,Some,0.302,0.083,yes,0,0
+5.54,5,54,Shun,Some,0.302,0.083,no,,
+6.5,6,5,The Iron Trail,Some,0.56,0.167,no,,
+6.6,6,6,The Iron Trail,Some,0.56,0.167,yes,0,0
+6.7,6,7,The Iron Trail,Some,0.56,0.167,yes,0,0
+6.17,6,17,Raptor Island,Some,0.3,1.0,yes,0,0
+6.18,6,18,Raptor Island,Some,0.3,1.0,yes,0,0
+6.21,6,21,Dreg,None,0,0.0,yes,0,0
+6.22,6,22,Dreg,None,0,0.0,yes,0,0
+6.23,6,23,Dreg,None,0,0.0,yes,0,0
+6.27,6,27,Vain,Some,0.35,0.094,no,,
+6.28,6,28,Vain,Some,0.35,0.094,no,,
+6.29,6,29,Vain,Some,0.35,0.094,no,,
+6.30,6,30,Vain,Some,0.35,0.094,no,,
+6.31,6,31,Vain,Some,0.35,0.094,no,,
+6.32,6,32,Vain,Some,0.35,0.094,no,,
+6.33,6,33,Vain,Some,0.35,0.094,yes,0,0
+6.34,6,34,Vain,Some,0.35,0.094,yes,0,0
+6.35,6,35,Vain,Some,0.35,0.094,yes,0,0
+6.36,6,36,Vain,Some,0.35,0.094,no,,
+6.38,6,38,Vain,Some,0.35,0.094,no,,
+6.41,6,41,Spider Plains,Few,0.244,0.073,no,,
+6.42,6,42,Watcher's Rim,None,0,0,yes,0,0
+6.43,6,43,Arach,None,0,0.0,yes,0,0
+6.44,6,44,Arach,None,0,0.0,yes,0,0
+6.45,6,45,Arach,None,0,0.0,yes,0,0
+6.46,6,46,Arach,None,0,0.0,yes,0,0
+6.47,6,47,Arach,None,0,0.0,yes,0,0
+6.48,6,48,Shun,Some,0.302,0.083,no,,
+6.49,6,49,Shun,Some,0.302,0.083,no,,
+6.50,6,50,Shun,Some,0.302,0.083,no,,
+6.51,6,51,Shun,Some,0.302,0.083,no,,
+6.52,6,52,Shun,Some,0.302,0.083,no,,
+6.53,6,53,Shun,Some,0.302,0.083,no,,
+6.54,6,54,Shun,Some,0.302,0.083,no,,
+7.5,7,5,The Iron Trail,Some,0.56,0.167,no,,
+7.6,7,6,The Iron Trail,Some,0.56,0.167,yes,0,0
+7.7,7,7,The Iron Trail,Some,0.56,0.167,yes,0,0
+7.17,7,17,Raptor Island,Some,0.3,1.0,yes,0,0
+7.18,7,18,Raptor Island,Some,0.3,1.0,yes,0,0
+7.20,7,20,Dreg,None,0,0.0,no,,
+7.21,7,21,Dreg,None,0,0.0,yes,0,0
+7.22,7,22,Dreg,None,0,0.0,yes,0,0
+7.23,7,23,Dreg,None,0,0.0,yes,0,0
+7.26,7,26,Vain,Some,0.35,0.094,no,,
+7.27,7,27,Vain,Some,0.35,0.094,no,,
+7.28,7,28,Vain,Some,0.35,0.094,no,,
+7.29,7,29,Vain,Some,0.35,0.094,no,,
+7.30,7,30,Vain,Some,0.35,0.094,no,,
+7.31,7,31,Vain,Some,0.35,0.094,no,,
+7.32,7,32,Vain,Some,0.35,0.094,no,,
+7.33,7,33,Vain,Some,0.35,0.094,yes,0,0
+7.34,7,34,Vain,Some,0.35,0.094,yes,0,0
+7.35,7,35,Vain,Some,0.35,0.094,yes,0,0
+7.36,7,36,Vain,Some,0.35,0.094,no,,
+7.37,7,37,Vain,Some,0.35,0.094,no,,
+7.38,7,38,Vain,Some,0.35,0.094,no,,
+7.40,7,40,Spider Plains,Few,0.244,0.073,no,,
+7.41,7,41,Spider Plains,Few,0.244,0.073,no,,
+7.42,7,42,Watcher's Rim,None,0,0,yes,0,0
+7.43,7,43,Arach,None,0,0.0,yes,0,0
+7.44,7,44,Arach,None,0,0.0,yes,0,0
+7.45,7,45,Arach,None,0,0.0,yes,0,0
+7.46,7,46,Arach,None,0,0.0,yes,0,0
+7.47,7,47,Arach,None,0,0.0,yes,0,0
+7.48,7,48,Shun,Some,0.302,0.083,no,,
+7.49,7,49,Shun,Some,0.302,0.083,no,,
+7.50,7,50,Shun,Some,0.302,0.083,no,,
+7.51,7,51,Shun,Some,0.302,0.083,no,,
+7.52,7,52,Shun,Some,0.302,0.083,no,,
+7.53,7,53,Shun,Some,0.302,0.083,no,,
+7.54,7,54,Shun,Some,0.302,0.083,no,,
+8.3,8,3,Leviathan Coast,Some,0.56,0.182,no,,
+8.5,8,5,The Iron Trail,Some,0.56,0.167,no,,
+8.6,8,6,The Iron Trail,Some,0.56,0.167,yes,2,6
+8.17,8,17,Raptor Island,Some,0.3,1.0,no,,
+8.20,8,20,Dreg,None,0,0.0,no,,
+8.21,8,21,Dreg,None,0,0.0,yes,0,0
+8.22,8,22,Dreg,None,0,0.0,yes,0,0
+8.23,8,23,Dreg,None,0,0.0,yes,0,0
+8.26,8,26,Dreg,None,0,0.0,no,,
+8.27,8,27,Vain,Some,0.35,0.094,no,,
+8.28,8,28,Vain,Some,0.35,0.094,no,,
+8.29,8,29,Vain,Some,0.35,0.094,no,,
+8.30,8,30,Vain,Some,0.35,0.094,no,,
+8.31,8,31,Vain,Some,0.35,0.094,no,,
+8.32,8,32,Vain,Some,0.35,0.094,no,,
+8.33,8,33,Vain,Some,0.35,0.094,yes,0,0
+8.34,8,34,Vain,Some,0.35,0.094,yes,0,0
+8.35,8,35,Vain,Some,0.35,0.094,yes,1,4
+8.36,8,36,Vain,Some,0.35,0.094,no,,
+8.37,8,37,Vain,Some,0.35,0.094,no,,
+8.38,8,38,Vain,Some,0.35,0.094,no,,
+8.39,8,39,Vain,Some,0.35,0.094,no,,
+8.40,8,40,Spider Plains,Few,0.244,0.073,no,,
+8.41,8,41,Spider Plains,Few,0.244,0.073,no,,
+8.42,8,42,Spider Plains,Few,0.244,0.073,yes,0,0
+8.43,8,43,Watcher's Rim,None,0,0,yes,0,0
+8.44,8,44,Arach,None,0,0.0,yes,0,0
+8.45,8,45,Arach,None,0,0.0,yes,0,0
+8.46,8,46,Arach,None,0,0.0,yes,0,0
+8.47,8,47,Watcher's Rim,None,0,0,yes,0,0
+8.48,8,48,Shun,Some,0.302,0.083,no,,
+8.49,8,49,Shun,Some,0.302,0.083,no,,
+8.50,8,50,Shun,Some,0.302,0.083,no,,
+8.51,8,51,Shun,Some,0.302,0.083,no,,
+8.52,8,52,Shun,Some,0.302,0.083,no,,
+8.53,8,53,Shun,Some,0.302,0.083,no,,
+8.54,8,54,Shun,Some,0.302,0.083,no,,
+8.55,8,55,Shun,Some,0.302,0.083,no,,
+9.3,9,3,Leviathan Coast,Some,0.56,0.182,no,,
+9.4,9,4,Leviathan Coast,Some,0.56,0.182,no,,
+9.6,9,6,The Iron Trail,Some,0.56,0.167,no,,
+9.11,9,11,Berserker Country,Some,0.3,0.091,no,,
+9.12,9,12,Berserker Country,Some,0.3,0.091,yes,0,0
+9.13,9,13,Berserker Country,Some,0.3,0.091,yes,1,5
+9.14,9,14,Berserker Country,Some,0.3,0.091,yes,0,0
+9.20,9,20,Dreg,None,0,0.0,no,,
+9.21,9,21,Dreg,None,0,0.0,yes,0,0
+9.22,9,22,Dreg,None,0,0.0,yes,0,0
+9.23,9,23,Dreg,None,0,0.0,yes,0,0
+9.25,9,25,Dreg,None,0,0.0,yes,0,0
+9.26,9,26,Dreg,None,0,0.0,yes,0,0
+9.27,9,27,Vain,Some,0.35,0.094,no,,
+9.28,9,28,Vain,Some,0.35,0.094,no,,
+9.29,9,29,Vain,Some,0.35,0.094,no,,
+9.30,9,30,Vain,Some,0.35,0.094,yes,0,0
+9.31,9,31,Vain,Some,0.35,0.094,yes,0,0
+9.32,9,32,Vain,Some,0.35,0.094,yes,0,0
+9.33,9,33,Vain,Some,0.35,0.094,no,,
+9.34,9,34,Stenn Desert,Few,0.198,0.061,no,,
+9.35,9,35,Stenn Desert,Few,0.198,0.061,no,,
+9.36,9,36,Stenn Desert,Few,0.198,0.061,no,,
+9.37,9,37,Vain,Some,0.35,0.094,no,,
+9.38,9,38,Vain,Some,0.35,0.094,no,,
+9.39,9,39,Spider Plains,Few,0.244,0.073,no,,
+9.40,9,40,Spider Plains,Few,0.244,0.073,no,,
+9.41,9,41,Spider Plains,Few,0.244,0.073,no,,
+9.42,9,42,Spider Plains,Few,0.244,0.073,no,,
+9.43,9,43,Spider Plains,Few,0.244,0.073,no,,
+9.44,9,44,Spider Plains,Few,0.244,0.073,no,,
+9.45,9,45,Spider Plains,Few,0.244,0.073,no,,
+9.46,9,46,Watcher's Rim,None,0,0,no,,
+9.47,9,47,Watcher's Rim,None,0,0,no,,
+9.48,9,48,Shun,Some,0.302,0.083,no,,
+9.49,9,49,Shun,Some,0.302,0.083,no,,
+9.50,9,50,Shun,Some,0.302,0.083,no,,
+9.51,9,51,Shun,Some,0.302,0.083,no,,
+9.52,9,52,Shun,Some,0.302,0.083,no,,
+9.53,9,53,Shun,Some,0.302,0.083,no,,
+9.54,9,54,Shun,Some,0.302,0.083,no,,
+9.55,9,55,Shun,Some,0.302,0.083,no,,
+9.56,9,56,Shun,Some,0.302,0.083,no,,
+9.57,9,57,The Hook,Some,0.302,0.091,no,,
+9.58,9,58,The Hook,Some,0.302,0.091,no,,
+9.59,9,59,The Hook,Some,0.302,0.091,no,,
+9.60,9,60,The Hook,Some,0.302,0.091,yes,0,0
+9.61,9,61,The Hook,Some,0.302,0.091,yes,0,0
+10.2,10,2,Leviathan Coast,Some,0.56,0.182,no,,
+10.3,10,3,Leviathan Coast,Some,0.56,0.182,no,,
+10.4,10,4,Leviathan Coast,Some,0.56,0.182,no,,
+10.5,10,5,The Iron Trail,Some,0.56,0.167,no,,
+10.6,10,6,The Iron Trail,Some,0.56,0.167,no,,
+10.7,10,7,The Iron Trail,Some,0.56,0.167,no,,
+10.11,10,11,Berserker Country,Some,0.3,0.091,no,,
+10.12,10,12,Berserker Country,Some,0.3,0.091,yes,0,0
+10.13,10,13,Berserker Country,Some,0.3,0.091,yes,0,0
+10.14,10,14,Berserker Country,Some,0.3,0.091,yes,0,0
+10.19,10,19,Dreg,None,0,0.0,no,,
+10.20,10,20,Dreg,None,0,0.0,no,,
+10.21,10,21,Dreg,None,0,0.0,yes,0,0
+10.22,10,22,Dreg,None,0,0.0,yes,0,0
+10.23,10,23,Dreg,None,0,0.0,yes,0,0
+10.24,10,24,Dreg,None,0,0.0,yes,0,0
+10.25,10,25,Dreg,None,0,0.0,yes,0,0
+10.26,10,26,Dreg,None,0,0.0,yes,0,0
+10.27,10,27,Dreg,None,0,0.0,no,,
+10.28,10,28,Dreg,None,0,0.0,no,,
+10.29,10,29,Vain,Some,0.35,0.094,no,,
+10.30,10,30,Vain,Some,0.35,0.094,yes,0,0
+10.31,10,31,Vain,Some,0.35,0.094,yes,0,0
+10.32,10,32,Vain,Some,0.35,0.094,yes,1,5
+10.33,10,33,Stenn Desert,Few,0.198,0.061,no,,
+10.34,10,34,Stenn Desert,Few,0.198,0.061,no,,
+10.35,10,35,Stenn Desert,Few,0.198,0.061,no,,
+10.36,10,36,Stenn Desert,Few,0.198,0.061,no,,
+10.37,10,37,Stenn Desert,Few,0.198,0.061,no,,
+10.38,10,38,Stenn Desert,Few,0.198,0.061,no,,
+10.39,10,39,Stenn Desert,Few,0.198,0.061,no,,
+10.40,10,40,Spider Plains,Few,0.244,0.073,no,,
+10.41,10,41,Spider Plains,Few,0.244,0.073,no,,
+10.42,10,42,Spider Plains,Few,0.244,0.073,no,,
+10.43,10,43,Spider Plains,Few,0.244,0.073,no,,
+10.44,10,44,Spider Plains,Few,0.244,0.073,no,,
+10.45,10,45,Spider Plains,Few,0.244,0.073,no,,
+10.46,10,46,Spider Plains,Few,0.244,0.073,no,,
+10.47,10,47,Shun,Some,0.302,0.083,no,,
+10.48,10,48,Shun,Some,0.302,0.083,no,,
+10.49,10,49,Shun,Some,0.302,0.083,no,,
+10.50,10,50,Shun,Some,0.302,0.083,no,,
+10.51,10,51,Shun,Some,0.302,0.083,no,,
+10.52,10,52,Shun,Some,0.302,0.083,no,,
+10.53,10,53,Shun,Some,0.302,0.083,no,,
+10.54,10,54,Shun,Some,0.302,0.083,no,,
+10.55,10,55,Shun,Some,0.302,0.083,no,,
+10.56,10,56,The Hook,Some,0.302,0.091,no,,
+10.57,10,57,The Hook,Some,0.302,0.091,no,,
+10.58,10,58,The Hook,Some,0.302,0.091,no,,
+10.59,10,59,The Hook,Some,0.302,0.091,no,,
+10.60,10,60,The Hook,Some,0.302,0.091,yes,0,0
+10.61,10,61,The Hook,Some,0.302,0.091,yes,0,0
+11.1,11,1,Leviathan Coast,Some,0.56,0.182,no,,
+11.2,11,2,Leviathan Coast,Some,0.56,0.182,no,,
+11.3,11,3,Leviathan Coast,Some,0.56,0.182,no,,
+11.4,11,4,Leviathan Coast,Some,0.56,0.182,no,,
+11.5,11,5,Leviathan Coast,Some,0.56,0.182,no,,
+11.6,11,6,The Iron Trail,Some,0.56,0.167,no,,
+11.7,11,7,The Iron Trail,Some,0.56,0.167,no,,
+11.8,11,8,The Iron Trail,Some,0.56,0.167,no,,
+11.9,11,9,Purple Sands,None,0.098,0.0,no,,
+11.10,11,10,Purple Sands,None,0.098,0.0,no,,
+11.11,11,11,Purple Sands,None,0.098,0.0,no,,
+11.12,11,12,Purple Sands,None,0.098,0.0,yes,0,0
+11.13,11,13,Purple Sands,None,0.098,0.0,yes,0,0
+11.14,11,14,Berserker Country,Some,0.3,0.091,yes,0,0
+11.15,11,15,Berserker Country,Some,0.3,0.091,no,,
+11.19,11,19,Dreg,None,0,0.0,no,,
+11.20,11,20,Dreg,None,0,0.0,no,,
+11.21,11,21,Fog Islands,Many,0.7,0.214,yes,0,0
+11.22,11,22,Fog Islands,Many,0.7,0.214,yes,1,9
+11.23,11,23,Dreg,None,0,0.0,yes,0,0
+11.24,11,24,Fog Islands,Many,0.7,0.214,yes,0,0
+11.25,11,25,Fog Islands,Many,0.7,0.214,yes,1,9
+11.26,11,26,Dreg,None,0,0.0,yes,0,0
+11.27,11,27,Dreg,None,0,0.0,no,,
+11.28,11,28,Dreg,None,0,0.0,no,,
+11.29,11,29,Vain,Some,0.35,0.094,no,,
+11.30,11,30,Vain,Some,0.35,0.094,yes,0,0
+11.31,11,31,Vain,Some,0.35,0.094,yes,0,0
+11.32,11,32,Vain,Some,0.35,0.094,yes,0,0
+11.33,11,33,Vain,Some,0.35,0.094,no,,
+11.34,11,34,Stenn Desert,Few,0.198,0.061,no,,
+11.35,11,35,Stenn Desert,Few,0.198,0.061,no,,
+11.36,11,36,Stenn Desert,Few,0.198,0.061,no,,
+11.37,11,37,Stenn Desert,Few,0.198,0.061,no,,
+11.38,11,38,Stenn Desert,Few,0.198,0.061,no,,
+11.39,11,39,Stenn Desert,Few,0.198,0.061,no,,
+11.40,11,40,Stenn Desert,Few,0.198,0.061,no,,
+11.41,11,41,Spider Plains,Few,0.244,0.073,no,,
+11.42,11,42,Spider Plains,Few,0.244,0.073,no,,
+11.43,11,43,Spider Plains,Few,0.244,0.073,no,,
+11.44,11,44,Spider Plains,Few,0.244,0.073,no,,
+11.45,11,45,Spider Plains,Few,0.244,0.073,no,,
+11.46,11,46,Spider Plains,Few,0.244,0.073,no,,
+11.47,11,47,Shun,Some,0.302,0.083,no,,
+11.48,11,48,Shun,Some,0.302,0.083,no,,
+11.49,11,49,The Crater,None,0,0.0,no,,
+11.50,11,50,Shun,Some,0.302,0.083,no,,
+11.51,11,51,Shun,Some,0.302,0.083,no,,
+11.52,11,52,Shun,Some,0.302,0.083,no,,
+11.53,11,53,Shun,Some,0.302,0.083,no,,
+11.54,11,54,The Hook,Some,0.302,0.091,no,,
+11.55,11,55,The Hook,Some,0.302,0.091,no,,
+11.56,11,56,The Hook,Some,0.302,0.091,no,,
+11.57,11,57,The Hook,Some,0.302,0.091,no,,
+11.58,11,58,The Hook,Some,0.302,0.091,no,,
+11.59,11,59,The Hook,Some,0.302,0.091,no,,
+11.60,11,60,The Hook,Some,0.302,0.091,yes,1,4
+12.0,12,0,Leviathan Coast,Some,0.56,0.182,yes,0,0
+12.1,12,1,Leviathan Coast,Some,0.56,0.182,yes,0,0
+12.2,12,2,Leviathan Coast,Some,0.56,0.182,yes,2,6
+12.3,12,3,Leviathan Coast,Some,0.56,0.182,yes,0,0
+12.4,12,4,Leviathan Coast,Some,0.56,0.182,yes,1,6
+12.5,12,5,Leviathan Coast,Some,0.56,0.182,yes,1,5
+12.6,12,6,Leviathan Coast,Some,0.56,0.182,yes,2,10
+12.7,12,7,The Iron Trail,Some,0.56,0.167,yes,0,0
+12.8,12,8,The Iron Trail,Some,0.56,0.167,yes,1,7
+12.9,12,9,Purple Sands,None,0.098,0.0,yes,0,0
+12.10,12,10,Purple Sands,None,0.098,0.0,yes,0,0
+12.11,12,11,Purple Sands,None,0.098,0.0,yes,0,0
+12.12,12,12,Purple Sands,None,0.098,0.0,yes,0,0
+12.13,12,13,Purple Sands,None,0.098,0.0,yes,0,0
+12.14,12,14,The Shrieking Forest,Many,0.65,0.167,yes,1,7
+12.15,12,15,The Shrieking Forest,Many,0.65,0.167,yes,0,0
+12.16,12,16,The Shrieking Forest,Many,0.65,0.167,yes,1,9
+12.18,12,18,Dreg,None,0,0.0,yes,0,0
+12.19,12,19,Dreg,None,0,0.0,yes,0,0
+12.20,12,20,Fog Islands,Many,0.7,0.214,yes,0,0
+12.21,12,21,Fog Islands,Many,0.7,0.214,yes,0,0
+12.22,12,22,Fog Islands,Many,0.7,0.214,yes,0,0
+12.23,12,23,Fog Islands,Many,0.7,0.214,yes,0,0
+12.24,12,24,Fog Islands,Many,0.7,0.214,yes,0,0
+12.25,12,25,Fog Islands,Many,0.7,0.214,yes,1,5
+12.26,12,26,Fog Islands,Many,0.7,0.214,yes,0,0
+12.27,12,27,Dreg,None,0,0.0,yes,0,0
+12.28,12,28,Dreg,None,0,0.0,yes,0,0
+12.29,12,29,Dreg,None,0,0.0,yes,0,0
+12.30,12,30,Dreg,None,0,0.0,no,,
+12.31,12,31,Vain,Some,0.35,0.094,no,,
+12.32,12,32,Vain,Some,0.35,0.094,no,,
+12.33,12,33,Vain,Some,0.35,0.094,no,,
+12.34,12,34,Stenn Desert,Few,0.198,0.061,no,,
+12.35,12,35,Stenn Desert,Few,0.198,0.061,no,,
+12.36,12,36,Stenn Desert,Few,0.198,0.061,yes,0,0
+12.37,12,37,Stenn Desert,Few,0.198,0.061,yes,0,0
+12.38,12,38,Stenn Desert,Few,0.198,0.061,yes,0,0
+12.39,12,39,Stenn Desert,Few,0.198,0.061,no,,
+12.40,12,40,Stenn Desert,Few,0.198,0.061,no,,
+12.41,12,41,Spider Plains,Few,0.244,0.073,no,,
+12.42,12,42,Spider Plains,Few,0.244,0.073,no,,
+12.43,12,43,Spider Plains,Few,0.244,0.073,no,,
+12.44,12,44,Spider Plains,Few,0.244,0.073,no,,
+12.45,12,45,Spider Plains,Few,0.244,0.073,yes,0,0
+12.46,12,46,Spider Plains,Few,0.244,0.073,yes,1,2
+12.47,12,47,Shun,Some,0.302,0.083,yes,1,7
+12.48,12,48,The Crater,None,0,0.0,yes,0,0
+12.49,12,49,The Crater,None,0,0.0,yes,0,0
+12.50,12,50,The Crater,None,0,0.0,yes,0,0
+12.51,12,51,The Crater,None,0,0.0,no,,
+12.52,12,52,Shun,Some,0.302,0.083,no,,
+12.53,12,53,Shun,Some,0.302,0.083,no,,
+12.54,12,54,The Hook,Some,0.302,0.091,no,,
+12.55,12,55,The Hook,Some,0.302,0.091,no,,
+12.56,12,56,The Hook,Some,0.302,0.091,no,,
+12.57,12,57,The Hook,Some,0.302,0.091,no,,
+12.58,12,58,The Hook,Some,0.302,0.091,no,,
+12.59,12,59,The Hook,Some,0.302,0.091,no,,
+12.60,12,60,The Hook,Some,0.302,0.091,no,,
+13.0,13,0,Leviathan Coast,Some,0.56,0.182,yes,0,0
+13.1,13,1,Leviathan Coast,Some,0.56,0.182,yes,0,0
+13.2,13,2,Leviathan Coast,Some,0.56,0.182,yes,1,7
+13.3,13,3,Leviathan Coast,Some,0.56,0.182,yes,0,0
+13.4,13,4,Leviathan Coast,Some,0.56,0.182,yes,0,0
+13.5,13,5,Leviathan Coast,Some,0.56,0.182,yes,1,4
+13.6,13,6,Leviathan Coast,Some,0.56,0.182,yes,0,0
+13.7,13,7,Leviathan Coast,Some,0.56,0.182,yes,0,0
+13.8,13,8,The Iron Trail,Some,0.56,0.167,yes,1,7
+13.9,13,9,The Iron Trail,Some,0.56,0.167,yes,0,0
+13.10,13,10,Purple Sands,None,0.098,0.0,yes,0,0
+13.11,13,11,Purple Sands,None,0.098,0.0,yes,0,0
+13.12,13,12,Purple Sands,None,0.098,0.0,yes,0,0
+13.13,13,13,Purple Sands,None,0.098,0.0,yes,0,0
+13.14,13,14,The Shrieking Forest,Many,0.65,0.167,yes,0,0
+13.15,13,15,The Shrieking Forest,Many,0.65,0.167,yes,1,10
+13.16,13,16,The Shrieking Forest,Many,0.65,0.167,yes,0,0
+13.17,13,17,The Shrieking Forest,Many,0.65,0.167,yes,1,8
+13.18,13,18,The Shrieking Forest,Many,0.65,0.167,yes,1,10
+13.19,13,19,Fog Islands,Many,0.7,0.214,yes,0,0
+13.20,13,20,Fog Islands,Many,0.7,0.214,yes,1,10
+13.21,13,21,Fog Islands,Many,0.7,0.214,yes,0,0
+13.22,13,22,Fog Islands,Many,0.7,0.214,yes,0,0
+13.23,13,23,Fog Islands,Many,0.7,0.214,yes,0,0
+13.24,13,24,Fog Islands,Many,0.7,0.214,yes,0,0
+13.25,13,25,Fog Islands,Many,0.7,0.214,yes,0,0
+13.26,13,26,Fog Islands,Many,0.7,0.214,yes,0,0
+13.27,13,27,Dreg,None,0,0.0,yes,0,0
+13.28,13,28,Dreg,None,0,0.0,yes,0,0
+13.29,13,29,Dreg,None,0,0.0,yes,0,0
+13.30,13,30,Dreg,None,0,0.0,no,,
+13.31,13,31,Dreg,None,0,0.0,no,,
+13.32,13,32,Vain,Some,0.35,0.094,no,,
+13.33,13,33,Vain,Some,0.35,0.094,no,,
+13.34,13,34,Stenn Desert,Few,0.198,0.061,no,,
+13.35,13,35,Stenn Desert,Few,0.198,0.061,no,,
+13.36,13,36,Stenn Desert,Few,0.198,0.061,yes,0,0
+13.37,13,37,Stenn Desert,Few,0.198,0.061,yes,0,0
+13.38,13,38,Stenn Desert,Few,0.198,0.061,yes,1,4
+13.39,13,39,Stenn Desert,Few,0.198,0.061,no,,
+13.40,13,40,Stenn Desert,Few,0.198,0.061,no,,
+13.41,13,41,Spider Plains,Few,0.244,0.073,no,,
+13.42,13,42,Spider Plains,Few,0.244,0.073,no,,
+13.43,13,43,Spider Plains,Few,0.244,0.073,no,,
+13.44,13,44,Spider Plains,Few,0.244,0.073,no,,
+13.45,13,45,Spider Plains,Few,0.244,0.073,yes,0,0
+13.46,13,46,Spider Plains,Few,0.244,0.073,yes,0,0
+13.47,13,47,The Crater,None,0,0.0,yes,0,0
+13.48,13,48,The Crater,None,0,0.0,yes,0,0
+13.49,13,49,The Crater,None,0,0.0,yes,0,0
+13.50,13,50,The Crater,None,0,0.0,yes,0,0
+13.51,13,51,The Crater,None,0,0.0,no,,
+13.52,13,52,The Crater,None,0,0.0,no,,
+13.53,13,53,The Hook,Some,0.302,0.091,no,,
+13.54,13,54,The Hook,Some,0.302,0.091,no,,
+13.55,13,55,The Hook,Some,0.302,0.091,no,,
+13.56,13,56,The Hook,Some,0.302,0.091,no,,
+13.57,13,57,The Hook,Some,0.302,0.091,no,,
+13.58,13,58,The Hook,Some,0.302,0.091,no,,
+13.59,13,59,The Hook,Some,0.302,0.091,no,,
+13.60,13,60,The Hook,Some,0.302,0.091,no,,
+14.0,14,0,Leviathan Coast,Some,0.56,0.182,yes,0,1
+14.1,14,1,Leviathan Coast,Some,0.56,0.182,yes,1,3
+14.2,14,2,Leviathan Coast,Some,0.56,0.182,yes,0,0
+14.3,14,3,Leviathan Coast,Some,0.56,0.182,yes,2,9
+14.4,14,4,Leviathan Coast,Some,0.56,0.182,yes,0,0
+14.5,14,5,Leviathan Coast,Some,0.56,0.182,yes,0,0
+14.6,14,6,Leviathan Coast,Some,0.56,0.182,yes,0,0
+14.7,14,7,Leviathan Coast,Some,0.56,0.182,yes,0,0
+14.8,14,8,The Iron Trail,Some,0.56,0.167,yes,1,7
+14.9,14,9,The Iron Trail,Some,0.56,0.167,yes,0,0
+14.10,14,10,Purple Sands,None,0.098,0.0,yes,0,0
+14.11,14,11,Purple Sands,None,0.098,0.0,yes,0,0
+14.12,14,12,Purple Sands,None,0.098,0.0,yes,0,0
+14.13,14,13,Purple Sands,None,0.098,0.0,yes,0,0
+14.14,14,14,The Shrieking Forest,Many,0.65,0.167,yes,1,5
+14.15,14,15,The Shrieking Forest,Many,0.65,0.167,yes,1,7
+14.16,14,16,The Shrieking Forest,Many,0.65,0.167,yes,0,0
+14.21,14,21,Fog Islands,Many,0.7,0.214,yes,0,0
+14.22,14,22,Fog Islands,Many,0.7,0.214,yes,0,0
+14.23,14,23,Fog Islands,Many,0.7,0.214,yes,0,0
+14.24,14,24,Fog Islands,Many,0.7,0.214,yes,0,0
+14.25,14,25,Fog Islands,Many,0.7,0.214,yes,0,0
+14.26,14,26,Fog Islands,Many,0.7,0.214,yes,0,0
+14.27,14,27,Dreg,None,0,0.0,yes,0,0
+14.28,14,28,Dreg,None,0,0.0,yes,0,0
+14.29,14,29,Dreg,None,0,0.0,yes,0,0
+14.30,14,30,Dreg,None,0,0.0,no,,
+14.31,14,31,Dreg,None,0,0.0,no,,
+14.32,14,32,Vain,Some,0.35,0.094,no,,
+14.33,14,33,Vain,Some,0.35,0.094,no,,
+14.34,14,34,Stenn Desert,Few,0.198,0.061,no,,
+14.35,14,35,Stenn Desert,Few,0.198,0.061,no,,
+14.36,14,36,Stenn Desert,Few,0.198,0.061,yes,0,0
+14.37,14,37,Stenn Desert,Few,0.198,0.061,yes,0,0
+14.38,14,38,Stenn Desert,Few,0.198,0.061,yes,0,0
+14.39,14,39,Stenn Desert,Few,0.198,0.061,no,,
+14.40,14,40,Spider Plains,Few,0.244,0.073,no,,
+14.41,14,41,Spider Plains,Few,0.244,0.073,no,,
+14.42,14,42,Spider Plains,Few,0.244,0.073,no,,
+14.43,14,43,Spider Plains,Few,0.244,0.073,no,,
+14.44,14,44,Spider Plains,Few,0.244,0.073,no,,
+14.45,14,45,Spider Plains,Few,0.244,0.073,yes,0,0
+14.46,14,46,The Grid,None,0,0,yes,0,0
+14.47,14,47,The Grid,None,0,0,yes,0,0
+14.48,14,48,The Crater,None,0,0.0,yes,0,0
+14.49,14,49,The Crater,None,0,0.0,yes,0,0
+14.50,14,50,The Crater,None,0,0.0,yes,0,0
+14.51,14,51,The Crater,None,0,0.0,no,,
+14.52,14,52,The Crater,None,0,0.0,no,,
+14.53,14,53,The Hook,Some,0.302,0.091,no,,
+14.54,14,54,The Hook,Some,0.302,0.091,no,,
+14.55,14,55,The Hook,Some,0.302,0.091,no,,
+14.56,14,56,The Hook,Some,0.302,0.091,no,,
+14.57,14,57,The Hook,Some,0.302,0.091,no,,
+14.58,14,58,The Hook,Some,0.302,0.091,no,,
+14.59,14,59,The Hook,Some,0.302,0.091,no,,
+15.0,15,0,Leviathan Coast,Some,0.56,0.182,no,,
+15.1,15,1,Leviathan Coast,Some,0.56,0.182,no,,
+15.2,15,2,Leviathan Coast,Some,0.56,0.182,no,,
+15.3,15,3,Leviathan Coast,Some,0.56,0.182,no,,
+15.4,15,4,Leviathan Coast,Some,0.56,0.182,no,,
+15.5,15,5,Leviathan Coast,Some,0.56,0.182,no,,
+15.6,15,6,Leviathan Coast,Some,0.56,0.182,no,,
+15.7,15,7,Leviathan Coast,Some,0.56,0.182,no,,
+15.8,15,8,Cannibal Plains,Some,0.56,0.164,no,,
+15.9,15,9,The Iron Trail,Some,0.56,0.167,yes,0,0
+15.10,15,10,The Iron Trail,Some,0.56,0.167,yes,1,4
+15.11,15,11,Purple Sands,None,0.098,0.0,yes,0,0
+15.12,15,12,Purple Sands,None,0.098,0.0,yes,0,0
+15.13,15,13,Purple Sands,None,0.098,0.0,yes,0,0
+15.14,15,14,The Shrieking Forest,Many,0.65,0.167,yes,3,20
+15.15,15,15,The Shrieking Forest,Many,0.65,0.167,yes,3,21
+15.16,15,16,The Shrieking Forest,Many,0.65,0.167,yes,1,9
+15.19,15,19,Obedience,None,0,0.0,yes,0,0
+15.22,15,22,Fog Islands,Many,0.7,0.214,yes,0,0
+15.23,15,23,Fog Islands,Many,0.7,0.214,yes,0,0
+15.24,15,24,Fog Islands,Many,0.7,0.214,yes,0,0
+15.25,15,25,Fog Islands,Many,0.7,0.214,yes,0,0
+15.26,15,26,Fog Islands,Many,0.7,0.214,yes,1,8
+15.27,15,27,Dreg,None,0,0.0,no,,
+15.28,15,28,Dreg,None,0,0.0,no,,
+15.29,15,29,Dreg,None,0,0.0,no,,
+15.30,15,30,Dreg,None,0,0.0,no,,
+15.31,15,31,Vain,Some,0.35,0.094,no,,
+15.32,15,32,Vain,Some,0.35,0.094,no,,
+15.33,15,33,Vain,Some,0.35,0.094,no,,
+15.34,15,34,Stenn Desert,Few,0.198,0.061,no,,
+15.35,15,35,Stenn Desert,Few,0.198,0.061,no,,
+15.36,15,36,Stenn Desert,Few,0.198,0.061,no,,
+15.37,15,37,Stenn Desert,Few,0.198,0.061,no,,
+15.38,15,38,Stenn Desert,Few,0.198,0.061,no,,
+15.39,15,39,Stenn Desert,Few,0.198,0.061,yes,0,0
+15.40,15,40,Spider Plains,Few,0.244,0.073,yes,0,0
+15.41,15,41,Spider Plains,Few,0.244,0.073,yes,0,0
+15.42,15,42,Spider Plains,Few,0.244,0.073,yes,1,2
+15.43,15,43,Spider Plains,Few,0.244,0.073,yes,0,0
+15.44,15,44,Spider Plains,Few,0.244,0.073,yes,0,0
+15.45,15,45,The Grid,None,0,0,yes,0,0
+15.46,15,46,The Grid,None,0,0,yes,0,0
+15.47,15,47,The Grid,None,0,0,yes,0,0
+15.48,15,48,The Crater,None,0,0.0,yes,0,0
+15.49,15,49,The Crater,None,0,0.0,yes,0,0
+15.50,15,50,The Crater,None,0,0.0,yes,0,0
+15.51,15,51,The Crater,None,0,0.0,yes,0,0
+15.52,15,52,The Hook,Some,0.302,0.091,yes,0,0
+15.53,15,53,The Hook,Some,0.302,0.091,yes,0,0
+15.54,15,54,The Hook,Some,0.302,0.091,no,,
+15.55,15,55,The Hook,Some,0.302,0.091,no,,
+15.56,15,56,The Hook,Some,0.302,0.091,no,,
+15.57,15,57,The Hook,Some,0.302,0.091,no,,
+15.58,15,58,The Hook,Some,0.302,0.091,no,,
+16.0,16,0,Leviathan Coast,Some,0.56,0.182,no,,
+16.1,16,1,Leviathan Coast,Some,0.56,0.182,no,,
+16.2,16,2,Leviathan Coast,Some,0.56,0.182,no,,
+16.3,16,3,Leviathan Coast,Some,0.56,0.182,no,,
+16.4,16,4,Leviathan Coast,Some,0.56,0.182,no,,
+16.5,16,5,Leviathan Coast,Some,0.56,0.182,no,,
+16.6,16,6,Leviathan Coast,Some,0.56,0.182,no,,
+16.7,16,7,Cannibal Plains,Some,0.56,0.164,no,,
+16.8,16,8,Cannibal Plains,Some,0.56,0.164,no,,
+16.9,16,9,Cannibal Plains,Some,0.56,0.164,yes,0,0
+16.10,16,10,Cannibal Plains,Some,0.56,0.164,yes,0,1
+16.11,16,11,Cannibal Plains,Some,0.56,0.164,yes,0,2
+16.12,16,12,Cannibal Plains,Some,0.56,0.164,yes,0,0
+16.13,16,13,Floodlands,None,0,0.0,yes,0,0
+16.14,16,14,Floodlands,None,0,0.0,yes,0,0
+16.15,16,15,Floodlands,None,0,0.0,yes,0,0
+16.16,16,16,Floodlands,None,0,0.0,yes,0,0
+16.19,16,19,Obedience,None,0,0.0,yes,0,0
+16.22,16,22,Fog Islands,Many,0.7,0.214,yes,0,0
+16.23,16,23,Fog Islands,Many,0.7,0.214,yes,1,6
+16.24,16,24,Fog Islands,Many,0.7,0.214,yes,0,0
+16.25,16,25,Fog Islands,Many,0.7,0.214,yes,0,0
+16.26,16,26,Fog Islands,Many,0.7,0.214,yes,0,0
+16.27,16,27,Okran's Gulf,Some,0.375,0.115,no,,
+16.28,16,28,Okran's Gulf,Some,0.375,0.115,no,,
+16.29,16,29,Okran's Gulf,Some,0.375,0.115,no,,
+16.30,16,30,Vain,Some,0.35,0.094,no,,
+16.31,16,31,Vain,Some,0.35,0.094,no,,
+16.32,16,32,Vain,Some,0.35,0.094,no,,
+16.33,16,33,Vain,Some,0.35,0.094,no,,
+16.34,16,34,Border Zone,Few,0.27,0.085,no,,
+16.35,16,35,Stenn Desert,Few,0.198,0.061,no,,
+16.36,16,36,Stenn Desert,Few,0.198,0.061,no,,
+16.37,16,37,Stenn Desert,Few,0.198,0.061,no,,
+16.38,16,38,Stenn Desert,Few,0.198,0.061,no,,
+16.39,16,39,Border Zone,Few,0.27,0.085,yes,0,0
+16.40,16,40,Spider Plains,Few,0.244,0.073,yes,0,0
+16.41,16,41,Spider Plains,Few,0.244,0.073,yes,0,0
+16.42,16,42,Spider Plains,Few,0.244,0.073,yes,0,0
+16.43,16,43,Spider Plains,Few,0.244,0.073,yes,0,0
+16.44,16,44,The Swamp,Few,0.2,0.057,yes,0,0
+16.45,16,45,The Swamp,Few,0.2,0.057,yes,0,0
+16.46,16,46,The Grid,None,0,0,yes,0,0
+16.47,16,47,The Grid,None,0,0,yes,0,0
+16.48,16,48,The Grid,None,0,0,yes,0,0
+16.49,16,49,South Wetlands,Few,0.2,0.091,yes,0,0
+16.50,16,50,South Wetlands,Few,0.2,0.091,yes,0,0
+16.51,16,51,The Hook,Some,0.302,0.091,yes,0,0
+16.52,16,52,The Hook,Some,0.302,0.091,yes,0,0
+16.53,16,53,The Hook,Some,0.302,0.091,yes,1,3
+16.54,16,54,The Hook,Some,0.302,0.091,no,,
+16.55,16,55,The Hook,Some,0.302,0.091,no,,
+16.56,16,56,The Hook,Some,0.302,0.091,no,,
+16.57,16,57,The Hook,Some,0.302,0.091,no,,
+16.58,16,58,The Hook,Some,0.302,0.091,no,,
+17.0,17,0,Leviathan Coast,Some,0.56,0.182,no,,
+17.1,17,1,Leviathan Coast,Some,0.56,0.182,no,,
+17.2,17,2,Leviathan Coast,Some,0.56,0.182,no,,
+17.3,17,3,Leviathan Coast,Some,0.56,0.182,no,,
+17.4,17,4,Leviathan Coast,Some,0.56,0.182,no,,
+17.5,17,5,Leviathan Coast,Some,0.56,0.182,no,,
+17.6,17,6,Cannibal Plains,Some,0.56,0.164,no,,
+17.7,17,7,Cannibal Plains,Some,0.56,0.164,no,,
+17.8,17,8,Cannibal Plains,Some,0.56,0.164,no,,
+17.9,17,9,Cannibal Plains,Some,0.56,0.164,yes,0,0
+17.10,17,10,Cannibal Plains,Some,0.56,0.164,yes,0,0
+17.11,17,11,Cannibal Plains,Some,0.56,0.164,yes,1,2
+17.12,17,12,Floodlands,None,0,0.0,yes,0,0
+17.13,17,13,Floodlands,None,0,0.0,yes,0,0
+17.14,17,14,Floodlands,None,0,0.0,yes,0,0
+17.15,17,15,Floodlands,None,0,0.0,yes,0,0
+17.16,17,16,Floodlands,None,0,0.0,yes,0,0
+17.17,17,17,Floodlands,None,0,0.0,yes,0,0
+17.21,17,21,Fog Islands,Many,0.7,0.214,yes,0,0
+17.22,17,22,Fog Islands,Many,0.7,0.214,yes,0,0
+17.23,17,23,Fog Islands,Many,0.7,0.214,yes,1,10
+17.24,17,24,Okran's Gulf,Some,0.375,0.115,yes,0,0
+17.25,17,25,Okran's Gulf,Some,0.375,0.115,yes,1,6
+17.26,17,26,Okran's Gulf,Some,0.375,0.115,yes,0,0
+17.27,17,27,Okran's Gulf,Some,0.375,0.115,no,,
+17.28,17,28,Okran's Gulf,Some,0.375,0.115,no,,
+17.29,17,29,Okran's Gulf,Some,0.375,0.115,no,,
+17.30,17,30,Vain,Some,0.35,0.094,no,,
+17.31,17,31,Vain,Some,0.35,0.094,no,,
+17.32,17,32,Vain,Some,0.35,0.094,no,,
+17.33,17,33,Border Zone,Few,0.27,0.085,no,,
+17.34,17,34,Border Zone,Few,0.27,0.085,no,,
+17.35,17,35,Border Zone,Few,0.27,0.085,no,,
+17.36,17,36,Border Zone,Few,0.27,0.085,no,,
+17.37,17,37,Border Zone,Few,0.27,0.085,no,,
+17.38,17,38,Border Zone,Few,0.27,0.085,no,,
+17.39,17,39,Border Zone,Few,0.27,0.085,yes,1,3
+17.40,17,40,Spider Plains,Few,0.244,0.073,yes,0,0
+17.41,17,41,Spider Plains,Few,0.244,0.073,yes,0,0
+17.42,17,42,Spider Plains,Few,0.244,0.073,yes,0,0
+17.43,17,43,Spider Plains,Few,0.244,0.073,yes,0,0
+17.44,17,44,The Swamp,Few,0.2,0.057,yes,0,0
+17.45,17,45,The Swamp,Few,0.2,0.057,yes,0,0
+17.46,17,46,The Swamp,Few,0.2,0.057,yes,0,0
+17.47,17,47,South Wetlands,Few,0.2,0.091,yes,0,0
+17.48,17,48,South Wetlands,Few,0.2,0.091,yes,1,4
+17.49,17,49,South Wetlands,Few,0.2,0.091,yes,0,0
+17.50,17,50,South Wetlands,Few,0.2,0.091,yes,0,0
+17.51,17,51,The Hook,Some,0.302,0.091,yes,0,0
+17.52,17,52,The Hook,Some,0.302,0.091,yes,0,0
+17.53,17,53,The Hook,Some,0.302,0.091,yes,0,0
+17.54,17,54,The Hook,Some,0.302,0.091,no,,
+17.55,17,55,The Hook,Some,0.302,0.091,no,,
+17.56,17,56,The Hook,Some,0.302,0.091,no,,
+17.57,17,57,The Hook,Some,0.302,0.091,no,,
+18.0,18,0,Leviathan Coast,Some,0.56,0.182,no,,
+18.1,18,1,Leviathan Coast,Some,0.56,0.182,no,,
+18.2,18,2,Leviathan Coast,Some,0.56,0.182,no,,
+18.3,18,3,Leviathan Coast,Some,0.56,0.182,yes,0,0
+18.4,18,4,Leviathan Coast,Some,0.56,0.182,yes,2,6
+18.5,18,5,Cannibal Plains,Some,0.56,0.164,yes,0,0
+18.6,18,6,Cannibal Plains,Some,0.56,0.164,no,,
+18.7,18,7,Cannibal Plains,Some,0.56,0.164,no,,
+18.8,18,8,Cannibal Plains,Some,0.56,0.164,no,,
+18.9,18,9,Cannibal Plains,Some,0.56,0.164,no,,
+18.10,18,10,Cannibal Plains,Some,0.56,0.164,no,,
+18.11,18,11,Cannibal Plains,Some,0.56,0.164,no,,
+18.12,18,12,Floodlands,None,0,0.0,no,,
+18.13,18,13,Floodlands,None,0,0.0,no,,
+18.14,18,14,Floodlands,None,0,0.0,no,,
+18.15,18,15,Floodlands,None,0,0.0,yes,0,0
+18.16,18,16,Floodlands,None,0,0.0,yes,0,0
+18.17,18,17,Floodlands,None,0,0.0,yes,0,0
+18.18,18,18,Floodlands,None,0,0.0,yes,0,0
+18.19,18,19,Okran's Gulf,Some,0.375,0.115,yes,0,0
+18.20,18,20,Okran's Gulf,Some,0.375,0.115,yes,1,5
+18.21,18,21,Okran's Gulf,Some,0.375,0.115,yes,0,0
+18.22,18,22,Okran's Gulf,Some,0.375,0.115,yes,0,0
+18.23,18,23,Okran's Gulf,Some,0.375,0.115,yes,0,0
+18.24,18,24,Okran's Gulf,Some,0.375,0.115,yes,0,0
+18.25,18,25,Okran's Gulf,Some,0.375,0.115,yes,0,0
+18.26,18,26,Okran's Gulf,Some,0.375,0.115,yes,1,3
+18.27,18,27,Okran's Gulf,Some,0.375,0.115,no,,
+18.28,18,28,Okran's Gulf,Some,0.375,0.115,no,,
+18.29,18,29,Okran's Gulf,Some,0.375,0.115,no,,
+18.30,18,30,Vain,Some,0.35,0.094,no,,
+18.31,18,31,Vain,Some,0.35,0.094,no,,
+18.32,18,32,Border Zone,Few,0.27,0.085,no,,
+18.33,18,33,Border Zone,Few,0.27,0.085,yes,0,0
+18.34,18,34,Border Zone,Few,0.27,0.085,yes,0,0
+18.35,18,35,Border Zone,Few,0.27,0.085,yes,0,0
+18.36,18,36,Border Zone,Few,0.27,0.085,no,,
+18.37,18,37,Border Zone,Few,0.27,0.085,no,,
+18.38,18,38,The Swamp,Few,0.2,0.057,no,,
+18.39,18,39,The Swamp,Few,0.2,0.057,no,,
+18.40,18,40,The Swamp,Few,0.2,0.057,no,,
+18.41,18,41,The Swamp,Few,0.2,0.057,no,,
+18.42,18,42,The Swamp,Few,0.2,0.057,no,,
+18.43,18,43,Spider Plains,Few,0.244,0.073,no,,
+18.44,18,44,The Swamp,Few,0.2,0.057,no,,
+18.45,18,45,The Swamp,Few,0.2,0.057,no,,
+18.46,18,46,The Swamp,Few,0.2,0.057,no,,
+18.47,18,47,South Wetlands,Few,0.2,0.091,no,,
+18.48,18,48,South Wetlands,Few,0.2,0.091,no,,
+18.49,18,49,South Wetlands,Few,0.2,0.091,no,,
+18.50,18,50,South Wetlands,Few,0.2,0.091,no,,
+18.51,18,51,The Hook,Some,0.302,0.091,no,,
+18.52,18,52,The Hook,Some,0.302,0.091,no,,
+18.53,18,53,The Hook,Some,0.302,0.091,no,,
+18.54,18,54,The Hook,Some,0.302,0.091,yes,0,0
+18.55,18,55,The Hook,Some,0.302,0.091,yes,0,0
+18.56,18,56,The Hook,Some,0.302,0.091,yes,0,0
+18.57,18,57,The Hook,Some,0.302,0.091,no,,
+19.2,19,2,Leviathan Coast,Some,0.56,0.182,no,,
+19.3,19,3,Leviathan Coast,Some,0.56,0.182,yes,0,0
+19.4,19,4,Cannibal Plains,Some,0.56,0.164,yes,0,0
+19.5,19,5,Cannibal Plains,Some,0.56,0.164,yes,0,0
+19.6,19,6,Cannibal Plains,Some,0.56,0.164,no,,
+19.7,19,7,Cannibal Plains,Some,0.56,0.164,no,,
+19.8,19,8,Cannibal Plains,Some,0.56,0.164,no,,
+19.9,19,9,Cannibal Plains,Some,0.56,0.164,no,,
+19.10,19,10,Cannibal Plains,Some,0.56,0.164,no,,
+19.11,19,11,Floodlands,None,0,0.0,no,,
+19.12,19,12,Floodlands,None,0,0.0,no,,
+19.13,19,13,Floodlands,None,0,0.0,no,,
+19.14,19,14,Floodlands,None,0,0.0,no,,
+19.15,19,15,Floodlands,None,0,0.0,yes,0,0
+19.16,19,16,Floodlands,None,0,0.0,yes,0,0
+19.17,19,17,Floodlands,None,0,0.0,yes,0,0
+19.18,19,18,Floodlands,None,0,0.0,yes,0,0
+19.19,19,19,Okran's Gulf,Some,0.375,0.115,yes,0,0
+19.20,19,20,Okran's Gulf,Some,0.375,0.115,yes,0,0
+19.21,19,21,Okran's Gulf,Some,0.375,0.115,yes,1,6
+19.22,19,22,Okran's Gulf,Some,0.375,0.115,yes,0,0
+19.23,19,23,Okran's Gulf,Some,0.375,0.115,yes,0,0
+19.24,19,24,Okran's Gulf,Some,0.375,0.115,yes,0,0
+19.25,19,25,Okran's Gulf,Some,0.375,0.115,yes,0,0
+19.26,19,26,Okran's Gulf,Some,0.375,0.115,yes,0,0
+19.27,19,27,Okran's Gulf,Some,0.375,0.115,no,,
+19.28,19,28,Okran's Gulf,Some,0.375,0.115,no,,
+19.29,19,29,Okran's Gulf,Some,0.375,0.115,no,,
+19.30,19,30,Border Zone,Few,0.27,0.085,no,,
+19.31,19,31,Border Zone,Few,0.27,0.085,no,,
+19.32,19,32,Border Zone,Few,0.27,0.085,no,,
+19.33,19,33,Border Zone,Few,0.27,0.085,yes,0,0
+19.34,19,34,Border Zone,Few,0.27,0.085,yes,0,0
+19.35,19,35,Border Zone,Few,0.27,0.085,yes,0,0
+19.36,19,36,Border Zone,Few,0.27,0.085,no,,
+19.37,19,37,Border Zone,Few,0.27,0.085,no,,
+19.38,19,38,The Swamp,Few,0.2,0.057,no,,
+19.39,19,39,The Swamp,Few,0.2,0.057,no,,
+19.40,19,40,The Swamp,Few,0.2,0.057,no,,
+19.41,19,41,The Swamp,Few,0.2,0.057,no,,
+19.42,19,42,The Swamp,Few,0.2,0.057,no,,
+19.43,19,43,The Swamp,Few,0.2,0.057,no,,
+19.44,19,44,The Swamp,Few,0.2,0.057,no,,
+19.45,19,45,The Swamp,Few,0.2,0.057,no,,
+19.46,19,46,South Wetlands,Few,0.2,0.091,no,,
+19.47,19,47,South Wetlands,Few,0.2,0.091,no,,
+19.48,19,48,South Wetlands,Few,0.2,0.091,no,,
+19.49,19,49,South Wetlands,Few,0.2,0.091,no,,
+19.50,19,50,South Wetlands,Few,0.2,0.091,no,,
+19.51,19,51,South Wetlands,Few,0.2,0.091,no,,
+19.52,19,52,The Hook,Some,0.302,0.091,no,,
+19.53,19,53,The Hook,Some,0.302,0.091,no,,
+19.54,19,54,The Hook,Some,0.302,0.091,yes,0,0
+19.55,19,55,The Hook,Some,0.302,0.091,yes,0,0
+19.56,19,56,The Hook,Some,0.302,0.091,yes,1,6
+19.57,19,57,The Hook,Some,0.302,0.091,no,,
+20.3,20,3,Leviathan Coast,Some,0.56,0.182,yes,3,21
+20.4,20,4,Cannibal Plains,Some,0.56,0.164,yes,0,0
+20.5,20,5,Cannibal Plains,Some,0.56,0.164,yes,1,5
+20.6,20,6,Cannibal Plains,Some,0.56,0.164,no,,
+20.7,20,7,Cannibal Plains,Some,0.56,0.164,no,,
+20.8,20,8,Cannibal Plains,Some,0.56,0.164,no,,
+20.9,20,9,Cannibal Plains,Some,0.56,0.164,no,,
+20.10,20,10,Cannibal Plains,Some,0.56,0.164,no,,
+20.11,20,11,Floodlands,None,0,0.0,no,,
+20.12,20,12,Floodlands,None,0,0.0,no,,
+20.13,20,13,Floodlands,None,0,0.0,no,,
+20.14,20,14,Floodlands,None,0,0.0,no,,
+20.15,20,15,Floodlands,None,0,0.0,yes,0,0
+20.16,20,16,Floodlands,None,0,0.0,yes,0,0
+20.17,20,17,Floodlands,None,0,0.0,yes,0,0
+20.18,20,18,Rebirth,None,0,0,yes,0,0
+20.19,20,19,Rebirth,None,0,0,yes,0,0
+20.20,20,20,Okran's Gulf,Some,0.375,0.115,yes,1,7
+20.21,20,21,Okran's Gulf,Some,0.375,0.115,yes,0,0
+20.22,20,22,Okran's Gulf,Some,0.375,0.115,yes,0,0
+20.23,20,23,Okran's Gulf,Some,0.375,0.115,yes,0,0
+20.24,20,24,Okran's Gulf,Some,0.375,0.115,yes,0,0
+20.25,20,25,Okran's Gulf,Some,0.375,0.115,yes,0,0
+20.26,20,26,Okran's Gulf,Some,0.375,0.115,yes,0,0
+20.27,20,27,Okran's Gulf,Some,0.375,0.115,no,,
+20.28,20,28,Okran's Gulf,Some,0.375,0.115,no,,
+20.29,20,29,Okran's Gulf,Some,0.375,0.115,no,,
+20.30,20,30,Border Zone,Few,0.27,0.085,no,,
+20.31,20,31,Border Zone,Few,0.27,0.085,no,,
+20.32,20,32,Border Zone,Few,0.27,0.085,no,,
+20.33,20,33,Border Zone,Few,0.27,0.085,yes,0,0
+20.34,20,34,Border Zone,Few,0.27,0.085,yes,0,0
+20.35,20,35,Border Zone,Few,0.27,0.085,yes,0,0
+20.36,20,36,Border Zone,Few,0.27,0.085,no,,
+20.37,20,37,The Swamp,Few,0.2,0.057,no,,
+20.38,20,38,The Swamp,Few,0.2,0.057,no,,
+20.39,20,39,The Swamp,Few,0.2,0.057,no,,
+20.40,20,40,The Swamp,Few,0.2,0.057,no,,
+20.41,20,41,The Swamp,Few,0.2,0.057,no,,
+20.42,20,42,The Swamp,Few,0.2,0.057,no,,
+20.43,20,43,The Swamp,Few,0.2,0.057,no,,
+20.44,20,44,The Swamp,Few,0.2,0.057,no,,
+20.45,20,45,The Swamp,Few,0.2,0.057,no,,
+20.46,20,46,South Wetlands,Few,0.2,0.091,no,,
+20.47,20,47,South Wetlands,Few,0.2,0.091,no,,
+20.48,20,48,South Wetlands,Few,0.2,0.091,no,,
+20.49,20,49,South Wetlands,Few,0.2,0.091,no,,
+20.50,20,50,South Wetlands,Few,0.2,0.091,no,,
+20.51,20,51,South Wetlands,Few,0.2,0.091,no,,
+20.52,20,52,The Hook,Some,0.302,0.091,no,,
+20.53,20,53,The Hook,Some,0.302,0.091,no,,
+20.54,20,54,The Hook,Some,0.302,0.091,yes,0,0
+20.55,20,55,The Hook,Some,0.302,0.091,yes,0,0
+20.56,20,56,The Hook,Some,0.302,0.091,yes,0,0
+21.4,21,4,Cannibal Plains,Some,0.56,0.164,no,,
+21.5,21,5,Cannibal Plains,Some,0.56,0.164,no,,
+21.6,21,6,Cannibal Plains,Some,0.56,0.164,yes,0,0
+21.7,21,7,Cannibal Plains,Some,0.56,0.164,yes,0,0
+21.8,21,8,Cannibal Plains,Some,0.56,0.164,yes,0,0
+21.9,21,9,Cannibal Plains,Some,0.56,0.164,yes,0,0
+21.10,21,10,Cannibal Plains,Some,0.56,0.164,yes,1,3
+21.11,21,11,Cannibal Plains,Some,0.56,0.164,yes,0,0
+21.12,21,12,Floodlands,None,0,0.0,yes,0,0
+21.13,21,13,Floodlands,None,0,0.0,yes,0,0
+21.14,21,14,Floodlands,None,0,0.0,yes,0,0
+21.15,21,15,Floodlands,None,0,0.0,yes,0,0
+21.16,21,16,Floodlands,None,0,0.0,yes,0,0
+21.17,21,17,Floodlands,None,0,0.0,yes,0,0
+21.18,21,18,Rebirth,None,0,0,yes,0,0
+21.19,21,19,Rebirth,None,0,0,yes,0,0
+21.20,21,20,Rebirth,None,0,0,yes,0,0
+21.21,21,21,Okran's Gulf,Some,0.375,0.115,yes,0,0
+21.22,21,22,Okran's Gulf,Some,0.375,0.115,yes,0,0
+21.23,21,23,Okran's Gulf,Some,0.375,0.115,yes,0,0
+21.24,21,24,Okran's Pride,Many,1,0.3,yes,1,9
+21.25,21,25,Okran's Pride,Many,1,0.3,yes,0,0
+21.26,21,26,Okran's Pride,Many,1,0.3,yes,1,9
+21.27,21,27,Okran's Gulf,Some,0.375,0.115,yes,0,0
+21.28,21,28,Okran's Gulf,Some,0.375,0.115,yes,0,0
+21.29,21,29,Okran's Gulf,Some,0.375,0.115,yes,0,0
+21.30,21,30,Border Zone,Few,0.27,0.085,yes,0,0
+21.31,21,31,Border Zone,Few,0.27,0.085,yes,1,2
+21.32,21,32,Border Zone,Few,0.27,0.085,yes,0,0
+21.33,21,33,Border Zone,Few,0.27,0.085,no,,
+21.34,21,34,Border Zone,Few,0.27,0.085,no,,
+21.35,21,35,Border Zone,Few,0.27,0.085,no,,
+21.36,21,36,Border Zone,Few,0.27,0.085,no,,
+21.37,21,37,The Swamp,Few,0.2,0.057,no,,
+21.38,21,38,The Swamp,Few,0.2,0.057,no,,
+21.39,21,39,The Swamp,Few,0.2,0.057,no,,
+21.40,21,40,The Swamp,Few,0.2,0.057,no,,
+21.41,21,41,The Swamp,Few,0.2,0.057,no,,
+21.42,21,42,The Swamp,Few,0.2,0.057,no,,
+21.43,21,43,The Swamp,Few,0.2,0.057,no,,
+21.44,21,44,The Swamp,Few,0.2,0.057,no,,
+21.45,21,45,The Swamp,Few,0.2,0.057,no,,
+21.46,21,46,South Wetlands,Few,0.2,0.091,no,,
+21.47,21,47,South Wetlands,Few,0.2,0.091,no,,
+21.48,21,48,South Wetlands,Few,0.2,0.091,no,,
+21.49,21,49,South Wetlands,Few,0.2,0.091,no,,
+21.50,21,50,South Wetlands,Few,0.2,0.091,no,,
+21.51,21,51,South Wetlands,Few,0.2,0.091,no,,
+21.52,21,52,The Hook,Some,0.302,0.091,no,,
+21.53,21,53,The Hook,Some,0.302,0.091,no,,
+21.54,21,54,The Hook,Some,0.302,0.091,no,,
+21.55,21,55,The Hook,Some,0.302,0.091,no,,
+22.6,22,6,Cannibal Plains,Some,0.56,0.164,yes,1,4
+22.7,22,7,Cannibal Plains,Some,0.56,0.164,yes,0,0
+22.8,22,8,Cannibal Plains,Some,0.56,0.164,yes,0,0
+22.9,22,9,Cannibal Plains,Some,0.56,0.164,yes,0,0
+22.10,22,10,Cannibal Plains,Some,0.56,0.164,yes,0,0
+22.11,22,11,Hidden Forest,Many,1,0.288,yes,0,0
+22.12,22,12,Hidden Forest,Many,1,0.288,yes,1,10
+22.13,22,13,Hidden Forest,Many,1,0.288,yes,0,0
+22.14,22,14,Hidden Forest,Many,1,0.288,yes,1,9
+22.15,22,15,Hidden Forest,Many,1,0.288,yes,0,0
+22.16,22,16,Hidden Forest,Many,1,0.288,yes,0,0
+22.17,22,17,Wend,None,0,0.0,yes,0,0
+22.18,22,18,Rebirth,None,0,0,yes,0,0
+22.19,22,19,Rebirth,None,0,0,yes,0,0
+22.20,22,20,Rebirth,None,0,0,yes,0,0
+22.21,22,21,Okran's Gulf,Some,0.375,0.115,yes,0,0
+22.22,22,22,Okran's Gulf,Some,0.375,0.115,yes,0,0
+22.23,22,23,Okran's Gulf,Some,0.375,0.115,yes,1,5
+22.24,22,24,Okran's Pride,Many,1,0.3,yes,0,0
+22.25,22,25,Okran's Pride,Many,1,0.3,yes,0,0
+22.26,22,26,Okran's Pride,Many,1,0.3,yes,0,0
+22.27,22,27,Okran's Pride,Many,1,0.3,yes,0,0
+22.28,22,28,Okran's Gulf,Some,0.375,0.115,yes,0,0
+22.29,22,29,Okran's Gulf,Some,0.375,0.115,yes,1,6
+22.30,22,30,Border Zone,Few,0.27,0.085,yes,0,0
+22.31,22,31,Border Zone,Few,0.27,0.085,yes,0,0
+22.32,22,32,Border Zone,Few,0.27,0.085,yes,0,0
+22.33,22,33,Border Zone,Few,0.27,0.085,no,,
+22.34,22,34,Border Zone,Few,0.27,0.085,no,,
+22.35,22,35,Border Zone,Few,0.27,0.085,no,,
+22.36,22,36,The Swamp,Few,0.2,0.057,no,,
+22.37,22,37,The Swamp,Few,0.2,0.057,no,,
+22.38,22,38,The Swamp,Few,0.2,0.057,no,,
+22.39,22,39,The Swamp,Few,0.2,0.057,no,,
+22.40,22,40,The Swamp,Few,0.2,0.057,no,,
+22.41,22,41,The Swamp,Few,0.2,0.057,no,,
+22.42,22,42,The Swamp,Few,0.2,0.057,no,,
+22.43,22,43,The Swamp,Few,0.2,0.057,no,,
+22.44,22,44,The Swamp,Few,0.2,0.057,no,,
+22.45,22,45,The Swamp,Few,0.2,0.057,no,,
+22.46,22,46,South Wetlands,Few,0.2,0.091,no,,
+22.47,22,47,South Wetlands,Few,0.2,0.091,no,,
+22.48,22,48,South Wetlands,Few,0.2,0.091,no,,
+22.49,22,49,South Wetlands,Few,0.2,0.091,no,,
+22.50,22,50,South Wetlands,Few,0.2,0.091,no,,
+22.51,22,51,South Wetlands,Few,0.2,0.091,no,,
+22.52,22,52,The Hook,Some,0.302,0.091,no,,
+22.53,22,53,The Hook,Some,0.302,0.091,no,,
+22.54,22,54,The Hook,Some,0.302,0.091,no,,
+23.7,23,7,Northern Coast,Some,0.56,0.143,yes,0,0
+23.8,23,8,Cannibal Plains,Some,0.56,0.164,yes,0,0
+23.9,23,9,Cannibal Plains,Some,0.56,0.164,yes,0,0
+23.10,23,10,Hidden Forest,Many,1,0.288,yes,1,6
+23.11,23,11,Hidden Forest,Many,1,0.288,yes,0,0
+23.12,23,12,Hidden Forest,Many,1,0.288,yes,0,0
+23.13,23,13,Hidden Forest,Many,1,0.288,yes,0,0
+23.14,23,14,Hidden Forest,Many,1,0.288,yes,0,0
+23.15,23,15,Hidden Forest,Many,1,0.288,yes,0,0
+23.16,23,16,Hidden Forest,Many,1,0.288,yes,0,0
+23.17,23,17,Wend,None,0,0.0,yes,0,0
+23.18,23,18,Wend,None,0,0.0,yes,0,0
+23.19,23,19,Rebirth,None,0,0,yes,0,0
+23.20,23,20,Okran's Pride,Many,1,0.3,yes,0,0
+23.21,23,21,Okran's Pride,Many,1,0.3,yes,0,0
+23.22,23,22,Okran's Pride,Many,1,0.3,yes,0,0
+23.23,23,23,Okran's Pride,Many,1,0.3,yes,1,10
+23.24,23,24,Okran's Pride,Many,1,0.3,yes,0,0
+23.25,23,25,Okran's Pride,Many,1,0.3,yes,1,6
+23.26,23,26,Okran's Pride,Many,1,0.3,yes,0,0
+23.27,23,27,Okran's Pride,Many,1,0.3,yes,1,8
+23.28,23,28,Okran's Pride,Many,1,0.3,yes,1,10
+23.29,23,29,Okran's Gulf,Some,0.375,0.115,yes,0,0
+23.30,23,30,Border Zone,Few,0.27,0.085,yes,0,0
+23.31,23,31,Border Zone,Few,0.27,0.085,yes,0,0
+23.32,23,32,Border Zone,Few,0.27,0.085,yes,1,2
+23.33,23,33,Border Zone,Few,0.27,0.085,no,,
+23.34,23,34,Border Zone,Few,0.27,0.085,no,,
+23.35,23,35,Border Zone,Few,0.27,0.085,no,,
+23.36,23,36,The Swamp,Few,0.2,0.057,no,,
+23.37,23,37,The Swamp,Few,0.2,0.057,no,,
+23.38,23,38,The Swamp,Few,0.2,0.057,no,,
+23.39,23,39,The Swamp,Few,0.2,0.057,no,,
+23.40,23,40,The Swamp,Few,0.2,0.057,no,,
+23.41,23,41,The Swamp,Few,0.2,0.057,no,,
+23.42,23,42,The Swamp,Few,0.2,0.057,no,,
+23.43,23,43,The Swamp,Few,0.2,0.057,no,,
+23.44,23,44,The Swamp,Few,0.2,0.057,no,,
+23.45,23,45,The Swamp,Few,0.2,0.057,no,,
+23.46,23,46,The Swamp,Few,0.2,0.057,no,,
+23.47,23,47,The Swamp,Few,0.2,0.057,no,,
+23.48,23,48,The Swamp,Few,0.2,0.057,no,,
+23.49,23,49,South Wetlands,Few,0.2,0.091,no,,
+23.50,23,50,South Wetlands,Few,0.2,0.091,no,,
+23.51,23,51,South Wetlands,Few,0.2,0.091,no,,
+23.52,23,52,The Hook,Some,0.302,0.091,no,,
+23.53,23,53,The Hook,Some,0.302,0.091,no,,
+24.7,24,7,Northern Coast,Some,0.56,0.143,no,,
+24.8,24,8,Northern Coast,Some,0.56,0.143,no,,
+24.9,24,9,Hidden Forest,Many,1,0.288,yes,0,0
+24.10,24,10,Hidden Forest,Many,1,0.288,yes,0,0
+24.11,24,11,Hidden Forest,Many,1,0.288,yes,1,10
+24.12,24,12,Hidden Forest,Many,1,0.288,yes,0,0
+24.13,24,13,Hidden Forest,Many,1,0.288,yes,0,0
+24.14,24,14,Hidden Forest,Many,1,0.288,yes,0,0
+24.15,24,15,Arm of Okran,Many,1,1.0,yes,1,7
+24.16,24,16,Arm of Okran,Many,1,1.0,yes,1,5
+24.17,24,17,Arm of Okran,Many,1,1.0,yes,1,6
+24.18,24,18,Wend,None,0,0.0,yes,0,0
+24.19,24,19,Wend,None,0,0.0,yes,0,0
+24.20,24,20,Wend,None,0,0.0,yes,0,0
+24.21,24,21,Okran's Pride,Many,1,0.3,yes,1,10
+24.22,24,22,Okran's Pride,Many,1,0.3,yes,0,0
+24.23,24,23,Okran's Pride,Many,1,0.3,yes,1,6
+24.24,24,24,Okran's Pride,Many,1,0.3,yes,0,0
+24.25,24,25,Okran's Pride,Many,1,0.3,yes,0,0
+24.26,24,26,Skinner's Roam,Few,0.27,0.062,yes,0,0
+24.27,24,27,Okran's Pride,Many,1,0.3,yes,0,0
+24.28,24,28,Okran's Pride,Many,1,0.3,yes,1,10
+24.29,24,29,Border Zone,Few,0.27,0.085,yes,0,0
+24.30,24,30,Border Zone,Few,0.27,0.085,no,,
+24.31,24,31,Border Zone,Few,0.27,0.085,no,,
+24.32,24,32,Border Zone,Few,0.27,0.085,no,,
+24.33,24,33,Border Zone,Few,0.27,0.085,no,,
+24.34,24,34,Border Zone,Few,0.27,0.085,no,,
+24.35,24,35,Border Zone,Few,0.27,0.085,no,,
+24.36,24,36,The Swamp,Few,0.2,0.057,yes,0,0
+24.37,24,37,The Swamp,Few,0.2,0.057,yes,0,0
+24.38,24,38,The Swamp,Few,0.2,0.057,yes,0,0
+24.39,24,39,The Swamp,Few,0.2,0.057,no,,
+24.40,24,40,The Swamp,Few,0.2,0.057,no,,
+24.41,24,41,The Swamp,Few,0.2,0.057,no,,
+24.42,24,42,The Swamp,Few,0.2,0.057,no,,
+24.43,24,43,The Swamp,Few,0.2,0.057,no,,
+24.44,24,44,The Swamp,Few,0.2,0.057,no,,
+24.45,24,45,The Swamp,Few,0.2,0.057,yes,0,0
+24.46,24,46,The Swamp,Few,0.2,0.057,yes,0,0
+24.47,24,47,The Swamp,Few,0.2,0.057,yes,0,0
+24.48,24,48,The Swamp,Few,0.2,0.057,yes,0,0
+24.49,24,49,South Wetlands,Few,0.2,0.091,yes,0,0
+24.50,24,50,South Wetlands,Few,0.2,0.091,yes,1,3
+24.51,24,51,South Wetlands,Few,0.2,0.091,no,,
+24.52,24,52,The Hook,Some,0.302,0.091,no,,
+24.53,24,53,The Hook,Some,0.302,0.091,no,,
+25.8,25,8,Northern Coast,Some,0.56,0.143,no,,
+25.9,25,9,Northern Coast,Some,0.56,0.143,yes,0,0
+25.10,25,10,Northern Coast,Some,0.56,0.143,yes,0,0
+25.11,25,11,Hidden Forest,Many,1,0.288,yes,0,0
+25.12,25,12,Arm of Okran,Many,1,1.0,yes,1,9
+25.13,25,13,Arm of Okran,Many,1,1.0,yes,0,0
+25.14,25,14,Arm of Okran,Many,1,1.0,yes,1,10
+25.15,25,15,Arm of Okran,Many,1,1.0,yes,1,6
+25.16,25,16,Arm of Okran,Many,1,1.0,yes,1,10
+25.17,25,17,Arm of Okran,Many,1,1.0,yes,1,7
+25.18,25,18,Arm of Okran,Many,1,1.0,yes,1,9
+25.19,25,19,Wend,None,0,0.0,yes,0,0
+25.20,25,20,Wend,None,0,0.0,yes,0,0
+25.21,25,21,Okran's Pride,Many,1,0.3,yes,0,0
+25.22,25,22,Okran's Pride,Many,1,0.3,yes,0,0
+25.23,25,23,Okran's Pride,Many,1,0.3,yes,0,0
+25.24,25,24,Okran's Pride,Many,1,0.3,yes,0,0
+25.25,25,25,Skinner's Roam,Few,0.27,0.062,yes,1,3
+25.26,25,26,Skinner's Roam,Few,0.27,0.062,yes,0,0
+25.27,25,27,Okran's Pride,Many,1,0.3,yes,0,0
+25.28,25,28,Okran's Pride,Many,1,0.3,yes,0,0
+25.29,25,29,Border Zone,Few,0.27,0.085,yes,1,2
+25.30,25,30,Border Zone,Few,0.27,0.085,no,,
+25.31,25,31,Border Zone,Few,0.27,0.085,no,,
+25.32,25,32,Border Zone,Few,0.27,0.085,no,,
+25.33,25,33,Border Zone,Few,0.27,0.085,no,,
+25.34,25,34,Border Zone,Few,0.27,0.085,no,,
+25.35,25,35,Border Zone,Few,0.27,0.085,no,,
+25.36,25,36,The Swamp,Few,0.2,0.057,yes,0,0
+25.37,25,37,The Swamp,Few,0.2,0.057,yes,0,0
+25.38,25,38,The Swamp,Few,0.2,0.057,yes,1,2
+25.39,25,39,The Swamp,Few,0.2,0.057,no,,
+25.40,25,40,The Swamp,Few,0.2,0.057,no,,
+25.41,25,41,The Swamp,Few,0.2,0.057,no,,
+25.42,25,42,The Swamp,Few,0.2,0.057,no,,
+25.43,25,43,The Swamp,Few,0.2,0.057,no,,
+25.44,25,44,The Swamp,Few,0.2,0.057,no,,
+25.45,25,45,The Swamp,Few,0.2,0.057,yes,0,0
+25.46,25,46,The Swamp,Few,0.2,0.057,yes,0,0
+25.47,25,47,The Swamp,Few,0.2,0.057,yes,0,0
+25.48,25,48,South Wetlands,Few,0.2,0.091,yes,0,0
+25.49,25,49,South Wetlands,Few,0.2,0.091,yes,0,0
+25.50,25,50,South Wetlands,Few,0.2,0.091,yes,0,0
+25.51,25,51,South Wetlands,Few,0.2,0.091,no,,
+25.52,25,52,The Hook,Some,0.302,0.091,no,,
+25.53,25,53,The Hook,Some,0.302,0.091,no,,
+26.8,26,8,Northern Coast,Some,0.56,0.143,no,,
+26.9,26,9,Northern Coast,Some,0.56,0.143,yes,0,0
+26.10,26,10,Northern Coast,Some,0.56,0.143,yes,0,0
+26.11,26,11,Northern Coast,Some,0.56,0.143,yes,0,0
+26.12,26,12,Arm of Okran,Many,1,1.0,yes,0,0
+26.13,26,13,Arm of Okran,Many,1,1.0,yes,0,0
+26.14,26,14,Arm of Okran,Many,1,1.0,yes,1,8
+26.15,26,15,Okran's Valley,Few,0.24,0.071,yes,0,0
+26.16,26,16,Okran's Valley,Few,0.24,0.071,yes,0,0
+26.17,26,17,Okran's Valley,Few,0.24,0.071,yes,0,0
+26.18,26,18,Okran's Valley,Few,0.24,0.071,yes,0,0
+26.19,26,19,Okran's Valley,Few,0.24,0.071,yes,0,0
+26.20,26,20,Okran's Valley,Few,0.24,0.071,yes,0,0
+26.21,26,21,Okran's Pride,Many,1,0.3,yes,1,10
+26.22,26,22,Okran's Pride,Many,1,0.3,yes,0,0
+26.23,26,23,Okran's Pride,Many,1,0.3,yes,0,0
+26.24,26,24,Skinner's Roam,Few,0.27,0.062,yes,0,0
+26.25,26,25,Skinner's Roam,Few,0.27,0.062,yes,0,0
+26.26,26,26,Skinner's Roam,Few,0.27,0.062,yes,0,0
+26.27,26,27,Skinner's Roam,Few,0.27,0.062,yes,0,0
+26.28,26,28,Skinner's Roam,Few,0.27,0.062,yes,0,0
+26.29,26,29,Border Zone,Few,0.27,0.085,yes,0,0
+26.30,26,30,Border Zone,Few,0.27,0.085,no,,
+26.31,26,31,Border Zone,Few,0.27,0.085,no,,
+26.32,26,32,Border Zone,Few,0.27,0.085,no,,
+26.33,26,33,Border Zone,Few,0.27,0.085,no,,
+26.34,26,34,Border Zone,Few,0.27,0.085,no,,
+26.35,26,35,Shem,Some,0.42,0.125,no,,
+26.36,26,36,Shem,Some,0.42,0.125,yes,0,0
+26.37,26,37,Shem,Some,0.42,0.125,yes,0,0
+26.38,26,38,The Swamp,Few,0.2,0.057,yes,0,0
+26.39,26,39,The Swamp,Few,0.2,0.057,no,,
+26.40,26,40,Burning Forest,None,0.065,0.0,no,,
+26.41,26,41,Burning Forest,None,0.065,0.0,no,,
+26.42,26,42,Burning Forest,None,0.065,0.0,no,,
+26.43,26,43,Burning Forest,None,0.065,0.0,no,,
+26.44,26,44,Burning Forest,None,0.065,0.0,no,,
+26.45,26,45,The Swamp,Few,0.2,0.057,yes,0,0
+26.46,26,46,The Swamp,Few,0.2,0.057,yes,1,2
+26.47,26,47,The Swamp,Few,0.2,0.057,yes,0,0
+26.48,26,48,High Bonefields,Some,0.375,0.106,yes,0,0
+26.49,26,49,High Bonefields,Some,0.375,0.106,yes,0,0
+26.50,26,50,High Bonefields,Some,0.375,0.106,yes,0,0
+26.51,26,51,Bonefields,Some,0.302,0.087,no,,
+26.52,26,52,Bonefields,Some,0.302,0.087,no,,
+26.53,26,53,The Hook,Some,0.302,0.091,no,,
+27.1,27,1,Darkfinger,Some,0.48,0.167,yes,0,0
+27.2,27,2,Darkfinger,Some,0.48,0.167,yes,0,0
+27.3,27,3,Darkfinger,Some,0.48,0.167,no,,
+27.9,27,9,Northern Coast,Some,0.56,0.143,yes,0,0
+27.10,27,10,Northern Coast,Some,0.56,0.143,yes,0,0
+27.11,27,11,Northern Coast,Some,0.56,0.143,yes,1,4
+27.12,27,12,Arm of Okran,Many,1,1.0,yes,1,5
+27.13,27,13,Okran's Valley,Few,0.24,0.071,yes,0,0
+27.14,27,14,Okran's Valley,Few,0.24,0.071,yes,0,0
+27.15,27,15,Okran's Valley,Few,0.24,0.071,yes,0,0
+27.16,27,16,Okran's Valley,Few,0.24,0.071,yes,0,0
+27.17,27,17,Okran's Valley,Few,0.24,0.071,yes,1,3
+27.18,27,18,Okran's Valley,Few,0.24,0.071,yes,0,0
+27.19,27,19,Okran's Valley,Few,0.24,0.071,yes,1,2
+27.20,27,20,Okran's Valley,Few,0.24,0.071,yes,0,0
+27.21,27,21,Okran's Pride,Many,1,0.3,yes,1,8
+27.22,27,22,Okran's Pride,Many,1,0.3,yes,0,0
+27.23,27,23,Skinner's Roam,Few,0.27,0.062,yes,0,0
+27.24,27,24,Skinner's Roam,Few,0.27,0.062,no,,
+27.25,27,25,Skinner's Roam,Few,0.27,0.062,no,,
+27.26,27,26,Skinner's Roam,Few,0.27,0.062,no,,
+27.27,27,27,Skinner's Roam,Few,0.27,0.062,no,,
+27.28,27,28,Skinner's Roam,Few,0.27,0.062,no,,
+27.29,27,29,Skinner's Roam,Few,0.27,0.062,no,,
+27.30,27,30,Skinner's Roam,Few,0.27,0.062,no,,
+27.31,27,31,Skinner's Roam,Few,0.27,0.062,no,,
+27.32,27,32,Skinner's Roam,Few,0.27,0.062,no,,
+27.33,27,33,Skinner's Roam,Few,0.27,0.062,no,,
+27.34,27,34,Skinner's Roam,Few,0.27,0.062,no,,
+27.35,27,35,Shem,Some,0.42,0.125,no,,
+27.36,27,36,Shem,Some,0.42,0.125,no,,
+27.37,27,37,Shem,Some,0.42,0.125,no,,
+27.38,27,38,Shem,Some,0.42,0.125,no,,
+27.39,27,39,Shem,Some,0.42,0.125,yes,1,4
+27.40,27,40,Burning Forest,None,0.065,0.0,yes,0,0
+27.41,27,41,Burning Forest,None,0.065,0.0,yes,0,0
+27.42,27,42,Burning Forest,None,0.065,0.0,yes,0,0
+27.43,27,43,Burning Forest,None,0.065,0.0,yes,0,0
+27.44,27,44,Burning Forest,None,0.065,0.0,yes,0,0
+27.45,27,45,Burning Forest,None,0.065,0.0,no,,
+27.46,27,46,The Swamp,Few,0.2,0.057,no,,
+27.47,27,47,High Bonefields,Some,0.375,0.106,no,,
+27.48,27,48,High Bonefields,Some,0.375,0.106,no,,
+27.49,27,49,High Bonefields,Some,0.375,0.106,no,,
+27.50,27,50,High Bonefields,Some,0.375,0.106,no,,
+27.51,27,51,High Bonefields,Some,0.375,0.106,yes,0,0
+27.52,27,52,Bonefields,Some,0.302,0.087,yes,0,0
+27.53,27,53,Bonefields,Some,0.302,0.087,yes,0,0
+28.1,28,1,Darkfinger,Some,0.48,0.167,yes,0,0
+28.2,28,2,Darkfinger,Some,0.48,0.167,yes,0,0
+28.3,28,3,Darkfinger,Some,0.48,0.167,no,,
+28.4,28,4,Darkfinger,Some,0.48,0.167,no,,
+28.5,28,5,Darkfinger,Some,0.48,0.167,no,,
+28.6,28,6,Darkfinger,Some,0.48,0.167,no,,
+28.9,28,9,Northern Coast,Some,0.56,0.143,yes,0,0
+28.10,28,10,Northern Coast,Some,0.56,0.143,yes,0,0
+28.11,28,11,Northern Coast,Some,0.56,0.143,yes,0,0
+28.12,28,12,Arm of Okran,Many,1,1.0,yes,1,10
+28.13,28,13,Okran's Valley,Few,0.24,0.071,yes,0,0
+28.14,28,14,Okran's Valley,Few,0.24,0.071,yes,0,0
+28.15,28,15,Okran's Valley,Few,0.24,0.071,yes,0,0
+28.16,28,16,Arm of Okran,Many,1,1.0,yes,0,0
+28.17,28,17,Arm of Okran,Many,1,1.0,yes,1,10
+28.18,28,18,Arm of Okran,Many,1,1.0,yes,1,10
+28.19,28,19,Arm of Okran,Many,1,1.0,yes,0,0
+28.20,28,20,Arm of Okran,Many,1,1.0,yes,1,8
+28.21,28,21,Okran's Pride,Many,1,0.3,yes,0,0
+28.22,28,22,Skinner's Roam,Few,0.27,0.062,yes,0,0
+28.23,28,23,Skinner's Roam,Few,0.27,0.062,yes,0,0
+28.24,28,24,Skinner's Roam,Few,0.27,0.062,no,,
+28.25,28,25,Skinner's Roam,Few,0.27,0.062,no,,
+28.26,28,26,Skinner's Roam,Few,0.27,0.062,no,,
+28.27,28,27,Skinner's Roam,Few,0.27,0.062,no,,
+28.28,28,28,Skinner's Roam,Few,0.27,0.062,no,,
+28.29,28,29,Skinner's Roam,Few,0.27,0.062,no,,
+28.30,28,30,Skinner's Roam,Few,0.27,0.062,no,,
+28.31,28,31,Skinner's Roam,Few,0.27,0.062,no,,
+28.32,28,32,Skinner's Roam,Few,0.27,0.062,no,,
+28.33,28,33,Skinner's Roam,Few,0.27,0.062,no,,
+28.34,28,34,Skinner's Roam,Few,0.27,0.062,no,,
+28.35,28,35,Shem,Some,0.42,0.125,no,,
+28.36,28,36,Shem,Some,0.42,0.125,no,,
+28.37,28,37,Shem,Some,0.42,0.125,no,,
+28.38,28,38,Shem,Some,0.42,0.125,no,,
+28.39,28,39,Shem,Some,0.42,0.125,yes,0,0
+28.40,28,40,Burning Forest,None,0.065,0.0,yes,0,0
+28.41,28,41,Burning Forest,None,0.065,0.0,yes,0,0
+28.42,28,42,Burning Forest,None,0.065,0.0,yes,0,0
+28.43,28,43,Burning Forest,None,0.065,0.0,yes,0,0
+28.44,28,44,Burning Forest,None,0.065,0.0,yes,0,0
+28.45,28,45,Burning Forest,None,0.065,0.0,no,,
+28.46,28,46,High Bonefields,Some,0.375,0.106,no,,
+28.47,28,47,High Bonefields,Some,0.375,0.106,no,,
+28.48,28,48,High Bonefields,Some,0.375,0.106,no,,
+28.49,28,49,High Bonefields,Some,0.375,0.106,no,,
+28.50,28,50,High Bonefields,Some,0.375,0.106,no,,
+28.51,28,51,High Bonefields,Some,0.375,0.106,yes,0,0
+28.52,28,52,Bonefields,Some,0.302,0.087,yes,0,0
+28.53,28,53,Bonefields,Some,0.302,0.087,yes,0,0
+28.57,28,57,Fishman Island,Many,0.8,0.25,yes,0,1
+28.58,28,58,Fishman Island,Many,0.8,0.25,yes,0,4
+28.59,28,59,Fishman Island,Many,0.8,0.25,yes,0,0
+28.60,28,60,Fishman Island,Many,0.8,0.25,no,,
+29.1,29,1,Darkfinger,Some,0.48,0.167,yes,0,0
+29.2,29,2,Darkfinger,Some,0.48,0.167,yes,0,0
+29.3,29,3,Darkfinger,Some,0.48,0.167,no,,
+29.4,29,4,Darkfinger,Some,0.48,0.167,no,,
+29.5,29,5,Darkfinger,Some,0.48,0.167,no,,
+29.6,29,6,Darkfinger,Some,0.48,0.167,no,,
+29.7,29,7,Darkfinger,Some,0.48,0.167,no,,
+29.9,29,9,Northern Coast,Some,0.56,0.143,yes,0,0
+29.10,29,10,Northern Coast,Some,0.56,0.143,yes,0,0
+29.11,29,11,Northern Coast,Some,0.56,0.143,yes,1,7
+29.12,29,12,Okran's Valley,Few,0.24,0.071,yes,0,0
+29.13,29,13,Okran's Valley,Few,0.24,0.071,yes,1,3
+29.14,29,14,Okran's Valley,Few,0.24,0.071,yes,0,0
+29.15,29,15,Arm of Okran,Many,1,1.0,yes,0,0
+29.16,29,16,Arm of Okran,Many,1,1.0,yes,1,8
+29.17,29,17,Skimsands,Few,0.198,0.058,yes,0,0
+29.18,29,18,Arm of Okran,Many,1,1.0,yes,1,7
+29.19,29,19,Arm of Okran,Many,1,1.0,yes,1,5
+29.20,29,20,Arm of Okran,Many,1,1.0,yes,1,9
+29.22,29,22,Iron Valleys,None,0,0.0,yes,0,0
+29.23,29,23,Iron Valleys,None,0,0.0,yes,0,0
+29.24,29,24,Skinner's Roam,Few,0.27,0.062,no,,
+29.25,29,25,Iron Valleys,None,0,0.0,no,,
+29.26,29,26,Skinner's Roam,Few,0.27,0.062,no,,
+29.27,29,27,Skinner's Roam,Few,0.27,0.062,no,,
+29.28,29,28,Skinner's Roam,Few,0.27,0.062,no,,
+29.29,29,29,Skinner's Roam,Few,0.27,0.062,no,,
+29.30,29,30,Skinner's Roam,Few,0.27,0.062,no,,
+29.31,29,31,Skinner's Roam,Few,0.27,0.062,no,,
+29.32,29,32,Skinner's Roam,Few,0.27,0.062,no,,
+29.33,29,33,Skinner's Roam,Few,0.27,0.062,no,,
+29.34,29,34,Shem,Some,0.42,0.125,no,,
+29.35,29,35,Shem,Some,0.42,0.125,no,,
+29.36,29,36,Shem,Some,0.42,0.125,no,,
+29.37,29,37,Shem,Some,0.42,0.125,no,,
+29.38,29,38,Shem,Some,0.42,0.125,no,,
+29.39,29,39,Shem,Some,0.42,0.125,yes,0,0
+29.40,29,40,Burning Forest,None,0.065,0.0,yes,0,0
+29.41,29,41,Burning Forest,None,0.065,0.0,yes,0,0
+29.42,29,42,Burning Forest,None,0.065,0.0,yes,0,0
+29.43,29,43,Burning Forest,None,0.065,0.0,yes,0,0
+29.44,29,44,Burning Forest,None,0.065,0.0,yes,0,0
+29.45,29,45,Burning Forest,None,0.065,0.0,no,,
+29.46,29,46,High Bonefields,Some,0.375,0.106,no,,
+29.47,29,47,High Bonefields,Some,0.375,0.106,no,,
+29.48,29,48,High Bonefields,Some,0.375,0.106,no,,
+29.49,29,49,Bonefields,Some,0.302,0.087,no,,
+29.50,29,50,Bonefields,Some,0.302,0.087,no,,
+29.51,29,51,Bonefields,Some,0.302,0.087,yes,0,0
+29.52,29,52,Bonefields,Some,0.302,0.087,yes,0,0
+29.53,29,53,Bonefields,Some,0.302,0.087,yes,1,5
+29.57,29,57,Fishman Island,Many,0.8,0.25,yes,1,5
+29.58,29,58,Fishman Island,Many,0.8,0.25,yes,1,1
+29.59,29,59,Fishman Island,Many,0.8,0.25,yes,0,0
+29.60,29,60,Fishman Island,Many,0.8,0.25,no,,
+30.2,30,2,Darkfinger,Some,0.48,0.167,no,,
+30.3,30,3,Darkfinger,Some,0.48,0.167,yes,0,0
+30.4,30,4,Darkfinger,Some,0.48,0.167,yes,0,0
+30.5,30,5,Darkfinger,Some,0.48,0.167,yes,0,0
+30.6,30,6,Darkfinger,Some,0.48,0.167,yes,0,0
+30.7,30,7,Darkfinger,Some,0.48,0.167,yes,0,0
+30.8,30,8,Northern Coast,Some,0.56,0.143,yes,1,4
+30.9,30,9,Northern Coast,Some,0.56,0.143,yes,0,0
+30.10,30,10,Northern Coast,Some,0.56,0.143,yes,0,0
+30.11,30,11,Bast,Few,0.27,0.077,yes,0,0
+30.12,30,12,Okran's Valley,Few,0.24,0.071,yes,0,0
+30.13,30,13,Okran's Valley,Few,0.24,0.071,yes,0,0
+30.14,30,14,Arm of Okran,Many,1,1.0,yes,0,0
+30.15,30,15,Arm of Okran,Many,1,1.0,yes,0,0
+30.16,30,16,Skimsands,Few,0.198,0.058,yes,0,0
+30.17,30,17,Skimsands,Few,0.198,0.058,yes,0,0
+30.18,30,18,Skimsands,Few,0.198,0.058,no,,
+30.19,30,19,Skimsands,Few,0.198,0.058,no,,
+30.20,30,20,Skimsands,Few,0.198,0.058,no,,
+30.22,30,22,Iron Valleys,None,0,0.0,yes,0,0
+30.23,30,23,Iron Valleys,None,0,0.0,yes,0,0
+30.24,30,24,Iron Valleys,None,0,0.0,yes,0,0
+30.25,30,25,Iron Valleys,None,0,0.0,yes,0,0
+30.26,30,26,Deadlands,None,0,0.0,yes,0,0
+30.27,30,27,Skinner's Roam,Few,0.27,0.062,no,,
+30.28,30,28,Skinner's Roam,Few,0.27,0.062,no,,
+30.29,30,29,Skinner's Roam,Few,0.27,0.062,no,,
+30.30,30,30,Skinner's Roam,Few,0.27,0.062,no,,
+30.31,30,31,Skinner's Roam,Few,0.27,0.062,no,,
+30.32,30,32,Skinner's Roam,Few,0.27,0.062,no,,
+30.33,30,33,Skinner's Roam,Few,0.27,0.062,yes,0,0
+30.34,30,34,Shem,Some,0.42,0.125,yes,0,0
+30.35,30,35,Shem,Some,0.42,0.125,yes,0,0
+30.36,30,36,Shem,Some,0.42,0.125,no,,
+30.37,30,37,Shem,Some,0.42,0.125,no,,
+30.38,30,38,Shem,Some,0.42,0.125,no,,
+30.39,30,39,Shem,Some,0.42,0.125,no,,
+30.40,30,40,Burning Forest,None,0.065,0.0,no,,
+30.41,30,41,Burning Forest,None,0.065,0.0,no,,
+30.42,30,42,Burning Forest,None,0.065,0.0,no,,
+30.43,30,43,Burning Forest,None,0.065,0.0,no,,
+30.44,30,44,Burning Forest,None,0.065,0.0,no,,
+30.45,30,45,Burning Forest,None,0.065,0.0,no,,
+30.46,30,46,High Bonefields,Some,0.375,0.106,no,,
+30.47,30,47,High Bonefields,Some,0.375,0.106,no,,
+30.48,30,48,High Bonefields,Some,0.375,0.106,no,,
+30.49,30,49,Bonefields,Some,0.302,0.087,no,,
+30.50,30,50,Bonefields,Some,0.302,0.087,no,,
+30.51,30,51,Bonefields,Some,0.302,0.087,no,,
+30.52,30,52,Bonefields,Some,0.302,0.087,no,,
+30.53,30,53,Bonefields,Some,0.302,0.087,no,,
+30.54,30,54,Bonefields,Some,0.302,0.087,yes,0,0
+30.56,30,56,Fishman Island,Many,0.8,0.25,yes,1,7
+30.57,30,57,Fishman Island,Many,0.8,0.25,yes,0,0
+30.58,30,58,Fishman Island,Many,0.8,0.25,yes,0,0
+30.59,30,59,Fishman Island,Many,0.8,0.25,yes,0,0
+30.60,30,60,Fishman Island,Many,0.8,0.25,no,,
+31.3,31,3,Darkfinger,Some,0.48,0.167,yes,0,0
+31.4,31,4,Darkfinger,Some,0.48,0.167,yes,0,0
+31.5,31,5,Darkfinger,Some,0.48,0.167,yes,0,0
+31.6,31,6,Darkfinger,Some,0.48,0.167,yes,0,0
+31.7,31,7,Darkfinger,Some,0.48,0.167,yes,0,0
+31.8,31,8,Northern Coast,Some,0.56,0.143,yes,0,0
+31.9,31,9,Northern Coast,Some,0.56,0.143,yes,0,0
+31.10,31,10,Bast,Few,0.27,0.077,yes,0,0
+31.11,31,11,Bast,Few,0.27,0.077,yes,0,0
+31.12,31,12,Bast,Few,0.27,0.077,yes,0,0
+31.13,31,13,Okran's Valley,Few,0.24,0.071,yes,0,0
+31.14,31,14,Okran's Valley,Few,0.24,0.071,yes,0,0
+31.15,31,15,Skimsands,Few,0.198,0.058,yes,0,0
+31.16,31,16,Skimsands,Few,0.198,0.058,yes,0,0
+31.17,31,17,Skimsands,Few,0.198,0.058,yes,0,0
+31.18,31,18,Skimsands,Few,0.198,0.058,no,,
+31.19,31,19,Skimsands,Few,0.198,0.058,no,,
+31.20,31,20,Skimsands,Few,0.198,0.058,no,,
+31.22,31,22,Iron Valleys,None,0,0.0,yes,0,0
+31.23,31,23,Iron Valleys,None,0,0.0,yes,0,0
+31.24,31,24,Iron Valleys,None,0,0.0,yes,0,0
+31.25,31,25,Iron Valleys,None,0,0.0,yes,0,0
+31.26,31,26,Deadlands,None,0,0.0,yes,0,0
+31.27,31,27,Deadlands,None,0,0.0,no,,
+31.28,31,28,Deadlands,None,0,0.0,no,,
+31.29,31,29,Deadlands,None,0,0.0,no,,
+31.30,31,30,Deadlands,None,0,0.0,no,,
+31.31,31,31,Deadlands,None,0,0.0,no,,
+31.32,31,32,Deadlands,None,0,0.0,no,,
+31.33,31,33,Skinner's Roam,Few,0.27,0.062,yes,0,0
+31.34,31,34,Shem,Some,0.42,0.125,yes,0,0
+31.35,31,35,Shem,Some,0.42,0.125,yes,0,0
+31.36,31,36,Shem,Some,0.42,0.125,no,,
+31.37,31,37,Shem,Some,0.42,0.125,no,,
+31.38,31,38,Shem,Some,0.42,0.125,no,,
+31.39,31,39,Shem,Some,0.42,0.125,no,,
+31.40,31,40,Shem,Some,0.42,0.125,no,,
+31.41,31,41,Shem,Some,0.42,0.125,no,,
+31.42,31,42,Bonefields,Some,0.302,0.087,no,,
+31.43,31,43,Bonefields,Some,0.302,0.087,no,,
+31.44,31,44,Bonefields,Some,0.302,0.087,no,,
+31.45,31,45,Bonefields,Some,0.302,0.087,no,,
+31.46,31,46,High Bonefields,Some,0.375,0.106,no,,
+31.47,31,47,High Bonefields,Some,0.375,0.106,no,,
+31.48,31,48,Bonefields,Some,0.302,0.087,no,,
+31.49,31,49,Bonefields,Some,0.302,0.087,no,,
+31.50,31,50,Bonefields,Some,0.302,0.087,no,,
+31.51,31,51,Bonefields,Some,0.302,0.087,no,,
+31.52,31,52,Bonefields,Some,0.302,0.087,no,,
+31.53,31,53,Bonefields,Some,0.302,0.087,no,,
+31.54,31,54,Bonefields,Some,0.302,0.087,yes,0,0
+31.55,31,55,Bonefields,Some,0.302,0.087,yes,0,0
+31.56,31,56,Fishman Island,Many,0.8,0.25,yes,0,0
+31.57,31,57,Fishman Island,Many,0.8,0.25,yes,0,0
+31.58,31,58,Fishman Island,Many,0.8,0.25,yes,0,0
+32.4,32,4,Darkfinger,Some,0.48,0.167,yes,0,0
+32.5,32,5,Darkfinger,Some,0.48,0.167,yes,0,0
+32.6,32,6,Darkfinger,Some,0.48,0.167,yes,0,0
+32.7,32,7,Darkfinger,Some,0.48,0.167,yes,0,0
+32.8,32,8,Sinkuun,Some,0.375,0.109,yes,0,0
+32.9,32,9,Sinkuun,Some,0.375,0.109,yes,0,0
+32.10,32,10,Bast,Few,0.27,0.077,yes,0,0
+32.11,32,11,Bast,Few,0.27,0.077,yes,0,0
+32.12,32,12,Bast,Few,0.27,0.077,yes,0,0
+32.13,32,13,Bast,Few,0.27,0.077,yes,1,2
+32.14,32,14,Bast,Few,0.27,0.077,yes,0,0
+32.15,32,15,Bast,Few,0.27,0.077,yes,0,0
+32.16,32,16,Skimsands,Few,0.198,0.058,yes,0,0
+32.17,32,17,Skimsands,Few,0.198,0.058,yes,1,3
+32.18,32,18,Skimsands,Few,0.198,0.058,no,,
+32.19,32,19,Skimsands,Few,0.198,0.058,no,,
+32.20,32,20,Skimsands,Few,0.198,0.058,no,,
+32.21,32,21,Skimsands,Few,0.198,0.058,yes,0,0
+32.23,32,23,Iron Valleys,None,0,0.0,yes,0,0
+32.24,32,24,Iron Valleys,None,0,0.0,yes,0,0
+32.25,32,25,Iron Valleys,None,0,0.0,yes,0,0
+32.26,32,26,Deadlands,None,0,0.0,yes,0,0
+32.27,32,27,Deadlands,None,0,0.0,no,,
+32.28,32,28,Deadlands,None,0,0.0,no,,
+32.29,32,29,Deadlands,None,0,0.0,no,,
+32.30,32,30,Deadlands,None,0,0.0,no,,
+32.31,32,31,Deadlands,None,0,0.0,no,,
+32.32,32,32,Deadlands,None,0,0.0,no,,
+32.33,32,33,Shem,Some,0.42,0.125,yes,0,0
+32.34,32,34,Shem,Some,0.42,0.125,yes,0,0
+32.35,32,35,Shem,Some,0.42,0.125,yes,1,6
+32.36,32,36,Shem,Some,0.42,0.125,no,,
+32.37,32,37,Shem,Some,0.42,0.125,no,,
+32.38,32,38,Shem,Some,0.42,0.125,no,,
+32.39,32,39,Shem,Some,0.42,0.125,no,,
+32.40,32,40,Shem,Some,0.42,0.125,no,,
+32.41,32,41,Shem,Some,0.42,0.125,no,,
+32.42,32,42,Bonefields,Some,0.302,0.087,no,,
+32.43,32,43,Bonefields,Some,0.302,0.087,no,,
+32.44,32,44,Bonefields,Some,0.302,0.087,no,,
+32.45,32,45,Bonefields,Some,0.302,0.087,no,,
+32.46,32,46,Bonefields,Some,0.302,0.087,no,,
+32.47,32,47,Bonefields,Some,0.302,0.087,no,,
+32.48,32,48,Bonefields,Some,0.302,0.087,no,,
+32.49,32,49,Bonefields,Some,0.302,0.087,no,,
+32.50,32,50,Bonefields,Some,0.302,0.087,no,,
+32.51,32,51,Bonefields,Some,0.302,0.087,no,,
+32.52,32,52,Bonefields,Some,0.302,0.087,no,,
+32.53,32,53,Bonefields,Some,0.302,0.087,no,,
+32.54,32,54,Bonefields,Some,0.302,0.087,yes,0,0
+32.55,32,55,Bonefields,Some,0.302,0.087,yes,0,0
+32.56,32,56,Fishman Island,Many,0.8,0.25,yes,1,9
+32.57,32,57,Fishman Island,Many,0.8,0.25,yes,0,0
+33.5,33,5,Darkfinger,Some,0.48,0.167,no,,
+33.6,33,6,Sinkuun,Some,0.375,0.109,no,,
+33.7,33,7,Sinkuun,Some,0.375,0.109,no,,
+33.8,33,8,Sinkuun,Some,0.375,0.109,no,,
+33.9,33,9,Bast,Few,0.27,0.077,yes,0,0
+33.10,33,10,Bast,Few,0.27,0.077,yes,0,0
+33.11,33,11,Bast,Few,0.27,0.077,yes,0,0
+33.12,33,12,Bast,Few,0.27,0.077,yes,0,0
+33.13,33,13,Bast,Few,0.27,0.077,yes,0,0
+33.14,33,14,Bast,Few,0.27,0.077,yes,0,0
+33.15,33,15,The Great Desert,Few,0.198,0.06,yes,1,1
+33.16,33,16,Spine Canyon,Some,0.309,0.111,yes,0,0
+33.17,33,17,Skimsands,Few,0.198,0.058,yes,0,0
+33.18,33,18,Skimsands,Few,0.198,0.058,yes,0,0
+33.19,33,19,Skimsands,Few,0.198,0.058,yes,0,0
+33.20,33,20,Skimsands,Few,0.198,0.058,yes,0,0
+33.21,33,21,Skimsands,Few,0.198,0.058,no,,
+33.23,33,23,Iron Valleys,None,0,0.0,no,,
+33.24,33,24,Iron Valleys,None,0,0.0,yes,0,0
+33.25,33,25,Iron Valleys,None,0,0.0,yes,0,0
+33.26,33,26,Deadlands,None,0,0.0,yes,0,0
+33.27,33,27,Deadlands,None,0,0.0,no,,
+33.28,33,28,Deadlands,None,0,0.0,no,,
+33.29,33,29,Deadlands,None,0,0.0,no,,
+33.30,33,30,Deadlands,None,0,0.0,yes,0,0
+33.31,33,31,Deadlands,None,0,0.0,yes,0,0
+33.32,33,32,Deadlands,None,0,0.0,yes,0,0
+33.33,33,33,Shem,Some,0.42,0.125,no,,
+33.34,33,34,Shem,Some,0.42,0.125,no,,
+33.35,33,35,Shem,Some,0.42,0.125,no,,
+33.36,33,36,Shem,Some,0.42,0.125,no,,
+33.37,33,37,Shem,Some,0.42,0.125,no,,
+33.38,33,38,Venge,None,0,0.0,no,,
+33.39,33,39,Venge,None,0,0.0,no,,
+33.40,33,40,Shem,Some,0.42,0.125,no,,
+33.41,33,41,Flats Lagoon,Few,0.188,0.056,no,,
+33.42,33,42,Flats Lagoon,Few,0.188,0.056,no,,
+33.43,33,43,Flats Lagoon,Few,0.188,0.056,no,,
+33.44,33,44,Bonefields,Some,0.302,0.087,no,,
+33.45,33,45,Bonefields,Some,0.302,0.087,no,,
+33.46,33,46,Bonefields,Some,0.302,0.087,no,,
+33.47,33,47,Bonefields,Some,0.302,0.087,no,,
+33.48,33,48,Bonefields,Some,0.302,0.087,no,,
+33.49,33,49,Bonefields,Some,0.302,0.087,no,,
+33.50,33,50,Bonefields,Some,0.302,0.087,no,,
+33.51,33,51,Bonefields,Some,0.302,0.087,no,,
+33.52,33,52,Bonefields,Some,0.302,0.087,no,,
+33.53,33,53,Bonefields,Some,0.302,0.087,no,,
+33.54,33,54,Bonefields,Some,0.302,0.087,no,,
+33.55,33,55,Bonefields,Some,0.302,0.087,no,,
+33.57,33,57,Fishman Island,Many,0.8,0.25,no,,
+34.4,34,4,Sinkuun,Some,0.375,0.109,no,,
+34.5,34,5,Sinkuun,Some,0.375,0.109,no,,
+34.6,34,6,Sinkuun,Some,0.375,0.109,no,,
+34.7,34,7,Sinkuun,Some,0.375,0.109,no,,
+34.8,34,8,Sinkuun,Some,0.375,0.109,no,,
+34.9,34,9,Bast,Few,0.27,0.077,yes,0,0
+34.10,34,10,Bast,Few,0.27,0.077,yes,0,0
+34.11,34,11,Bast,Few,0.27,0.077,yes,0,0
+34.12,34,12,Bast,Few,0.27,0.077,yes,0,0
+34.13,34,13,Bast,Few,0.27,0.077,yes,0,0
+34.14,34,14,Bast,Few,0.27,0.077,yes,1,4
+34.15,34,15,The Great Desert,Few,0.198,0.06,yes,0,0
+34.16,34,16,The Great Desert,Few,0.198,0.06,yes,0,0
+34.17,34,17,Spine Canyon,Some,0.309,0.111,yes,0,0
+34.18,34,18,Skimsands,Few,0.198,0.058,yes,0,0
+34.19,34,19,Skimsands,Few,0.198,0.058,yes,0,0
+34.20,34,20,Skimsands,Few,0.198,0.058,yes,1,2
+34.21,34,21,Skimsands,Few,0.198,0.058,no,,
+34.22,34,22,Skimsands,Few,0.198,0.058,no,,
+34.24,34,24,Iron Valleys,None,0,0.0,yes,0,0
+34.25,34,25,Iron Valleys,None,0,0.0,yes,0,0
+34.26,34,26,Deadlands,None,0,0.0,yes,0,0
+34.27,34,27,Deadlands,None,0,0.0,no,,
+34.28,34,28,Deadlands,None,0,0.0,no,,
+34.29,34,29,Deadlands,None,0,0.0,no,,
+34.30,34,30,Deadlands,None,0,0.0,yes,0,0
+34.31,34,31,Deadlands,None,0,0.0,yes,0,0
+34.32,34,32,Deadlands,None,0,0.0,yes,0,0
+34.33,34,33,Shem,Some,0.42,0.125,no,,
+34.34,34,34,Shem,Some,0.42,0.125,no,,
+34.35,34,35,Shem,Some,0.42,0.125,no,,
+34.36,34,36,Venge,None,0,0.0,no,,
+34.37,34,37,Venge,None,0,0.0,no,,
+34.38,34,38,Venge,None,0,0.0,no,,
+34.39,34,39,Venge,None,0,0.0,no,,
+34.40,34,40,Flats Lagoon,Few,0.188,0.056,no,,
+34.41,34,41,Flats Lagoon,Few,0.188,0.056,no,,
+34.42,34,42,Flats Lagoon,Few,0.188,0.056,no,,
+34.43,34,43,Flats Lagoon,Few,0.188,0.056,no,,
+34.44,34,44,Flats Lagoon,Few,0.188,0.056,no,,
+34.45,34,45,Bonefields,Some,0.302,0.087,no,,
+34.46,34,46,Bonefields,Some,0.302,0.087,no,,
+34.47,34,47,Bonefields,Some,0.302,0.087,no,,
+34.48,34,48,Bonefields,Some,0.302,0.087,no,,
+34.49,34,49,Bonefields,Some,0.302,0.087,no,,
+34.50,34,50,Bonefields,Some,0.302,0.087,no,,
+34.51,34,51,Bonefields,Some,0.302,0.087,no,,
+34.52,34,52,Bonefields,Some,0.302,0.087,no,,
+34.53,34,53,Bonefields,Some,0.302,0.087,no,,
+34.54,34,54,Bonefields,Some,0.302,0.087,no,,
+34.55,34,55,Bonefields,Some,0.302,0.087,no,,
+35.2,35,2,Sinkuun,Some,0.375,0.109,no,,
+35.3,35,3,Sinkuun,Some,0.375,0.109,no,,
+35.4,35,4,Sinkuun,Some,0.375,0.109,no,,
+35.5,35,5,Sinkuun,Some,0.375,0.109,no,,
+35.6,35,6,Sinkuun,Some,0.375,0.109,no,,
+35.7,35,7,Sinkuun,Some,0.375,0.109,no,,
+35.8,35,8,Sinkuun,Some,0.375,0.109,no,,
+35.9,35,9,Bast,Few,0.27,0.077,yes,0,0
+35.10,35,10,Bast,Few,0.27,0.077,yes,1,2
+35.11,35,11,Bast,Few,0.27,0.077,yes,1,3
+35.12,35,12,Bast,Few,0.27,0.077,yes,0,0
+35.13,35,13,Bast,Few,0.27,0.077,yes,0,0
+35.14,35,14,Bast,Few,0.27,0.077,yes,0,0
+35.15,35,15,The Great Desert,Few,0.198,0.06,yes,0,0
+35.16,35,16,The Great Desert,Few,0.198,0.06,yes,0,0
+35.17,35,17,The Great Desert,Few,0.198,0.06,yes,0,0
+35.18,35,18,Spine Canyon,Some,0.309,0.111,yes,0,0
+35.19,35,19,Skimsands,Few,0.198,0.058,yes,1,4
+35.20,35,20,Skimsands,Few,0.198,0.058,yes,0,1
+35.21,35,21,Skimsands,Few,0.198,0.058,no,,
+35.22,35,22,Skimsands,Few,0.198,0.058,no,,
+35.23,35,23,Skimsands,Few,0.198,0.058,no,,
+35.24,35,24,The Black Desert,None,0,0.0,yes,0,0
+35.25,35,25,The Black Desert,None,0,0.0,yes,0,0
+35.26,35,26,The Black Desert,None,0,0.0,yes,0,0
+35.27,35,27,Deadlands,None,0,0.0,no,,
+35.28,35,28,Deadlands,None,0,0.0,no,,
+35.29,35,29,Deadlands,None,0,0.0,no,,
+35.30,35,30,Deadlands,None,0,0.0,yes,0,0
+35.31,35,31,Deadlands,None,0,0.0,yes,0,0
+35.32,35,32,Shem,Some,0.42,0.125,yes,0,0
+35.33,35,33,Venge,None,0,0.0,no,,
+35.34,35,34,Venge,None,0,0.0,no,,
+35.35,35,35,Venge,None,0,0.0,no,,
+35.36,35,36,Venge,None,0,0.0,no,,
+35.37,35,37,Venge,None,0,0.0,no,,
+35.38,35,38,Venge,None,0,0.0,no,,
+35.39,35,39,Flats Lagoon,Few,0.188,0.056,no,,
+35.40,35,40,Flats Lagoon,Few,0.188,0.056,no,,
+35.41,35,41,Flats Lagoon,Few,0.188,0.056,no,,
+35.42,35,42,Flats Lagoon,Few,0.188,0.056,no,,
+35.43,35,43,Flats Lagoon,Few,0.188,0.056,no,,
+35.44,35,44,Flats Lagoon,Few,0.188,0.056,no,,
+35.45,35,45,Bonefields,Some,0.302,0.087,no,,
+35.46,35,46,Bonefields,Some,0.302,0.087,no,,
+35.47,35,47,Bonefields,Some,0.302,0.087,no,,
+35.48,35,48,Bonefields,Some,0.302,0.087,no,,
+35.49,35,49,Bonefields,Some,0.302,0.087,no,,
+35.50,35,50,Bonefields,Some,0.302,0.087,no,,
+35.51,35,51,Bonefields,Some,0.302,0.087,no,,
+35.52,35,52,Bonefields,Some,0.302,0.087,no,,
+35.53,35,53,Bonefields,Some,0.302,0.087,no,,
+35.54,35,54,Bonefields,Some,0.302,0.087,no,,
+35.55,35,55,Bonefields,Some,0.302,0.087,no,,
+35.56,35,56,Royal Valley,Some,0.312,0.091,no,,
+35.57,35,57,Cheaters Run,None,0,0.0,no,,
+36.0,36,0,Sinkuun,Some,0.375,0.109,no,,
+36.1,36,1,Sinkuun,Some,0.375,0.109,no,,
+36.2,36,2,Sinkuun,Some,0.375,0.109,no,,
+36.3,36,3,Sinkuun,Some,0.375,0.109,yes,0,0
+36.4,36,4,Sinkuun,Some,0.375,0.109,yes,0,0
+36.5,36,5,Sinkuun,Some,0.375,0.109,yes,0,0
+36.6,36,6,Sinkuun,Some,0.375,0.109,no,,
+36.7,36,7,Sinkuun,Some,0.375,0.109,no,,
+36.8,36,8,Sinkuun,Some,0.375,0.109,no,,
+36.9,36,9,Sinkuun,Some,0.375,0.109,no,,
+36.10,36,10,Bast,Few,0.27,0.077,no,,
+36.11,36,11,Bast,Few,0.27,0.077,no,,
+36.12,36,12,Bast,Few,0.27,0.077,no,,
+36.13,36,13,Bast,Few,0.27,0.077,no,,
+36.14,36,14,The Great Desert,Few,0.198,0.06,no,,
+36.15,36,15,The Great Desert,Few,0.198,0.06,no,,
+36.16,36,16,The Great Desert,Few,0.198,0.06,no,,
+36.17,36,17,The Great Desert,Few,0.198,0.06,no,,
+36.18,36,18,Spine Canyon,Some,0.309,0.111,yes,0,0
+36.19,36,19,Spine Canyon,Some,0.309,0.111,yes,0,0
+36.20,36,20,Spine Canyon,Some,0.309,0.111,yes,0,0
+36.21,36,21,Skimsands,Few,0.198,0.058,yes,0,0
+36.22,36,22,Skimsands,Few,0.198,0.058,yes,1,4
+36.23,36,23,Skimsands,Few,0.198,0.058,yes,0,0
+36.24,36,24,The Black Desert,None,0,0.0,yes,0,0
+36.25,36,25,The Black Desert,None,0,0.0,yes,0,0
+36.26,36,26,The Black Desert,None,0,0.0,yes,0,0
+36.27,36,27,The Black Desert,None,0,0.0,yes,0,0
+36.28,36,28,Grey Desert,None,0.12,0.0,yes,0,0
+36.29,36,29,Grey Desert,None,0.12,0.0,yes,0,0
+36.30,36,30,Grey Desert,None,0.12,0.0,no,,
+36.31,36,31,Grey Desert,None,0.12,0.0,no,,
+36.32,36,32,Venge,None,0,0.0,no,,
+36.33,36,33,Venge,None,0,0.0,no,,
+36.34,36,34,Venge,None,0,0.0,no,,
+36.35,36,35,Venge,None,0,0.0,no,,
+36.36,36,36,Venge,None,0,0.0,yes,0,0
+36.37,36,37,Venge,None,0,0.0,yes,0,0
+36.38,36,38,Venge,None,0,0.0,yes,0,0
+36.39,36,39,Flats Lagoon,Few,0.188,0.056,no,,
+36.40,36,40,Flats Lagoon,Few,0.188,0.056,no,,
+36.41,36,41,Flats Lagoon,Few,0.188,0.056,no,,
+36.42,36,42,Flats Lagoon,Few,0.188,0.056,no,,
+36.43,36,43,Flats Lagoon,Few,0.188,0.056,no,,
+36.44,36,44,Flats Lagoon,Few,0.188,0.056,no,,
+36.45,36,45,Bonefields,Some,0.302,0.087,yes,0,0
+36.46,36,46,Bonefields,Some,0.302,0.087,yes,0,0
+36.47,36,47,Bonefields,Some,0.302,0.087,yes,0,0
+36.48,36,48,Bonefields,Some,0.302,0.087,yes,0,0
+36.49,36,49,Royal Valley,Some,0.312,0.091,yes,1,6
+36.50,36,50,Royal Valley,Some,0.312,0.091,yes,0,0
+36.51,36,51,Bonefields,Some,0.302,0.087,no,,
+36.52,36,52,Bonefields,Some,0.302,0.087,no,,
+36.53,36,53,Bonefields,Some,0.302,0.087,no,,
+36.54,36,54,Bonefields,Some,0.302,0.087,no,,
+36.55,36,55,Royal Valley,Some,0.312,0.091,no,,
+36.56,36,56,Royal Valley,Some,0.312,0.091,no,,
+36.57,36,57,Cheaters Run,None,0,0.0,no,,
+36.58,36,58,Cheaters Run,None,0,0.0,no,,
+37.0,37,0,Sinkuun,Some,0.375,0.109,no,,
+37.1,37,1,Sinkuun,Some,0.375,0.109,no,,
+37.2,37,2,Sinkuun,Some,0.375,0.109,no,,
+37.3,37,3,Sinkuun,Some,0.375,0.109,yes,0,0
+37.4,37,4,Sinkuun,Some,0.375,0.109,yes,0,0
+37.5,37,5,Sinkuun,Some,0.375,0.109,yes,1,5
+37.6,37,6,Sinkuun,Some,0.375,0.109,no,,
+37.7,37,7,Sinkuun,Some,0.375,0.109,no,,
+37.8,37,8,Sinkuun,Some,0.375,0.109,no,,
+37.9,37,9,Sinkuun,Some,0.375,0.109,no,,
+37.10,37,10,Bast,Few,0.27,0.077,no,,
+37.11,37,11,Bast,Few,0.27,0.077,no,,
+37.12,37,12,Bast,Few,0.27,0.077,no,,
+37.13,37,13,The Great Desert,Few,0.198,0.06,no,,
+37.14,37,14,The Great Desert,Few,0.198,0.06,no,,
+37.15,37,15,The Great Desert,Few,0.198,0.06,no,,
+37.16,37,16,The Great Desert,Few,0.198,0.06,no,,
+37.17,37,17,The Great Desert,Few,0.198,0.06,no,,
+37.18,37,18,The Great Desert,Few,0.198,0.06,yes,0,0
+37.19,37,19,The Great Desert,Few,0.198,0.06,yes,0,0
+37.20,37,20,Spine Canyon,Some,0.309,0.111,yes,0,0
+37.21,37,21,Spine Canyon,Some,0.309,0.111,yes,0,0
+37.22,37,22,Skimsands,Few,0.198,0.058,yes,0,0
+37.23,37,23,Skimsands,Few,0.198,0.058,yes,0,0
+37.24,37,24,Skimsands,Few,0.198,0.058,yes,0,0
+37.25,37,25,The Black Desert,None,0,0.0,yes,0,0
+37.26,37,26,The Black Desert,None,0,0.0,yes,0,0
+37.27,37,27,Grey Desert,None,0.12,0.0,yes,0,0
+37.28,37,28,Grey Desert,None,0.12,0.0,yes,0,0
+37.29,37,29,Grey Desert,None,0.12,0.0,yes,0,0
+37.30,37,30,Grey Desert,None,0.12,0.0,no,,
+37.31,37,31,Venge,None,0,0.0,no,,
+37.32,37,32,Venge,None,0,0.0,no,,
+37.33,37,33,Venge,None,0,0.0,no,,
+37.34,37,34,Venge,None,0,0.0,no,,
+37.35,37,35,Venge,None,0,0.0,no,,
+37.36,37,36,Venge,None,0,0.0,yes,0,0
+37.37,37,37,Venge,None,0,0.0,yes,0,0
+37.38,37,38,Venge,None,0,0.0,yes,0,0
+37.39,37,39,Venge,None,0,0.0,no,,
+37.40,37,40,Stobe's Gamble,None,0,0.0,no,,
+37.41,37,41,Stobe's Gamble,None,0,0.0,no,,
+37.42,37,42,Flats Lagoon,Few,0.188,0.056,no,,
+37.43,37,43,Flats Lagoon,Few,0.188,0.056,no,,
+37.44,37,44,Flats Lagoon,Few,0.188,0.056,no,,
+37.45,37,45,Greyshelf,None,0,0.0,yes,0,0
+37.46,37,46,Bonefields,Some,0.302,0.087,yes,0,0
+37.47,37,47,Bonefields,Some,0.302,0.087,yes,0,0
+37.48,37,48,Bonefields,Some,0.302,0.087,yes,0,0
+37.49,37,49,Royal Valley,Some,0.312,0.091,yes,0,0
+37.50,37,50,Royal Valley,Some,0.312,0.091,yes,0,0
+37.51,37,51,Royal Valley,Some,0.312,0.091,no,,
+37.52,37,52,Royal Valley,Some,0.312,0.091,no,,
+37.53,37,53,Royal Valley,Some,0.312,0.091,no,,
+37.54,37,54,Royal Valley,Some,0.312,0.091,no,,
+37.55,37,55,Royal Valley,Some,0.312,0.091,no,,
+37.56,37,56,Royal Valley,Some,0.312,0.091,no,,
+37.57,37,57,Cheaters Run,None,0,0.0,no,,
+37.58,37,58,Cheaters Run,None,0,0.0,no,,
+37.59,37,59,Cheaters Run,None,0,0.0,no,,
+38.1,38,1,Sinkuun,Some,0.375,0.109,no,,
+38.2,38,2,Sinkuun,Some,0.375,0.109,no,,
+38.3,38,3,Sinkuun,Some,0.375,0.109,yes,1,1
+38.4,38,4,Sinkuun,Some,0.375,0.109,yes,0,0
+38.5,38,5,Sinkuun,Some,0.375,0.109,yes,0,0
+38.6,38,6,Sinkuun,Some,0.375,0.109,no,,
+38.7,38,7,Sinkuun,Some,0.375,0.109,no,,
+38.8,38,8,The Great Desert,Few,0.198,0.06,no,,
+38.9,38,9,The Great Desert,Few,0.198,0.06,no,,
+38.10,38,10,The Great Desert,Few,0.198,0.06,no,,
+38.11,38,11,The Great Desert,Few,0.198,0.06,no,,
+38.12,38,12,The Great Desert,Few,0.198,0.06,no,,
+38.13,38,13,The Great Desert,Few,0.198,0.06,no,,
+38.14,38,14,The Great Desert,Few,0.198,0.06,no,,
+38.15,38,15,The Great Desert,Few,0.198,0.06,no,,
+38.16,38,16,The Great Desert,Few,0.198,0.06,no,,
+38.17,38,17,The Great Desert,Few,0.198,0.06,no,,
+38.18,38,18,The Great Desert,Few,0.198,0.06,yes,1,4
+38.19,38,19,The Great Desert,Few,0.198,0.06,yes,0,0
+38.20,38,20,Skimsands,Few,0.198,0.058,yes,0,0
+38.21,38,21,Skimsands,Few,0.198,0.058,yes,1,4
+38.22,38,22,Skimsands,Few,0.198,0.058,yes,0,0
+38.23,38,23,Skimsands,Few,0.198,0.058,yes,0,0
+38.24,38,24,Skimsands,Few,0.198,0.058,yes,0,0
+38.25,38,25,Skimsands,Few,0.198,0.058,yes,0,0
+38.26,38,26,The Eye,Few,0.24,0.073,yes,0,0
+38.27,38,27,The Eye,Few,0.24,0.073,yes,1,3
+38.28,38,28,Grey Desert,None,0.12,0.0,yes,0,0
+38.29,38,29,Grey Desert,None,0.12,0.0,yes,0,0
+38.30,38,30,Grey Desert,None,0.12,0.0,no,,
+38.31,38,31,Venge,None,0,0.0,no,,
+38.32,38,32,Venge,None,0,0.0,no,,
+38.33,38,33,Venge,None,0,0.0,no,,
+38.34,38,34,Venge,None,0,0.0,no,,
+38.35,38,35,Venge,None,0,0.0,no,,
+38.36,38,36,Venge,None,0,0.0,yes,0,0
+38.37,38,37,Venge,None,0,0.0,yes,0,0
+38.38,38,38,Venge,None,0,0.0,yes,0,0
+38.39,38,39,Stobe's Gamble,None,0,0.0,no,,
+38.40,38,40,Stobe's Gamble,None,0,0.0,no,,
+38.41,38,41,Stobe's Gamble,None,0,0.0,no,,
+38.42,38,42,Stobe's Gamble,None,0,0.0,no,,
+38.43,38,43,Flats Lagoon,Few,0.188,0.056,no,,
+38.44,38,44,Greyshelf,None,0,0.0,no,,
+38.45,38,45,Greyshelf,None,0,0.0,yes,0,0
+38.46,38,46,Greyshelf,None,0,0.0,yes,0,0
+38.47,38,47,Greyshelf,None,0,0.0,yes,0,0
+38.48,38,48,Greyshelf,None,0,0.0,yes,0,0
+38.49,38,49,Greyshelf,None,0,0.0,yes,0,0
+38.50,38,50,Royal Valley,Some,0.312,0.091,yes,1,6
+38.51,38,51,Royal Valley,Some,0.312,0.091,no,,
+38.52,38,52,Royal Valley,Some,0.312,0.091,no,,
+38.53,38,53,Royal Valley,Some,0.312,0.091,no,,
+38.54,38,54,Royal Valley,Some,0.312,0.091,no,,
+38.55,38,55,Royal Valley,Some,0.312,0.091,no,,
+38.56,38,56,Royal Valley,Some,0.312,0.091,no,,
+38.57,38,57,Royal Valley,Some,0.312,0.091,no,,
+38.58,38,58,Cheaters Run,None,0,0.0,no,,
+38.59,38,59,Cheaters Run,None,0,0.0,no,,
+39.2,39,2,Sinkuun,Some,0.375,0.109,no,,
+39.3,39,3,The Great Desert,Few,0.198,0.06,no,,
+39.4,39,4,The Great Desert,Few,0.198,0.06,no,,
+39.5,39,5,The Great Desert,Few,0.198,0.06,no,,
+39.6,39,6,The Great Desert,Few,0.198,0.06,no,,
+39.7,39,7,The Great Desert,Few,0.198,0.06,no,,
+39.8,39,8,The Great Desert,Few,0.198,0.06,no,,
+39.9,39,9,The Great Desert,Few,0.198,0.06,no,,
+39.10,39,10,The Great Desert,Few,0.198,0.06,no,,
+39.11,39,11,The Great Desert,Few,0.198,0.06,no,,
+39.12,39,12,The Great Desert,Few,0.198,0.06,no,,
+39.13,39,13,The Great Desert,Few,0.198,0.06,no,,
+39.14,39,14,The Great Desert,Few,0.198,0.06,no,,
+39.15,39,15,The Great Desert,Few,0.198,0.06,no,,
+39.16,39,16,The Great Desert,Few,0.198,0.06,no,,
+39.17,39,17,The Great Desert,Few,0.198,0.06,no,,
+39.18,39,18,The Great Desert,Few,0.198,0.06,yes,0,0
+39.19,39,19,The Great Desert,Few,0.198,0.06,yes,0,0
+39.20,39,20,The Great Desert,Few,0.198,0.06,yes,1,3
+39.21,39,21,Skimsands,Few,0.198,0.058,no,,
+39.22,39,22,Skimsands,Few,0.198,0.058,no,,
+39.23,39,23,Skimsands,Few,0.198,0.058,no,,
+39.24,39,24,Skimsands,Few,0.198,0.058,no,,
+39.25,39,25,The Eye,Few,0.24,0.073,no,,
+39.26,39,26,The Eye,Few,0.24,0.073,no,,
+39.27,39,27,The Eye,Few,0.24,0.073,no,,
+39.28,39,28,The Eye,Few,0.24,0.073,no,,
+39.29,39,29,Grey Desert,None,0.12,0.0,no,,
+39.30,39,30,Grey Desert,None,0.12,0.0,no,,
+39.31,39,31,Venge,None,0,0.0,no,,
+39.32,39,32,Venge,None,0,0.0,no,,
+39.33,39,33,Venge,None,0,0.0,no,,
+39.34,39,34,Venge,None,0,0.0,no,,
+39.35,39,35,Venge,None,0,0.0,no,,
+39.36,39,36,Venge,None,0,0.0,no,,
+39.37,39,37,Venge,None,0,0.0,no,,
+39.38,39,38,Venge,None,0,0.0,no,,
+39.39,39,39,Stobe's Gamble,None,0,0.0,yes,0,0
+39.40,39,40,Stobe's Gamble,None,0,0.0,yes,0,0
+39.41,39,41,Stobe's Gamble,None,0,0.0,yes,0,0
+39.42,39,42,Stobe's Gamble,None,0,0.0,yes,0,0
+39.43,39,43,Flats Lagoon,Few,0.188,0.056,yes,0,0
+39.44,39,44,Greyshelf,None,0,0.0,yes,0,0
+39.45,39,45,Greyshelf,None,0,0.0,no,,
+39.46,39,46,Greyshelf,None,0,0.0,no,,
+39.47,39,47,Greyshelf,None,0,0.0,no,,
+39.48,39,48,Greyshelf,None,0,0.0,no,,
+39.49,39,49,Greyshelf,None,0,0.0,no,,
+39.50,39,50,Greyshelf,None,0,0.0,no,,
+39.51,39,51,Greyshelf,None,0,0.0,yes,0,0
+39.52,39,52,Royal Valley,Some,0.312,0.091,yes,0,0
+39.53,39,53,Royal Valley,Some,0.312,0.091,yes,1,5
+39.54,39,54,Royal Valley,Some,0.312,0.091,yes,0,0
+39.55,39,55,Royal Valley,Some,0.312,0.091,yes,0,0
+39.56,39,56,Royal Valley,Some,0.312,0.091,yes,0,0
+39.57,39,57,Royal Valley,Some,0.312,0.091,no,,
+39.58,39,58,Cheaters Run,None,0,0.0,no,,
+39.59,39,59,Cheaters Run,None,0,0.0,no,,
+39.60,39,60,Cheaters Run,None,0,0.0,no,,
+39.61,39,61,Cheaters Run,None,0,0.0,no,,
+40.5,40,5,The Great Desert,Few,0.198,0.06,no,,
+40.6,40,6,The Great Desert,Few,0.198,0.06,no,,
+40.7,40,7,The Great Desert,Few,0.198,0.06,no,,
+40.8,40,8,The Great Desert,Few,0.198,0.06,no,,
+40.9,40,9,The Great Desert,Few,0.198,0.06,no,,
+40.10,40,10,The Great Desert,Few,0.198,0.06,no,,
+40.11,40,11,The Great Desert,Few,0.198,0.06,no,,
+40.12,40,12,The Great Desert,Few,0.198,0.06,no,,
+40.13,40,13,The Great Desert,Few,0.198,0.06,no,,
+40.14,40,14,The Great Desert,Few,0.198,0.06,no,,
+40.15,40,15,The Great Desert,Few,0.198,0.06,no,,
+40.16,40,16,The Great Desert,Few,0.198,0.06,no,,
+40.17,40,17,The Great Desert,Few,0.198,0.06,no,,
+40.18,40,18,The Great Desert,Few,0.198,0.06,yes,0,0
+40.19,40,19,The Great Desert,Few,0.198,0.06,yes,0,0
+40.20,40,20,The Great Desert,Few,0.198,0.06,yes,0,0
+40.21,40,21,Heng,Few,0.198,0.06,no,,
+40.22,40,22,Heng,Few,0.198,0.06,no,,
+40.23,40,23,Heng,Few,0.198,0.06,no,,
+40.24,40,24,Heng,Few,0.198,0.06,no,,
+40.25,40,25,The Eye,Few,0.24,0.073,no,,
+40.26,40,26,The Eye,Few,0.24,0.073,no,,
+40.27,40,27,The Eye,Few,0.24,0.073,no,,
+40.28,40,28,The Eye,Few,0.24,0.073,no,,
+40.29,40,29,The Eye,Few,0.24,0.073,no,,
+40.30,40,30,The Eye,Few,0.24,0.073,no,,
+40.31,40,31,Venge,None,0,0.0,no,,
+40.32,40,32,Venge,None,0,0.0,no,,
+40.33,40,33,Venge,None,0,0.0,no,,
+40.34,40,34,Venge,None,0,0.0,no,,
+40.35,40,35,Venge,None,0,0.0,no,,
+40.36,40,36,Venge,None,0,0.0,no,,
+40.37,40,37,Venge,None,0,0.0,no,,
+40.38,40,38,Venge,None,0,0.0,no,,
+40.39,40,39,Stobe's Gamble,None,0,0.0,yes,0,0
+40.40,40,40,Stobe's Gamble,None,0,0.0,yes,0,0
+40.41,40,41,Stobe's Gamble,None,0,0.0,yes,0,0
+40.42,40,42,Stobe's Gamble,None,0,0.0,yes,0,0
+40.43,40,43,Flats Lagoon,Few,0.188,0.056,yes,0,0
+40.44,40,44,Flats Lagoon,Few,0.188,0.056,yes,1,4
+40.45,40,45,Flats Lagoon,Few,0.188,0.056,no,,
+40.46,40,46,Greyshelf,None,0,0.0,no,,
+40.47,40,47,Greyshelf,None,0,0.0,no,,
+40.48,40,48,Greyshelf,None,0,0.0,no,,
+40.49,40,49,Greyshelf,None,0,0.0,no,,
+40.50,40,50,Greyshelf,None,0,0.0,no,,
+40.51,40,51,Greyshelf,None,0,0.0,yes,0,0
+40.52,40,52,Greyshelf,None,0,0.0,yes,0,0
+40.53,40,53,Royal Valley,Some,0.312,0.091,yes,0,0
+40.54,40,54,Royal Valley,Some,0.312,0.091,yes,0,0
+40.55,40,55,Royal Valley,Some,0.312,0.091,yes,0,0
+40.56,40,56,Royal Valley,Some,0.312,0.091,yes,0,0
+40.57,40,57,Royal Valley,Some,0.312,0.091,no,,
+40.58,40,58,Cheaters Run,None,0,0.0,no,,
+40.59,40,59,Cheaters Run,None,0,0.0,no,,
+40.60,40,60,Cheaters Run,None,0,0.0,no,,
+40.61,40,61,Cheaters Run,None,0,0.0,no,,
+41.5,41,5,The Great Desert,Few,0.198,0.06,no,,
+41.6,41,6,The Great Desert,Few,0.198,0.06,no,,
+41.7,41,7,The Great Desert,Few,0.198,0.06,no,,
+41.8,41,8,The Great Desert,Few,0.198,0.06,no,,
+41.9,41,9,The Great Desert,Few,0.198,0.06,no,,
+41.10,41,10,The Great Desert,Few,0.198,0.06,no,,
+41.11,41,11,The Great Desert,Few,0.198,0.06,no,,
+41.12,41,12,The Great Desert,Few,0.198,0.06,no,,
+41.13,41,13,The Great Desert,Few,0.198,0.06,no,,
+41.14,41,14,The Great Desert,Few,0.198,0.06,no,,
+41.15,41,15,The Great Desert,Few,0.198,0.06,no,,
+41.16,41,16,The Great Desert,Few,0.198,0.06,no,,
+41.17,41,17,The Great Desert,Few,0.198,0.06,no,,
+41.18,41,18,The Great Desert,Few,0.198,0.06,yes,0,0
+41.19,41,19,Heng,Few,0.198,0.06,yes,0,0
+41.20,41,20,Heng,Few,0.198,0.06,yes,0,0
+41.21,41,21,Heng,Few,0.198,0.06,no,,
+41.22,41,22,Heng,Few,0.198,0.06,no,,
+41.23,41,23,Heng,Few,0.198,0.06,no,,
+41.24,41,24,Heng,Few,0.198,0.06,no,,
+41.25,41,25,The Eye,Few,0.24,0.073,no,,
+41.26,41,26,The Eye,Few,0.24,0.073,no,,
+41.27,41,27,The Eye,Few,0.24,0.073,no,,
+41.28,41,28,The Eye,Few,0.24,0.073,no,,
+41.29,41,29,The Eye,Few,0.24,0.073,no,,
+41.30,41,30,The Eye,Few,0.24,0.073,no,,
+41.31,41,31,Venge,None,0,0.0,no,,
+41.32,41,32,Venge,None,0,0.0,no,,
+41.33,41,33,Venge,None,0,0.0,no,,
+41.34,41,34,Venge,None,0,0.0,no,,
+41.35,41,35,Venge,None,0,0.0,no,,
+41.36,41,36,Venge,None,0,0.0,no,,
+41.37,41,37,Venge,None,0,0.0,no,,
+41.38,41,38,Venge,None,0,0.0,no,,
+41.39,41,39,Stobe's Gamble,None,0,0.0,yes,0,0
+41.40,41,40,Stobe's Gamble,None,0,0.0,yes,0,0
+41.41,41,41,Stobe's Gamble,None,0,0.0,yes,0,0
+41.42,41,42,Stobe's Gamble,None,0,0.0,yes,0,0
+41.43,41,43,Stobe's Gamble,None,0,0.0,yes,0,0
+41.44,41,44,Stobe's Gamble,None,0,0.0,yes,0,0
+41.45,41,45,Stobe's Gamble,None,0,0.0,no,,
+41.46,41,46,Stobe's Gamble,None,0,0.0,no,,
+41.47,41,47,Greyshelf,None,0,0.0,no,,
+41.48,41,48,Greyshelf,None,0,0.0,no,,
+41.49,41,49,Greyshelf,None,0,0.0,no,,
+41.50,41,50,Greyshelf,None,0,0.0,no,,
+41.51,41,51,Greyshelf,None,0,0.0,yes,0,0
+41.52,41,52,Greyshelf,None,0,0.0,yes,0,0
+41.53,41,53,Greyshelf,None,0,0.0,yes,0,0
+41.54,41,54,Royal Valley,Some,0.312,0.091,yes,0,0
+41.55,41,55,Royal Valley,Some,0.312,0.091,yes,0,0
+41.56,41,56,Royal Valley,Some,0.312,0.091,yes,0,0
+41.57,41,57,Royal Valley,Some,0.312,0.091,no,,
+41.58,41,58,Cheaters Run,None,0,0.0,no,,
+41.59,41,59,Cheaters Run,None,0,0.0,no,,
+41.60,41,60,Cheaters Run,None,0,0.0,no,,
+42.5,42,5,The Great Desert,Few,0.198,0.06,no,,
+42.6,42,6,The Great Desert,Few,0.198,0.06,yes,0,0
+42.7,42,7,The Great Desert,Few,0.198,0.06,yes,0,0
+42.8,42,8,The Great Desert,Few,0.198,0.06,yes,0,0
+42.9,42,9,The Great Desert,Few,0.198,0.06,no,,
+42.10,42,10,The Great Desert,Few,0.198,0.06,no,,
+42.11,42,11,The Great Desert,Few,0.198,0.06,no,,
+42.12,42,12,The Great Desert,Few,0.198,0.06,no,,
+42.13,42,13,The Great Desert,Few,0.198,0.06,no,,
+42.14,42,14,The Great Desert,Few,0.198,0.06,no,,
+42.15,42,15,The Great Desert,Few,0.198,0.06,yes,0,0
+42.16,42,16,The Great Desert,Few,0.198,0.06,yes,0,0
+42.17,42,17,The Great Desert,Few,0.198,0.06,yes,1,2
+42.18,42,18,Heng,Few,0.198,0.06,no,,
+42.19,42,19,Heng,Few,0.198,0.06,no,,
+42.20,42,20,Heng,Few,0.198,0.06,no,,
+42.21,42,21,Heng,Few,0.198,0.06,yes,0,0
+42.22,42,22,Heng,Few,0.198,0.06,yes,0,0
+42.23,42,23,Heng,Few,0.198,0.06,yes,0,0
+42.24,42,24,Heng,Few,0.198,0.06,yes,1,3
+42.25,42,25,The Eye,Few,0.24,0.073,yes,0,0
+42.26,42,26,The Eye,Few,0.24,0.073,yes,0,0
+42.27,42,27,The Eye,Few,0.24,0.073,yes,0,0
+42.28,42,28,The Eye,Few,0.24,0.073,yes,0,0
+42.29,42,29,The Eye,Few,0.24,0.073,yes,0,0
+42.30,42,30,Stormgap Coast,Some,0.56,0.168,no,,
+42.31,42,31,Stormgap Coast,Some,0.56,0.168,no,,
+42.32,42,32,Stormgap Coast,Some,0.56,0.168,no,,
+42.33,42,33,Venge,None,0,0.0,yes,0,0
+42.34,42,34,Venge,None,0,0.0,yes,0,0
+42.35,42,35,Venge,None,0,0.0,yes,0,0
+42.36,42,36,Venge,None,0,0.0,no,,
+42.37,42,37,Venge,None,0,0.0,no,,
+42.38,42,38,Venge,None,0,0.0,no,,
+42.39,42,39,Stobe's Gamble,None,0,0.0,no,,
+42.40,42,40,Stobe's Gamble,None,0,0.0,no,,
+42.41,42,41,Stobe's Gamble,None,0,0.0,no,,
+42.42,42,42,Stobe's Gamble,None,0,0.0,no,,
+42.43,42,43,Stobe's Gamble,None,0,0.0,no,,
+42.44,42,44,Stobe's Gamble,None,0,0.0,no,,
+42.45,42,45,Stobe's Gamble,None,0,0.0,no,,
+42.46,42,46,Stobe's Gamble,None,0,0.0,no,,
+42.47,42,47,Greyshelf,None,0,0.0,no,,
+42.48,42,48,Greyshelf,None,0,0.0,no,,
+42.49,42,49,Greyshelf,None,0,0.0,no,,
+42.50,42,50,Greyshelf,None,0,0.0,no,,
+42.51,42,51,Greyshelf,None,0,0.0,no,,
+42.52,42,52,Greyshelf,None,0,0.0,no,,
+42.53,42,53,Greyshelf,None,0,0.0,no,,
+42.54,42,54,Royal Valley,Some,0.312,0.091,no,,
+42.55,42,55,Royal Valley,Some,0.312,0.091,no,,
+42.56,42,56,Royal Valley,Some,0.312,0.091,no,,
+42.57,42,57,Cheaters Run,None,0,0.0,yes,0,0
+42.58,42,58,Cheaters Run,None,0,0.0,yes,0,0
+42.59,42,59,Cheaters Run,None,0,0.0,yes,0,0
+43.5,43,5,The Great Desert,Few,0.198,0.06,no,,
+43.6,43,6,The Great Desert,Few,0.198,0.06,yes,0,0
+43.7,43,7,The Great Desert,Few,0.198,0.06,yes,0,0
+43.8,43,8,The Great Desert,Few,0.198,0.06,yes,0,0
+43.9,43,9,The Great Desert,Few,0.198,0.06,no,,
+43.10,43,10,The Great Desert,Few,0.198,0.06,no,,
+43.11,43,11,The Great Desert,Few,0.198,0.06,no,,
+43.12,43,12,The Great Desert,Few,0.198,0.06,no,,
+43.13,43,13,The Great Desert,Few,0.198,0.06,no,,
+43.14,43,14,The Great Desert,Few,0.198,0.06,no,,
+43.15,43,15,The Great Desert,Few,0.198,0.06,yes,0,0
+43.16,43,16,The Great Desert,Few,0.198,0.06,yes,0,0
+43.17,43,17,The Great Desert,Few,0.198,0.06,yes,1,3
+43.18,43,18,Heng,Few,0.198,0.06,no,,
+43.19,43,19,Heng,Few,0.198,0.06,no,,
+43.20,43,20,Heng,Few,0.198,0.06,no,,
+43.21,43,21,Heng,Few,0.198,0.06,yes,1,3
+43.22,43,22,Heng,Few,0.198,0.06,yes,0,0
+43.23,43,23,Heng,Few,0.198,0.06,yes,0,0
+43.24,43,24,Heng,Few,0.198,0.06,yes,0,0
+43.25,43,25,Heng,Few,0.198,0.06,yes,0,0
+43.26,43,26,Gut,Many,0.7,1.0,yes,0,0
+43.27,43,27,Gut,Many,0.7,1.0,yes,0,0
+43.28,43,28,Gut,Many,0.7,1.0,yes,0,0
+43.29,43,29,Stormgap Coast,Some,0.56,0.168,yes,0,0
+43.30,43,30,Stormgap Coast,Some,0.56,0.168,no,,
+43.31,43,31,Stormgap Coast,Some,0.56,0.168,no,,
+43.32,43,32,Stormgap Coast,Some,0.56,0.168,no,,
+43.33,43,33,Stormgap Coast,Some,0.56,0.168,yes,1,7
+43.34,43,34,Venge,None,0,0.0,yes,0,0
+43.35,43,35,Venge,None,0,0.0,yes,0,0
+43.36,43,36,Venge,None,0,0.0,no,,
+43.37,43,37,Venge,None,0,0.0,no,,
+43.38,43,38,Venge,None,0,0.0,no,,
+43.39,43,39,Stobe's Gamble,None,0,0.0,no,,
+43.40,43,40,Stobe's Gamble,None,0,0.0,no,,
+43.41,43,41,Stobe's Gamble,None,0,0.0,no,,
+43.42,43,42,Stobe's Gamble,None,0,0.0,no,,
+43.43,43,43,Stobe's Gamble,None,0,0.0,no,,
+43.44,43,44,Stobe's Gamble,None,0,0.0,no,,
+43.45,43,45,Stobe's Gamble,None,0,0.0,no,,
+43.46,43,46,Stobe's Gamble,None,0,0.0,no,,
+43.47,43,47,Stobe's Gamble,None,0,0.0,no,,
+43.48,43,48,Stobe's Gamble,None,0,0.0,no,,
+43.49,43,49,Greyshelf,None,0,0.0,no,,
+43.50,43,50,Greyshelf,None,0,0.0,no,,
+43.51,43,51,Greyshelf,None,0,0.0,no,,
+43.52,43,52,Greyshelf,None,0,0.0,no,,
+43.53,43,53,Greyshelf,None,0,0.0,no,,
+43.54,43,54,Royal Valley,Some,0.312,0.091,no,,
+43.55,43,55,Royal Valley,Some,0.312,0.091,no,,
+43.56,43,56,Cheaters Run,None,0,0.0,no,,
+43.57,43,57,Cheaters Run,None,0,0.0,yes,0,0
+43.58,43,58,Cheaters Run,None,0,0.0,yes,0,0
+44.6,44,6,The Great Desert,Few,0.198,0.06,yes,0,0
+44.7,44,7,The Great Desert,Few,0.198,0.06,yes,0,0
+44.8,44,8,The Great Desert,Few,0.198,0.06,yes,1,4
+44.9,44,9,The Great Desert,Few,0.198,0.06,no,,
+44.10,44,10,The Great Desert,Few,0.198,0.06,no,,
+44.11,44,11,The Great Desert,Few,0.198,0.06,no,,
+44.12,44,12,The Great Desert,Few,0.198,0.06,no,,
+44.13,44,13,The Great Desert,Few,0.198,0.06,no,,
+44.14,44,14,The Great Desert,Few,0.198,0.06,no,,
+44.15,44,15,The Great Desert,Few,0.198,0.06,yes,0,0
+44.16,44,16,The Great Desert,Few,0.198,0.06,yes,0,0
+44.17,44,17,The Great Desert,Few,0.198,0.06,yes,0,0
+44.18,44,18,Heng,Few,0.198,0.06,no,,
+44.19,44,19,Heng,Few,0.198,0.06,no,,
+44.20,44,20,Heng,Few,0.198,0.06,no,,
+44.21,44,21,Heng,Few,0.198,0.06,yes,0,0
+44.22,44,22,Heng,Few,0.198,0.06,yes,0,0
+44.23,44,23,Heng,Few,0.198,0.06,yes,0,0
+44.24,44,24,Heng,Few,0.198,0.06,yes,0,0
+44.25,44,25,Heng,Few,0.198,0.06,yes,0,0
+44.26,44,26,Gut,Many,0.7,1.0,yes,1,5
+44.27,44,27,Gut,Many,0.7,1.0,yes,1,7
+44.28,44,28,Gut,Many,0.7,1.0,yes,1,9
+44.29,44,29,Gut,Many,0.7,1.0,yes,0,0
+44.30,44,30,Stormgap Coast,Some,0.56,0.168,no,,
+44.31,44,31,Stormgap Coast,Some,0.56,0.168,no,,
+44.32,44,32,Stormgap Coast,Some,0.56,0.168,no,,
+44.33,44,33,Stormgap Coast,Some,0.56,0.168,yes,1,6
+44.34,44,34,Venge,None,0,0.0,yes,0,0
+44.35,44,35,Venge,None,0,0.0,yes,0,0
+44.36,44,36,Venge,None,0,0.0,no,,
+44.37,44,37,Venge,None,0,0.0,no,,
+44.38,44,38,Venge,None,0,0.0,no,,
+44.39,44,39,Stobe's Gamble,None,0,0.0,no,,
+44.40,44,40,Stobe's Gamble,None,0,0.0,no,,
+44.41,44,41,Stobe's Gamble,None,0,0.0,no,,
+44.42,44,42,Stobe's Gamble,None,0,0.0,no,,
+44.43,44,43,Stobe's Gamble,None,0,0.0,no,,
+44.44,44,44,Stobe's Gamble,None,0,0.0,no,,
+44.45,44,45,Stobe's Gamble,None,0,0.0,no,,
+44.46,44,46,Stobe's Gamble,None,0,0.0,no,,
+44.47,44,47,Stobe's Gamble,None,0,0.0,no,,
+44.48,44,48,Stobe's Gamble,None,0,0.0,no,,
+44.49,44,49,Stobe's Gamble,None,0,0.0,no,,
+44.50,44,50,Greyshelf,None,0,0.0,no,,
+44.51,44,51,Greyshelf,None,0,0.0,no,,
+44.52,44,52,Greyshelf,None,0,0.0,no,,
+44.53,44,53,Greyshelf,None,0,0.0,no,,
+44.54,44,54,Royal Valley,Some,0.312,0.091,no,,
+44.55,44,55,Royal Valley,Some,0.312,0.091,no,,
+44.56,44,56,Cheaters Run,None,0,0.0,no,,
+44.57,44,57,Cheaters Run,None,0,0.0,yes,0,0
+45.6,45,6,The Great Desert,Few,0.198,0.06,no,,
+45.7,45,7,The Great Desert,Few,0.198,0.06,no,,
+45.8,45,8,The Great Desert,Few,0.198,0.06,no,,
+45.9,45,9,The Great Desert,Few,0.198,0.06,yes,0,0
+45.10,45,10,The Great Desert,Few,0.198,0.06,yes,1,2
+45.11,45,11,The Great Desert,Few,0.198,0.06,yes,0,0
+45.12,45,12,The Great Desert,Few,0.198,0.06,yes,0,0
+45.13,45,13,The Great Desert,Few,0.198,0.06,yes,1,4
+45.14,45,14,The Great Desert,Few,0.198,0.06,yes,0,0
+45.15,45,15,The Great Desert,Few,0.198,0.06,no,,
+45.16,45,16,The Great Desert,Few,0.198,0.06,no,,
+45.17,45,17,The Great Desert,Few,0.198,0.06,no,,
+45.18,45,18,Heng,Few,0.198,0.06,no,,
+45.19,45,19,Heng,Few,0.198,0.06,no,,
+45.20,45,20,Heng,Few,0.198,0.06,no,,
+45.21,45,21,Heng,Few,0.198,0.06,no,,
+45.22,45,22,Heng,Few,0.198,0.06,no,,
+45.23,45,23,Heng,Few,0.198,0.06,no,,
+45.24,45,24,Heng,Few,0.198,0.06,yes,0,0
+45.25,45,25,Heng,Few,0.198,0.06,yes,0,0
+45.26,45,26,Gut,Many,0.7,1.0,yes,1,6
+45.27,45,27,Gut,Many,0.7,1.0,yes,0,0
+45.28,45,28,Gut,Many,0.7,1.0,yes,1,7
+45.29,45,29,Gut,Many,0.7,1.0,yes,1,5
+45.30,45,30,Stormgap Coast,Some,0.56,0.168,yes,1,6
+45.31,45,31,Stormgap Coast,Some,0.56,0.168,yes,0,0
+45.32,45,32,Stormgap Coast,Some,0.56,0.168,yes,0,0
+45.33,45,33,Stormgap Coast,Some,0.56,0.168,no,,
+45.34,45,34,Venge,None,0,0.0,no,,
+45.35,45,35,Venge,None,0,0.0,no,,
+45.36,45,36,Venge,None,0,0.0,no,,
+45.37,45,37,Venge,None,0,0.0,no,,
+45.38,45,38,Stobe's Gamble,None,0,0.0,no,,
+45.39,45,39,Stobe's Gamble,None,0,0.0,no,,
+45.40,45,40,Stobe's Gamble,None,0,0.0,no,,
+45.41,45,41,Stobe's Gamble,None,0,0.0,no,,
+45.42,45,42,Stobe's Gamble,None,0,0.0,no,,
+45.43,45,43,Stobe's Gamble,None,0,0.0,no,,
+45.44,45,44,Stobe's Gamble,None,0,0.0,no,,
+45.45,45,45,Stobe's Gamble,None,0,0.0,no,,
+45.46,45,46,Stobe's Gamble,None,0,0.0,no,,
+45.47,45,47,Stobe's Gamble,None,0,0.0,no,,
+45.48,45,48,Stobe's Gamble,None,0,0.0,no,,
+45.49,45,49,Stobe's Gamble,None,0,0.0,no,,
+45.50,45,50,Stobe's Gamble,None,0,0.0,no,,
+45.51,45,51,Greyshelf,None,0,0.0,no,,
+45.52,45,52,Greyshelf,None,0,0.0,no,,
+45.53,45,53,Sonorous Dark,None,0,0.0,no,,
+45.54,45,54,Sonorous Dark,None,0,0.0,no,,
+46.7,46,7,The Great Desert,Few,0.198,0.06,no,,
+46.8,46,8,The Great Desert,Few,0.198,0.06,no,,
+46.9,46,9,The Great Desert,Few,0.198,0.06,yes,0,0
+46.10,46,10,The Great Desert,Few,0.198,0.06,yes,0,0
+46.11,46,11,The Great Desert,Few,0.198,0.06,yes,0,0
+46.12,46,12,The Great Desert,Few,0.198,0.06,yes,0,0
+46.13,46,13,The Great Desert,Few,0.198,0.06,yes,0,0
+46.14,46,14,The Great Desert,Few,0.198,0.06,yes,0,0
+46.15,46,15,The Great Desert,Few,0.198,0.06,no,,
+46.16,46,16,The Great Desert,Few,0.198,0.06,no,,
+46.17,46,17,The Great Desert,Few,0.198,0.06,no,,
+46.18,46,18,Heng,Few,0.198,0.06,no,,
+46.19,46,19,Heng,Few,0.198,0.06,no,,
+46.20,46,20,Heng,Few,0.198,0.06,no,,
+46.21,46,21,Heng,Few,0.198,0.06,no,,
+46.22,46,22,Heng,Few,0.198,0.06,no,,
+46.23,46,23,Heng,Few,0.198,0.06,no,,
+46.24,46,24,Heng,Few,0.198,0.06,yes,1,3
+46.25,46,25,Gut,Many,0.7,1.0,yes,0,0
+46.26,46,26,Gut,Many,0.7,1.0,yes,0,0
+46.27,46,27,Gut,Many,0.7,1.0,yes,0,0
+46.28,46,28,Gut,Many,0.7,1.0,yes,0,0
+46.29,46,29,Gut,Many,0.7,1.0,yes,0,0
+46.30,46,30,Stormgap Coast,Some,0.56,0.168,yes,0,0
+46.31,46,31,Stormgap Coast,Some,0.56,0.168,yes,0,0
+46.32,46,32,The Outlands,Some,0.375,0.111,yes,1,7
+46.33,46,33,The Outlands,Some,0.375,0.111,no,,
+46.34,46,34,The Unwanted Zone,Some,0.312,0.105,no,,
+46.35,46,35,The Unwanted Zone,Some,0.312,0.105,no,,
+46.36,46,36,The Unwanted Zone,Some,0.312,0.105,no,,
+46.37,46,37,The Unwanted Zone,Some,0.312,0.105,no,,
+46.38,46,38,Stobe's Gamble,None,0,0.0,no,,
+46.39,46,39,Stobe's Gamble,None,0,0.0,no,,
+46.40,46,40,Stobe's Gamble,None,0,0.0,no,,
+46.41,46,41,Stobe's Gamble,None,0,0.0,no,,
+46.42,46,42,Stobe's Gamble,None,0,0.0,no,,
+46.43,46,43,Stobe's Gamble,None,0,0.0,no,,
+46.44,46,44,Stobe's Gamble,None,0,0.0,no,,
+46.45,46,45,Stobe's Gamble,None,0,0.0,no,,
+46.46,46,46,Stobe's Gamble,None,0,0.0,no,,
+46.47,46,47,Stobe's Gamble,None,0,0.0,no,,
+46.48,46,48,Sniper Valley,None,0,0.0,no,,
+46.49,46,49,Sniper Valley,None,0,0.0,no,,
+46.50,46,50,Sniper Valley,None,0,0.0,no,,
+46.51,46,51,Sonorous Dark,None,0,0.0,no,,
+46.52,46,52,Sonorous Dark,None,0,0.0,no,,
+46.53,46,53,Sonorous Dark,None,0,0.0,no,,
+46.54,46,54,Sonorous Dark,None,0,0.0,no,,
+46.55,46,55,Sonorous Dark,None,0,0.0,no,,
+46.56,46,56,Sonorous Dark,None,0,0.0,no,,
+47.7,47,7,The Great Desert,Few,0.198,0.06,no,,
+47.8,47,8,The Great Desert,Few,0.198,0.06,no,,
+47.9,47,9,The Great Desert,Few,0.198,0.06,yes,0,0
+47.10,47,10,The Great Desert,Few,0.198,0.06,yes,0,0
+47.11,47,11,The Great Desert,Few,0.198,0.06,yes,0,0
+47.12,47,12,The Great Desert,Few,0.198,0.06,yes,0,0
+47.13,47,13,The Great Desert,Few,0.198,0.06,yes,0,0
+47.14,47,14,The Great Desert,Few,0.198,0.06,yes,0,0
+47.15,47,15,The Great Desert,Few,0.198,0.06,no,,
+47.16,47,16,The Great Desert,Few,0.198,0.06,no,,
+47.17,47,17,The Great Desert,Few,0.198,0.06,no,,
+47.18,47,18,Heng,Few,0.198,0.06,no,,
+47.19,47,19,Heng,Few,0.198,0.06,no,,
+47.20,47,20,Heng,Few,0.198,0.06,no,,
+47.21,47,21,Heng,Few,0.198,0.06,no,,
+47.22,47,22,Heng,Few,0.198,0.06,no,,
+47.23,47,23,Howler Maze,Some,0.35,0.087,no,,
+47.24,47,24,Howler Maze,Some,0.35,0.087,yes,0,0
+47.25,47,25,Gut,Many,0.7,1.0,yes,1,5
+47.26,47,26,Gut,Many,0.7,1.0,yes,0,0
+47.27,47,27,Gut,Many,0.7,1.0,yes,1,6
+47.28,47,28,Gut,Many,0.7,1.0,yes,0,0
+47.29,47,29,Gut,Many,0.7,1.0,yes,0,0
+47.30,47,30,Stormgap Coast,Some,0.56,0.168,yes,0,0
+47.31,47,31,The Outlands,Some,0.375,0.111,yes,0,0
+47.32,47,32,The Outlands,Some,0.375,0.111,yes,0,0
+47.33,47,33,The Outlands,Some,0.375,0.111,no,,
+47.34,47,34,The Unwanted Zone,Some,0.312,0.105,no,,
+47.35,47,35,The Unwanted Zone,Some,0.312,0.105,no,,
+47.36,47,36,The Unwanted Zone,Some,0.312,0.105,no,,
+47.37,47,37,The Unwanted Zone,Some,0.312,0.105,no,,
+47.38,47,38,Stobe's Gamble,None,0,0.0,no,,
+47.39,47,39,Stobe's Gamble,None,0,0.0,no,,
+47.40,47,40,Stobe's Gamble,None,0,0.0,no,,
+47.41,47,41,Stobe's Gamble,None,0,0.0,no,,
+47.42,47,42,Stobe's Gamble,None,0,0.0,no,,
+47.43,47,43,Stobe's Gamble,None,0,0.0,no,,
+47.44,47,44,Stobe's Gamble,None,0,0.0,no,,
+47.45,47,45,Stobe's Gamble,None,0,0.0,no,,
+47.46,47,46,Stobe's Gamble,None,0,0.0,no,,
+47.47,47,47,Stobe's Gamble,None,0,0.0,no,,
+47.48,47,48,Sniper Valley,None,0,0.0,no,,
+47.49,47,49,Sniper Valley,None,0,0.0,no,,
+47.50,47,50,Sonorous Dark,None,0,0.0,no,,
+47.51,47,51,Sonorous Dark,None,0,0.0,no,,
+47.52,47,52,Sonorous Dark,None,0,0.0,no,,
+47.53,47,53,Sonorous Dark,None,0,0.0,no,,
+47.54,47,54,Sonorous Dark,None,0,0.0,no,,
+47.55,47,55,Sonorous Dark,None,0,0.0,no,,
+47.56,47,56,Sonorous Dark,None,0,0.0,no,,
+48.7,48,7,The Great Desert,Few,0.198,0.06,no,,
+48.8,48,8,The Great Desert,Few,0.198,0.06,no,,
+48.9,48,9,The Great Desert,Few,0.198,0.06,no,,
+48.10,48,10,The Great Desert,Few,0.198,0.06,no,,
+48.11,48,11,The Great Desert,Few,0.198,0.06,no,,
+48.12,48,12,The Great Desert,Few,0.198,0.06,no,,
+48.13,48,13,The Great Desert,Few,0.198,0.06,no,,
+48.14,48,14,The Great Desert,Few,0.198,0.06,no,,
+48.15,48,15,The Great Desert,Few,0.198,0.06,no,,
+48.16,48,16,The Great Desert,Few,0.198,0.06,no,,
+48.17,48,17,The Great Desert,Few,0.198,0.06,no,,
+48.18,48,18,Heng,Few,0.198,0.06,no,,
+48.19,48,19,Heng,Few,0.198,0.06,no,,
+48.20,48,20,Heng,Few,0.198,0.06,no,,
+48.21,48,21,Heng,Few,0.198,0.06,no,,
+48.22,48,22,Howler Maze,Some,0.35,0.087,no,,
+48.23,48,23,Howler Maze,Some,0.35,0.087,no,,
+48.24,48,24,Howler Maze,Some,0.35,0.087,yes,0,0
+48.25,48,25,Howler Maze,Some,0.35,0.087,yes,0,0
+48.26,48,26,Gut,Many,0.7,1.0,yes,0,0
+48.28,48,28,Gut,Many,0.7,1.0,yes,1,10
+48.29,48,29,Gut,Many,0.7,1.0,yes,0,0
+48.30,48,30,Stormgap Coast,Some,0.56,0.168,no,,
+48.31,48,31,The Outlands,Some,0.375,0.111,no,,
+48.32,48,32,The Outlands,Some,0.375,0.111,no,,
+48.33,48,33,The Outlands,Some,0.375,0.111,no,,
+48.34,48,34,The Unwanted Zone,Some,0.312,0.105,no,,
+48.35,48,35,The Unwanted Zone,Some,0.312,0.105,no,,
+48.36,48,36,The Unwanted Zone,Some,0.312,0.105,yes,0,0
+48.37,48,37,The Unwanted Zone,Some,0.312,0.105,yes,0,0
+48.38,48,38,Stobe's Gamble,None,0,0.0,yes,0,0
+48.39,48,39,Stobe's Gamble,None,0,0.0,no,,
+48.40,48,40,Stobe's Gamble,None,0,0.0,no,,
+48.41,48,41,Stobe's Gamble,None,0,0.0,no,,
+48.42,48,42,Stobe's Gamble,None,0,0.0,no,,
+48.43,48,43,Stobe's Gamble,None,0,0.0,no,,
+48.44,48,44,Stobe's Gamble,None,0,0.0,no,,
+48.45,48,45,Stobe's Gamble,None,0,0.0,yes,0,0
+48.46,48,46,Stobe's Gamble,None,0,0.0,yes,0,0
+48.47,48,47,Sniper Valley,None,0,0.0,yes,0,0
+48.48,48,48,Sniper Valley,None,0,0.0,yes,0,0
+48.49,48,49,Sonorous Dark,None,0,0.0,yes,0,0
+48.50,48,50,Sonorous Dark,None,0,0.0,yes,0,0
+48.51,48,51,Sonorous Dark,None,0,0.0,no,,
+48.52,48,52,Sonorous Dark,None,0,0.0,no,,
+48.53,48,53,Sonorous Dark,None,0,0.0,no,,
+48.54,48,54,Sonorous Dark,None,0,0.0,no,,
+48.55,48,55,Sonorous Dark,None,0,0.0,no,,
+48.56,48,56,Sonorous Dark,None,0,0.0,no,,
+48.57,48,57,Sonorous Dark,None,0,0.0,no,,
+49.7,49,7,The Great Desert,Few,0.198,0.06,no,,
+49.8,49,8,The Great Desert,Few,0.198,0.06,no,,
+49.9,49,9,The Great Desert,Few,0.198,0.06,no,,
+49.10,49,10,The Great Desert,Few,0.198,0.06,no,,
+49.11,49,11,The Great Desert,Few,0.198,0.06,no,,
+49.12,49,12,The Great Desert,Few,0.198,0.06,no,,
+49.13,49,13,The Great Desert,Few,0.198,0.06,no,,
+49.14,49,14,The Great Desert,Few,0.198,0.06,no,,
+49.15,49,15,The Great Desert,Few,0.198,0.06,no,,
+49.16,49,16,The Great Desert,Few,0.198,0.06,no,,
+49.17,49,17,The Great Desert,Few,0.198,0.06,no,,
+49.18,49,18,Heng,Few,0.198,0.06,no,,
+49.19,49,19,Heng,Few,0.198,0.06,no,,
+49.20,49,20,Heng,Few,0.198,0.06,no,,
+49.21,49,21,Howler Maze,Some,0.35,0.087,no,,
+49.22,49,22,Howler Maze,Some,0.35,0.087,no,,
+49.23,49,23,Howler Maze,Some,0.35,0.087,no,,
+49.24,49,24,Howler Maze,Some,0.35,0.087,yes,0,0
+49.25,49,25,Howler Maze,Some,0.35,0.087,yes,0,0
+49.26,49,26,Howler Maze,Some,0.35,0.087,yes,0,0
+49.28,49,28,Gut,Many,0.7,1.0,yes,0,0
+49.29,49,29,Gut,Many,0.7,1.0,yes,1,6
+49.30,49,30,Stormgap Coast,Some,0.56,0.168,no,,
+49.31,49,31,The Outlands,Some,0.375,0.111,no,,
+49.32,49,32,The Outlands,Some,0.375,0.111,no,,
+49.33,49,33,The Outlands,Some,0.375,0.111,no,,
+49.34,49,34,The Outlands,Some,0.375,0.111,no,,
+49.35,49,35,The Unwanted Zone,Some,0.312,0.105,no,,
+49.36,49,36,The Unwanted Zone,Some,0.312,0.105,yes,0,0
+49.37,49,37,The Unwanted Zone,Some,0.312,0.105,yes,0,0
+49.38,49,38,Stobe's Garden,Some,0.42,0.122,yes,0,0
+49.39,49,39,Stobe's Garden,Some,0.42,0.122,no,,
+49.40,49,40,Stobe's Garden,Some,0.42,0.122,no,,
+49.41,49,41,Stobe's Garden,Some,0.42,0.122,no,,
+49.42,49,42,The Crags,None,0,0.0,no,,
+49.43,49,43,The Crags,None,0,0.0,no,,
+49.44,49,44,The Crags,None,0,0.0,no,,
+49.45,49,45,The Crags,None,0,0.0,yes,0,0
+49.46,49,46,The Crags,None,0,0.0,yes,0,0
+49.47,49,47,Sniper Valley,None,0,0.0,yes,0,0
+49.48,49,48,Sniper Valley,None,0,0.0,yes,0,0
+49.49,49,49,Sonorous Dark,None,0,0.0,yes,0,0
+49.50,49,50,Sonorous Dark,None,0,0.0,yes,0,0
+49.51,49,51,Sonorous Dark,None,0,0.0,no,,
+49.52,49,52,Sonorous Dark,None,0,0.0,no,,
+49.53,49,53,Sonorous Dark,None,0,0.0,no,,
+49.54,49,54,Sonorous Dark,None,0,0.0,no,,
+49.55,49,55,Sonorous Dark,None,0,0.0,no,,
+49.56,49,56,Sonorous Dark,None,0,0.0,no,,
+49.57,49,57,Sonorous Dark,None,0,0.0,no,,
+50.7,50,7,The Great Desert,Few,0.198,0.06,no,,
+50.8,50,8,The Great Desert,Few,0.198,0.06,no,,
+50.9,50,9,The Great Desert,Few,0.198,0.06,no,,
+50.10,50,10,The Great Desert,Few,0.198,0.06,no,,
+50.11,50,11,The Great Desert,Few,0.198,0.06,no,,
+50.12,50,12,The Great Desert,Few,0.198,0.06,no,,
+50.13,50,13,The Great Desert,Few,0.198,0.06,no,,
+50.14,50,14,The Great Desert,Few,0.198,0.06,no,,
+50.15,50,15,The Great Desert,Few,0.198,0.06,no,,
+50.16,50,16,Heng,Few,0.198,0.06,no,,
+50.17,50,17,Heng,Few,0.198,0.06,no,,
+50.18,50,18,Heng,Few,0.198,0.06,no,,
+50.19,50,19,Heng,Few,0.198,0.06,no,,
+50.20,50,20,Heng,Few,0.198,0.06,no,,
+50.21,50,21,Howler Maze,Some,0.35,0.087,no,,
+50.22,50,22,Howler Maze,Some,0.35,0.087,no,,
+50.23,50,23,Howler Maze,Some,0.35,0.087,no,,
+50.24,50,24,Howler Maze,Some,0.35,0.087,yes,0,0
+50.25,50,25,Howler Maze,Some,0.35,0.087,yes,0,1
+50.26,50,26,Howler Maze,Some,0.35,0.087,yes,0,0
+50.29,50,29,Stormgap Coast,Some,0.56,0.168,yes,0,0
+50.30,50,30,Stormgap Coast,Some,0.56,0.168,no,,
+50.31,50,31,The Outlands,Some,0.375,0.111,no,,
+50.32,50,32,The Outlands,Some,0.375,0.111,no,,
+50.33,50,33,The Outlands,Some,0.375,0.111,no,,
+50.34,50,34,The Outlands,Some,0.375,0.111,no,,
+50.35,50,35,The Unwanted Zone,Some,0.312,0.105,no,,
+50.36,50,36,The Unwanted Zone,Some,0.312,0.105,yes,0,0
+50.37,50,37,The Outlands,Some,0.375,0.111,yes,1,5
+50.38,50,38,Stobe's Garden,Some,0.42,0.122,yes,0,0
+50.39,50,39,Stobe's Garden,Some,0.42,0.122,no,,
+50.40,50,40,Stobe's Garden,Some,0.42,0.122,no,,
+50.41,50,41,Stobe's Garden,Some,0.42,0.122,no,,
+50.42,50,42,The Crags,None,0,0.0,no,,
+50.43,50,43,The Crags,None,0,0.0,no,,
+50.44,50,44,The Crags,None,0,0.0,no,,
+50.45,50,45,The Crags,None,0,0.0,yes,0,0
+50.46,50,46,The Crags,None,0,0.0,yes,0,0
+50.47,50,47,The Pits,None,0,0.0,yes,0,0
+50.48,50,48,The Pits,None,0,0.0,yes,0,0
+50.49,50,49,Sonorous Dark,None,0,0.0,yes,0,0
+50.51,50,51,Ashlands,None,0,0.0,no,,
+50.52,50,52,Ashlands,None,0,0.0,no,,
+50.53,50,53,Ashlands,None,0,0.0,no,,
+50.54,50,54,Ashlands,None,0,0.0,no,,
+50.55,50,55,Ashlands,None,0,0.0,no,,
+50.56,50,56,Ashlands,None,0,0.0,no,,
+50.57,50,57,Ashlands,None,0,0.0,no,,
+50.58,50,58,Ashlands,None,0,0.0,no,,
+50.59,50,59,Ashlands,None,0,0.0,no,,
+51.8,51,8,The Great Desert,Few,0.198,0.06,no,,
+51.9,51,9,The Great Desert,Few,0.198,0.06,no,,
+51.18,51,18,Heng,Few,0.198,0.06,yes,0,0
+51.19,51,19,Howler Maze,Some,0.35,0.087,yes,0,0
+51.20,51,20,Howler Maze,Some,0.35,0.087,yes,0,0
+51.21,51,21,Howler Maze,Some,0.35,0.087,no,,
+51.22,51,22,Howler Maze,Some,0.35,0.087,no,,
+51.23,51,23,Howler Maze,Some,0.35,0.087,no,,
+51.24,51,24,Howler Maze,Some,0.35,0.087,no,,
+51.25,51,25,Howler Maze,Some,0.35,0.087,no,,
+51.26,51,26,Howler Maze,Some,0.35,0.087,no,,
+51.27,51,27,Howler Maze,Some,0.35,0.087,no,,
+51.29,51,29,Stormgap Coast,Some,0.56,0.168,no,,
+51.30,51,30,Stormgap Coast,Some,0.56,0.168,no,,
+51.31,51,31,The Outlands,Some,0.375,0.111,no,,
+51.32,51,32,The Outlands,Some,0.375,0.111,no,,
+51.33,51,33,The Outlands,Some,0.375,0.111,no,,
+51.34,51,34,The Outlands,Some,0.375,0.111,no,,
+51.35,51,35,The Outlands,Some,0.375,0.111,no,,
+51.36,51,36,The Outlands,Some,0.375,0.111,no,,
+51.37,51,37,Stobe's Garden,Some,0.42,0.122,no,,
+51.38,51,38,Stobe's Garden,Some,0.42,0.122,no,,
+51.39,51,39,Stobe's Garden,Some,0.42,0.122,yes,0,0
+51.40,51,40,Stobe's Garden,Some,0.42,0.122,yes,0,0
+51.41,51,41,Stobe's Garden,Some,0.42,0.122,yes,0,0
+51.42,51,42,The Crags,None,0,0.0,yes,0,0
+51.43,51,43,The Crags,None,0,0.0,yes,0,0
+51.44,51,44,The Crags,None,0,0.0,yes,0,0
+51.45,51,45,The Crags,None,0,0.0,no,,
+51.46,51,46,The Pits,None,0,0.0,no,,
+51.47,51,47,The Pits,None,0,0.0,no,,
+51.48,51,48,The Pits,None,0,0.0,no,,
+51.50,51,50,Ashlands,None,0,0.0,no,,
+51.51,51,51,Ashlands,None,0,0.0,yes,0,0
+51.52,51,52,Ashlands,None,0,0.0,yes,0,0
+51.53,51,53,Ashlands,None,0,0.0,yes,0,0
+51.54,51,54,Ashlands,None,0,0.0,yes,0,0
+51.55,51,55,Ashlands,None,0,0.0,yes,0,0
+51.56,51,56,Ashlands,None,0,0.0,yes,0,0
+51.57,51,57,Ashlands,None,0,0.0,no,,
+51.58,51,58,Ashlands,None,0,0.0,no,,
+51.59,51,59,Ashlands,None,0,0.0,no,,
+51.60,51,60,Ashlands,None,0,0.0,no,,
+52.19,52,19,Howler Maze,Some,0.35,0.087,yes,0,0
+52.20,52,20,Howler Maze,Some,0.35,0.087,yes,0,0
+52.21,52,21,Howler Maze,Some,0.35,0.087,no,,
+52.22,52,22,Howler Maze,Some,0.35,0.087,no,,
+52.23,52,23,Howler Maze,Some,0.35,0.087,no,,
+52.24,52,24,Howler Maze,Some,0.35,0.087,no,,
+52.25,52,25,Howler Maze,Some,0.35,0.087,no,,
+52.26,52,26,Howler Maze,Some,0.35,0.087,no,,
+52.27,52,27,Howler Maze,Some,0.35,0.087,no,,
+52.29,52,29,Stormgap Coast,Some,0.56,0.168,no,,
+52.30,52,30,Stormgap Coast,Some,0.56,0.168,no,,
+52.31,52,31,Stormgap Coast,Some,0.56,0.168,no,,
+52.32,52,32,The Outlands,Some,0.375,0.111,no,,
+52.33,52,33,The Outlands,Some,0.375,0.111,no,,
+52.34,52,34,The Outlands,Some,0.375,0.111,no,,
+52.35,52,35,The Outlands,Some,0.375,0.111,no,,
+52.36,52,36,Stobe's Garden,Some,0.42,0.122,no,,
+52.37,52,37,Stobe's Garden,Some,0.42,0.122,no,,
+52.38,52,38,Stobe's Garden,Some,0.42,0.122,no,,
+52.39,52,39,Stobe's Garden,Some,0.42,0.122,yes,0,0
+52.40,52,40,Stobe's Garden,Some,0.42,0.122,yes,0,0
+52.41,52,41,Stobe's Garden,Some,0.42,0.122,yes,0,0
+52.42,52,42,Stobe's Garden,Some,0.42,0.122,yes,0,0
+52.43,52,43,The Crags,None,0,0.0,yes,0,0
+52.44,52,44,The Crags,None,0,0.0,yes,0,0
+52.45,52,45,The Pits,None,0,0.0,no,,
+52.46,52,46,The Pits,None,0,0.0,no,,
+52.47,52,47,The Pits,None,0,0.0,no,,
+52.48,52,48,The Pits,None,0,0.0,no,,
+52.50,52,50,Ashlands,None,0,0.0,no,,
+52.51,52,51,Ashlands,None,0,0.0,yes,0,0
+52.52,52,52,Ashlands,None,0,0.0,yes,0,0
+52.53,52,53,Ashlands,None,0,0.0,yes,0,0
+52.54,52,54,Ashlands,None,0,0.0,yes,0,0
+52.55,52,55,Ashlands,None,0,0.0,yes,0,0
+52.56,52,56,Ashlands,None,0,0.0,yes,0,0
+52.57,52,57,Ashlands,None,0,0.0,no,,
+52.58,52,58,Ashlands,None,0,0.0,no,,
+52.59,52,59,Ashlands,None,0,0.0,no,,
+52.60,52,60,Ashlands,None,0,0.0,no,,
+53.19,53,19,Howler Maze,Some,0.35,0.087,yes,0,0
+53.20,53,20,Howler Maze,Some,0.35,0.087,yes,0,0
+53.23,53,23,Howler Maze,Some,0.35,0.087,no,,
+53.24,53,24,Howler Maze,Some,0.35,0.087,no,,
+53.25,53,25,Howler Maze,Some,0.35,0.087,no,,
+53.26,53,26,Howler Maze,Some,0.35,0.087,no,,
+53.27,53,27,Howler Maze,Some,0.35,0.087,no,,
+53.28,53,28,Stormgap Coast,Some,0.56,0.168,no,,
+53.29,53,29,Stormgap Coast,Some,0.56,0.168,no,,
+53.30,53,30,Stormgap Coast,Some,0.56,0.168,no,,
+53.31,53,31,Stormgap Coast,Some,0.56,0.168,no,,
+53.32,53,32,The Outlands,Some,0.375,0.111,no,,
+53.33,53,33,The Outlands,Some,0.375,0.111,no,,
+53.34,53,34,The Outlands,Some,0.375,0.111,no,,
+53.35,53,35,The Outlands,Some,0.375,0.111,no,,
+53.36,53,36,Stobe's Garden,Some,0.42,0.122,no,,
+53.37,53,37,Stobe's Garden,Some,0.42,0.122,no,,
+53.38,53,38,Stobe's Garden,Some,0.42,0.122,no,,
+53.39,53,39,Stobe's Garden,Some,0.42,0.122,yes,0,0
+53.40,53,40,Stobe's Garden,Some,0.42,0.122,yes,0,0
+53.41,53,41,Stobe's Garden,Some,0.42,0.122,yes,0,0
+53.42,53,42,Stobe's Garden,Some,0.42,0.122,yes,0,0
+53.43,53,43,The Crags,None,0,0.0,yes,0,0
+53.44,53,44,The Pits,None,0,0.0,yes,0,0
+53.45,53,45,The Pits,None,0,0.0,no,,
+53.46,53,46,The Pits,None,0,0.0,no,,
+53.47,53,47,The Pits,None,0,0.0,no,,
+53.48,53,48,The Pits,None,0,0.0,no,,
+53.49,53,49,The Pits,None,0,0.0,no,,
+53.50,53,50,Ashlands,None,0,0.0,no,,
+53.51,53,51,Ashlands,None,0,0.0,yes,0,0
+53.52,53,52,Ashlands,None,0,0.0,yes,0,0
+53.53,53,53,Ashlands,None,0,0.0,yes,0,0
+53.54,53,54,Ashlands,None,0,0.0,yes,0,0
+53.55,53,55,Ashlands,None,0,0.0,yes,0,0
+53.56,53,56,Ashlands,None,0,0.0,yes,0,0
+53.57,53,57,Ashlands,None,0,0.0,no,,
+53.58,53,58,Ashlands,None,0,0.0,no,,
+53.59,53,59,Ashlands,None,0,0.0,no,,
+54.28,54,28,Stormgap Coast,Some,0.56,0.168,no,,
+54.29,54,29,Stormgap Coast,Some,0.56,0.168,no,,
+54.30,54,30,Stormgap Coast,Some,0.56,0.168,no,,
+54.31,54,31,Stormgap Coast,Some,0.56,0.168,no,,
+54.32,54,32,The Outlands,Some,0.375,0.111,no,,
+54.33,54,33,The Outlands,Some,0.375,0.111,yes,0,0
+54.34,54,34,The Outlands,Some,0.375,0.111,yes,0,0
+54.35,54,35,Stobe's Garden,Some,0.42,0.122,yes,0,0
+54.36,54,36,Stobe's Garden,Some,0.42,0.122,no,,
+54.37,54,37,Stobe's Garden,Some,0.42,0.122,no,,
+54.38,54,38,Stobe's Garden,Some,0.42,0.122,no,,
+54.39,54,39,Stobe's Garden,Some,0.42,0.122,no,,
+54.40,54,40,Stobe's Garden,Some,0.42,0.122,no,,
+54.41,54,41,Stobe's Garden,Some,0.42,0.122,no,,
+54.42,54,42,Stobe's Garden,Some,0.42,0.122,no,,
+54.43,54,43,Stobe's Garden,Some,0.42,0.122,no,,
+54.44,54,44,The Pits,None,0,0.0,no,,
+54.45,54,45,The Pits,None,0,0.0,no,,
+54.46,54,46,The Pits,None,0,0.0,no,,
+54.47,54,47,The Pits,None,0,0.0,no,,
+54.48,54,48,The Pits,None,0,0.0,no,,
+54.49,54,49,The Pits,None,0,0.0,no,,
+54.50,54,50,Ashlands,None,0,0.0,no,,
+54.51,54,51,Ashlands,None,0,0.0,no,,
+54.52,54,52,Ashlands,None,0,0.0,no,,
+54.53,54,53,Ashlands,None,0,0.0,no,,
+54.54,54,54,Ashlands,None,0,0.0,no,,
+54.55,54,55,Ashlands,None,0,0.0,no,,
+54.56,54,56,Ashlands,None,0,0.0,no,,
+54.57,54,57,Ashlands,None,0,0.0,no,,
+54.58,54,58,Ashlands,None,0,0.0,no,,
+55.28,55,28,Stormgap Coast,Some,0.56,0.168,no,,
+55.29,55,29,Stormgap Coast,Some,0.56,0.168,no,,
+55.30,55,30,Stormgap Coast,Some,0.56,0.168,no,,
+55.31,55,31,The Outlands,Some,0.375,0.111,no,,
+55.32,55,32,The Outlands,Some,0.375,0.111,no,,
+55.33,55,33,The Outlands,Some,0.375,0.111,yes,1,3
+55.34,55,34,The Outlands,Some,0.375,0.111,yes,0,0
+55.35,55,35,Stobe's Garden,Some,0.42,0.122,yes,0,0
+55.36,55,36,Stobe's Garden,Some,0.42,0.122,no,,
+55.37,55,37,Stobe's Garden,Some,0.42,0.122,no,,
+55.38,55,38,Stobe's Garden,Some,0.42,0.122,no,,
+55.39,55,39,Stobe's Garden,Some,0.42,0.122,no,,
+55.40,55,40,Stobe's Garden,Some,0.42,0.122,no,,
+55.41,55,41,Stobe's Garden,Some,0.42,0.122,no,,
+55.42,55,42,Stobe's Garden,Some,0.42,0.122,no,,
+55.43,55,43,The Pits,None,0,0.0,no,,
+55.44,55,44,The Pits,None,0,0.0,no,,
+55.45,55,45,The Pits,None,0,0.0,no,,
+55.46,55,46,The Pits,None,0,0.0,no,,
+55.47,55,47,The Pits,None,0,0.0,no,,
+55.48,55,48,The Pits,None,0,0.0,no,,
+55.49,55,49,The Pits,None,0,0.0,no,,
+55.50,55,50,Ashlands,None,0,0.0,no,,
+55.51,55,51,Ashlands,None,0,0.0,no,,
+55.52,55,52,Ashlands,None,0,0.0,no,,
+55.53,55,53,Ashlands,None,0,0.0,no,,
+55.54,55,54,Ashlands,None,0,0.0,no,,
+55.55,55,55,Ashlands,None,0,0.0,no,,
+55.56,55,56,Ashlands,None,0,0.0,no,,
+55.57,55,57,Ashlands,None,0,0.0,no,,
+55.58,55,58,Ashlands,None,0,0.0,no,,
+56.28,56,28,Stormgap Coast,Some,0.56,0.168,no,,
+56.29,56,29,Stormgap Coast,Some,0.56,0.168,no,,
+56.30,56,30,Stormgap Coast,Some,0.56,0.168,no,,
+56.31,56,31,The Outlands,Some,0.375,0.111,no,,
+56.32,56,32,The Outlands,Some,0.375,0.111,no,,
+56.33,56,33,The Outlands,Some,0.375,0.111,yes,0,0
+56.34,56,34,The Outlands,Some,0.375,0.111,yes,1,6
+56.35,56,35,Greenbeach,Some,0.56,0.173,yes,0,0
+56.36,56,36,Stobe's Garden,Some,0.42,0.122,no,,
+56.37,56,37,Stobe's Garden,Some,0.42,0.122,no,,
+56.38,56,38,Stobe's Garden,Some,0.42,0.122,no,,
+56.39,56,39,Stobe's Garden,Some,0.42,0.122,no,,
+56.40,56,40,Stobe's Garden,Some,0.42,0.122,no,,
+56.41,56,41,Stobe's Garden,Some,0.42,0.122,no,,
+56.42,56,42,Stobe's Garden,Some,0.42,0.122,no,,
+56.43,56,43,The Pits East,None,0,0.0,no,,
+56.44,56,44,The Pits East,None,0,0.0,no,,
+56.45,56,45,The Pits East,None,0,0.0,no,,
+56.46,56,46,The Pits East,None,0,0.0,no,,
+56.47,56,47,The Pits East,None,0,0.0,no,,
+56.48,56,48,The Pits East,None,0,0.0,no,,
+56.49,56,49,The Pits East,None,0,0.0,no,,
+56.50,56,50,Ashlands,None,0,0.0,no,,
+56.51,56,51,Ashlands,None,0,0.0,no,,
+56.52,56,52,Ashlands,None,0,0.0,no,,
+56.53,56,53,Ashlands,None,0,0.0,no,,
+56.54,56,54,Ashlands,None,0,0.0,no,,
+56.55,56,55,Ashlands,None,0,0.0,no,,
+56.56,56,56,Ashlands,None,0,0.0,no,,
+56.57,56,57,Ashlands,None,0,0.0,no,,
+57.28,57,28,Forbidden Isle,Some,0.35,0.1,no,,
+57.29,57,29,Forbidden Isle,Some,0.35,0.1,no,,
+57.30,57,30,Forbidden Isle,Some,0.35,0.1,no,,
+57.32,57,32,The Outlands,Some,0.375,0.111,no,,
+57.33,57,33,The Outlands,Some,0.375,0.111,no,,
+57.35,57,35,Greenbeach,Some,0.56,0.173,no,,
+57.36,57,36,Greenbeach,Some,0.56,0.173,no,,
+57.37,57,37,Greenbeach,Some,0.56,0.173,no,,
+57.38,57,38,Stobe's Garden,Some,0.42,0.122,no,,
+57.39,57,39,Stobe's Garden,Some,0.42,0.122,no,,
+57.40,57,40,Stobe's Garden,Some,0.42,0.122,no,,
+57.41,57,41,Stobe's Garden,Some,0.42,0.122,no,,
+57.42,57,42,Greenbeach,Some,0.56,0.173,no,,
+57.43,57,43,The Pits East,None,0,0.0,no,,
+57.44,57,44,The Pits East,None,0,0.0,no,,
+57.45,57,45,The Pits East,None,0,0.0,no,,
+57.46,57,46,The Pits East,None,0,0.0,no,,
+57.47,57,47,The Pits East,None,0,0.0,no,,
+57.48,57,48,The Pits East,None,0,0.0,no,,
+57.49,57,49,The Pits East,None,0,0.0,no,,
+57.55,57,55,Ashlands,None,0,0.0,no,,
+58.28,58,28,Forbidden Isle,Some,0.35,0.1,no,,
+58.29,58,29,Forbidden Isle,Some,0.35,0.1,no,,
+58.30,58,30,Forbidden Isle,Some,0.35,0.1,no,,
+58.35,58,35,Greenbeach,Some,0.56,0.173,no,,
+58.36,58,36,Greenbeach,Some,0.56,0.173,no,,
+58.37,58,37,Greenbeach,Some,0.56,0.173,no,,
+58.38,58,38,Greenbeach,Some,0.56,0.173,no,,
+58.39,58,39,Greenbeach,Some,0.56,0.173,no,,
+58.40,58,40,Greenbeach,Some,0.56,0.173,no,,
+58.41,58,41,Greenbeach,Some,0.56,0.173,no,,
+58.42,58,42,Greenbeach,Some,0.56,0.173,no,,
+58.43,58,43,The Pits East,None,0,0.0,no,,
+58.44,58,44,The Pits East,None,0,0.0,no,,
+58.45,58,45,The Pits East,None,0,0.0,no,,
+58.46,58,46,The Pits East,None,0,0.0,no,,
+58.47,58,47,The Pits East,None,0,0.0,no,,
+58.48,58,48,The Pits East,None,0,0.0,no,,
+58.49,58,49,The Pits East,None,0,0.0,no,,
+59.28,59,28,Forbidden Isle,Some,0.35,0.1,no,,
+59.29,59,29,Forbidden Isle,Some,0.35,0.1,no,,
+59.30,59,30,Forbidden Isle,Some,0.35,0.1,no,,
+59.35,59,35,Greenbeach,Some,0.56,0.173,no,,
+59.36,59,36,Greenbeach,Some,0.56,0.173,no,,
+59.37,59,37,Greenbeach,Some,0.56,0.173,no,,
+59.38,59,38,Greenbeach,Some,0.56,0.173,no,,
+59.39,59,39,Greenbeach,Some,0.56,0.173,no,,
+59.40,59,40,Greenbeach,Some,0.56,0.173,no,,
+59.41,59,41,Greenbeach,Some,0.56,0.173,no,,
+59.42,59,42,Greenbeach,Some,0.56,0.173,no,,
+59.43,59,43,The Pits East,None,0,0.0,no,,
+59.44,59,44,The Pits East,None,0,0.0,no,,
+59.45,59,45,The Pits East,None,0,0.0,no,,
+59.46,59,46,The Pits East,None,0,0.0,no,,
+59.47,59,47,The Pits East,None,0,0.0,no,,
+59.48,59,48,The Pits East,None,0,0.0,no,,
+60.26,60,26,Forbidden Isle,Some,0.35,0.1,yes,0,0
+60.27,60,27,Forbidden Isle,Some,0.35,0.1,no,,
+60.28,60,28,Forbidden Isle,Some,0.35,0.1,no,,
+60.29,60,29,Forbidden Isle,Some,0.35,0.1,no,,
+60.32,60,32,Greenbeach,Some,0.56,0.173,no,,
+60.34,60,34,Greenbeach,Some,0.56,0.173,no,,
+60.35,60,35,Greenbeach,Some,0.56,0.173,no,,
+60.36,60,36,Greenbeach,Some,0.56,0.173,yes,0,1
+60.37,60,37,Greenbeach,Some,0.56,0.173,yes,0,0
+60.38,60,38,Greenbeach,Some,0.56,0.173,yes,0,0
+60.39,60,39,Greenbeach,Some,0.56,0.173,no,,
+60.40,60,40,Greenbeach,Some,0.56,0.173,no,,
+60.41,60,41,Greenbeach,Some,0.56,0.173,no,,
+60.42,60,42,Greenbeach,Some,0.56,0.173,no,,
+60.43,60,43,The Pits East,None,0,0.0,no,,
+60.44,60,44,The Pits East,None,0,0.0,no,,
+60.45,60,45,The Pits East,None,0,0.0,yes,0,0
+60.46,60,46,The Pits East,None,0,0.0,yes,0,0
+60.47,60,47,The Pits East,None,0,0.0,yes,0,0
+60.48,60,48,The Pits East,None,0,0.0,no,,
+61.24,61,24,Forbidden Isle,Some,0.35,0.1,yes,1,7
+61.25,61,25,Forbidden Isle,Some,0.35,0.1,yes,0,0
+61.26,61,26,Forbidden Isle,Some,0.35,0.1,yes,1,5
+61.27,61,27,Forbidden Isle,Some,0.35,0.1,no,,
+61.28,61,28,Forbidden Isle,Some,0.35,0.1,no,,
+61.29,61,29,Forbidden Isle,Some,0.35,0.1,no,,
+61.35,61,35,Greenbeach,Some,0.56,0.173,no,,
+61.37,61,37,Greenbeach,Some,0.56,0.173,yes,0,2
+61.38,61,38,Greenbeach,Some,0.56,0.173,yes,0,1
+61.39,61,39,Greenbeach,Some,0.56,0.173,no,,
+61.40,61,40,Greenbeach,Some,0.56,0.173,no,,
+61.41,61,41,Greenbeach,Some,0.56,0.173,no,,
+61.42,61,42,The Pits East,None,0,0.0,no,,
+61.43,61,43,The Pits East,None,0,0.0,no,,
+61.44,61,44,The Pits East,None,0,0.0,no,,
+61.45,61,45,The Pits East,None,0,0.0,yes,0,0
+61.46,61,46,The Pits East,None,0,0.0,yes,0,0
+61.47,61,47,The Pits East,None,0,0.0,yes,0,0
+62.24,62,24,Forbidden Isle,Some,0.35,0.1,yes,0,0
+62.25,62,25,Forbidden Isle,Some,0.35,0.1,yes,0,0
+62.26,62,26,Forbidden Isle,Some,0.35,0.1,yes,0,0
+62.27,62,27,Forbidden Isle,Some,0.35,0.1,no,,
+62.28,62,28,Forbidden Isle,Some,0.35,0.1,no,,
+62.29,62,29,Forbidden Isle,Some,0.35,0.1,no,,
+62.32,62,32,Greenbeach,Some,0.56,0.173,no,,
+62.38,62,38,Greenbeach,Some,0.56,0.173,yes,1,6
+62.43,62,43,The Pits East,None,0,0.0,no,,
+62.44,62,44,The Pits East,None,0,0.0,no,,
+62.45,62,45,The Pits East,None,0,0.0,yes,0,0
+62.46,62,46,The Pits East,None,0,0.0,yes,0,0
+63.23,63,23,Forbidden Isle,Some,0.35,0.1,no,,
+63.24,63,24,Forbidden Isle,Some,0.35,0.1,no,,
+63.25,63,25,Forbidden Isle,Some,0.35,0.1,no,,
+63.31,63,31,Greenbeach,Some,0.56,0.173,no,,
+63.38,63,38,Greenbeach,Some,0.56,0.173,no,,
+63.43,63,43,The Pits East,None,0,0.0,no,,
+63.44,63,44,The Pits East,None,0,0.0,no,,

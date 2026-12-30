@@ -14,7 +14,7 @@ const { memberCap } = await load(spec, 'hierarchy');
 const { bandsNear } = await load(spec, 'intrigue');
 const { coloniesOf } = await load(spec, 'colonies');
 
-const SEED = 17, w = createWorld({ seed: SEED, bots: 3 }); // a world in which every order of OrdersTests.cs can be carried out
+const SEED = 22, w = createWorld({ seed: SEED, bots: 3 }); // a world in which every order of OrdersTests.cs can be carried out
 const WARMUP = 400;
 for (let t = 0; t < WARMUP; t++) step(w);
 const counted = { ...w.stats.events };

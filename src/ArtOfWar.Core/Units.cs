@@ -277,7 +277,7 @@ public static class Units
     public static double MarchFactor(Faction f, Army army)
     {
         var m = army.General is not null ? Hierarchy.MemberOf(f, army.General) : null;
-        return m?.Office == "cavalry_general" ? 0.7 : 1;
+        return (m?.Office == "cavalry_general" ? 0.7 : 1) * HorseRules.RideFactor(army); // the General of Cavalry, and the horses themselves
     }
 
     public static OrderResult DispatchCommander(World w, Faction f, Member m, Army army)
@@ -419,15 +419,16 @@ public static class Units
             if (u!.N < 3) return Fail("too few to march alone");
             if (Duels.DuelOf(w, f, x => x.M.Id == u.Leader.Member || (u.Men?.Contains(x.M.Id) ?? false)) is not null) return Fail(Duels.Busy);
             if (Armies.ArmiesOf(w, f.Id).Count(x => x.Detached == true) >= MaxDetached) return Fail($"at most {N(MaxDetached)} detachments");
-            double n = u.N, share = n / a.Troops, elite = Or0(a.Elite ?? 0) * share;
+            double n = u.N, share = n / a.Troops, elite = Or0(a.Elite ?? 0) * share, mounts = Math.Floor(Or0(a.Horses ?? 0) * share + 0.5);
             a.Units.SpliceOut(u);
             a.Troops -= n;
             if (Or0(a.Elite ?? 0) != 0) a.Elite -= elite;
+            if (mounts != 0) a.Horses -= mounts; // its share of the horses goes with it
             var b = new Army
             {
                 Id = w.NextArmyId++, Faction = f.Id, General = u.Leader.Member, Troops = n, Morale = a.Morale, Supply = Math.Min(a.Supply, 12), Site = a.Site, Path = [],
                 Progress = 0, Mission = "idle", Target = null, Born = w.Tick, IdleSince = w.Tick, Fought = 0, Detached = true, Name = u.Name,
-                Elite = Or0(elite) != 0 ? elite : null,
+                Elite = Or0(elite) != 0 ? elite : null, Horses = mounts != 0 ? mounts : null,
             };
             w.Armies.Set(b.Id, b);
             if (u.Men is { Count: > 0 }) TakeIn(UnitsOf(b)[0], u.Men);
@@ -446,6 +447,7 @@ public static class Units
             a.Supply = (a.Supply * a.Troops + b.Supply * b.Troops) / t;
             a.Troops = t;
             if (Or0(b.Elite ?? 0) != 0) a.Elite = Or0(a.Elite ?? 0) + b.Elite!.Value;
+            if (HorseRules.Truthy(b.Horses)) a.Horses = Or0(a.Horses ?? 0) + b.Horses!.Value;
             var men = new[] { a, b }.SelectMany(x => (x.Units ?? []).SelectMany(u => u.Men ?? [])).ToList();
             a.Units = null;
             a.General ??= b.General;

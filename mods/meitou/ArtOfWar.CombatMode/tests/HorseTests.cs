@@ -42,6 +42,18 @@ public class HorseTests
     }
 
     [Fact]
+    public void An_age_has_a_word()
+    {
+        Assert.Equal("foal", HorseRules.AgeWord(0.1f));
+        Assert.Equal("young", HorseRules.AgeWord(0.4f));
+        Assert.Equal("prime", HorseRules.AgeWord(0.8f));
+        Assert.Equal("prime", HorseRules.AgeWord(1.1f));
+        Assert.Equal("mature", HorseRules.AgeWord(1.2f));
+        Assert.Equal("old", HorseRules.AgeWord(1.35f));
+        Assert.Equal("old", HorseRules.AgeWord(1.5f));
+    }
+
+    [Fact]
     public void A_breed_is_fixed_by_the_horse_and_stays_within_its_spread()
     {
         Assert.Equal(Rules.Breed(42), Rules.Breed(42));
@@ -85,6 +97,22 @@ public class HorseTests
         Assert.Equal(6, athletics, 3);
         Assert.Equal(-4, strength, 3);
         Assert.Equal(-0.1f, carry, 3);
+    }
+
+    [Fact]
+    public void A_weak_foals_changes_never_take_a_stat_of_the_game_under_one()
+    {
+        var foal = new HorseProfile(0.7f, 0.42f, 1.5f, 0);
+        var (athletics, strength, carry) = Rules.StatChanges(foal, storedAthletics: 12, storedStrength: 22);
+        Assert.Equal(-11, athletics, 3); // (0.7 - 1) x 60 would be -18: it stops at 1
+        Assert.Equal(-21, strength, 3);  // (0.42 - 1) x 40 would be -23.2
+        Assert.Equal(-0.58f, carry, 3);  // what it carries is its own figure, as before
+
+        var (a2, s2, _) = Rules.StatChanges(new HorseProfile(1.1f, 0.9f, 1, 0), storedAthletics: 30, storedStrength: 30);
+        Assert.Equal((6f, -4f), (MathF.Round(a2, 3), MathF.Round(s2, 3))); // a grown horse: as before
+
+        var (a3, s3, _) = Rules.StatChanges(foal, storedAthletics: 0.5f, storedStrength: 0.2f);
+        Assert.Equal((0f, 0f), (a3, s3)); // one the game already has under one is not lowered further
     }
 
     [Fact]

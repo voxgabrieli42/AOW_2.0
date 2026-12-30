@@ -247,6 +247,8 @@ public static class Persist
             Tier = Int(r["tier"]), Garrison = Number(r["garrison"]), Buildings = Numbers(r["buildings"]),
         };
         foreach (var k in (string[])["fort", "tower", "turret", "gate"]) if (!s.Buildings.Has(k)) s.Buildings.Set(k, 0); // migrate: forts came later, and towers, turrets and gates after them
+        s.Pasture = NumberOrNull(r["pasture"]);
+        s.Herd = NumberOrNull(r["herd"]) ?? JsMath.Round(HorseRules.HerdCap(s) * HorseRules.Start); // migrate: a save from before horses gets herds by its land
         s.Colony = r["colony"] is JsonObject c ? ReadColony(new Reader(c)) : null;
         s.Conquered = IntOrNull(r["conquered"]);
         s.Expanded = NumberOrNull(r["expanded"]);
@@ -275,6 +277,7 @@ public static class Persist
             Name = Str(r["name"]), Capital = Int(r["capital"]), Treasury = Number(r["treasury"]), Cohesion = Number(r["cohesion"]), Parent = IntOrNull(r["parent"]),
             Born = Int(r["born"]), PeakSites = Int(r["peakSites"]), Momentum = NumberOrNull(r["momentum"]) ?? 0, Online = BoolOrNull(r["online"]) ?? true,
             OfflineLosses = IntOrNull(r["offlineLosses"]) ?? 0, Spies = IdObject(r["spies"]), Grudge = IdObject(r["grudge"]),
+            Horses = NumberOrNull(r["horses"]) ?? 0,
             Agents = r["agents"] is JsonArray ags ? [.. ags.Select(n => ReadAgent(Obj(n)))] : [], // a save from before spies were people has none
             Intel = r["intel"] is JsonArray its ? [.. its.Select(n => ReadIntel(Obj(n)))] : [],
             Members = List(r["members"], n => ReadMember(Obj(n))),
@@ -413,7 +416,7 @@ public static class Persist
             Mission = Str(r["mission"]), Target = IntOrNull(r["target"]), Born = Int(r["born"]), IdleSince = Int(r["idleSince"]), Fought = Int(r["fought"]),
             Kit = r["kit"] is JsonObject ? Numbers(r["kit"]) : null, Levy = BoolOrNull(r["levy"]), Detached = BoolOrNull(r["detached"]),
             Name = StrOrNull(r["name"]), NextUnit = IntOrNull(r["nextUnit"]), Wounded = NumberOrNull(r["wounded"]), Discipline = IntOrNull(r["discipline"]),
-            Cross = BoolOrNull(r["cross"]),
+            Cross = BoolOrNull(r["cross"]), Horses = NumberOrNull(r["horses"]),
         };
         a.Units = r["units"] is JsonArray us ? [.. us.Select(u => ReadUnit(Obj(u)))] : null;
         if (r["incoming"] is JsonObject i)

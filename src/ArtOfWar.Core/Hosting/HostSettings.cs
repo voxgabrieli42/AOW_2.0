@@ -61,6 +61,37 @@ public sealed record HostSettings
     /// </summary>
     public int News { get; init; } = 40;
 
+    /// <summary>
+    /// In the game's towns (docs/CITIES.md "In the game"): the SQUAD_TEMPLATE whose leader stands in a town as its magistrate, under the
+    /// magistrate's own name, in the town's faction. Kenshi's "Civilian solo"; empty, nobody stands there, and those who did leave.
+    /// </summary>
+    public string MagistrateSquad { get; init; } = "1122-gamedata.base";
+
+    /// <summary>
+    /// The BUILDING that stands in a town for each archers' tower of the place. Kenshi's "Mounted Crossbow"; empty, none is raised any more
+    /// (those that stand stay: without the id they are not known for ours).
+    /// </summary>
+    public string TowerBuilding { get; init; } = "2881-gamedata.base";
+
+    /// <summary>
+    /// The BUILDING that stands in a town for each harpoon turret of the place. Kenshi's "Harpoon Turret"; empty, none is raised any more.
+    /// </summary>
+    public string TurretBuilding { get; init; } = "2870-gamedata.base";
+
+    /// <summary>
+    /// Horses (docs/HORSES.md "In the game"): the SQUAD_TEMPLATEs that are wild herds of horses, by how their ids begin (the Combat Mode mod's
+    /// "aow_wild_horse_herd" and its "_few" and "_many"). Where the game's biomes hold such herds among their roaming squads, the land round
+    /// each town carries horses by its biome's share of them, in place of the terrain the strategic world made up; empty, or with no such
+    /// herd anywhere, the terrain decides.
+    /// </summary>
+    public string HerdSquads { get; init; } = "aow_wild_horse_herd";
+
+    /// <summary>
+    /// The share of a biome's roaming squads that are herds on the best land (the Combat Mode mod's <c>shareAtBest</c>): a biome with that
+    /// share or more carries all the horses a place can have, one with half of it half as many.
+    /// </summary>
+    public double HerdShareAtBest { get; init; } = 0.3;
+
     static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -99,5 +130,8 @@ public sealed record HostSettings
         Need(Notices is not null && Notices.All(n => !string.IsNullOrWhiteSpace(n)), "notices must be a list of event types");
         Need(ServedNotices is not null && ServedNotices.All(n => !string.IsNullOrWhiteSpace(n)), "servedNotices must be a list of event types");
         Need(double.IsFinite(ServedEvery) && ServedEvery is >= 0 and <= 86400, "servedEvery must be 0 to 86400 seconds");
+        foreach (var (key, id) in new[] { ("magistrateSquad", MagistrateSquad), ("towerBuilding", TowerBuilding), ("turretBuilding", TurretBuilding), ("herdSquads", HerdSquads) })
+            Need(id is not null && id.Length <= 200 && id == id.Trim(), $"{key} must be a record's id, or empty for none");
+        Need(double.IsFinite(HerdShareAtBest) && HerdShareAtBest is > 0 and <= 1, "herdShareAtBest must be above 0 and at most 1");
     }
 }

@@ -103,6 +103,11 @@ public sealed class Order
     public double? Politics { get; init; }
 
     /// <summary>
+    /// How many of the nation's horses an army raised takes (<c>raise_army</c>); null, all it can use.
+    /// </summary>
+    public double? Horses { get; init; }
+
+    /// <summary>
     /// An order as a player sends it to the Node server: a JSON object with the fields the server reads (<c>order</c> is a unit's order).
     /// A field of the wrong kind reads as absent.
     /// </summary>
@@ -121,6 +126,7 @@ public sealed class Order
             Band = Int(o["band"]), Id = Int(o["id"]), Proposal = Str(o["proposal"]), Movement = Str(o["movement"]), Method = Str(o["method"]),
             Edict = Str(o["edict"]), Text = Str(o["text"]), Target = Int(o["target"]), Force = Bool(o["force"]), With = Int(o["with"]), Unit = Int(o["unit"]),
             UnitOrder = Str(o["order"]), As = Str(o["as"]), Role = Str(o["role"]), War = Num(o["war"]), Cities = Num(o["cities"]), Politics = Num(o["politics"]),
+            Horses = Num(o["horses"]),
         };
     }
 }

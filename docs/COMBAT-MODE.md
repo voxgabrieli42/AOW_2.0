@@ -97,13 +97,17 @@ Garru Backpack with the barding mesh). Swap the art by changing `files`; the ids
 
 **Where horses come from**
 
-- **Wild:** a Wildlife squad, *Wild Horses* (`aow_wild_horse_herd`, 3 to 7 horses of mixed ages), is added to the roaming spawns
-  (`homeless spawns`) of every biome where a squad with goats, bulls or garrus already roams, plus any biome named in `herd.biomes`. Its
-  weight is 0.6 times the average entry of that biome, so herds are a common sight but not every squad.
+- **Wild:** Wildlife squads, *Wild Horses*, are added to the roaming spawns (`homeless spawns`) of every biome whose **climate** lets a horse
+  live, as many and as large as the land carries: herds of 5 to 10 and three squads in ten on the richest grass (`aow_wild_horse_herd_many`),
+  3 to 7 on middling land (`aow_wild_horse_herd`), 2 to 4 and seldom met in deserts and swamps (`aow_wild_horse_herd_few`), none where the
+  land is acid, ash or dead. The rule, the lands and what the game made of them are in [HORSES.md](HORSES.md#where-horses-live).
 - **Livestock caravans:** *Merchant Nomads* lead 1 to 3 horses in their string. Their trader's "Buying animals" window sells them like any
   animal (price from the animal's value and age).
 - **Stables:** *Horse Traders* (`aow_horse_traders`), a copy of Merchant Nomads with 3 to 6 horses, roam wherever the Merchant Nomads roam and
   live as residents in the towns in `stable.towns` (The Hub, Squin, Stack, Admag, Shark, World's End by default).
+- **Armies:** the game's roaming military squads take war horses along, by the land they are of, and their people ride them on the march
+  ([HORSES.md](HORSES.md#war-horses-and-riders)).
+- **Trainers:** horse trainers who are no player's break wild horses in for their faction ([HORSES.md](HORSES.md#the-horse-trainers-trade)).
 
 **Each horse is its own animal.** Its speed, strength and fear come from its age (the game's animal age: 0 a foal, 1 grown, 1.5 old), how
 young it still is, its combat experience and a breed rolled from its lasting id (each factor 0.85 to 1.15, the same horse always the same):
@@ -126,10 +130,12 @@ it runs 45 m away from the danger and won't take the rider's steering for 4 s. A
 threshold, more past it, less with skill): the rider is set down with no poise and out of breath for 1.5 s.
 
 **Beast Taming** is a skill in the stats window (Thievery column, under "Riding"). It calms the horse you ride (up to 75% less fear at 100)
-and lowers the throw chance. To **tame** a wild horse, select a character, right-click the horse and choose *Tame*: the character walks up and
-calms it for 8 s (3 s at 100 skill) with a task bar. Then it rolls (0.25 + 0.0065 x skill) / fear: on success the horse joins your squad, as a
-bought animal does; on failure it bolts. Getting hit, fighting or walking away cancels it. Taming trains the skill (+2 on success, +0.6 on a
-failure), and so does riding through danger.
+and lowers the throw chance. **Breaking in a wild horse is a horse trainer's work**: it takes Beast Taming 20, which is learnt by standing near
+while somebody of the trade breaks horses in (2 levels a horse, up to 20). To **tame** a wild horse, select a character of the trade,
+right-click the horse and choose *Tame* (greyed, with what the trade asks, for anybody else): the character walks up and calms it for 8 s (3 s
+at 100 skill) with a task bar. Then it rolls (0.25 + 0.0065 x skill) / fear: on success the horse joins your squad, as a bought animal does; on
+failure it bolts. Getting hit, fighting or walking away cancels it. Taming trains the skill (+2 on success, +0.6 on a failure), and so does
+riding through danger. The whole trade, with the trainers who are no player's, is in [HORSES.md](HORSES.md#the-horse-trainers-trade).
 
 Every number is in `HorseTuning` (`Rules/HorseRules.cs`) and can be overridden in `horses.json` under `tuning`. The panel of a horse shows its
 age word, Speed, Strength, Fear and Battles.
@@ -188,7 +194,12 @@ keep their items. Each entry's `pipeline` block holds the Three Kingdoms pipelin
 | Horse speed, strength, carrying | `Stats.Modifiers`, `Stats.CarryModifiers` | Yes |
 | Horse experience in the save | `world.SaveFields` (STATS record), breed from `world.LastingIds` | Yes |
 | Beast Taming | `AddSkill` | Yes |
-| Taming | `AddCharacterMenuVerbs`, `ModTaskBar`, joining via `DialogueSystem.JoinPlayer` | Menu and bar yes; joining **No**, internal |
+| Taming | `AddCharacterMenuVerbs`, `ModTaskBar`, `AddConsoleCommand`, joining via `DialogueSystem.JoinPlayer` | Menu, bar and console yes; joining **No**, internal |
+| Trainers who are no player's | `World.GiveOrder`, `PopulationSystem.Defect` into their squad or a new one (`world.Squads.Add`), `world.CharacterTags`, `ModSkill.Set` | Yes, but the new squad: **No**, internal |
+| A trainer in every town | `ITownLifecycleObserver`, `PopulationSystem.SpawnPlatoon`, `Platoon.ModTags`, `HoldPlatoon` | Yes |
+| War horses of the game's armies | `IModDataPhase` (`Edit` of SQUAD_TEMPLATE `animals` where `roaming military`) | Yes |
+| Riders who are no player's | `CharacterCold.ModHold`, `DrawAnchor`, `CharacterTable.Place` | Yes |
+| The census | plain file output from the tick system (`AOW_HORSE_CENSUS`) | Yes |
 | Fear | `CharacterFacts.Senses`, `ICombatHitObserver`, `ICombatEngageFilter` | Yes |
 | Lua | MoonSharp from the game's reference set | Yes (library) |
 | Third and first-person camera | Harmony prefix on `CameraRig.Update`; head bone from `ModContext.DrawnAt(EffectAnchor.Bone(id, "Bip01 Head"))` | **No**, internal |
@@ -200,7 +211,9 @@ without that piece. They need `MeitouPublicized`. If Meitou later adds a camera 
 
 ## Limits and next steps
 
-- **Not run in the game.** Next is a playtest on Gabriel's machine with the checklist below.
+- **Fighting in person has not been run in the game.** Next is a playtest with a screen, with the checklists below. The horses have run in the
+  real game, without graphics, on 2026-12-30: the herds over the whole map, the trainers, a horse broken in for a faction and for a player, the
+  war horses and their riders, saving and loading ([HORSES.md](HORSES.md#the-test-in-the-real-game)). How any of it looks was not seen.
 - **Animations are the game's own.** Attacks, blocks and dodges play Kenshi's techniques. Dodges get a sidestep on top. A dodge roll, a parry
   clip and a riposte finisher need new animations, through `skill category animation override` or an `IAnimationSource` (Meitou docs
   "Animation").
@@ -217,10 +230,15 @@ without that piece. They need `MeitouPublicized`. If Meitou later adds a camera 
 1. Start a game and check the log: `horses: aow_warhorse "War Horse" made from ...`, the number of biomes the wild herds roam, the caravans and
    the stable towns. A line saying a template was not found means a name in `horses.json` needs changing for this install.
 2. `animalage` on a horse (dev console) and its panel: Speed, Strength and Fear should follow the table above.
-3. Find a wild herd, right-click a horse, *Tame*: the bar fills; on success the horse joins the squad. Beast Taming rises in the stats window.
+3. Find a wild herd and right-click a horse with a character who has not the trade: the *Tame* row is greyed and says what the trade asks. Stand
+   by a town's Horse Trainer (or the Horse Traders' leader) while they break horses in: Beast Taming rises by 2 a horse, up to 20. Then *Tame*:
+   the bar fills; on success the horse joins the squad. The console's `horses` and `horse-tame <c:slot.gen>` do the same without the mouse.
 4. Buy a horse from Merchant Nomads or a stable's Horse Traders.
-5. Ride into a fight: the horse never attacks; a young one panics and bolts or throws you; a seasoned one stays.
-6. Check the horse's look: the stand-in horse should walk and gallop with its own clips. If it stands in its bind pose, the bull's ANIMATION
+5. Watch a town's Horse Trainer near wild horses: he walks to one, the *Taming* bar fills, and the horse is his faction's (the log says so).
+6. Meet an army on the road (a Holy Army Patrol in Okran's Pride): it has horses, and its soldiers sit on them while it marches and get off to
+   fight. Check where they sit and how the horse moves under them.
+7. Ride into a fight: the horse never attacks; a young one panics and bolts or throws you; a seasoned one stays.
+8. Check the horse's look: the stand-in horse should walk and gallop with its own clips. If it stands in its bind pose, the bull's ANIMATION
    records name clips the horse's skeleton lacks: rename the clips in the pipeline or re-skin the horse on `bull.skeleton`.
 
 ## Riding: in-game checklist
