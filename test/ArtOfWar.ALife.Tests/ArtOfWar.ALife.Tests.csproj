@@ -12,5 +12,6 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <ProjectReference Include="..\..\src\ArtOfWar.ALife\ArtOfWar.ALife.csproj" />
+    <ProjectReference Include="..\..\src\ArtOfWar.ALife.Hosting\ArtOfWar.ALife.Hosting.csproj" />
   </ItemGroup>
 </Project>

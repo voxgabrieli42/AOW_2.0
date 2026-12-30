@@ -14,6 +14,11 @@ public static class Rules
     public const int Day = 1440;
 
     /// <summary>
+    /// The threat from which a place is dangerous: people think of leaving, and the chronicle says so.
+    /// </summary>
+    public const int Danger = 250;
+
+    /// <summary>
     /// How much somebody wants sleep by how rested they are (0, 100, .. 1000).
     /// </summary>
     public static readonly int[] Tired = [1000, 960, 880, 760, 620, 470, 330, 210, 120, 50, 0];

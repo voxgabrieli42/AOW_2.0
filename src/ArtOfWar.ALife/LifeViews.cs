@@ -191,6 +191,7 @@ public sealed partial class Life
             EventKind.OwnerChanged => $"{at} changed hands",
             EventKind.RoadClosed => $"the way between {at} and {place(e.Other)} was cut",
             EventKind.RoadOpened => $"the way between {at} and {place(e.Other)} was opened",
+            EventKind.Dwindled => $"{at} lost many of its people",
             _ => e.Kind.ToString(),
         };
         return $"day {e.Minute / Rules.Day}, {e.Minute / 60 % 24:00}:{e.Minute % 60:00}: {text}";

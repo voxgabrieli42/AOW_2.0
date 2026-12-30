@@ -122,6 +122,11 @@ public enum EventKind : byte
     /// </summary>
     RoadClosed,
     RoadOpened,
+
+    /// <summary>
+    /// A place came to hold fewer people than the world followed there: some of them died of it, moved or left.
+    /// </summary>
+    Dwindled,
 }
 
 /// <summary>

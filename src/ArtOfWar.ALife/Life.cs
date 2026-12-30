@@ -15,7 +15,7 @@ namespace ArtOfWar.ALife;
 /// </summary>
 public sealed partial class Life
 {
-    const int EventKinds = 19;
+    const int EventKinds = 20;
 
     readonly LifeSettings _s;
     readonly WorldGraph _g;
@@ -195,8 +195,8 @@ public sealed partial class Life
                 _threat[place] = threat;
                 long why = 0;
                 if (c.B != held) _cause[place] = why = Emit(EventKind.OwnerChanged, -1, c.B, place, 0, c.Tag);
-                if (threat / 250 > was / 250) _cause[place] = Emit(EventKind.ThreatRose, -1, -1, place, why, c.Tag);
-                else if (threat / 250 < was / 250) _cause[place] = Emit(EventKind.ThreatEased, -1, -1, place, why, c.Tag);
+                if (threat >= Rules.Danger && was < Rules.Danger) _cause[place] = Emit(EventKind.ThreatRose, -1, -1, place, why, c.Tag);
+                else if (threat < Rules.Danger && was >= Rules.Danger) _cause[place] = Emit(EventKind.ThreatEased, -1, -1, place, why, c.Tag);
                 break;
             }
             case CommandKind.SetRoad:
@@ -227,26 +227,27 @@ public sealed partial class Life
             {
                 // Fewer live here than the world follows here: it says who is no longer among them.
                 int n = here.Count - _pop[place];
+                long why = _cause[place] = Emit(EventKind.Dwindled, -1, -1, place, _cause[place]);
                 foreach (int id in here.OrderBy(id => H(id, day, Purpose.Attrition)).ThenBy(id => id).Take(n).ToList())
                 {
                     var p = _people[id];
                     bool present = !p.OnRoad && p.Place == place;
                     if (present && _threat[place] >= 400)
                     {
-                        Die(p, EventKind.KilledInFall, _cause[place], 0);
+                        Die(p, EventKind.KilledInFall, why, 0);
                         continue;
                     }
                     // Somebody away stays where they are if it has room; anybody else moves to the neighbour with most.
                     int to = !present && !p.OnRoad && _pop[p.Place] > _residents[p.Place].Count ? p.Place : Room(place);
                     if (to < 0)
                     {
-                        Gone(p, EventKind.Left, _cause[place], 0);
+                        Gone(p, EventKind.Left, why, 0);
                         continue;
                     }
                     here.Remove(id);
                     Lodge(to, id);
                     p.Home = to;
-                    Remember(p, Emit(EventKind.Migrated, id, to, place, _cause[place]));
+                    Remember(p, Emit(EventKind.Migrated, id, to, place, why));
                 }
             }
             int quota = Quota(place);
@@ -374,16 +375,17 @@ public sealed partial class Life
     void Settle(Person p, long t)
     {
         long minutes = t - p.Since;
-        int rest = 0, company = 0, coin = 0;
+        int rest = 0, company = 0, coin = 0, paid = 0;
         switch (p.Activity)
         {
             case Activity.Idle:
                 rest = -15;
-                company = -20;
+                company = p.Place == p.Home && AmongKin(p) ? 25 : -20; // time at home with one's own costs nothing
                 break;
             case Activity.Sleep:
                 rest = p.Place == p.Home || p.Post == (sbyte)PostKind.Bed ? 110 : 60; // a bed, or the ground
                 company = -5;
+                if (minutes >= 240) paid = p.Place == p.Home ? 16 : p.Post == (sbyte)PostKind.Bed ? 24 : 8; // a day's bed and board
                 break;
             case Activity.Work:
                 rest = -45;
@@ -402,8 +404,20 @@ public sealed partial class Life
         }
         p.Rest = (short)Math.Clamp(p.Rest + rest * minutes / 60, 0, 1000);
         p.Company = (short)Math.Clamp(p.Company + company * minutes / 60, 0, 1000);
-        p.Coin = (int)Math.Max(0, p.Coin + coin * minutes / 60);
+        p.Coin = (int)Math.Max(0, p.Coin + coin * minutes / 60 - paid);
         Release(p);
+    }
+
+    /// <summary>
+    /// True when kin or a friend of somebody lives in the same town.
+    /// </summary>
+    bool AmongKin(Person p)
+    {
+        foreach (var b in p.Bonds)
+        {
+            if (_people.TryGetValue(b.Other, out var o) && o.Home == p.Home) return true;
+        }
+        return false;
     }
 
     void Release(Person p)
@@ -427,12 +441,12 @@ public sealed partial class Life
         p.Way = p.Toward = -1;
 
         int unrest = Math.Max(_threat[e.A], _threat[e.B]);
-        int danger = e.Danger + unrest / 8 + _g.Regions[_g.Places[p.Place].Region].Threat / 40;
+        int danger = e.Danger + unrest / 20 + _g.Regions[_g.Places[p.Place].Region].Threat / 40;
         if (p.Role == Role.Guard) danger /= 2;
         if (Keyed.Happens(H(p.Id, t, Purpose.Road, 0), danger))
         {
-            long cause = _threat[p.Place] >= 250 ? _cause[p.Place] : _threat[from] >= 250 ? _cause[from] : 0;
-            if (Keyed.Happens(H(p.Id, t, Purpose.Road, 1), Math.Clamp(180 - p.Bold / 10 + unrest / 5, 40, 500)))
+            long cause = _threat[p.Place] >= Rules.Danger ? _cause[p.Place] : _threat[from] >= Rules.Danger ? _cause[from] : 0;
+            if (Keyed.Happens(H(p.Id, t, Purpose.Road, 1), Math.Clamp(160 - p.Bold / 10 + unrest / 10, 40, 400)))
             {
                 Die(p, EventKind.KilledOnRoad, cause, 0);
                 return false;
@@ -520,7 +534,7 @@ public sealed partial class Life
         if (home && threat < 600 && Rules.PostOf(p.Role) is { } post && Rules.Within(shift, hour)
             && (p.Role == Role.Keeper ? place.PostsOf(PostKind.Tavern) > 0 : Free(here, post)))
         {
-            score[(int)Choice.Work] = (620 + p.Greed / 8) * Rules.At(Rules.Fit, p.Rest) / 1000;
+            score[(int)Choice.Work] = Math.Max(1, (620 + p.Greed / 8 - Comfort(p)) * Rules.At(Rules.Fit, p.Rest) / 1000);
         }
         if (p.Coin >= 3 && threat < 600 && Free(here, PostKind.Tavern))
         {
@@ -535,7 +549,7 @@ public sealed partial class Life
         }
         else
         {
-            if (p.Role != Role.Guard && threat >= 250 && Safer(here) is >= 0 and var refuge)
+            if (p.Role != Role.Guard && threat >= Rules.Danger && Safer(here) is >= 0 and var refuge)
             {
                 score[(int)Choice.Flee] = Math.Min(1000, threat + (600 - p.Bold) / 2);
                 goal = refuge;
@@ -546,11 +560,11 @@ public sealed partial class Life
                 bool refugee = p.Fear != 0;
                 if (!refugee || _threat[p.Home] < 150) score[(int)Choice.GoHome] = night ? 350 : refugee ? 850 : 780;
             }
-            else if (threat < 250)
+            else if (threat < Rules.Danger)
             {
                 if (p.Role == Role.Trader && hour is >= 5 and < 10 && p.Coin >= 20 && p.Rest >= 350 && Market(here, t) is >= 0)
                 {
-                    score[(int)Choice.Trade] = 760;
+                    score[(int)Choice.Trade] = Math.Max(1, 760 - Comfort(p));
                 }
                 if (hour is >= 6 and < 13 && p.Company < 350 && FriendAway(p) >= 0) score[(int)Choice.Visit] = 300 + p.Sociable / 4;
             }
@@ -615,7 +629,7 @@ public sealed partial class Life
                 {
                     p.Errand = Errand.Trade;
                     p.Goal = Market(here, t);
-                    p.Stake = p.Coin * 3 / 4;
+                    p.Stake = Math.Min(300, p.Coin * 3 / 4); // what one person carries
                     p.Coin -= p.Stake;
                 }
                 Walk(p, t);
@@ -633,6 +647,11 @@ public sealed partial class Life
                 break;
         }
     }
+
+    /// <summary>
+    /// How much less somebody cares to earn for the coin they already have: the comfortable work less, and spend.
+    /// </summary>
+    static int Comfort(Person p) => Math.Min(500, p.Coin / 6);
 
     static Choice ChoiceOf(Errand errand) => errand switch
     {
@@ -827,12 +846,25 @@ public sealed partial class Life
             if (!_people.TryGetValue(b.Other, out var o) || Bound(o, p.Id) == 0) continue;
             Remember(o, Emit(EventKind.Mourned, o.Id, p.Id, o.Place, death));
             o.Company = (short)Math.Max(0, o.Company - 300);
-            if (killed && b.Kin && o.Bold >= 650 && o.Role != Role.Guard)
+            if (killed && b.Kin && o.Bold >= 650 && o.Role != Role.Guard && GuardsOf(o.Home) < 2 * _g.Places[o.Home].PostsOf(PostKind.Gate))
             {
                 o.Role = Role.Guard;
                 Remember(o, Emit(EventKind.TookUpArms, o.Id, p.Id, o.Place, death));
             }
         }
+    }
+
+    /// <summary>
+    /// The guards among a place's followed residents. A town arms no more than its gates can use, by day and by night.
+    /// </summary>
+    int GuardsOf(int place)
+    {
+        int n = 0;
+        foreach (int id in _residents[place])
+        {
+            if (_people[id].Role == Role.Guard) n++;
+        }
+        return n;
     }
 
     /// <summary>

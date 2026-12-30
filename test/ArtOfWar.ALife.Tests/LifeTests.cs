@@ -244,7 +244,7 @@ public class LifeTests
         Assert.Equal(0, fallen.Residents(town));
         Assert.True(fallen.Happened(EventKind.KilledInFall) > 0);
         var death = fallen.Chronicle().First(e => e.Kind == EventKind.KilledInFall);
-        Assert.Equal(EventKind.ThreatRose, fallen.Because(death.Id)[0].Kind);
+        Assert.Equal([EventKind.Dwindled, EventKind.ThreatRose, EventKind.OwnerChanged], fallen.Because(death.Id).Select(e => e.Kind));
     }
 
     [Fact]

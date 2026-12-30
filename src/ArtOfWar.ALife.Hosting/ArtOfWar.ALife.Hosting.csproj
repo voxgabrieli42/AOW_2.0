@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ArtOfWar.ALife.Hosting</RootNamespace>
+    <Description>Art Of War as a host of ArtOfWar.ALife: the strategic world read as a map and as the state of its places. It only reads the strategic world.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ArtOfWar.ALife\ArtOfWar.ALife.csproj" />
+    <ProjectReference Include="..\ArtOfWar.Core\ArtOfWar.Core.csproj" />
+  </ItemGroup>
+</Project>

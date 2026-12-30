@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A long run of a world of people with no game: on a map from a seed with trouble made up for it, or beside a strategic world. Prints what
+    the world came to and what it cost. Not part of ArtOfWar.slnx. Arguments: (synthetic|strategic) [seed] [days] [places]; docs/ALIFE.md
+    has the commands.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ArtOfWar.ALife.Soak</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ArtOfWar.ALife.Hosting\ArtOfWar.ALife.Hosting.csproj" />
+  </ItemGroup>
+</Project>

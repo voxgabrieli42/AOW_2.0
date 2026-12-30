@@ -86,13 +86,17 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `ArtOfWar.slnx` | Solution for the C# projects |
 | `src/ArtOfWar.Core` | The strategic simulation (`Js/` holds the JavaScript semantics it relies on; `Hosting/` runs a world inside a game) |
 | `src/ArtOfWar.Meitou` | The MeitouClient code mod (`mod/` holds its manifest and settings); [GPL-3.0](src/ArtOfWar.Meitou/LICENSE), with Core and Bridge, which it is made of |
+| `src/ArtOfWar.ALife` | The people of the world: persistent individuals on a shared map of places and ways, with no engine or strategic-layer dependency ([docs/ALIFE.md](docs/ALIFE.md)) |
+| `src/ArtOfWar.ALife.Hosting` | Art Of War as a host of the people: the strategic world read as their map and as the state of their towns (read only) |
 | `src/ArtOfWar.Bridge` | The game server's side of the bridge: tells the strategic server who plays, and reads its nations |
 | `mods/meitou/` | Our other game mods: Together (other people's mods for every clan of a server), Combat Mode, Squad Tactics |
 | `tools/mods/` | `pack.sh` builds the packages we host; `check.mjs` compares the catalogue of mods with what their creators publish |
 | `test/ArtOfWar.Bridge.Tests` | xUnit tests of the bridge, also against the real strategic server |
 | `test/ArtOfWar.Core.Tests` | xUnit tests; `golden/` holds the values the Node server produced (`golden/COMMIT` says from which commit) |
+| `test/ArtOfWar.ALife.Tests` | xUnit tests of the people: determinism, saves, invariants, causes, and that the strategic world is untouched |
 | `tools/fixtures.sh`, `tools/trace/`, `tools/parity/` | Regenerate the goldens from the Node server; find where C# and Node part ways; check that an older version's worlds go on |
 | `tools/meitou/` | `pack.sh` builds the mod folder; `Smoke/` runs the mod's system in a real Meitou world; `presence.sh` runs it beside a strategic server |
+| `tools/alife/Soak` | A long run of a world of people with no game: what it came to and what it cost |
 | `client/desktop/` | Kenshi: Art Of War Online, the desktop client (Electron) |
 | `client/setup/` | The Windows setup (one exe) |
 | `client/rekenshi/` | Legacy: the RE_Kenshi plugin (C++), its Linux and Windows installers |
