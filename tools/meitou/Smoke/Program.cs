@@ -58,6 +58,7 @@ Check(borders.Count > 100 && borders.Select(b => b.Nation).Distinct().Count() ==
 Console.WriteLine(StrategicHost.Report(world.Snapshot.Extra<StrategicView>()!));
 
 Network.Run(Check);
+Orders.Run(Check);
 Challenge.Run(Check);
 await Presence.Run(Check);
 return failures.Count == 0 ? 0 : 1;

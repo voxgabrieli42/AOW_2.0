@@ -1,6 +1,6 @@
 # One world: every player on one server
 
-Status: plan and feasibility, 2026-12-15. Nothing in this document has run on a real server yet; every figure says where it comes from.
+Status: plan and feasibility, 2026-12-15; steps 1 to 3 built and run headless 2026-12-30 (step 3: [MEITOU.md](MEITOU.md#the-orders-window)). Nothing in this document has run for real players yet; every figure says where it comes from.
 
 **The aim.** Kenshi: Art Of War Online plays like an MMO: there is one world, it runs all the time, and every player is in it at once. Nations,
 armies, wars, towns and every NPC live on one large, robust server, not in each player's own save.
@@ -154,7 +154,7 @@ of them. This is a later stage, and only worth starting once one server is regul
 |---|---|---|
 | 1. Mod on API 9: **done** 2026-12-16 | `Meitou.References` 0.31.1, `apiVersion` 9 | The mod loads in a `--server --no-gpu` world and in a joined game |
 | 2. Shared view: **done**, not yet seen on a screen | `StrategicView` as a networked snapshot extra; `WarMap`, `Notices` and the report read it on a joined game | A joined game shows the server's nations, armies and news |
-| 3. Orders: **orders done**, the war table not | Player orders and the war table as networked commands with rank checks; a clan tied to a nation member ([MEITOU.md](MEITOU.md#what-it-does), "The players") | A player joins a nation, rises, and marches an army from inside the game |
+| 3. Orders: **done** 2026-12-30; the window not yet seen on a screen, and promote-then-march run in Smoke and the tests, not between two game processes | Player orders and the war table as networked commands with rank checks; a clan tied to a nation member ([MEITOU.md](MEITOU.md#the-orders-window)) | A player joins a nation, rises, and marches an army from inside the game |
 | 4. Robust server: **done** 2026-12-30, except a second machine | The keeper (pm2) saves every 5 minutes and stops through RCON; hourly and daily backups with checksums to `AOW_BACKUP_DIR` or an rsync target; `server/restore.mjs`, tested with stand-ins and on a real throwaway server (same game day, same mod world read back by `StrategicHost.Read`); the bad-save rule. No container (no Docker on the host) | Killing the server loses at most five minutes of play; a lost disk loses nothing once a second machine is the target (not set up) |
 | 5. Map API from the world: **done** 2026-12-17 | `/v1/map`, `/v1/table`, `/v1/me` from the server's world, over TLS ([MEITOU.md](MEITOU.md#on-a-server)) | The desktop client's Hall and War Table show the live server |
 | 6. Load test: **50 and 100 bots done** 2026-12-30, 200 not run | Meitou's bot swarm (`--connect --bots n`) against our server with the mod on, spread and crowded (`loadtest/meitou/`) | Figures for 50 and 100 bots [below](#load-test-results); 200 does not fit this machine and was not tried |
