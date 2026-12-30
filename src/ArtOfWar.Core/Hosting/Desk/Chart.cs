@@ -1,11 +1,12 @@
 namespace ArtOfWar.Core.Hosting.Desk;
 
 /// <summary>
-/// The part of the game's map (0 to 1 on each axis) a frame of so many pixels shows. At zoom 1 the whole map is in the frame.
+/// The part of the game's map (0 to 1 on each axis) a frame of so many pixels shows. At zoom 1 the whole map is in the frame, with some room round it for
+/// what stands at its edge.
 /// </summary>
 public sealed class Chart
 {
-    public const double Most = 12, Step = 1.25;
+    public const double Most = 12, Step = 1.25, Room = 0.93;
 
     double _x = 0.5, _y = 0.5;
 
@@ -18,7 +19,7 @@ public sealed class Chart
     /// <summary>
     /// How many pixels the whole map measures now.
     /// </summary>
-    public double Scale => Math.Min(Width, Height) * Zoom;
+    public double Scale => Math.Min(Width, Height) * Room * Zoom;
 
     public void Frame(double width, double height)
     {

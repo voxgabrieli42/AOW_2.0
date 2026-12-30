@@ -305,6 +305,11 @@ public class DeskTests
         Assert.Equal(("The order is given.", Tone.Good), desk.Status);
         desk.Tell(desk.View, desk.You, new ReplyView(1, 5, false, "Refused: only the ruler writes law."), desk.News);
         Assert.Equal("Refused: only the ruler writes law.", desk.Status.Text);
+
+        // a server that fell silent: the last news stays, and the foot says that it is old
+        desk = Open(w, f, ruler, DeskPage.Command, new DeskNews(Realm: RealmOf(w, f, ruler), Problem: "the server does not answer"));
+        Assert.Equal(("What you see is not new: the server does not answer.", Tone.Bad), desk.Status);
+        Assert.Contains(Rows(desk), r => r.Id.StartsWith("army."));
     }
 
     [Fact]

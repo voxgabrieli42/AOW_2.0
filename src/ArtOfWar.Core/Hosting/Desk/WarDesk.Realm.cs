@@ -15,9 +15,9 @@ public sealed partial class WarDesk
         var list = all.Select((n, i) => new Row($"nation.{n.Id}", RowKind.Card, $"{i + 1}. {n.Name}")
         {
             Value = Told.N(n.Standing.Score), Colour = n.Colour, Chosen = n.Id == chosen.Id, Part = n.Standing.Score / best, Run = () => _nation = n.Id,
-            More = $"{n.Leader} · {n.Places} {(n.Places == 1 ? "place" : "places")}{(n.Empire ? " · empire" : "")}{(n.Id == Nation ? " · yours" : n.Ai ? "" : " · led by a player")}",
+            More = $"{n.Leader} · {Places(n.Places)}{(n.Empire ? " · empire" : "")}{(n.Id == Nation ? " · yours" : n.Ai ? "" : " · led by a player")}",
         }).ToList();
-        return [new("nations", "天", $"Nations by power · {all.Count}", 1.15, list), new("nation", "國", chosen.Name, 1, NationRows(chosen))];
+        return [new("nations", "天", $"Nations by power · {all.Count}", 1.15, list), new("nation", "国", chosen.Name, 1, NationRows(chosen))];
     }
 
     List<Row> NationRows(NationView n)

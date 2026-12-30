@@ -8,7 +8,7 @@ public sealed partial class WarDesk
 
     JsonElement? Me => News?.Me;
 
-    IReadOnlyList<Column> YouPage() => [new("self", "將", "You", 1, SelfRows()), new("service", "國", Nation is null ? "Enter a nation" : NationName(Nation), 1, ServiceRows())];
+    IReadOnlyList<Column> YouPage() => [new("self", "将", "You", 1, SelfRows()), new("service", "国", Nation is null ? "Enter a nation" : NationName(Nation), 1, ServiceRows())];
 
     List<Row> SelfRows()
     {
@@ -88,7 +88,7 @@ public sealed partial class WarDesk
         rows.Add(Head("open", "Nations that take recruits"));
         rows.AddRange(OrdersPanel.Open(View).OrderByDescending(n => n.Standing.Score).ThenBy(n => n.Id).Select(n => new Row($"open.{n.Id}", RowKind.Card, n.Name)
         {
-            More = $"{n.Leader} · {n.Places} {(n.Places == 1 ? "place" : "places")}", Value = Told.N(n.Standing.Score), Colour = n.Colour, Across = 1,
+            More = $"{n.Leader} · {Places(n.Places)}", Value = Told.N(n.Standing.Score), Colour = n.Colour, Across = 1,
             Presses = [new($"join.{n.Id}", "Join", () => Wish(_linked ? new PlayWish(character, null, n.Id) : new CitizenWish(new(CitizenAct.Enlist, n.Id))))],
         }));
         rows.Insert(0, Head("found", "A nation of your own"));

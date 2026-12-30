@@ -24,12 +24,12 @@
 5. A window opened before the first snapshot or in a world without nations: a message, no exception.
 
 ## Tasks
-- [ ] **1. The world's standing in the view.** `NationView.Standing` (`Score`, `Military`, `Territory`, `Economy`, `Diplomacy`, `Trade`, `Troops`, `Allies`, `Wars`),
+- [x] **1. The world's standing in the view.** `NationView.Standing` (`Score`, `Military`, `Territory`, `Economy`, `Diplomacy`, `Trade`, `Troops`, `Allies`, `Wars`),
   filled by `StrategicHost.MakeView` and `MapDocument`. Test: both sources give the scores of `PublicMap.Nations`; the packet carries them.
-- [ ] **2. Map geometry.** `Lands.Between(places)`, `.Strokes(owners)` → `(X1,Y1,X2,Y2,Nation)`; `Chart` (`Zoom`, `ToScreen`, `ToMap`, `Drag`, `Wheel`, `Fit`, `Focus`); `Ground`.
+- [x] **2. Map geometry.** `Lands.Between(places)`, `.Strokes(owners)` → `(X1,Y1,X2,Y2,Nation)`; `Chart` (`Zoom`, `ToScreen`, `ToMap`, `Drag`, `Wheel`, `Fit`, `Focus`); `Ground`.
   Tests: a stroke separates only different owners; the point under the pointer stays under a wheel; `Ground` puts API places where the view has them.
-- [ ] **3. Errand and Desk.** Rows, pages, choices, `Outbox` of `Wish`. Tests per page: exact JSON of every order; no button without `may`; review focus 2, 3, 5.
-- [ ] **4. PlayerLink.** Against the real `MapServer`: me, realm, order refused and given, table edit; review focus 1; key never in errors.
-- [ ] **5. The client's hand-off.** `client/desktop/lib/ingame.js` (`write`, `ENV`), `launch({ingame})`, `main.js`. node tests.
-- [ ] **6. Theme and window.** Assets by `tools/meitou/theme/make.js`; `ArtWindow`; replaces `OrdersWindow`; pack.sh. Smoke: F1, clicks, right-click march, review focus 4.
+- [x] **3. Errand and Desk.** Rows, pages, choices, `Outbox` of `Wish`. Tests per page: exact JSON of every order; no button without `may`; review focus 2, 3, 5.
+- [x] **4. PlayerLink.** Against the real `MapServer`: me, realm, order refused and given, table edit; review focus 1; key never in errors.
+- [x] **5. The client's hand-off.** `client/desktop/lib/ingame.js` (`write`, `ENV`), `launch({ingame})`, `main.js`. node tests.
+- [x] **6. Theme and window.** Assets by `tools/meitou/theme/make.js`; `ArtWindow`; replaces `OrdersWindow`; pack.sh. Smoke: F1, clicks, right-click march, review focus 4.
 - [ ] **7. Previews, docs, version 0.10.0**, full test run, review, push.

@@ -56,7 +56,7 @@ public sealed partial class WarDesk
             Fact("justice", "Justice", $"{n.Num("justice")}", Mood(n.Num("justice")), n.Num("justice") / 100.0), Fact("places", "Places", $"{n.Num("places")}"),
         };
         if (Realm.At("you").Str("rank") == "ruler" && !Can("proclaim_empire")) rows.Add(Text("proclaim.at", $"With {n.Num("proclaimAt")} places you can proclaim an empire.", Tone.Mute));
-        return new("state", "國", n.Str("name"), 0.8, rows);
+        return new("state", "国", n.Str("name"), 0.8, rows);
     }
 
     Column OfficesColumn()
@@ -207,7 +207,7 @@ public sealed partial class WarDesk
         }).ToList();
         if (reign.Count == 0) reign.Add(Text("none", "None yet.", Tone.Mute));
         reign.Insert(0, Fact("reach", "Heard in", $"{Empire.Num("reach")} % of the land", part: Empire.Num("reach") / 100.0));
-        return [new("decree", "令", "Decree", 1, decree), new("reign", "詔", "Edicts of this reign", 1, reign)];
+        return [new("decree", "令", "Decree", 1, decree), new("reign", "诏", "Edicts of this reign", 1, reign)];
     }
 
     void Decree(string edict)
@@ -280,7 +280,7 @@ public sealed partial class WarDesk
             int id = p.Id(), done = p.Num("expanded");
             return new Row($"expand.{id}", RowKind.Card, p.Str("name")) { Value = $"{done} of 4", Tone = p.Is("capital") ? Tone.Gold : Tone.Plain, Across = 1, Presses = Can("expand_city") && done < 4 ? [new($"grow.{id}", Cats(p.Num("expandCost")), () => Send(Order("expand_city", ("site", id))))] : [] };
         }));
-        return [new("budget", "財", "Budget", 1, budget), new("ledger", "帳", "The last 30 days", 1, ledger), new("works", "城", "Movements and cities", 1, works)];
+        return [new("budget", "财", "Budget", 1, budget), new("ledger", "帐", "The last 30 days", 1, ledger), new("works", "城", "Movements and cities", 1, works)];
     }
 
     // ───────────── Colonies ─────────────
@@ -356,7 +356,7 @@ public sealed partial class WarDesk
             return new Row($"around.{id}", RowKind.Card, p.Str("name"))
             {
                 Colour = View!.Nation(id)?.Colour, Chosen = chosen.IsObject() && id == chosen.Id(), Run = () => _nation = id, MoreTone = p.Is("war") ? Tone.Bad : p.Is("ally") ? Tone.Good : Tone.Mute,
-                More = $"{(p.Is("war") ? "at war" : p.Is("ally") ? "ally" : "at peace")} · {p.Num("places")} places{(p.Is("empire") ? " · empire" : "")}",
+                More = $"{(p.Is("war") ? "at war" : p.Is("ally") ? "ally" : "at peace")} · {Places(p.Num("places"))}{(p.Is("empire") ? " · empire" : "")}",
             };
         }));
         foreach (var (b, first) in Realm.List("bands").Select((b, i) => (b, i == 0)))
@@ -368,9 +368,9 @@ public sealed partial class WarDesk
             if (Can("gift")) l.Add(new($"band.gift.{id}", "Gift", () => Start(Order("gift", ("band", id)), [Gold("A gift worth how much?")])));
             rows.Add(new Row($"band.{id}", RowKind.Card, $"{b.Num("size")} at {PlaceName(b.Whole("site"))}") { More = $"favour {b.Num("favour")}", Presses = l });
         }
-        if (!chosen.IsObject()) return [new("around", "鄰", "Other nations", 1, rows)];
+        if (!chosen.IsObject()) return [new("around", "邻", "Other nations", 1, rows)];
 
-        return [new("around", "鄰", "Other nations", 1, rows), new("foreign", "使", chosen.Str("name"), 1.15, ForeignRows(chosen)), new("secrets", "密", "Secrets of their court", 1, SecretRows(chosen))];
+        return [new("around", "邻", "Other nations", 1, rows), new("foreign", "使", chosen.Str("name"), 1.15, ForeignRows(chosen)), new("secrets", "密", "Secrets of their court", 1, SecretRows(chosen))];
     }
 
     static Func<JsonObject, Question> Means(int price) => Among("means", "How do you win them over?",
@@ -402,7 +402,7 @@ public sealed partial class WarDesk
 
         var road = Realm.List("messengers").ToList();
         if (road.Count > 0) rows.Add(Head("road", "Your people on the road"));
-        rows.AddRange(road.Select((z, i) => Text($"road.{i}", $"{Words.Name(z.Str("kind"))} · {PlaceName(z.Whole("site"))} → {PlaceName(z.Whole("to"))}", Tone.Mute)));
+        rows.AddRange(road.Select((z, i) => Text($"road.{i}", $"{Words.Name(z.Str("kind"))} · {PlaceName(z.Whole("site"))} to {PlaceName(z.Whole("to"))}", Tone.Mute)));
         return rows;
     }
 

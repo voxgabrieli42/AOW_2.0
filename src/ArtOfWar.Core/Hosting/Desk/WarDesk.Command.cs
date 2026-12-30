@@ -92,8 +92,8 @@ public sealed partial class WarDesk
     Column CommandSide()
     {
         if (_table is not null) return TableSide();
-        if (!_linked) return new("side", "軍", "Command", 1, PlainCommand());
-        if (Closed() is { } closed) return new("side", "軍", "Command", 1, [closed]);
+        if (!_linked) return new("side", "军", "Command", 1, PlainCommand());
+        if (Closed() is { } closed) return new("side", "军", "Command", 1, [closed]);
 
         var rows = new List<Row>();
         var all = Mine.ToList();
@@ -108,7 +108,7 @@ public sealed partial class WarDesk
         if (_armies.Count == 0 && all.Count > 0) rows.Add(Text("how", "Click one of your armies, on the map or here. Then right-click a place to march there, or to attack it if you are at war. Shift-click chooses several.", Tone.Mute));
         else if (_armies.Count > 1) Group(rows);
         else if (_armies.Count == 1) One(rows, ArmyOf(_armies.Min));
-        return new("side", "軍", "Command", 1, rows);
+        return new("side", "军", "Command", 1, rows);
     }
 
     static string SizeOf(JsonElement a) => Words.Name(a.Str("type"));
@@ -118,7 +118,7 @@ public sealed partial class WarDesk
     string Doing(JsonElement a)
     {
         string mission = a.Str("mission"), at = PlaceName(a.Whole("site"));
-        return mission == "idle" || a.Whole("target") is not int to || to < 0 ? $"at {at}" : $"{Words.Name(mission)} · {at}{(to != a.Whole("site") ? $" → {PlaceName(to)}" : "")}";
+        return mission == "idle" || a.Whole("target") is not int to || to < 0 ? $"at {at}" : $"{Words.Name(mission)} · {at}{(to != a.Whole("site") ? $" to {PlaceName(to)}" : "")}";
     }
 
     Row ArmyRow(JsonElement a, int number)

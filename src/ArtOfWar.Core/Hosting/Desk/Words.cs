@@ -46,8 +46,8 @@ static class Words
     /// <summary>The war table's pieces: their name, and the character that stands on them.</summary>
     public static readonly Term[] Pieces =
     [
-        new("squad", "Squad", "兵"), new("vehicle", "Vehicle", "車"), new("camp", "Camp", "營"), new("fort", "Fort", "壘"), new("city", "City", "城"), new("bridge", "Bridge", "橋"),
-        new("road", "Road", "路"), new("march", "March", "行"), new("front", "Front", "陣"), new("occupation", "Occupied land", "占"),
+        new("squad", "Squad", "兵"), new("vehicle", "Vehicle", "车"), new("camp", "Camp", "营"), new("fort", "Fort", "垒"), new("city", "City", "城"), new("bridge", "Bridge", "桥"),
+        new("road", "Road", "路"), new("march", "March", "行"), new("front", "Front", "阵"), new("occupation", "Occupied land", "占"),
     ];
 
     static readonly Dictionary<string, string> Others = new()

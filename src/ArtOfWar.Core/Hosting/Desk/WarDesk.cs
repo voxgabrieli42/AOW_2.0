@@ -76,6 +76,7 @@ public sealed partial class WarDesk
     void Say(string text, bool good = true) => (_said, _good) = (text, good);
 
     public (string Text, Tone Tone) Status => _said.Length > 0 ? (_said, _good ? Tone.Good : Tone.Bad)
+        : News is { Problem.Length: > 0, Realm: not null } old ? ($"What you see is not new: {old.Problem}.", Tone.Bad)
         : View is null ? ("", Tone.Mute) : ($"Day {View.Day}. {View.Nations.Count} nations, {View.Wars} {(View.Wars == 1 ? "war" : "wars")}.", Tone.Mute);
 
     public string Title => View is null ? "" : $"Day {View.Day}";
@@ -101,7 +102,7 @@ public sealed partial class WarDesk
     /// </summary>
     public IReadOnlyList<Column> Columns()
     {
-        if (View is null) return [new("none", "戰", "No war here", 1, [Text("none", "The nations of this game are not known yet. In a game with the Art Of War mod they appear within a moment.")])];
+        if (View is null) return [new("none", "战", "No war here", 1, [Text("none", "The nations of this game are not known yet. In a game with the Art Of War mod they appear within a moment.")])];
         if (Errand?.Asking is { } q) return [Ask(q)];
 
         return Page switch
@@ -126,7 +127,7 @@ public sealed partial class WarDesk
         if (q.Places && ShowsMap && q.Choices.Count > 0) rows.Add(Text("click", "Choose below, or click the place on the map.", Tone.Mute));
         rows.AddRange(q.Choices.Select((c, i) => new Row($"choice.{i}.{c.Value}", RowKind.Card, c.Text) { More = c.More, Run = () => Answer(c.Value) }));
         rows.Add(Buttons("ask.end", new Press("cancel", "Cancel", Cancel)));
-        return new("ask", "問", "One thing more", 1, rows);
+        return new("ask", "问", "One thing more", 1, rows);
     }
 
     string _typed = "";
@@ -250,6 +251,8 @@ public sealed partial class WarDesk
     static Tone Mood(double v) => v >= 60 ? Tone.Good : v >= 35 ? Tone.Gold : Tone.Bad;
 
     string PlaceName(int? id) => id is int i && i >= 0 && View?.Places.FirstOrDefault(p => p.Id == i) is { } p ? p.Name : "?";
+
+    static string Places(int count) => count == 1 ? "1 place" : $"{count} places";
 
     string NationName(int? id) => View?.Nation(id)?.Name ?? "nobody";
 
