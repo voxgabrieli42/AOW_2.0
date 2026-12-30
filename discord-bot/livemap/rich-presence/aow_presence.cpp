@@ -144,6 +144,8 @@ int main() {
     const char* ivEnv = std::getenv("AOW_INTERVAL_S");
     std::string api = apiEnv ? apiEnv : "http://127.0.0.1:4010";
     int interval = ivEnv ? std::atoi(ivEnv) : 15;
+    if (interval < 15) interval = 15;   // Discord allows one update per 15 s; 0 or garbage would spin
+    if (!*CLIENT_ID) { std::cerr << "AOW_CLIENT_ID is not set (Discord application id)\n"; return 1; }
     long startEpoch = (long)std::time(nullptr);
     int nonce = 0;
 #ifdef _WIN32

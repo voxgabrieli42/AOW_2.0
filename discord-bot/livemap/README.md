@@ -36,7 +36,8 @@ Nothing secret is stored in the repository. Hard-coded values in the original we
 | `LIVEMAP_PUBLIC_URL` | `routes.js`, `app-features.js`, `map-presence.js`, `/mapstatus` | Public base URL of the live map (was a private host name) |
 | `LIVEMAP_API_URL` | `/mapvisual` | Where the API listens (default `http://127.0.0.1:4010`) |
 | `STRATEGIC_URL` | `livemap.js` | Strategic server (default `http://127.0.0.1:4040`) |
-| `PORT` | `api-start.js` | API port (default 4010) |
+| `PORT` | `api-start.js` | API port (default 4010); `api-start.js` loads `.env` itself |
+| `LIVEMAP_ADMIN_TOKEN` | `api-server.js` | Needed (header `x-admin-token`) for `POST /api/livemap/cache/clear`; unset disables it. CORS allows GET/HEAD only |
 | `DISCORD_BOT_TOKEN` | C++ bot | Token for the C++ poster; `run-livemap-cpp.sh` reads `LIVEMAP_BOT_TOKEN` from `~/.env.services` and exports it, so it never reaches pm2's config |
 | `LIVE_MAP_CHANNEL_ID` | C++ bot | Channel the C++ bot posts the map to (was hard-coded) |
 | `AOW_CLIENT_ID`, `AOW_MAP_URL`, `AOW_API` | `aow_presence.cpp` | Rich-presence application id, map link (both were hard-coded), API base |

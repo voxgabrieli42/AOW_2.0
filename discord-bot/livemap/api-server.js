@@ -6,7 +6,8 @@ const app = express();
 const liveMapAPI = new LiveMapAPI();
 
 // Middleware
-app.use(cors());
+// Read-only API: browsers on other origins may GET, never write.
+app.use(cors({ methods: ['GET', 'HEAD'] }));
 app.use(express.json());
 
 // API Endpoints
@@ -43,8 +44,8 @@ app.get('/api/livemap/factions', async (req, res) => {
  */
 app.get('/api/livemap/events', async (req, res) => {
   try {
-    const limit = req.query.limit || 20;
-    const events = await liveMapAPI.getRecentEvents(parseInt(limit));
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
+    const events = await liveMapAPI.getRecentEvents(limit);
     res.json({
       success: true,
       data: events
@@ -103,6 +104,11 @@ app.get('/api/livemap/report', async (req, res) => {
  * Limpiar caché
  */
 app.post('/api/livemap/cache/clear', (req, res) => {
+  // Needs LIVEMAP_ADMIN_TOKEN (sent as `x-admin-token`); disabled while it is unset.
+  const token = process.env.LIVEMAP_ADMIN_TOKEN;
+  if (!token || req.get('x-admin-token') !== token) {
+    return res.status(403).json({ success: false, error: 'forbidden' });
+  }
   liveMapAPI.clearCache();
   res.json({
     success: true,

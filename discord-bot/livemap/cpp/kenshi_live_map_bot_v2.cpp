@@ -1,5 +1,6 @@
 #include <dpp/dpp.h>
 #include <iostream>
+#include <cstdlib>
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
 #include <thread>
@@ -16,7 +17,15 @@ using json = nlohmann::json;
 const std::string API_BASE = "http://127.0.0.1:4010"; // Local API server
 const std::string TAILSCALE_API = ""; // public base URL of the API, if any (see LIVEMAP_PUBLIC_URL in the README)
 const std::string BOT_TOKEN = ""; // Set via environment variable
-const dpp::snowflake LIVE_MAP_CHANNEL_ID = std::getenv("LIVE_MAP_CHANNEL_ID") ? std::stoull(std::getenv("LIVE_MAP_CHANNEL_ID")) : 0; // set LIVE_MAP_CHANNEL_ID
+// Unset, empty or non-numeric LIVE_MAP_CHANNEL_ID gives 0 (main() then refuses to start); std::stoull would throw during static init.
+static dpp::snowflake channel_from_env() {
+    const char* v = std::getenv("LIVE_MAP_CHANNEL_ID");
+    if (!v || !*v) return 0;
+    char* end = nullptr;
+    unsigned long long n = std::strtoull(v, &end, 10);
+    return (end && *end == '\0') ? dpp::snowflake(n) : dpp::snowflake(0);
+}
+const dpp::snowflake LIVE_MAP_CHANNEL_ID = channel_from_env();
 const int UPDATE_INTERVAL_SECONDS = 5;
 const int MAX_RETRIES = 3;
 
@@ -404,6 +413,10 @@ int main() {
 
     if (token.empty()) {
         Logger::error("DISCORD_BOT_TOKEN not set! Set via environment or hardcode");
+        return 1;
+    }
+    if (static_cast<uint64_t>(LIVE_MAP_CHANNEL_ID) == 0) {
+        Logger::error("LIVE_MAP_CHANNEL_ID not set or not a number");
         return 1;
     }
 
