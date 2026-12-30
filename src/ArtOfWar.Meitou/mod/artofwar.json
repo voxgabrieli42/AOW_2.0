@@ -27,5 +27,12 @@
   // turret (a "Harpoon Turret") of the place. "" leaves one out: the magistrates then leave; works are raised no more, and those that stand stay.
   "magistrateSquad": "1122-gamedata.base",
   "towerBuilding": "2881-gamedata.base",
-  "turretBuilding": "2870-gamedata.base"
+  "turretBuilding": "2870-gamedata.base",
+
+  // Horses (docs/mechanics/HORSES.md "In the game"). Where a mod spreads wild herds of horses over the game's biomes (the Combat Mode mod, by each
+  // biome's climate), the land round each town carries horses by the herds' share of its biome's roaming squads: the nations' herds, trainers
+  // and stables then follow the game's own land. "herdSquads" is how the ids of those herds' squads begin ("" or no such herd anywhere: the
+  // terrain the strategic world made up decides); "herdShareAtBest" is the herds' share on the best land.
+  "herdSquads": "aow_wild_horse_herd",
+  "herdShareAtBest": 0.3
 }

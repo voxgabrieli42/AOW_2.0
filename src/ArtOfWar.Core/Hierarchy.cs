@@ -19,7 +19,7 @@ public static class Hierarchy
         ["recruit"] = 0, ["member"] = 1, ["officer"] = 2, ["governor"] = 3, ["marshal"] = 3, ["steward"] = 3, ["ruler"] = 4,
     };
 
-    public static readonly string[] Jobs = ["unassigned", "gatherer", "builder", "engineer", "researcher", "scientist", "soldier", "guard", "merchant", "police"];
+    public static readonly string[] Jobs = ["unassigned", "gatherer", "builder", "engineer", "researcher", "scientist", "soldier", "guard", "merchant", "police", "horse_trainer"];
 
     /// <summary>
     /// Offence: seriousness, 1 (minor) to 5 (grave).
@@ -48,9 +48,9 @@ public static class Hierarchy
     /// </summary>
     static readonly Dictionary<string, (string Job, double Weight)[]> JobWeights = new()
     {
-        ["warmonger"] = [("soldier", 0.28), ("guard", 0.1), ("engineer", 0.12), ("builder", 0.07), ("gatherer", 0.12), ("police", 0.1), ("researcher", 0.05), ("scientist", 0.03), ("merchant", 0.13)],
-        ["builder"] = [("soldier", 0.1), ("guard", 0.08), ("engineer", 0.14), ("builder", 0.2), ("gatherer", 0.14), ("police", 0.08), ("researcher", 0.1), ("scientist", 0.06), ("merchant", 0.1)],
-        ["opportunist"] = [("soldier", 0.12), ("guard", 0.1), ("engineer", 0.06), ("builder", 0.08), ("gatherer", 0.12), ("police", 0.06), ("researcher", 0.06), ("scientist", 0.04), ("merchant", 0.36)],
+        ["warmonger"] = [("soldier", 0.28), ("guard", 0.1), ("engineer", 0.12), ("builder", 0.07), ("gatherer", 0.12), ("police", 0.1), ("researcher", 0.05), ("scientist", 0.03), ("merchant", 0.13), ("horse_trainer", 0.06)],
+        ["builder"] = [("soldier", 0.1), ("guard", 0.08), ("engineer", 0.14), ("builder", 0.2), ("gatherer", 0.14), ("police", 0.08), ("researcher", 0.1), ("scientist", 0.06), ("merchant", 0.1), ("horse_trainer", 0.04)],
+        ["opportunist"] = [("soldier", 0.12), ("guard", 0.1), ("engineer", 0.06), ("builder", 0.08), ("gatherer", 0.12), ("police", 0.06), ("researcher", 0.06), ("scientist", 0.04), ("merchant", 0.36), ("horse_trainer", 0.04)],
     };
 
     static readonly Dictionary<string, (string Offence, string Punishment)[]> DefaultLaws = new()
@@ -525,6 +525,7 @@ public static class Hierarchy
             case "disband_army":
             case "station_troops":
             case "muster_troops":
+            case "remount":
             {
                 var army = order.Army is int id ? w.Armies.Get(id) : null;
                 bool mine = army?.Faction == f.Id;
@@ -667,6 +668,7 @@ public static class Hierarchy
             case "disband_army":
             case "station_troops":
             case "muster_troops":
+            case "remount":
             {
                 var army = order.Army is int id ? w.Armies.Get(id) : null;
                 bool mine = army?.Faction == f.Id;
@@ -674,11 +676,12 @@ public static class Hierarchy
                 if ((err = Allowed(f, actorM, "reinforce", null)) is not null && !(mine && Units.Commands(f, actorM, army))) return OrderResult.Fail(err);
                 if (t == "raise_army")
                 {
-                    return Armies.RaiseArmy(w, f.Id, order.From, order.Amount, order.General, escort: order.On == true, kit: order.Kit, levy: order.Levy == true);
+                    return Armies.RaiseArmy(w, f.Id, order.From, order.Amount, order.General, escort: order.On == true, kit: order.Kit, levy: order.Levy == true, horses: order.Horses);
                 }
                 if (!mine) return OrderResult.Fail("not one of your armies");
                 if (t == "station_troops") return Cities.Station(w, army!, order.Amount);
                 if (t == "muster_troops") return Cities.Muster(w, army!, order.Amount);
+                if (t == "remount") return HorseRules.RemountArmy(w, army!.Id, order.Amount);
                 var duel = Duels.DuelOf(w, f, x => x.Army == army);
                 var done = t == "march_army" ? Armies.MarchArmy(w, army!.Id, order.To, cross: order.Force == true) : t == "retreat_army" ? Armies.RetreatArmy(w, army!.Id) : Armies.DisbandArmy(w, army!.Id);
                 if (done.Ok) Duels.Forsake(w, duel);
@@ -895,7 +898,37 @@ public static class Hierarchy
         {
             if (atWarNow && wts[i].Job == "soldier") wts[i].Weight *= 1.6;
             if (atWarNow && wts[i].Job == "engineer") wts[i].Weight *= 1.3;
+            if (atWarNow && wts[i].Job == "horse_trainer") wts[i].Weight *= 1.5;
             if (f.Justice < 45 && wts[i].Job == "police") wts[i].Weight *= 2;
+        }
+        var pasture = HorseRules.BestPasture(w, f);
+        if (pasture is null) // no land of theirs feeds a herd: nobody to train
+        {
+            for (int i = 0; i < wts.Length; i++) if (wts[i].Job == "horse_trainer") wts[i].Weight = 0;
+        }
+        // A court with pasture keeps one horse trainer at least: somebody idle, else one of the trade it has most too many of.
+        if (pasture is not null && have.GetValueOrDefault("horse_trainer") == 0 && workers.Count >= 6)
+        {
+            var pick = workers.Find(x => x.Job == "unassigned");
+            if (pick is null)
+            {
+                string? trade = null;
+                double surplus = double.NegativeInfinity;
+                foreach (var (j, v) in wts)
+                {
+                    if (j == "horse_trainer") continue;
+
+                    double sp = have.GetValueOrDefault(j) - v * workers.Count;
+                    if (sp > surplus) (surplus, trade) = (sp, j);
+                }
+                pick = workers.Where(x => x.Job == trade).OrderBy(x => x.Skill).ThenBy(x => x.Id).FirstOrDefault();
+            }
+            if (pick is not null)
+            {
+                have[pick.Job] = have.GetValueOrDefault(pick.Job) - 1;
+                pick.Job = "horse_trainer";
+                have["horse_trainer"] = 1;
+            }
         }
         foreach (var m in workers.Where(x => x.Job == "unassigned").ToList())
         {
@@ -912,6 +945,17 @@ public static class Hierarchy
             }
             m.Job = best!;
             have[best!] = have.GetValueOrDefault(best!) + 1;
+        }
+        // Horse trainers go where the herds are: the nation's best pasture, or one at least half as good.
+        if (pasture is not null)
+        {
+            foreach (var m in workers)
+            {
+                if (m.Job != "horse_trainer") continue;
+
+                var at = m.Site >= 0 && m.Site < w.Sites.Count ? w.Sites[m.Site] : null;
+                if (at?.Owner != f.Id || HorseRules.HerdCap(at) < HorseRules.HerdCap(pasture) * 0.5) m.Site = HorseRules.BestPasture(w, f, m)!.Id;
+            }
         }
         // 3. Dismiss the incorrigible, expel the seditious.
         foreach (var m in workers.ToList())

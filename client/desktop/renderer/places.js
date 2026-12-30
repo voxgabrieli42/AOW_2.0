@@ -1,7 +1,7 @@
 'use strict';
 // The Places page (城郭, walls and their towns): the places of the player's nation and who keeps them, their works, what holding a place lately taken
-// takes, the armies that may leave troops in a place or take them from it and march, and the nation's spies abroad with what they have told
-// (docs/mechanics/CITIES.md, docs/mechanics/SPIES.md). It only draws what GET /v1/realm and the map say and what the player is choosing (ui); app.js asks and sends.
+// takes, the armies that may leave troops in a place or take them from it and march, the nation's horses and the wild herds round its places, and
+// its spies abroad with what they have told (docs/mechanics/CITIES.md, docs/mechanics/SPIES.md, docs/mechanics/HORSES.md). It only draws what GET /v1/realm and the map say and what the player is choosing (ui); app.js asks and sends.
 // An order to march across the land of a nation at peace is answered with the nations it would make war on: it goes only at a second press.
 const AowPlaces = (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,7 +38,9 @@ const AowPlaces = (() => {
     const appoint = may.includes('appoint_magistrate') ? `<div class="row small">${select(`keeper:${p.id}`, [['', 'Send somebody to keep it…'], ...keepers(realm).map((x) => [x.id, `${x.name} (${x.rank}, skill ${x.skill}%)`])], ui.picks[`keeper:${p.id}`] ?? '')} ${button('appoint', 'Send', { site: p.id }, 'lacquer')}${k?.member != null && may.includes('dismiss_magistrate') ? ` ${button('dismiss', 'Let the notable keep it', { site: p.id })}` : ''}</div>` : '';
     const build = w && (realm.you.sovereign || ['steward', 'governor'].includes(realm.you.rank))
       ? `<div class="row small">${Object.keys(BUILD).map((kind) => { const no = unbuildable(w, kind); return no ? `<span class="muted" title="${esc(no)}">${esc(WORKS[kind][1])}: ${esc(no)}</span>` : button('build', `Build ${an(WORKS[kind][1])} (${BUILD[kind].cost} gold)`, { site: p.id, building: kind }, 'lacquer'); }).join(' ')}</div>` : '';
-    return `<li class="place"><div><b>${esc(p.name)}</b>${p.capital ? ' <span class="tag">capital</span>' : ''} <span class="muted small">${esc(p.garrison)} soldiers · ${esc(p.pop)} people</span></div>${keeper ? `<div class="small">Kept by ${keeper}</div>` : ''}${works ? `<div class="small">${works}</div>` : ''}${held}${appoint}${build}</li>`;
+    // The wild horses round the place, of those its land carries (a server older than this client says nothing of them).
+    const herd = p.herd === undefined ? '' : p.pasture > 0 ? ` · ${esc(many(p.herd, 'wild horse'))}, of ${esc(p.pasture)} the land carries` : ' · no pasture';
+    return `<li class="place"><div><b>${esc(p.name)}</b>${p.capital ? ' <span class="tag">capital</span>' : ''} <span class="muted small">${esc(p.garrison)} soldiers · ${esc(p.pop)} people${herd}</span></div>${keeper ? `<div class="small">Kept by ${keeper}</div>` : ''}${works ? `<div class="small">${works}</div>` : ''}${held}${appoint}${build}</li>`;
   }
 
   function army(a, realm, map, ui) {
@@ -49,7 +51,18 @@ const AowPlaces = (() => {
       ? `<div class="row small"><input type="number" min="1" step="1" value="${esc(n)}" data-do="pick" data-key="n:${a.id}" class="num"> ${button('station', 'Leave them with the garrison', { army: a.id })} ${button('muster', 'Take them from it', { army: a.id })}</div>` : '';
     const march = realm.you.may.includes('march_army') && near.length
       ? `<div class="row small">${select(`to:${a.id}`, [['', 'March to…'], ...near.map((s) => [s.id, `${s.name}${s.owner == null ? ' (nobody\'s)' : s.owner === realm.nation.id ? '' : ` (${nationName(map, realm, s.owner)})`}`])], ui.picks[`to:${a.id}`] ?? '')} ${button('march', 'March', { army: a.id }, 'lacquer')}</div>` : '';
-    return `<li><b>${esc(a.name ?? `Army ${a.id}`)}</b> <span class="muted small">${esc(a.troops)} troops at ${esc(siteName(map, a.site))}${a.next != null ? `, on the way to ${esc(siteName(map, a.target ?? a.next))}` : ''} · ${esc(a.mission)}</span>${duty}${march}</li>`;
+    // Its horses: half its men at most ride. It takes fresh ones where it stands in a place of its own, while the stables have any.
+    const h = realm.horses, most = h ? Math.floor(a.troops * h.most) : 0, riding = a.horses === undefined ? '' : a.horses > 0 ? `, ${esc(a.horses)} of them mounted,` : ' on foot';
+    const remount = h && mine && realm.you.may.includes('remount') && h.stock >= 1 && (a.horses ?? 0) < most
+      ? `<div class="row small">${button('remount', `Remount (${many(Math.min(most - (a.horses ?? 0), h.stock), 'horse')} from the stables)`, { army: a.id })}</div>` : '';
+    return `<li><b>${esc(a.name ?? `Army ${a.id}`)}</b> <span class="muted small">${esc(a.troops)} troops${riding} at ${esc(siteName(map, a.site))}${a.next != null ? `, on the way to ${esc(siteName(map, a.target ?? a.next))}` : ''} · ${esc(a.mission)}</span>${duty}${remount}${march}</li>`;
+  }
+
+  // The nation's horses (docs/mechanics/HORSES.md): what its stables hold and who breaks the wild ones in.
+  function horses(realm) {
+    const h = realm.horses; if (!h) return '';
+    return `<div class="panel"><h3><span class="han">馬</span> Our horses</h3><p><b>${esc(many(h.stock, 'horse'))}</b> in the stables, room for ${esc(h.stables)} · ${h.trainers > 0 ? esc(many(h.trainers, 'horse trainer')) : 'no horse trainer'}</p>`
+      + `<p class="small">The horse trainers of the court break in the wild horses round the place where they stand; with nobody of the trade the ruler sees to it at the capital, at half the pace. An army takes all the horses it can use when it is raised, ${esc(Math.round(h.most * 100))} for every hundred men at most: mounted it charges harder on open ground and marches faster. At a siege horses count for nothing.</p></div>`;
   }
 
   function crossing(ui, map, realm) {
@@ -83,6 +96,7 @@ const AowPlaces = (() => {
       ? '<p class="small muted">This server is older than this client: it keeps no magistrates, works or spies yet.</p>' : '';
     return head + `<p class="lead">${esc(realm.nation.name)} holds ${many(realm.places.length, 'place')}.</p>` + older + message + crossing(ui, map, realm)
       + `<div class="panel"><h3><span class="han">城</span> Our places</h3><ul class="plain places">${realm.places.map((p) => place(p, realm, map, ui)).join('')}</ul></div>`
+      + horses(realm)
       + (armies ? `<div class="panel"><h3><span class="han">軍</span> Our armies</h3><p class="small">An army may leave troops with a place of its own, all but three, or take four in five of its garrison. Marching across the land of a nation at peace with yours is an act of war.</p><ul class="plain">${armies}</ul></div>` : '')
       + agents(realm, map, ui) + intel(realm, map);
   }
@@ -96,6 +110,7 @@ const AowPlaces = (() => {
       case 'appoint': return { type: 'appoint_magistrate', site: num(data.site), member: pick(`keeper:${data.site}`) };
       case 'dismiss': return { type: 'dismiss_magistrate', site: num(data.site) };
       case 'build': return { type: 'build', site: num(data.site), building: data.building };
+      case 'remount': return { type: 'remount', army: num(data.army) };
       case 'station': case 'muster': return { type: what === 'station' ? 'station_troops' : 'muster_troops', army: num(data.army), amount: pick(`n:${data.army}`) ?? 10 };
       case 'march': ui.crossing = null; ui.last = { army: num(data.army), to: pick(`to:${data.army}`) }; return { type: 'march_army', army: ui.last.army, to: ui.last.to };
       case 'cross': { const c = ui.crossing; ui.crossing = null; return c ? { type: 'march_army', army: c.army, to: c.to, force: true } : null; }

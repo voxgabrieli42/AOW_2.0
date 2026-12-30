@@ -7,6 +7,7 @@ import { stepEmpires, available, spend, note, onSuccession } from './empire.js';
 import { stepColonies, militia, onColonyTaken } from './colonies.js';
 import { stepCities } from './cities.js';
 import { stepSpies } from './spies.js';
+import { stepHorses } from './horses.js';
 import { stepIntrigue, heldBack } from './intrigue.js';
 import { stepCommanders } from './units.js';
 import { stepCaravans } from './trade.js';
@@ -123,7 +124,7 @@ export function createFaction(w, { siteId, kind = 'npc', archetype, name, parent
     id: w.nextFactionId++, kind, ai: kind === 'npc', bot, archetype: arch, leader: leaderN,
     name: name || factionName(w, { archetype: arch, terrain: s.terrain, origin, parentName, direction, leader: leaderN }),
     capital: siteId, treasury, cohesion, parent, born: w.tick, peakSites: 1, momentum: 0,
-    online: true, offlineLosses: 0, spies: {}, grudge: {}, agents: [], intel: [],
+    online: true, offlineLosses: 0, spies: {}, grudge: {}, agents: [], intel: [], horses: 0,
   };
   if (name) w.usedNames.add(name);
   w.factions.set(f.id, f);
@@ -905,6 +906,7 @@ export function step(w) {
   stepEmpires(w);
   stepColonies(w);
   stepCities(w);
+  stepHorses(w);
   stepIntrigue(w);
   stepSpies(w);
   stepTrade(w);
