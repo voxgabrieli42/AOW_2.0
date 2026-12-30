@@ -525,6 +525,7 @@ public static class Hierarchy
             case "disband_army":
             case "station_troops":
             case "muster_troops":
+            case "remount":
             {
                 var army = order.Army is int id ? w.Armies.Get(id) : null;
                 bool mine = army?.Faction == f.Id;
