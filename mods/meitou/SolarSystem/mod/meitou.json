@@ -1,0 +1,8 @@
+{
+  "id": "solar-system",
+  "apiVersion": 10,
+  "version": "0.1.0",
+  "gameVersion": "0.27.1",
+  "assemblies": ["SolarSystem.Core.dll", "SolarSystem.dll"],
+  "entry": "SolarSystem.Mod.SolarSystemMod"
+}

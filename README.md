@@ -87,7 +87,7 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `src/ArtOfWar.Core` | The strategic simulation (`Js/` holds the JavaScript semantics it relies on; `Hosting/` runs a world inside a game) |
 | `src/ArtOfWar.Meitou` | The MeitouClient code mod (`mod/` holds its manifest and settings); [GPL-3.0](src/ArtOfWar.Meitou/LICENSE), with Core and Bridge, which it is made of |
 | `src/ArtOfWar.Bridge` | The game server's side of the bridge: tells the strategic server who plays, and reads its nations |
-| `mods/meitou/` | Our other game mods: Together (other people's mods for every clan of a server), Combat Mode, Squad Tactics |
+| `mods/meitou/` | Our other game mods: Together (other people's mods for every clan of a server), Combat Mode, Squad Tactics, SolarSystem (needs an unreleased Meitou API; not in the solution) |
 | `tools/mods/` | `pack.sh` builds the packages we host; `check.mjs` compares the catalogue of mods with what their creators publish |
 | `test/ArtOfWar.Bridge.Tests` | xUnit tests of the bridge, also against the real strategic server |
 | `test/ArtOfWar.Core.Tests` | xUnit tests; `golden/` holds the values the Node server produced (`golden/COMMIT` says from which commit) |
@@ -99,8 +99,9 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `strategic-server/` | The Node strategic server: reference for the port, and the map API until the server mod serves it |
 | `server/` | The beta server: the door, the keeper of the Meitou server and the tunnel, started with one command |
 | `loadtest/` | The first edition's KenshiMP load test (the measurements in `docs/DESIGN.md` §11) |
-| `discord-bot/` | Crimson Caravan, the trade bot ([docs/TRADE.md](docs/TRADE.md)) |
-| `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [MODS](docs/MODS.md) (other people's mods), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [SIEGE](docs/SIEGE.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [DUELS](docs/DUELS.md), [CITIES](docs/CITIES.md) (works, magistrates, occupation, borders), [SPIES](docs/SPIES.md), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md) |
+| `discord-bot/` | Crimson Caravan, the trade bot ([docs/TRADE.md](docs/TRADE.md)); `livemap/` holds the live-map Discord bot and API |
+| `tools/claude-code/` | `aow-servers`, a Claude Code plugin: the `/aow` pane of the servers |
+| `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [MODS](docs/MODS.md) (other people's mods), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [SIEGE](docs/SIEGE.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [DUELS](docs/DUELS.md), [CITIES](docs/CITIES.md) (works, magistrates, occupation, borders), [SPIES](docs/SPIES.md), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md), [PROJECTS](docs/PROJECTS.md) (where everything lives: the older repositories and what was imported) |
 | `reports/`, `research_notes/` | Research (Spanish reports, English notes) |
 
 ## Build and test
