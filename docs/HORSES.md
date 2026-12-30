@@ -259,6 +259,9 @@ Every biome group, with the zones loaded, the roaming squads the game made there
 
 \* Zones of these groups stood loaded during every block (round a character of the save), so their sectors made squads all through the test.
 
+Every zone of the map, with its biome group, its land, and what stood there when it was loaded, is in `reports/caballos/horse-zones.csv`; the
+report in Spanish is `reports/Prueba de caballos en el mundo.md`.
+
 ### The trade, the war horses and the nations' land
 
 Run the same day in the same real game, in single-player sessions driven through the control channel, with one start of a dedicated server (the
