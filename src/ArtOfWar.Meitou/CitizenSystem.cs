@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Numerics;
 using System.Text.Json.Nodes;
 using ArtOfWar.Core;
@@ -33,10 +34,56 @@ public sealed class CitizenSystem(Action<string> logError, ServedNations? nation
     bool _asked;
 
     /// <summary>
-    /// Whether the server takes a request at all (the command's <c>allow</c>): a sound one, of somebody who is at the game.
+    /// Whether the server takes a request at all (the command's <c>allow</c>): a sound one, of somebody who is at the game, and, for an order or the
+    /// war table, of somebody the rank rules do not turn away (<see cref="CitizenDesk.Refusal"/>, which is <see cref="Hierarchy"/>'s). A request turned
+    /// away for its rank never reaches the world, but its player is still told why, among their messages and in the window.
     /// </summary>
-    internal static bool Allows(World world, CitizenCommand command) =>
-        command.Request.IsSound && world.Players.SeatOf(command) is { Away: false } seat && IdentityOf(world, seat) is not null;
+    internal static bool Allows(World world, CitizenCommand command)
+    {
+        if (!Sound(world, command, out var seat)) return false;
+
+        return world.SystemOf<CitizenSystem>() is not { } citizens || citizens.Permits(world, seat, command.Request);
+    }
+
+    static bool Sound(World world, CitizenCommand command, out PlayerSeat seat)
+    {
+        seat = world.Players.SeatOf(command)!;
+        return command.Request.IsSound && seat is { Away: false } && IdentityOf(world, seat) is not null;
+    }
+
+    readonly ConcurrentQueue<(int Seat, string Text)> _turnedAway = new();
+
+    /// <summary>
+    /// The rank rules' verdict on a request, from the thread the command is received on: the strategic world is read with its gate held. Whom they
+    /// turn away is told at the next tick.
+    /// </summary>
+    bool Permits(World world, PlayerSeat seat, CitizenRequest request)
+    {
+        if (_strategic?.Host is not { } host) return true;
+
+        string? why;
+        lock (host.Gate)
+        {
+            if (host.World is not { } w || w.Accounts.Get(IdentityOf(world, seat)!) is not { } account) return true; // not yet an account: it is made when the request is taken
+            why = CitizenDesk.Refusal(w, account, request);
+        }
+        if (why is null) return true;
+
+        if (_turnedAway.Count < 64) _turnedAway.Enqueue((seat.Id, $"Refused: {why}."));
+        return false;
+    }
+
+    /// <summary>
+    /// The last answer to each seat: what the window shows (<see cref="ReplyView"/>).
+    /// </summary>
+    readonly Dictionary<int, ReplyView> _replies = [];
+
+    void Reply(int seat, bool ok, string text)
+    {
+        if (text.Length > ReplyView.MostText) text = text[..ReplyView.MostText];
+        _replies[seat] = new ReplyView(seat, (_replies.TryGetValue(seat, out var last) ? last.Serial : 0) + 1, ok, text);
+        _asked = true;
+    }
 
     /// <summary>
     /// The account a seat plays under. A dedicated server's own seat 0 is nobody's.
@@ -46,12 +93,18 @@ public sealed class CitizenSystem(Action<string> logError, ServedNations? nation
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
+        while (_turnedAway.TryDequeue(out var no))
+        {
+            if (world.Players.Seats.FirstOrDefault(x => x.Id == no.Seat) is not { } turned) continue;
+
+            world.Post(turned.Faction, no.Text);
+            Reply(no.Seat, false, no.Text);
+        }
         Dictionary<int, int>? taken = null;
         foreach (var command in commands)
         {
-            if (command is not CitizenCommand ask || !Allows(world, ask)) continue;
+            if (command is not CitizenCommand ask || !Sound(world, ask, out var seat)) continue;
 
-            var seat = world.Players.SeatOf(command)!;
             taken ??= [];
             int n = taken[seat.Id] = taken.GetValueOrDefault(seat.Id) + 1;
             if (n > PerTick)
@@ -59,8 +112,9 @@ public sealed class CitizenSystem(Action<string> logError, ServedNations? nation
                 if (n == PerTick + 1) world.Post(command, "One thing at a time.");
                 continue;
             }
-            world.Post(command, Answer(world, seat, ask.Request));
-            _asked = true;
+            var answer = Answer(world, seat, ask.Request);
+            world.Post(command, answer.Text);
+            Reply(seat.Id, answer.Ok, answer.Brief);
         }
         if (world.Tick % Every == 0) CallOut(world);
     }
@@ -87,25 +141,27 @@ public sealed class CitizenSystem(Action<string> logError, ServedNations? nation
         }
     }
 
-    string Answer(World world, PlayerSeat seat, CitizenRequest request)
+    static CitizenDesk.Answer Said(bool ok, string text) => new(ok, text, text);
+
+    CitizenDesk.Answer Answer(World world, PlayerSeat seat, CitizenRequest request)
     {
-        if (world.SystemOf<StrategicSystem>() is not { Standby: false } strategic) return "The nations of this server are led from the Hall of Art Of War Online.";
+        if (world.SystemOf<StrategicSystem>() is not { Standby: false } strategic) return Said(false, "The nations of this server are led from the Hall of Art Of War Online.");
 
         try
         {
             var town = request.Act == CitizenAct.Found ? TownOf(world, seat.Faction) : null;
             lock (strategic.Host.Gate)
             {
-                if (strategic.Host.World is not { } w) return "The nations are not here yet: ask again in a moment.";
+                if (strategic.Host.World is not { } w) return Said(false, "The nations are not here yet: ask again in a moment.");
 
                 var account = Citizens.Join(w, IdentityOf(world, seat)!, seat.Name);
-                return CitizenDesk.Do(strategic.Host, account, request, town);
+                return CitizenDesk.Run(strategic.Host, account, request, town);
             }
         }
         catch (Exception e) // one player's request must not stop the world everybody is in
         {
             logError($"a request of {seat.Name} failed ({request.Act}, {request.Text}): {e}");
-            return "That could not be done: the server's log says why.";
+            return Said(false, "That could not be done: the server's log says why.");
         }
     }
 
@@ -232,6 +288,8 @@ public sealed class CitizenSystem(Action<string> logError, ServedNations? nation
 
             (_seen, _asked) = (view, false);
             var now = CitizenDesk.Show(w, _seated.Where(s => !s.Seat.Away).Select(s => (s.Seat.Id, Account: w.Accounts.Get(s.Account))).Where(x => x.Account is not null).Select(x => (x.Id, x.Account!)));
+            var here = _seated.Where(s => !s.Seat.Away).Select(s => s.Seat.Id).ToHashSet();
+            now = now with { Replies = [.. _replies.Values.Where(r => here.Contains(r.Seat)).OrderBy(r => r.Seat)] };
             return _shown = now.Same(_shown) ? _shown : now;
         }
     }

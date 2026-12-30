@@ -20,6 +20,15 @@ public enum CitizenAct : byte
 
     /// <summary>Give the order <see cref="CitizenRequest.Text"/> (a JSON object, as the Node server takes it).</summary>
     Order,
+
+    /// <summary>The war tables the player's nation may stand at (<see cref="CitizenRequest.Nation"/> 0), or the pieces on that army's table.</summary>
+    Tables,
+
+    /// <summary>One change to the table of army <see cref="CitizenRequest.Nation"/>: <see cref="CitizenRequest.Text"/> is <c>{ op: add | move | label | remove | clear, … }</c>.</summary>
+    Edit,
+
+    /// <summary>The members of the player's court, with the numbers orders name them by.</summary>
+    Court,
 }
 
 /// <param name="Nation">The nation's id, for <see cref="CitizenAct.Enlist"/>.</param>
@@ -32,6 +41,32 @@ public sealed record CitizenRequest(CitizenAct Act, int Nation = 0, string Text 
     public const int MaxText = 2000;
 
     public bool IsSound => Enum.IsDefined(Act) && Text is { Length: <= MaxText };
+
+    /// <summary>
+    /// The request's wire form (Meitou's networked commands): the act, the nation or army, and the text. What a payload says of who sends it is not here:
+    /// that is the connection's.
+    /// </summary>
+    public static void Write(BinaryWriter writer, CitizenRequest request)
+    {
+        writer.Write((byte)request.Act);
+        writer.Write(request.Nation);
+        writer.Write(request.Text);
+    }
+
+    /// <summary>
+    /// Reads what <see cref="Write"/> wrote; it comes from a player's machine, so the text is refused by its length before any of it is read.
+    /// </summary>
+    public static CitizenRequest Read(BinaryReader reader)
+    {
+        var act = (CitizenAct)reader.ReadByte();
+        int nation = reader.ReadInt32();
+        int bytes = reader.Read7BitEncodedInt();
+        if (bytes is < 0 or > MaxText * 3) throw new InvalidDataException($"a request of {bytes} bytes");
+        byte[] text = reader.ReadBytes(bytes);
+        if (text.Length != bytes) throw new EndOfStreamException($"a request that stops after {text.Length} of {bytes} bytes");
+
+        return new CitizenRequest(act, nation, System.Text.Encoding.UTF8.GetString(text));
+    }
 }
 
 /// <summary>
@@ -42,16 +77,33 @@ public sealed record OwnTown(int Buildings, int People, double MapX, double MapY
 /// <summary>
 /// Who serves which nation, as every player may know it. <paramref name="Seat"/> is the game's number for the player.
 /// </summary>
-public sealed record CitizenView(int Seat, int Nation, int Member, string Name, string Title);
+public sealed record CitizenView(int Seat, int Nation, int Member, string Name, string Title, string Rank = "");
+
+/// <summary>
+/// What the server last said to the player at <paramref name="Seat"/>, in a line: that the order was given, or why it was refused. <paramref name="Serial"/>
+/// grows with each answer so that a window knows a new one came. Nothing of a nation's secrets is in it (the war table's pieces, its court, the facts of an
+/// order): the extra it travels in is the same for every seat; the full answer goes to the player's own messages.
+/// </summary>
+public sealed record ReplyView(int Seat, int Serial, bool Ok, string Text)
+{
+    public const int MostText = 160;
+}
 
 /// <summary>
 /// The players at the game who belong to a nation, sent to every joined game beside <see cref="StrategicView"/>.
 /// </summary>
 public sealed record CitizensView(IReadOnlyList<CitizenView> People)
 {
+    /// <summary>
+    /// The last answer to each player at the game, by seat (<see cref="ReplyView"/>).
+    /// </summary>
+    public IReadOnlyList<ReplyView> Replies { get; init; } = [];
+
     public CitizenView? At(int seat) => People.FirstOrDefault(p => p.Seat == seat);
 
-    public bool Same(CitizensView? other) => other is not null && People.SequenceEqual(other.People);
+    public ReplyView? ReplyTo(int seat) => Replies.FirstOrDefault(r => r.Seat == seat);
+
+    public bool Same(CitizensView? other) => other is not null && People.SequenceEqual(other.People) && Replies.SequenceEqual(other.Replies);
 
     public static void Write(BinaryWriter w, CitizensView view)
     {
@@ -63,6 +115,15 @@ public sealed record CitizensView(IReadOnlyList<CitizenView> People)
             w.Write(p.Member);
             w.Write(p.Name);
             w.Write(p.Title);
+            w.Write(p.Rank);
+        }
+        w.Write(view.Replies.Count);
+        foreach (var r in view.Replies)
+        {
+            w.Write(r.Seat);
+            w.Write(r.Serial);
+            w.Write(r.Ok);
+            w.Write(r.Text);
         }
     }
 
@@ -71,8 +132,12 @@ public sealed record CitizensView(IReadOnlyList<CitizenView> People)
         int n = r.ReadInt32();
         if (n is < 0 or > 10_000) throw new InvalidDataException($"a list of {n} citizens");
         var people = new List<CitizenView>(n);
-        for (int i = 0; i < n; i++) people.Add(new CitizenView(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadString()));
-        return new CitizensView(people);
+        for (int i = 0; i < n; i++) people.Add(new CitizenView(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadString()));
+        int m = r.ReadInt32();
+        if (m is < 0 or > 10_000) throw new InvalidDataException($"a list of {m} replies");
+        var replies = new List<ReplyView>(m);
+        for (int i = 0; i < m; i++) replies.Add(new ReplyView(r.ReadInt32(), r.ReadInt32(), r.ReadBoolean(), r.ReadString()));
+        return new CitizensView(people) { Replies = replies };
     }
 }
 
@@ -83,17 +148,55 @@ public sealed record CitizensView(IReadOnlyList<CitizenView> People)
 public static class CitizenDesk
 {
     /// <summary>
+    /// What was done and said: <paramref name="Text"/> is the whole answer the player reads among their messages, <paramref name="Brief"/> the line
+    /// that may be shown to everybody (<see cref="ReplyView"/>).
+    /// </summary>
+    public sealed record Answer(bool Ok, string Text, string Brief);
+
+    /// <summary>
     /// Does what <paramref name="account"/> asks and returns the answer the player reads. A refusal is an answer too.
     /// </summary>
     /// <param name="host">The world. With none yet, the answer says so.</param>
     /// <param name="account">The player.</param>
     /// <param name="request">What they ask; it comes from their machine, so nothing in it is taken for granted.</param>
     /// <param name="town">Their own town, for <see cref="CitizenAct.Found"/>.</param>
-    public static string Do(StrategicHost host, Account account, CitizenRequest request, OwnTown? town)
-    {
-        if (host.World is not { } w) return "The nations are not here yet: ask again in a moment.";
+    public static string Do(StrategicHost host, Account account, CitizenRequest request, OwnTown? town) => Run(host, account, request, town).Text;
 
-        if (!request.IsSound) return "That was not understood.";
+    static Answer Refuse(string why) => new(false, $"Refused: {why}.", $"Refused: {why}.");
+
+    static Answer Said(bool ok, string text) => new(ok, text, text);
+
+    /// <summary>
+    /// Whether the rank rules turn the request away before it is tried, and why (<see cref="Hierarchy.RankRefusal"/>): somebody who serves no nation gives no
+    /// orders and stands at no table. What it says is what <see cref="Run"/> would say, so a server may refuse at the door. Null when the request may go on.
+    /// Reads the world: with it held.
+    /// </summary>
+    public static string? Refusal(World w, Account account, CitizenRequest request)
+    {
+        if (request.Act is not (CitizenAct.Order or CitizenAct.Tables or CitizenAct.Edit or CitizenAct.Court)) return null;
+        if (Citizens.SeatOf(w, account) is not var (f, m)) return account.Faction is null ? "you are not in a faction" : "you are no longer a member";
+        if (request.Act != CitizenAct.Order) return null;
+
+        try
+        {
+            return Hierarchy.RankRefusal(w, f, m, Citizens.CleanOrder(JsonNode.Parse(request.Text, documentOptions: ParsingOptions), m.Id));
+        }
+        catch (Exception e) when (e is JsonException or RequestException or InvalidOperationException or FormatException)
+        {
+            return null; // not an order at all: Run says so
+        }
+    }
+
+    static readonly JsonDocumentOptions ParsingOptions = new() { MaxDepth = 8, AllowDuplicateProperties = false };
+
+    /// <summary>
+    /// <see cref="Do"/>, with the line for everybody beside the whole answer.
+    /// </summary>
+    public static Answer Run(StrategicHost host, Account account, CitizenRequest request, OwnTown? town)
+    {
+        if (host.World is not { } w) return Said(false, "The nations are not here yet: ask again in a moment.");
+
+        if (!request.IsSound) return Said(false, "That was not understood.");
         try
         {
             switch (request.Act)
@@ -101,45 +204,120 @@ public static class CitizenDesk
                 case CitizenAct.Enlist:
                     Citizens.Enlist(w, account, request.Nation, Players.HeroOf(account));
                     host.Changed();
-                    return $"You now serve {w.Factions.Get(request.Nation)!.Name}.";
+                    return Said(true, $"You now serve {w.Factions.Get(request.Nation)!.Name}.");
 
                 case CitizenAct.Found:
                     var need = Banners.Founding;
                     if (town is null || town.Buildings < need.Buildings || town.People < need.People)
                     {
-                        return $"A nation is founded from your own town: at least {need.Buildings} buildings and {need.People} people of yours there "
-                            + $"(now {town?.Buildings ?? 0} and {town?.People ?? 0}).";
+                        return Said(false, $"A nation is founded from your own town: at least {need.Buildings} buildings and {need.People} people of yours there "
+                            + $"(now {town?.Buildings ?? 0} and {town?.People ?? 0}).");
                     }
                     var (x, y) = StrategicHost.WorldPoint(w, town.MapX, town.MapY, host.Settings.MapInset);
                     var f = Citizens.Found(w, account, request.Text, Players.HeroOf(account), x, y);
                     host.Changed();
-                    return $"{f.Name} is founded. You rule it.";
+                    return Said(true, $"{f.Name} is founded. You rule it.");
 
                 case CitizenAct.Resign:
                     string left = Citizens.SeatOf(w, account)?.Nation.Name ?? "Your nation";
                     Citizens.Resign(w, account);
                     host.Changed();
-                    return $"You left the service of {left}.";
+                    return Said(true, $"You left the service of {left}.");
+
+                case CitizenAct.Tables:
+                case CitizenAct.Edit:
+                case CitizenAct.Court:
+                    return Desk(host, w, account, request);
 
                 default:
                     JsonNode? order;
                     try
                     {
-                        order = JsonNode.Parse(request.Text, documentOptions: new JsonDocumentOptions { MaxDepth = 8, AllowDuplicateProperties = false });
+                        order = JsonNode.Parse(request.Text, documentOptions: ParsingOptions);
                     }
                     catch (JsonException)
                     {
-                        return "That order could not be read.";
+                        return Said(false, "That order could not be read.");
                     }
                     var r = Citizens.Order(w, account, order);
                     host.Changed(); // an order may settle an army's units even when it is refused
-                    return r.Ok ? Accepted(r) : $"Refused: {r.Reason}.";
+                    return r.Ok ? new Answer(true, Accepted(r), "The order is given.") : Refuse(r.Reason ?? "refused");
             }
         }
         catch (RequestException e)
         {
-            return $"Refused: {e.Message}.";
+            return Refuse(e.Message);
         }
+    }
+
+    /// <summary>
+    /// The war table and the court: what a member of a nation may look at and write on. The pieces and the people are the nation's own, so they are told to
+    /// the player alone, and the line for everybody holds none of them.
+    /// </summary>
+    static Answer Desk(StrategicHost host, World w, Account account, CitizenRequest request)
+    {
+        var seat = Citizens.SeatOf(w, account);
+        if (seat is not var (f, m)) return Refuse(account.Faction is null ? "you are not in a faction" : "you are no longer a member");
+
+        WarTables.Sweep(w);
+        switch (request.Act)
+        {
+            case CitizenAct.Court:
+                var lines = f.Members.OrderByDescending(x => Hierarchy.RankLevel[x.Rank]).ThenBy(x => x.Id).Take(40)
+                    .Select(x => $"  {x.Id}  {x.Name}, {(string.IsNullOrEmpty(x.Office) ? x.Rank : Empires.Offices[x.Office].Name)}, {x.Job}{(x.Jail is not null ? ", in jail" : "")}");
+                return new Answer(true, $"The court of {f.Name} (a member's number goes in orders as member=<number>):\n{string.Join('\n', lines)}", "The court is listed in your messages.");
+
+            case CitizenAct.Tables when request.Nation == 0:
+                var tables = WarTables.For(w, f).Items.OfType<JObj>().Select(t => $"  army {Num(t, "army")}{(Num(t, "own") == 1 ? "" : " (an ally's)")}: {Num(t, "troops")} troops at place {Num(t, "site")}, {Num(t, "markers")} pieces").ToList();
+                return new Answer(true, tables.Count == 0 ? "No army of yours or your allies' has a war table." : $"War tables you may stand at:\n{string.Join('\n', tables)}", "The tables are listed in your messages.");
+
+            case CitizenAct.Tables:
+                var view = WarTables.View(w, f, request.Nation);
+                var pieces = view.Fields.FirstOrDefault(p => p.Key == "markers").Value as JArr;
+                var shown = (pieces?.Items ?? []).OfType<JObj>().Take(40).Select(p => $"  {Num(p, "id")}  {Str(p, "kind")}{(Str(p, "label") is { Length: > 0 } l ? $" \"{l}\"" : "")}{(Num(p, "mine") == 1 ? "" : " (an ally's)")}");
+                return new Answer(true, $"War table of army {request.Nation}: {pieces?.Items.Count ?? 0} pieces.\n{string.Join('\n', shown)}".TrimEnd(), "The table is listed in your messages.");
+
+            default:
+                var edit = WithPlaces(w, request.Text);
+                var done = WarTables.Edit(w, f, m, request.Nation, edit);
+                host.Changed();
+                return Said(true, $"The war table of army {request.Nation} is marked (revision {Num(done, "rev")}).");
+        }
+    }
+
+    static double Num(JObj o, string key) => o.Fields.FirstOrDefault(p => p.Key == key).Value switch { JNum n => n.Value, JBool b => b.Value ? 1 : 0, _ => 0 };
+
+    static string Str(JObj o, string key) => o.Fields.FirstOrDefault(p => p.Key == key).Value is JStr s ? s.Value : "";
+
+    /// <summary>
+    /// A piece on a table is put at a point of the strategic map; a player in the game names a place instead (<c>place</c>) or the places a line passes
+    /// (<c>route</c>), and the points are the places'.
+    /// </summary>
+    static JsonNode? WithPlaces(World w, string text)
+    {
+        JsonNode? sent;
+        try
+        {
+            sent = JsonNode.Parse(text, documentOptions: ParsingOptions);
+        }
+        catch (JsonException)
+        {
+            throw new RequestException("bad_request", "that edit could not be read");
+        }
+        if (sent is not JsonObject edit) return sent;
+
+        JsonArray At(JsonNode? site) =>
+            site is JsonValue v && Js.JsValue.IsNumber(v, out double id) && double.IsInteger(id) && id >= 0 && id < w.Sites.Count
+                ? new JsonArray(w.Sites[(int)id].X, w.Sites[(int)id].Y)
+                : throw new RequestException("bad_place", "no such place");
+
+        if (edit.Remove("place", out var place)) edit["at"] = At(place);
+        if (edit.Remove("route", out var route))
+        {
+            if (route is not JsonArray { Count: <= WarTables.MostPoints } stops) throw new RequestException("bad_place", "a route is a short list of places");
+            edit["path"] = new JsonArray([.. stops.Select(s => (JsonNode?)At(s))]);
+        }
+        return edit;
     }
 
     static string Accepted(OrderResult r)
@@ -165,7 +343,7 @@ public static class CitizenDesk
         {
             if (Citizens.SeatOf(w, a) is not var (f, m)) continue;
             string title = m.Rank == "ruler" ? Hierarchy.TitleOf(f, Sim.SitesOf(w, f).Count) : !string.IsNullOrEmpty(m.Office) ? Empires.Offices[m.Office].Name : m.Rank;
-            people.Add(new CitizenView(seat, f.Id, m.Id, m.Name, title));
+            people.Add(new CitizenView(seat, f.Id, m.Id, m.Name, title, m.Rank));
         }
         return new CitizensView(people);
     }
@@ -192,7 +370,7 @@ public static class CitizenDesk
 
     // ───────────── The words a player types ─────────────
 
-    public const string Usage = "nation | nation join <name or number> | nation found <name> | nation leave | nation order <type> [key=value …]";
+    public const string Usage = "nation | nation join <name or number> | nation found <name> | nation leave | nation order <type> [key=value …] | nation court | nation table [army …]";
 
     /// <summary>
     /// What the words after <c>nation</c> ask for, or why they ask for nothing (<c>Error</c>). Read on the player's side; the server checks the rest.
@@ -217,6 +395,10 @@ public static class CitizenDesk
                 return rest.Length == 0 ? (null, "What will it be called? nation found <name>") : (new(CitizenAct.Found, 0, rest), null);
             case "leave":
                 return (new(CitizenAct.Resign), null);
+            case "court":
+                return (OrderForms.Court(), null);
+            case "table":
+                return OrderForms.ParseTable([.. words.Skip(1)]);
             case "order":
                 if (rest.Length == 0) return (null, "Which order? For example: nation order march_army army=3 to=12");
                 string json = rest.StartsWith('{') ? rest : Fields(words.Skip(1));
