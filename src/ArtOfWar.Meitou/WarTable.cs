@@ -6,7 +6,7 @@ namespace ArtOfWar.MeitouMod;
 /// <summary>
 /// The war table in an army's mobile headquarters: selecting the tent (a building whose record id starts with <see cref="TentPrefix"/>)
 /// shows "War table" on its panel, and the button opens the table in the Art Of War Online client (<c>artofwar://table</c>), where the
-/// officers plan with the iron pieces (docs/CLIENT.md). Meitou's "Building panel buttons": the source runs on the host thread, possibly
+/// officers plan with the iron pieces (docs/platform/CLIENT.md). Meitou's "Building panel buttons": the source runs on the host thread, possibly
 /// every frame, so it only reads its context; the press changes nothing in the world, so it queues no command.
 /// </summary>
 sealed class WarTable(string id) : IUiExtension

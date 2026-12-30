@@ -10,7 +10,7 @@ using Meitou.Simulation.Player;
 using World = Meitou.Simulation.World;
 
 /// <summary>
-/// Orders and the war table as a player gives them from inside the game, through Meitou's own command bytes and checks (docs/MEITOU.md "The orders
+/// Orders and the war table as a player gives them from inside the game, through Meitou's own command bytes and checks (docs/platform/MEITOU.md "The orders
 /// window"): the seat is the connection's, a low rank is turned away at the door and told why, an order that came as a command does to the strategic
 /// world what <c>Hierarchy.IssueOrder</c> does, the war table is marked and looked at, and the orders window, drawn by the game's own UiHost, sends the same.
 /// </summary>

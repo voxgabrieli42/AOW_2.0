@@ -5,7 +5,7 @@ It adds light and heavy attacks, block, parry, riposte and dodge. Stamina and po
 NPCs, and stand-in items put combat mode's gear in the game. Horses roam wild, are sold by livestock caravans and stables, have their own speed,
 strength and fear from age and battles, and are calmed and tamed with the Beast Taming skill.
 
-Design, controls, formulas and status: [docs/COMBAT-MODE.md](../../../docs/COMBAT-MODE.md). **Not yet run in the game.**
+Design, controls, formulas and status: [docs/mechanics/COMBAT-MODE.md](../../../docs/mechanics/COMBAT-MODE.md). **Not yet run in the game.**
 
 ## Layout
 

@@ -17,7 +17,7 @@
     "challenge", "duel", "duel_foul", "revolt", "trespass", "treachery"],
   "news": 40,
 
-  // On a server whose nations live in the strategic server (docs/MEITOU.md) the days run many times faster: the weightiest event since the last one,
+  // On a server whose nations live in the strategic server (docs/platform/MEITOU.md) the days run many times faster: the weightiest event since the last one,
   // in this order, every so many seconds.
   "servedNotices": ["empire", "empire_fell", "collapse", "civil_war", "secession", "player_faction", "war", "peace"],
   "servedEvery": 120

@@ -7,7 +7,7 @@ using Meitou.Simulation.Player;
 using World = Meitou.Simulation.World;
 
 /// <summary>
-/// Single combat as somebody who plays on a server lives it (docs/DUELS.md): a general of the enemy calls them out, their game says so, once, and what
+/// Single combat as somebody who plays on a server lives it (docs/mechanics/DUELS.md): a general of the enemy calls them out, their game says so, once, and what
 /// they type answers it.
 /// </summary>
 static class Challenge

@@ -14,7 +14,7 @@ tell, and conventions of novels and games. So every rule below says which of the
 Chinese histories hold no procedure for a duel. They have the leave of the commander, champions chosen by name, challenges used as bait, and punishment for
 whoever fights without orders. None of the Chinese duels we checked is of the Warring States proper. No number of *Three Kingdoms* could be verified, so
 every number here is our own. The research, with what could not be checked, is in
-[Duelos históricos y código de honor](../reports/Duelos%20hist%C3%B3ricos%20y%20c%C3%B3digo%20de%20honor.md) (Spanish).
+[Duelos históricos y código de honor](../genesis/reports/Duelos%20hist%C3%B3ricos%20y%20c%C3%B3digo%20de%20honor.md) (Spanish).
 
 ## How it goes
 
@@ -135,7 +135,7 @@ member: who can fight, the odds, whether leave is needed and what refusing costs
 - `strategic-server/test/duel.test.js`: the rules one by one, and that looking at the odds changes nothing.
 - `test/ArtOfWar.Core.Tests/DuelTests.cs`, from `tools/trace/duels.trace.mjs`: eighteen battles full of duels with orders made up at random, each day, what the officers see
   and a save in the middle of a fight, the same in C# as in Node; the meter bit by bit; a challenged player hears of it and answers in a few words.
-- `tools/meitou/Smoke` (see [MEITOU.md](MEITOU.md#how-it-is-checked)): in a real Meitou 0.31.1 world a player is called out, their game tells them once, and what they type begins
+- `tools/meitou/Smoke` (see [MEITOU.md](../platform/MEITOU.md#how-it-is-checked)): in a real Meitou 0.31.1 world a player is called out, their game tells them once, and what they type begins
   the duel.
 - `client/desktop/test/battle.test.js`: the page over the real rules. `client/desktop/scripts/e2e-battle.mjs [outDir]`: the same in the real window, pressed as a player would
   (Linux, with Xvfb; two ports, from `AOW_E2E_PORT`).

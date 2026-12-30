@@ -17,7 +17,7 @@ public sealed record KitKind(double Price, Func<double, double> Most, bool PerMa
 public sealed record KitEffects(double Attack, double Works, double Toll, double Fear, double Wounded, double Heal);
 
 /// <summary>
-/// Battles as events (strategic-server/src/battle.js, docs/BATTLES.md): who fights over which place, the parley and the minutes for orders
+/// Battles as events (strategic-server/src/battle.js, docs/mechanics/BATTLES.md): who fights over which place, the parley and the minutes for orders
 /// before the fight, war cries, fear and the law that punishes it, the equipment an army took along, single combat (<see cref="Duels"/>),
 /// the dead by cause, the named wounded and fallen, the wounded who recover at home, and how a battle ends. The blows themselves are still
 /// those of armies.js; this module decides when they fall and what follows them.

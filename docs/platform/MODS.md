@@ -23,13 +23,13 @@ State: **on** works with many clans on one server and is in the beta's list; **l
 | [Husbandry](https://github.com/Meitou-Modding-Ecosystem/Husbandry), TheIvoryDisaster | Hitching posts, breeding, training, beast capsules | The war horses of our Combat Mode (ridden, tamed; still in the making) | It takes any animal, so a war horse can be hitched, bred and trained: ours is for riding into battle, theirs for keeping it | on |
 | [Storage](https://github.com/Meitou-Modding-Ecosystem/Storage), TheIvoryDisaster | Storehouses, haulers, a network that feeds machines | Trade routes, caravans and armies' supplies | Theirs moves goods inside a base, ours between nations. Both wanted the N key: it is Storage's, and our report is on U | on |
 | [KenZzz](https://github.com/Meitou-Modding-Ecosystem/KenZzz), TheIvoryDisaster | People tire and need sleep | Morale and supplies of an army; the stamina of Combat Mode, back in seconds | Three clocks of three sizes: an army's season, a person's day, a fighter's blow. None reads another | on |
-| [Sparring](https://github.com/Xillcy2/SparringMeitou), Xillcy2 | Practice fights between your own people | [Duels](DUELS.md) in a battle, which may decide it and may kill | One teaches, the other decides. A bout breaks off when a real enemy strikes | on |
+| [Sparring](https://github.com/Xillcy2/SparringMeitou), Xillcy2 | Practice fights between your own people | [Duels](../mechanics/DUELS.md) in a battle, which may decide it and may kill | One teaches, the other decides. A bout breaks off when a real enemy strikes | on |
 | [The Wasteland Remembers](https://github.com/Meitou-Modding-Ecosystem/TheWastelandRemembers), aaallleeeccc | Towns gossip, rivals return, a wronged town hires hunters | Laws, trials, bounties, grudges and rumours between nations | Two sets of hunters after one person would be one too many: its towns should ask our courts first | later |
 | [Rivalry Core](https://github.com/Meitou-Modding-Ecosystem/RivalryCore), TheIvoryDisaster | What other mods build rivals with: grudges, raids, hunts | Wars, bounties and spies that send somebody after you | It could give our orders a body: squads that really come. By itself it does nothing, and it follows one player | later |
 | [WASD & Controller Support](https://github.com/PZA-Mods/PZAMeitouWASDController), PZA | Walk, jump and look with your own hands | Combat Mode: the same place behind one fighter, to fight | Same keys (V) and same camera: one at a time. It also lets anybody glide and fly, which would decide every siege | later |
 | [Major Mesh Fixes](https://github.com/PZA-Mods/PZAMajorMeshFixes), PZA | Clothes that no longer cut through bodies | Nothing | No overlap. Its files are on the Steam Workshop only, where nobody can pin a version | later |
 | [MeitouMoonscript](https://github.com/PZA-Mods/MeitouMoonscript), PZA | Lua programs inside the game | The fighters' brains of Combat Mode, also in Lua | On a common box players could write their fighters'. It changes nothing in a joined game for now | later |
-| [TownWalls](https://github.com/Xillcy2/TownWalls), Xillcy2 | Closes the big towns' walls; they can be broken and are raised again | Sieges that break walls by what they are made of ([SIEGE.md](SIEGE.md)) | More walls for our engines. Both would damage the same pieces, so one of them has to keep the count | asks |
+| [TownWalls](https://github.com/Xillcy2/TownWalls), Xillcy2 | Closes the big towns' walls; they can be broken and are raised again | Sieges that break walls by what they are made of ([SIEGE.md](../mechanics/SIEGE.md)) | More walls for our engines. Both would damage the same pieces, so one of them has to keep the count | asks |
 | [Bounty Dossiers](https://github.com/Xillcy2/BountyDossiers), Xillcy2 | Barkeeps sell what they know of the people on posters | Nations' bounties on each other's leaders, and spies | Barkeeps could sell news of our leaders too: it has an interface for other mods | asks |
 | [Recap](https://github.com/Xillcy2/Recap), Xillcy2 | Your squad's great moments, told when you load | The chronicle of each nation | Theirs is yours, ours is everybody's. It speaks on loading, and on a server nobody loads: it would have to speak on joining | asks |
 | [NPC Walk Pattern](https://github.com/Xillcy2/NpcWalkPattern), Xillcy2 | Patrols walk calmly and wait for each other | Armies on the march | It leaves wars and raids alone already | asks |
@@ -49,7 +49,7 @@ State: **on** works with many clans on one server and is in the beta's list; **l
 
 ## Two mods of ours between them
 
-**Together** (`mods/meitou/ArtOfWar.Together`, [how it works](../mods/meitou/ArtOfWar.Together/README.md)). The creators wrote for a game with one
+**Together** (`mods/meitou/ArtOfWar.Together`, [how it works](../../mods/meitou/ArtOfWar.Together/README.md)). The creators wrote for a game with one
 player. On a server of clans what a player does in those mods never left the player's computer, and the server ran them for a player who is not there.
 Together takes the orders to the server, which checks that each names only the sender's own people and buildings, makes "the player" mean every clan
 there, brings each clan its own news, and brings back what the mods' windows show. It finds the mods in memory and touches none of their files.
@@ -139,5 +139,5 @@ Not checked: Windows (the links are junctions there), and more than two players 
 Building Variety is in the public domain (Unlicense). The others installed are GPL-3.0, and each player gets them from their creators' own releases, not
 from us. Sparring has no such release, so we build a package from the source Xillcy2 published, unchanged, with its licence and a note of where the
 source is (`SOURCE.txt`). Our two mods are GPL-3.0 too, as all that is linked with MeitouClient has to be: the licence is beside their source and in
-their packages. For Art of War that is [src/ArtOfWar.Meitou](../src/ArtOfWar.Meitou/LICENSE) with `src/ArtOfWar.Core` and `src/ArtOfWar.Bridge`, which it is
-made of; for Together, [its own folder](../mods/meitou/ArtOfWar.Together/LICENSE).
+their packages. For Art of War that is [src/ArtOfWar.Meitou](../../src/ArtOfWar.Meitou/LICENSE) with `src/ArtOfWar.Core` and `src/ArtOfWar.Bridge`, which it is
+made of; for Together, [its own folder](../../mods/meitou/ArtOfWar.Together/LICENSE).

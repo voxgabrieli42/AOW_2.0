@@ -59,7 +59,7 @@ closed; a newcomer who crosses somebody's land gives up its own protection. The 
 
 ## In the game
 
-Kenshi's towns are the places of the strategic world ([MEITOU.md](MEITOU.md)). Each strategic day the game mod writes what their magistrates need to know
+Kenshi's towns are the places of the strategic world ([MEITOU.md](../platform/MEITOU.md)). Each strategic day the game mod writes what their magistrates need to know
 into its own folder, as `cities.json` (`src/ArtOfWar.Core/Hosting/CityFeed.cs`): for each place a nation holds, where it stands in the game's world, who
 keeps it, whether an enemy army is at it or a day's march away, and whether one of the besiegers' spies opened its gate in the last three days. A world
 not yet put on the game's towns writes no places.

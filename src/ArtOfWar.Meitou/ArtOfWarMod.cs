@@ -34,7 +34,7 @@ public sealed class ArtOfWarMod : IMod
         if (players is not null) context.AddSystem($"{SystemName}.presence", _ => new PresenceSystem(players), SystemAnchor.End);
         context.AddSystem($"{SystemName}.siege", _ => new SiegeSystem(context.Log), SystemAnchor.End);
         context.AddFrame(notices.Show);
-        context.AddKeyAction("report", "Art of War: the nations", Report, Key.U); // N is taken by Storage, G by our Combat Mode (docs/MODS.md)
+        context.AddKeyAction("report", "Art of War: the nations", Report, Key.U); // N is taken by Storage, G by our Combat Mode (docs/platform/MODS.md)
         context.AddUi(new WarMap(context.Id));
         context.AddUi(new WarTable($"{context.Id}.table"));
         var orders = new OrdersWindow(context.Id, context.Enqueue, () => context.Tick);

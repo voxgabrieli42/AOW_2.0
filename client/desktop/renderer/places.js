@@ -1,7 +1,7 @@
 'use strict';
 // The Places page (城郭, walls and their towns): the places of the player's nation and who keeps them, their works, what holding a place lately taken
 // takes, the armies that may leave troops in a place or take them from it and march, and the nation's spies abroad with what they have told
-// (docs/CITIES.md, docs/SPIES.md). It only draws what GET /v1/realm and the map say and what the player is choosing (ui); app.js asks and sends.
+// (docs/mechanics/CITIES.md, docs/mechanics/SPIES.md). It only draws what GET /v1/realm and the map say and what the player is choosing (ui); app.js asks and sends.
 // An order to march across the land of a nation at peace is answered with the nations it would make war on: it goes only at a second press.
 const AowPlaces = (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

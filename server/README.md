@@ -1,7 +1,7 @@
 # The beta server
 
 A server for a handful of testers, started with one command and reached by players who set up nothing. It is not the final server
-([docs/ONE-WORLD.md](../docs/ONE-WORLD.md)): it runs on one machine, for up to 16 players, and the Kenshi world and the nations hardly touch yet
+([docs/platform/ONE-WORLD.md](../docs/platform/ONE-WORLD.md)): it runs on one machine, for up to 16 players, and the Kenshi world and the nations hardly touch yet
 ([what is missing](#what-is-missing)).
 
 ## Start it
@@ -51,7 +51,7 @@ All of them on 127.0.0.1 only. The world, the game's saves and the passwords are
 ### Whose nations
 
 `"world": "mod"` in `beta.json` has the nations live in the game, beside the Kenshi world and in the same save, and our mod answers the clients
-(`AOW_MAP_LISTEN`; [docs/MEITOU.md](../docs/MEITOU.md#on-a-server)). Without that line a fifth program, `aow-strategic` (`strategic-server/`, ports 4050, 4052 and
+(`AOW_MAP_LISTEN`; [docs/platform/MEITOU.md](../docs/platform/MEITOU.md#on-a-server)). Without that line a fifth program, `aow-strategic` (`strategic-server/`, ports 4050, 4052 and
 4053), has them, and the mod only shows them.
 
 - **Changing to the mod** loses nobody's nation: the first start takes up the world the strategic server kept in `~/aow-server/data/world.json`, with its players and
@@ -65,7 +65,7 @@ All of them on 127.0.0.1 only. The world, the game's saves and the passwords are
 - **Its address changes** whenever cloudflared starts again. The new one is checked from outside and published within a minute. GitHub
   went on serving the old file for two more when that was measured; clients look again every 15 seconds while the server does not answer.
 - **The mods** in `beta.json` (`mods`, names from the client's catalogue) are installed beside the copy of Kenshi, in `~/aow-server/kenshi-with-mods`, from
-  their creators' own releases (`mods.mjs`; [docs/MODS.md](../docs/MODS.md)). Meitou refuses a player whose mods are not the server's, so the door tells the
+  their creators' own releases (`mods.mjs`; [docs/platform/MODS.md](../docs/platform/MODS.md)). Meitou refuses a player whose mods are not the server's, so the door tells the
   clients which they are and every client fetches the same files. Without a list the server has none, and the clients play without any.
 - **The passwords** of the game's console and of its administrator are made on the first start (`~/aow-server/data/*.password`, for this user only).
 

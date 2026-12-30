@@ -3,7 +3,7 @@
 // Stamina and poise come from the character's main stats (athletics, toughness, strength, dexterity, melee defence). NPCs near a combat-mode
 // player fight with Lua brains (lua/brains/*.lua). Stand-in gear (config/stand-ins.json) puts combat mode's items in the game until the real art lands.
 // Horses (config/horses.json) roam wild, are sold by livestock caravans and stables, and carry their own speed, strength and fear; the Beast
-// Taming skill calms and tames them. Design and status: docs/COMBAT-MODE.md.
+// Taming skill calms and tames them. Design and status: docs/mechanics/COMBAT-MODE.md.
 using ArtOfWar.CombatMode.Host;
 using ArtOfWar.CombatMode.Rules;
 using ArtOfWar.CombatMode.Sim;

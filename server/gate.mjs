@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The one door of the beta server. Players reach this machine through a tunnel that carries web traffic only, so everything goes through here:
-//   /v1/…          the map API of the strategic server (docs/BATTLEMAP.md)
+//   /v1/…          the map API of the strategic server (docs/platform/BATTLEMAP.md)
 //   /play          the game: a WebSocket whose bytes are a player's TCP connection to the Meitou server (client/desktop/lib/relay.js is the other end)
 //   /server.json   which server this is, the Meitou version and the mods it runs, and whether the game server is up
 // Nothing else of this machine can be reached: not the dashboard, nor the bridge, nor the game's console. It is a program of its own so that a

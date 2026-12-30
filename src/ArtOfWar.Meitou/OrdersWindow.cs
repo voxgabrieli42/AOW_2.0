@@ -8,7 +8,7 @@ using Meitou.Simulation;
 namespace ArtOfWar.MeitouMod;
 
 /// <summary>
-/// The orders window, inside the game (docs/MEITOU.md): the player's nation and rank, orders to their armies (march, attack, hold, retreat) and to the court,
+/// The orders window, inside the game (docs/platform/MEITOU.md): the player's nation and rank, orders to their armies (march, attack, hold, retreat) and to the court,
 /// and the war table. It holds no rule: each button makes the request <see cref="OrdersPanel"/> says (the words of <see cref="OrderForms"/>), sends it as a
 /// <see cref="CitizenCommand"/> and shows the server's one-line answer (<see cref="ReplyView"/>); the full answer, with a table's pieces or the court's
 /// people, comes among the player's messages, as it does for the console's <c>nation</c>. An overlay of the HUD, opened and shut by a key.

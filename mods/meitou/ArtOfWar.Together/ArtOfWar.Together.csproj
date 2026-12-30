@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Together: makes the creators' mods, written for one player, serve every clan of an Art of War server (docs/MODS.md). A Meitou code mod
+  <!-- Together: makes the creators' mods, written for one player, serve every clan of an Art of War server (docs/platform/MODS.md). A Meitou code mod
        (MeitouClient docs/modding.md); tools/meitou/pack.sh builds its folder. It has no reference to any of those mods: it finds them when the
        game has loaded them, and does nothing for one that is not there. -->
   <PropertyGroup>

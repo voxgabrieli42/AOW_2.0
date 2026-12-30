@@ -49,7 +49,7 @@ public sealed class IntelReport
 public sealed record IntelKeeper(string Name, double Skill, double Loyalty);
 
 /// <summary>
-/// Spies who are people (strategic-server/src/spies.js, docs/SPIES.md). One of a nation's own goes over to another as a recruit, under the name
+/// Spies who are people (strategic-server/src/spies.js, docs/mechanics/SPIES.md). One of a nation's own goes over to another as a recruit, under the name
 /// they always had, and serves it as anybody does: they rise only as its own promotions raise them, and every so often they tell the nation that
 /// sent them what they have seen of its places. The higher they rise the more they see, and the closer they are watched; a good magistrate
 /// watches closest. Unmasked, they are held captive (their nation may ransom them) or, by a hard nation, put to death. A report still fresh shows

@@ -1,5 +1,5 @@
 {
- "about": "The creators' mods Art of War knows (docs/MODS.md). The launcher and the server install from here and from nowhere else: each package is its creator's own download, pinned by its SHA-256. tools/mods/check.mjs compares it with GitHub.",
+ "about": "The creators' mods Art of War knows (docs/platform/MODS.md). The launcher and the server install from here and from nowhere else: each package is its creator's own download, pinned by its SHA-256. tools/mods/check.mjs compares it with GitHub.",
  "order": [
   "kenshi.animations",
   "kenshi.races",

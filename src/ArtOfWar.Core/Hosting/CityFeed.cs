@@ -1,7 +1,7 @@
 namespace ArtOfWar.Core.Hosting;
 
 /// <summary>
-/// What the magistrates in the game need to know of their places (docs/CITIES.md "In the game"): for each place a nation holds, where it stands
+/// What the magistrates in the game need to know of their places (docs/mechanics/CITIES.md "In the game"): for each place a nation holds, where it stands
 /// in the game's world, who keeps it, whether an enemy is at its gate or a day's march from it, and whether one of the besiegers' spies has opened
 /// its gate. The game mod writes it beside its scripts (cities.json), and the KenshiLua magistrate (scripts/init/magistrate.lua) closes and locks
 /// a threatened place's gates, and opens them again when the danger has passed, or when treachery has opened them.

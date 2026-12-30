@@ -6,7 +6,7 @@ Asked for on 2026-12-11. The first part, the battle as an event on the strategic
 |---|---|---|
 | **S**, strategic server | Only our own code. Battles there are numbers of troops, morale and orders (`armies.js`, `units.js`), and that is where they can grow | Now |
 | **G**, inside the game | Control over Kenshi's camera, input and characters. Kenshi's engine is closed, and the plugin only draws over its picture today | After the engine is decided (the MeitouClient question) |
-| **B**, broadcast | Somebody's game sending video, and a public address for the map (see `reports/`: a relay with a public IP) | Text and map now; video after G |
+| **B**, broadcast | Somebody's game sending video, and a public address for the map (see `docs/genesis/reports/`: a relay with a public IP) | Text and map now; video after G |
 
 ## What is there today
 
@@ -69,7 +69,7 @@ A battle becomes a thing of its own with two sides, an **objective** (a place, a
 - **The commander** uses Kenshi's usual camera from above and may take control of the NPCs in his squad. A player whose soldier dies or falls may wait to be revived, or take another soldier of the same rank.
 - **Formations on the ground**, trebuchets, archers firing far and in volleys, war cries, chants, umbrellas, beasts and the parley are shown, not only counted.
 
-Kenshi itself has squads and an overhead camera, and no formations. First person, an over-the-shoulder camera, WASD and a manual combat mode exist as a mod, Direct Control for Kenshi (GPL-3.0), but only under RE_Kenshi, which runs Kenshi 1.0.65 while KenshiMP needs 1.0.68; see `reports/Opciones técnicas para Art of War.md`. All of G waits for the decision on the engine.
+Kenshi itself has squads and an overhead camera, and no formations. First person, an over-the-shoulder camera, WASD and a manual combat mode exist as a mod, Direct Control for Kenshi (GPL-3.0), but only under RE_Kenshi, which runs Kenshi 1.0.65 while KenshiMP needs 1.0.68; see `docs/genesis/reports/Opciones técnicas para Art of War.md`. All of G waits for the decision on the engine.
 
 ## Built
 
@@ -84,7 +84,7 @@ The battle as an event, on the strategic server (`battle.js`, tests in `test/bat
 - **Fear.** After each day of fighting a unit may panic: for a day or two it obeys no order, and some of its men run. The nation's law (`set_panic_law`: forgive, fine, expel, execute) decides their fate; executions steady the army for ten days and cost cohesion. Rarely a recruit dies of fright.
 - **Equipment** (`kit` when raising): ladders, trebuchets, fire arrows, medicine, dogs, bulls and elephants, with a price and a limit per army size. Ladders and trebuchets weaken walls and forts; fire arrows and beasts hit harder; beasts frighten the enemy; medicine saves more of the wounded.
 - **The dead and wounded.** Losses are split into wounded and dead, and the dead by cause: cut, blunt, arrow, fire, fall, fright, executed, wounds. The wounded heal at home, die slowly abroad, and come back to the garrison when the army is disbanded. Named members serving in an army collect wounds by type and day, and fall after enough; players and rulers are carried off instead, and revived when the battle ends.
-- **Shown** in `/v1/map` (`battles`, to everybody), in `/v1/realm` (the nation's battles, its panic law, each army's equipment and wounded, each unit's training and panic) and as events: `parley`, `challenge`, `duel`, `duel_foul`, `terms_broken`, `war_cry`, `fright`, `battle_end`. The client's Battle page follows the battles of the player's nation ([CLIENT.md](CLIENT.md)).
+- **Shown** in `/v1/map` (`battles`, to everybody), in `/v1/realm` (the nation's battles, its panic law, each army's equipment and wounded, each unit's training and panic) and as events: `parley`, `challenge`, `duel`, `duel_foul`, `terms_broken`, `war_cry`, `fright`, `battle_end`. The client's Battle page follows the battles of the player's nation ([CLIENT.md](../platform/CLIENT.md)).
 
 Not yet: screens for the rest of it (war cries, equipment, the panic law), equipment for armies the AI raises, and the ground (hills, rivers, forests) in the fight.
 

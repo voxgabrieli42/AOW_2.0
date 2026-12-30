@@ -1,4 +1,4 @@
-// Golden trace of the places a nation holds and of spies who are people (cities.js, spies.js, docs/CITIES.md, docs/SPIES.md). Small worlds of
+// Golden trace of the places a nation holds and of spies who are people (cities.js, spies.js, docs/mechanics/CITIES.md, docs/mechanics/SPIES.md). Small worlds of
 // three nations, each from its own save: magistrates sent and dismissed, troops left in a place and taken from it, an army ordered across the
 // land of a nation at peace (refused, then sent knowingly), a place lately taken that rises, spies planted at every rank, sent, called home and
 // unmasked (held, put to death, or driven out when their own court has no room for them), one who opens a gate to a siege and one who comes to

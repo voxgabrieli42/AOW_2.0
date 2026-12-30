@@ -37,7 +37,7 @@ Cannon shot and counterweight stones also hit other buildings within 40 units at
 
 ## Which material a building is
 
-By record id (`Siege.MaterialOf`), following [NAMING.md](NAMING.md):
+By record id (`Siege.MaterialOf`), following [NAMING.md](../genesis/NAMING.md):
 
 | Record ids | Material |
 |---|---|

@@ -365,7 +365,7 @@ public static class CitizenDesk
 
     /// <summary>
     /// The players somebody has called to single combat and who have not answered: what to tell them, and a key that names the challenge, so that it is
-    /// told once (docs/DUELS.md).
+    /// told once (docs/mechanics/DUELS.md).
     /// </summary>
     public static List<(int Seat, string Challenge, string Text)> Calls(World w, IEnumerable<(int Seat, Account Account)> present)
     {

@@ -1,4 +1,4 @@
-// A game server that lives in this process: it says to the bridge what one at the other end of a socket would (docs/BRIDGE.md), so its
+// A game server that lives in this process: it says to the bridge what one at the other end of a socket would (docs/platform/BRIDGE.md), so its
 // players go through the same rules. Whoever uses it tells the whole list of those present, and it works out who came and who left.
 import { PROTOCOL, proofFor } from './bridge.js';
 
