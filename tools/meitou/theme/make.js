@@ -29,7 +29,6 @@ const all = [
   ['meander', 240, 10, '<div style="width:240px;height:10px;background:var(--meander) repeat-x"></div>', 2],
   ['bar', 16, 56, '<div style="width:16px;height:56px;background:linear-gradient(#24170f,#140d09)"></div>', 1],
   ['paper', 960, 600, '<div style="width:960px;height:600px;background:var(--paper) var(--grain);box-shadow:inset 0 0 120px #6e4a2244"></div>', 1],
-  ['press', 64, 28, '<div style="width:64px;height:28px;background:linear-gradient(#c43b24,#8e2314)"></div>', 1],
   // white, for the game to colour
   ['edge', 8, 32, '<div style="width:8px;height:32px;background:linear-gradient(#fffffff2 0 3px,#ffffff66 3px,#ffffff00)"></div>', 2],
   ['line', 8, 8, '<div style="width:8px;height:8px;background:linear-gradient(#fff0,#fff 25% 75%,#fff0)"></div>', 2],
