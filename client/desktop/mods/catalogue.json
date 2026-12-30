@@ -16,7 +16,8 @@
   "kenzzz",
   "SparringMeitou",
   "artofwar.together",
-  "art-of-war"
+  "art-of-war",
+  "artofwar.combatmode"
  ],
  "mods": [
   {
@@ -484,7 +485,7 @@
    "creator": "Art Of War Online",
    "own": true,
    "link": "https://github.com/voxgabrieli42/AOW_2.0",
-   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.6.0/src/ArtOfWar.Meitou",
+   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.6.1/src/ArtOfWar.Meitou",
    "licence": "GPL-3.0",
    "use": "yes",
    "what": "The nations, their armies and their battles on the game's own map (M), the news of the wars as you play, and how the world stands (U).",
@@ -492,11 +493,33 @@
    "packages": [
     {
      "id": "art-of-war",
-     "version": "0.9.0",
+     "version": "0.9.1",
      "folder": "ArtOfWar",
-     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.0/ArtOfWar-0.9.0.zip",
-     "size": 383107,
-     "sha256": "33386abbd387c6dfaff83e05956f84c94c9a41e4649042122e55657d80678319"
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.1/ArtOfWar-0.9.1.zip",
+     "size": 388678,
+     "sha256": "398220019ca9fb8a8753c2274b2df952a375e57a6da9d5b1ccd2cd0f8a1dac8a"
+    }
+   ]
+  },
+  {
+   "id": "combat-mode",
+   "name": "Combat Mode and horses",
+   "creator": "Art Of War Online",
+   "own": true,
+   "link": "https://github.com/voxgabrieli42/AOW_2.0",
+   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.5.1/mods/meitou/ArtOfWar.CombatMode",
+   "licence": "GPL-3.0",
+   "use": "yes",
+   "what": "Horses in the world: wild herds where the climate lets them live, a horse trainer in every town who breaks them in for the town's faction, and armies that ride to war. And fighting in person: one of your people in your own hands, on foot or in the saddle.",
+   "meets": "The nations of Art of War keep horses in their stables and mount their armies. Here those horses are animals you meet on the road, break in once you have learnt the trade, buy and ride.",
+   "packages": [
+    {
+     "id": "artofwar.combatmode",
+     "version": "0.2.0",
+     "folder": "ArtOfWar.CombatMode",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.5.1/ArtOfWar.CombatMode-0.2.0.zip",
+     "size": 571128,
+     "sha256": "8dc971aa059239db999da6f4ab21c7dbca38efc3766d72938ae3bdc457d5a2e3"
     }
    ]
   }

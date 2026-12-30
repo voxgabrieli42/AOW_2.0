@@ -110,11 +110,19 @@ test('the catalogue credits everybody, and installs only what its creators publi
   for (const p of all) for (const n of p.needs ?? []) assert.ok(order.indexOf(n) < order.indexOf(p.id), `${n} before ${p.id}`);
 });
 
+test('the beta plays with our Combat Mode, after Art of War, and every package it needs can still be fetched from where the catalogue says', () => {
+  const beta = require('../../../server/beta.json'), list = plan(beta.mods).map((m) => m.id);
+  assert.ok(beta.mods.includes('combat-mode')); assert.deepEqual(list.slice(-2), ['art-of-war', 'artofwar.combatmode']);
+  const combat = packages().find((p) => p.id === 'artofwar.combatmode'); assert.equal(combat.folder, 'ArtOfWar.CombatMode'); assert.match(combat.url, /\/ArtOfWar\.CombatMode-\d+\.\d+\.\d+\.zip$/);
+  // Storage and KenZzz: their creators took the pinned files down, so they come from this project's copies of the same bytes, each with where its source is.
+  for (const id of ['storage', 'kenzzz']) { const p = packages().find((x) => x.id === id); assert.match(p.url, /^https:\/\/github\.com\/voxgabrieli42\/AOW_2\.0\/releases\/download\//); assert.match(p.built, /^https:\/\/github\.com\/Meitou-Modding-Ecosystem\/[A-Za-z]+\/tree\/[0-9a-f]{40}$/); }
+});
+
 test('the page says whose work the server plays with, and lists everybody once', () => {
   const AowMods = require('../renderer/mods'), s = { catalogue: CATALOGUE.mods, server: [], toFetch: 0, progress: null, problem: null, unread: false };
   assert.match(AowMods.state(s)[1], /without mods/); assert.equal(AowMods.groups(s).some((g) => g.key === 'on'), false);
   const on = { ...s, server: plan(['building-variety', 'storage', 'kenzzz']), toFetch: 5 << 20 }; assert.deepEqual(AowMods.credits(on), { mods: 3, names: 'teppuM and TheIvoryDisaster' });
-  assert.deepEqual(AowMods.groups(on)[0].mods.map((m) => m.id), ['building-variety', 'storage', 'kenzzz']); assert.deepEqual(AowMods.groups(on)[1].mods.map((m) => m.id), ['together', 'art-of-war']); assert.equal(AowMods.groups(on).flatMap((g) => g.mods).length, CATALOGUE.mods.length);
+  assert.deepEqual(AowMods.groups(on)[0].mods.map((m) => m.id), ['building-variety', 'storage', 'kenzzz']); assert.deepEqual(AowMods.groups(on)[1].mods.map((m) => m.id), ['together', 'art-of-war', 'combat-mode']); assert.equal(AowMods.groups(on).flatMap((g) => g.mods).length, CATALOGUE.mods.length);
   const html = AowMods.page(on); for (const m of CATALOGUE.mods) assert.ok(html.includes(`data-open="${m.link}"`) && html.includes(`data-open="${m.page}"`), `${m.id} is credited`);
   assert.match(AowMods.state(on)[1], /5 MB are still to come/); assert.match(AowMods.state({ ...on, unread: true })[1], /updates itself/);
   const bad = AowMods.page({ ...s, catalogue: [{ id: 'x', name: '<img src=x onerror=1>', creator: 'a"b', link: 'https://github.com/a', page: 'https://github.com/a/b', what: '<b>', meets: '&', use: 'yes', packages: [] }], problem: '<script>' });

@@ -78,7 +78,7 @@ against `Meitou.References` 0.31.1 (code-mod API 10) and uses no internals; `gam
 be refused by every later release, nightlies included).
 
 On a server, every player needs the same build of the mod: Meitou refuses a game whose mods differ. Version 0.9.0 changes the citizens' extra (rank and answers), so a 0.8.0 client
-cannot read what a 0.9.0 server sends: the catalogue pins the package of a release, which is made when the mod is published (not by this change).
+cannot read what a 0.9.0 server sends. Version 0.9.1 adds the horses (herds by the land, horse trainers, stables, the remount order: [HORSES.md](../mechanics/HORSES.md)); the catalogue pins its package in the release `mods-v0.6.1` (0.9.0 of `mods-v0.6.0` was built without them).
 
 ## On a server
 

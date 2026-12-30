@@ -47,12 +47,17 @@ State: **on** works with many clans on one server and is in the beta's list; **l
 - **other engine**: made for the original Kenshi with RE_Kenshi. Meitou is another program.
 - **tool**: for makers of mods. It puts fighters in the world to measure them, so it never goes on a server.
 
-## Two mods of ours between them
+## Three mods of ours beside them
 
 **Together** (`mods/meitou/ArtOfWar.Together`, [how it works](../../mods/meitou/ArtOfWar.Together/README.md)). The creators wrote for a game with one
 player. On a server of clans what a player does in those mods never left the player's computer, and the server ran them for a player who is not there.
 Together takes the orders to the server, which checks that each names only the sender's own people and buildings, makes "the player" mean every clan
 there, brings each clan its own news, and brings back what the mods' windows show. It finds the mods in memory and touches none of their files.
+
+**Combat Mode** (`mods/meitou/ArtOfWar.CombatMode`, [HORSES.md](../mechanics/HORSES.md), [COMBAT-MODE.md](../mechanics/COMBAT-MODE.md)). The horses of the world: wild herds
+where the climate lets them live, a horse trainer in every town who breaks them in for the town's faction, armies that take war horses along and ride
+them, and the nations' pasture taken from the game's own biomes. It also lets a player fight in person, which has not been played with a screen yet. It
+goes last in the load order, after Art of War, and is on the beta since the release `mods-v0.5.1`.
 
 **Art of War** (`src/ArtOfWar.Meitou`, [MEITOU.md](MEITOU.md#on-a-server)). The nations inside the game, beside all of the above: the same places,
 armies and battles as on the client's war table, on the game's own map; the weightiest news every two minutes; how the world stands, on the U key.
@@ -87,6 +92,7 @@ file is fixed, was tried here, and cannot be exchanged without a new client.
 node tools/mods/check.mjs                    # does each creator still publish the file we pinned, and is there a newer one
 node tools/mods/check.mjs --take storage     # put the newest in the catalogue
 tools/mods/pack.sh mods-v0.1.1               # our own packages, and Sparring from its creator's source; also writes the catalogue
+ONLY="ArtOfWar ArtOfWar.CombatMode" tools/mods/pack.sh mods-v0.5.1   # only the packages that changed: the others stay as their release left them
 ```
 
 1. Change the catalogue, then try it: the mods that Together serves are tied to what is inside them (`Guests/Known.cs` says which version it was tried
