@@ -12,7 +12,8 @@ const settingsFile = require('./lib/settings');
 const { Updater, download, unzip } = require('./lib/updater');
 const { Mods, CATALOGUE } = require('./lib/mods');
 const { AowApi } = require('./lib/api');
-const { keyFor } = require('./lib/key');
+const { keyFor, keyFile } = require('./lib/key');
+const ingame = require('./lib/ingame');
 const { findKenshi, findMapImage } = require('./lib/kenshi');
 const { decodeDDS, encodePNG, shrink } = require('./lib/image');
 const { launch, lastWords } = require('./lib/launch');
@@ -167,9 +168,11 @@ async function play() {
     }
     relay.problem = null; Object.assign(how, { relay: relay.port, modsCfg });
   }
+  how.ingame = handOff();
   const run = launch({ current: updater.current(), ...how }); game = { relayed: !s.own };
+  const follow = setInterval(() => finder.look().then(() => { if (game) handOff(); }).catch(() => {}), 60 * 1000); // the server's address may change while they play
   const over = (code, why) => {
-    if (!game) return; game = null;
+    if (!game) return; game = null; clearInterval(follow);
     win?.webContents.send('game:over', { code, why: why ?? (code ? (!s.own && relay.problem) || lastWords(log) : null) });
     if (!win) app.quit();
   };
@@ -177,13 +180,25 @@ async function play() {
   return { pid: run.pid, server: s.name };
 }
 
+// The player's side of the war for the window inside the game: their own requests go from there to the map API, as they do from here.
+let handed = null;
+function handOff() {
+  const s = finder.current(), opts = { fallback: dirs.keys }; if (!s) return {};
+  keyFor(finder.keyName, opts); // made now if there is none yet
+  let picture = null; try { picture = settings.mapImage ? null : mapPicture()?.file ?? null; } // the game's own picture covers its whole map; one of the player's choice may not
+  catch (e) { console.error('map picture:', e.message); }
+  const now = { map: s.map, name: settings.name, keyFile: path.resolve(keyFile(finder.keyName, opts)), picture }, file = path.join(dirs.cache, 'ingame.json');
+  if (JSON.stringify(now) !== JSON.stringify(handed) || !fs.existsSync(file)) { ingame.write(file, now); handed = now; }
+  return { [ingame.ENV]: file };
+}
+
 handle('kenshi:find', () => kenshi());
 
 // The table's map picture: the chosen one, else GUI_Map.dds from the Kenshi install. A DDS is decoded once into cache/.
-handle('map:image', () => {
+function mapPicture() {
   const src = settings.mapImage || findMapImage(kenshi().dir);
   if (!src || !fs.existsSync(src)) return null;
-  if (!/\.dds$/i.test(src)) return { url: pathToFileURL(src).href, source: src };
+  if (!/\.dds$/i.test(src)) return { file: path.resolve(src), source: src, stamp: null };
   const st = fs.statSync(src), out = path.join(dirs.cache, 'table-map.png'), stamp = path.join(dirs.cache, 'table-map.json');
   const id = `${src}|${st.size}|${st.mtimeMs}`;
   let ok = false; try { ok = JSON.parse(fs.readFileSync(stamp, 'utf8')).id === id && fs.existsSync(out); } catch { /* not yet */ }
@@ -193,7 +208,11 @@ handle('map:image', () => {
     fs.writeFileSync(out, encodePNG(img));
     fs.writeFileSync(stamp, JSON.stringify({ id, width: img.width, height: img.height }));
   }
-  return { url: `${pathToFileURL(out).href}?v=${encodeURIComponent(st.mtimeMs)}`, source: src };
+  return { file: path.resolve(out), source: src, stamp: st.mtimeMs };
+}
+handle('map:image', () => {
+  const m = mapPicture(); if (!m) return null;
+  return { url: pathToFileURL(m.file).href + (m.stamp === null ? '' : `?v=${encodeURIComponent(m.stamp)}`), source: m.source };
 });
 
 handle('pick', async (what) => {
