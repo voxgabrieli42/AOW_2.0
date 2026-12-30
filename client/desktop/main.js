@@ -168,9 +168,10 @@ async function play() {
     }
     relay.problem = null; Object.assign(how, { relay: relay.port, modsCfg });
   }
-  how.ingame = handOff();
+  const as = { server: finder.keyName, name: settings.name }; // who plays where, whatever is chosen in the client meanwhile
+  try { how.ingame = handOff(as); } catch (e) { console.error('the window in the game:', e.message); } // the game runs without it
   const run = launch({ current: updater.current(), ...how }); game = { relayed: !s.own };
-  const follow = setInterval(() => finder.look().then(() => { if (game) handOff(); }).catch(() => {}), 60 * 1000); // the server's address may change while they play
+  const follow = setInterval(() => finder.look().then(() => { if (game) handOff(as); }).catch(() => {}), 60 * 1000); // the server's address may change while they play
   const over = (code, why) => {
     if (!game) return; game = null; clearInterval(follow);
     win?.webContents.send('game:over', { code, why: why ?? (code ? (!s.own && relay.problem) || lastWords(log) : null) });
@@ -182,12 +183,12 @@ async function play() {
 
 // The player's side of the war for the window inside the game: their own requests go from there to the map API, as they do from here.
 let handed = null;
-function handOff() {
-  const s = finder.current(), opts = { fallback: dirs.keys }; if (!s) return {};
-  keyFor(finder.keyName, opts); // made now if there is none yet
+function handOff({ server, name }) {
+  const s = finder.current(), opts = { fallback: dirs.keys }; if (!s || finder.keyName !== server) return {};
+  keyFor(server, opts); // made now if there is none yet
   let picture = null; try { picture = settings.mapImage ? null : mapPicture()?.file ?? null; } // the game's own picture covers its whole map; one of the player's choice may not
   catch (e) { console.error('map picture:', e.message); }
-  const now = { map: s.map, name: settings.name, keyFile: path.resolve(keyFile(finder.keyName, opts)), picture }, file = path.join(dirs.cache, 'ingame.json');
+  const now = { map: s.map, name, keyFile: path.resolve(keyFile(server, opts)), picture }, file = path.join(dirs.cache, 'ingame.json');
   if (JSON.stringify(now) !== JSON.stringify(handed) || !fs.existsSync(file)) { ingame.write(file, now); handed = now; }
   return { [ingame.ENV]: file };
 }

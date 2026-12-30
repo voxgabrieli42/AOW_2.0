@@ -313,6 +313,49 @@ public class DeskTests
     }
 
     [Fact]
+    public void A_question_about_a_table_goes_with_its_army()
+    {
+        var (w, f, ruler) = Empire();
+        var (desk, army, _) = Marching(w, f, ruler);
+        Push(desk, "table");
+        WarTables.Edit(w, f, ruler, army.Id, (JsonObject)JsonNode.Parse("""{"op":"add","kind":"camp","at":[5,5]}""")!);
+        desk.Tell(desk.View, desk.You, null, desk.News! with { Table = Json(WorldJson.Json(WarTables.View(w, f, army.Id))) });
+        Push(desk, "clear.go");
+        Assert.NotNull(desk.Errand);
+        w.Armies.Delete(army.Id);
+        desk.Tell(StrategicHost.MakeView(w, Settings), desk.You, null, desk.News);
+        Assert.Null(desk.Errand);
+        Assert.Null(desk.TableArmy);
+    }
+
+    [Fact]
+    public void A_double_click_is_one_order_until_it_is_answered()
+    {
+        var (w, f, ruler) = Empire();
+        var (desk, _, _) = Marching(w, f, ruler);
+        Push(desk, "retreat");
+        Push(desk, "retreat");
+        Assert.Single(Orders(desk));
+        desk.Tell(desk.View, desk.You, null, desk.News! with { Serial = 1, Ok = true });
+        Push(desk, "retreat");
+        Assert.Single(Orders(desk));
+    }
+
+    [Fact]
+    public void In_a_game_that_is_not_on_the_clients_server_the_games_own_connection_is_used()
+    {
+        var (w, f, ruler) = Empire();
+        foreach (var news in new[] { new DeskNews(Problem: "the server does not answer"), new DeskNews(Me: Json("""{"player":{"online":false},"characters":[]}"""), Problem: "connect to the game server first") })
+        {
+            var desk = Open(w, f, ruler, DeskPage.Command, news);
+            Pick(desk, Rows(desk).First(r => r.Id.StartsWith("army.")).Id);
+            Push(desk, "retreat");
+            Assert.IsType<CitizenWish>(Assert.Single(desk.Take()));
+            Assert.Contains(Rows(desk), r => r.Text.Contains(news.Problem));
+        }
+    }
+
+    [Fact]
     public void Characters_are_chosen_made_and_enter_nations()
     {
         var (w, _, _) = Empire();

@@ -196,6 +196,11 @@ static class Orders
         check(window.Desk.ChosenArmies.Count == 1 && window.Desk.Chart.ToMap(0, 0).X > x, "the map is dragged, and the army stays chosen");
         host.Wheel(map, new(500, 300), 1);
         check(window.Desk.Chart.Zoom > zoom, "the wheel comes closer");
+        var plus = Draw().First(c => c.Argument == "map/in");
+        zoom = window.Desk.Chart.Zoom;
+        host.Press(plus, new(plus.Bounds.X + 3, plus.Bounds.Y + 3));
+        host.PointerUp(new(plus.Bounds.X + 3, plus.Bounds.Y + 3));
+        check(window.Desk.Chart.Zoom > zoom && window.Desk.ChosenArmies.Count == 1, "a button on the map is no click on the map under it");
         check(window.Key(Key.Escape, false, false) && window.IsOpen && window.Desk.ChosenArmies.Count == 0 && window.Key(Key.Escape, false, false) && !window.IsOpen, "Escape lets the army go, then shuts the window");
         check(wrong.Count == 0, $"the interface host found no fault ({string.Join("; ", wrong)})");
     }

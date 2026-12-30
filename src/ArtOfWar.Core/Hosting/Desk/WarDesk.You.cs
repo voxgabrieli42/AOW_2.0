@@ -27,7 +27,7 @@ public sealed partial class WarDesk
 
         if (!_linked)
         {
-            rows.Add(Text("client", "Your characters are chosen in the Art of War client. Start the game from there to see them here.", Tone.Mute));
+            rows.Add(Text("client", $"Your characters: {Needs}", Tone.Mute));
             return rows;
         }
         if (Me is not { } me)
@@ -75,7 +75,8 @@ public sealed partial class WarDesk
         if (View!.Nation(Nation) is { } mine)
         {
             rows.AddRange(NationRows(mine));
-            rows.Add(Buttons("leave", new Press("leave.go", "Leave this nation", () => Begin([], [Sure($"Leave {mine.Name}? Your rank and your office are lost.", "Yes, leave")], _ => Wish(new CitizenWish(new(CitizenAct.Resign)))))));
+            if (View.Served) rows.Add(Text("leave", "The nations of this server are led from the client's Hall: a nation is left there.", Tone.Mute));
+            else rows.Add(Buttons("leave", new Press("leave.go", "Leave this nation", () => Begin([], [Sure($"Leave {mine.Name}? Your rank and your office are lost.", "Yes, leave")], _ => Wish(new CitizenWish(new(CitizenAct.Resign)))))));
             return rows;
         }
 
@@ -91,6 +92,7 @@ public sealed partial class WarDesk
             More = $"{n.Leader} · {Places(n.Places)}", Value = Told.N(n.Standing.Score), Colour = n.Colour, Across = 1,
             Presses = [new($"join.{n.Id}", "Join", () => Wish(_linked ? new PlayWish(character, null, n.Id) : new CitizenWish(new(CitizenAct.Enlist, n.Id))))],
         }));
+        if (View.Served) return rows; // founded in the client's Hall there
         rows.Insert(0, Head("found", "A nation of your own"));
         rows.Insert(1, Text("found.how", $"It is founded from your own town in Kenshi: {Banners.Founding.Buildings} buildings and {Banners.Founding.People} people of yours there.", Tone.Mute));
         rows.Insert(2, new Row("found.name", RowKind.Field, "Its name") { Typed = _newNation, Type = t => _newNation = t, Enter = Found });

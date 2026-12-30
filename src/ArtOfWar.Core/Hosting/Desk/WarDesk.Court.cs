@@ -442,12 +442,12 @@ public sealed partial class WarDesk
     /// </summary>
     List<Row> PlainCourt()
     {
-        if (You is null) return [Text("none", "Serve a nation first: the You page lists those that take recruits.", Tone.Mute), Text("client", NeedsClient, Tone.Mute)];
+        if (You is null) return [Text("none", "Serve a nation first: the You page lists those that take recruits.", Tone.Mute), Text("client", Needs, Tone.Mute)];
 
         Press Do(string what, string text) => new($"court.{what}", text, () => Ask(_panel.Order(what)));
         return
         [
-            Text("client", $"The whole court, the edicts and the treasury: {NeedsClient}", Tone.Mute), Head("numbers", "Orders by number"),
+            Text("client", $"The whole court, the edicts and the treasury: {Needs}", Tone.Mute), Head("numbers", "Orders by number"),
             Text("numbers.how", "The people of the court and their numbers are listed among your messages.", Tone.Mute), Buttons("list", new Press("court.list", "List the court", () => Wish(new CitizenWish(OrderForms.Court())))),
             new Row("member", RowKind.Field, "Member number") { Typed = _panel.Member, Type = t => _panel.Member = t }, new Row("word", RowKind.Field, "Rank or job") { Typed = _panel.Word, Type = t => _panel.Word = t },
             Text("words", $"Ranks: {string.Join(", ", OrderForms.Ranks)}. Jobs: {string.Join(", ", Hierarchy.Jobs)}.", Tone.Mute),

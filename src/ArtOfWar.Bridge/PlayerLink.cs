@@ -72,7 +72,7 @@ public sealed class PlayerLink : IDisposable
     readonly Action<string> _logError;
     readonly TimeSpan _every;
     readonly HttpClient _http = new(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All, AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = Most };
-    readonly Channel<Wish?> _asked = Channel.CreateBounded<Wish?>(new BoundedChannelOptions(32) { FullMode = BoundedChannelFullMode.DropWrite });
+    readonly Channel<Wish?> _asked = Channel.CreateBounded<Wish?>(new BoundedChannelOptions(32) { FullMode = BoundedChannelFullMode.Wait });
     readonly CancellationTokenSource _stop = new();
     volatile DeskNews _news = new();
     volatile Handoff? _from;
@@ -116,9 +116,9 @@ public sealed class PlayerLink : IDisposable
     {
         while (!stop.IsCancellationRequested)
         {
+            Wish? wish = null;
             try
             {
-                Wish? wish = null;
                 using (var pause = CancellationTokenSource.CreateLinkedTokenSource(stop))
                 {
                     if (_open) pause.CancelAfter(_every);
@@ -127,13 +127,19 @@ public sealed class PlayerLink : IDisposable
                 }
                 if (!_open && wish is null) continue;
                 _from = Handoff.Read(_file);
-                if (wish is not null) await Do(wish, stop);
+                if (wish is { } asked)
+                {
+                    await Do(asked, stop);
+                    wish = null;
+                }
                 await Look(stop);
             }
             catch (OperationCanceledException) when (stop.IsCancellationRequested) { return; }
             catch (Exception e) // the window must go on, whatever a server or a file does
             {
-                Trouble(e is InvalidDataException or ApiException ? e.Message : $"the link to the server failed: {e.GetType().Name}");
+                string why = e is InvalidDataException or ApiException ? e.Message : $"the link to the server failed: {e.GetType().Name}";
+                Trouble(why);
+                if (wish is not null) Reply(false, why); // every wish is answered
             }
         }
     }
@@ -146,6 +152,8 @@ public sealed class PlayerLink : IDisposable
         if (_logged != why) _logError($"the war window: {_logged = why}");
         _news = _news with { Problem = why };
     }
+
+    void Reply(bool ok, string said) => _news = _news with { Serial = _news.Serial + 1, Ok = ok, Answer = said };
 
     sealed class ApiException(string message, bool reached) : Exception(message)
     {
@@ -204,6 +212,7 @@ public sealed class PlayerLink : IDisposable
         string name = _from!.Name;
         bool ok = true;
         string said = "";
+        int refused = 0;
         try
         {
             switch (wish)
@@ -213,10 +222,14 @@ public sealed class PlayerLink : IDisposable
                     {
                         var answer = await Call(HttpMethod.Post, "/v1/order", new JsonObject { ["name"] = name, ["order"] = order.DeepClone() }, stop);
                         var result = answer.TryGetProperty("order", out var r) ? r : default;
-                        ok = result.ValueKind == JsonValueKind.Object && result.TryGetProperty("ok", out var o) && o.ValueKind == JsonValueKind.True;
-                        said = result.ValueKind == JsonValueKind.Object && result.TryGetProperty("reason", out var why) && why.ValueKind == JsonValueKind.String ? why.GetString() ?? "" : "";
-                        if (!ok) break;
+                        bool taken = result.ValueKind == JsonValueKind.Object && result.TryGetProperty("ok", out var o) && o.ValueKind == JsonValueKind.True;
+                        if (taken) continue;
+
+                        if (refused++ == 0) said = result.ValueKind == JsonValueKind.Object && result.TryGetProperty("reason", out var why) && why.ValueKind == JsonValueKind.String ? why.GetString() ?? "" : "";
+                        ok = false;
+                        if (orders.Chained) break;
                     }
+                    if (refused > 0 && !orders.Chained && orders.Orders.Count > 1) said = $"{refused} of {orders.Orders.Count} orders refused: {said}";
                     break;
                 case TableWish table:
                     await Call(HttpMethod.Post, "/v1/table", new JsonObject { ["name"] = name, ["army"] = table.Army, ["edit"] = table.Edit.DeepClone() }, stop);
@@ -233,7 +246,7 @@ public sealed class PlayerLink : IDisposable
             }
         }
         catch (ApiException e) { (ok, said) = (false, e.Message); }
-        _news = _news with { Serial = _news.Serial + 1, Ok = ok, Answer = said };
+        Reply(ok, said);
     }
 
     public void Dispose()

@@ -16,7 +16,7 @@ internal sealed partial class ArtWindow
             var sheet = Box($"{column.Id}.sheet", _look.Panel, new(new(-2, 1), new(-2, 1), 1, 1),
                 Text($"{column.Id}.han", column.Han, At(pad, 5 * u, 30 * u, 28 * u), 1.35f, Theme.Cinnabar), Text($"{column.Id}.title", Cut(column.Title, inner - 2 * pad - 32 * u, 1.2f), At(pad + 30 * u, 7 * u, inner - pad - 30 * u, 24 * u), 1.2f, Theme.PaperInk),
                 Box($"{column.Id}.rule", _look.Rule, At(pad, 33 * u, inner - 2 * pad, Math.Max(1, u))));
-            var list = new UiNode(Name($"{column.Id}.list"), UiNodeKind.ScrollView) { Placement = At(pad, 39 * u, inner - 2 * pad + 6 * u, h - 2 - 44 * u), Style = _look.Clear, Flow = UiFlow.Column, Gap = 5 * u, ScrollStep = 48 * u };
+            var list = new UiNode(Name($"{column.Id}.{_desk.Sight}.list"), UiNodeKind.ScrollView) { Placement = At(pad, 39 * u, inner - 2 * pad + 6 * u, h - 2 - 44 * u), Style = _look.Clear, Flow = UiFlow.Column, Gap = 5 * u, ScrollStep = 48 * u };
             foreach (var row in column.Rows) list.Children.Add(Row(column.Id, row, wide));
             sheet.Children.Add(list);
             return Box($"{column.Id}.column", _look.Edge, At(x, y, w, h), sheet);
@@ -74,7 +74,7 @@ internal sealed partial class ArtWindow
             if (name > 0) box.Children.Add(Text($"{id}.name", row.Text, At(0, 5 * u, name, 20 * u), 0.95f, Theme.Mute));
             if (row.Type is { } type) _own._typed[id] = type;
             if (row.Enter is { } enter) Does(id, enter);
-            box.Children.Add(new UiNode(Name($"{id}.field"), UiNodeKind.TextBox) { Text = row.Typed, Style = _look.Field, TextScale = Size(0.95f), MaxLength = 80, Action = _own._act, Argument = id, Placement = At(name, 0, w - name, 27 * u) });
+            box.Children.Add(new UiNode(Name($"{id}.field"), UiNodeKind.TextBox) { Text = row.Typed, Style = _look.Field, TextScale = Size(0.95f), MaxLength = row.Most, Focus = row.Id == "typed", Action = _own._act, Argument = id, Placement = At(name, 0, w - name, 27 * u) });
             return box;
         }
 

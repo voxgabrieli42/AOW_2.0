@@ -124,6 +124,18 @@ static class Preview
         Press("page.Command");
         Press("/raise");
         Save("command-ask");
+        Press("page.Map");
+        window.Desk.Chart.Fit();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 100; i++) Draw();
+        double still = clock.Elapsed.TotalMilliseconds / 100;
+        clock.Restart();
+        for (int i = 0; i < 100; i++)
+        {
+            window.Key(Meitou.Game.Host.Input.Key.F, false, false); // drawn anew
+            Draw();
+        }
+        Console.WriteLine($"the whole map: {still:0.0} ms a frame as it is, {clock.Elapsed.TotalMilliseconds / 100:0.0} ms drawn anew");
         size = (1024, 720);
         Press("page.Court");
         Save("court-small");

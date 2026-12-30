@@ -14,6 +14,7 @@ public sealed partial class WarDesk
     public const string NeedsClient = "Start the game from the Art of War client to see this here.";
 
     readonly List<Wish> _outbox = [];
+    readonly HashSet<string> _unanswered = [];
     readonly OrdersPanel _panel = new();
     int _serial;
     bool _linked;
@@ -51,11 +52,16 @@ public sealed partial class WarDesk
     /// </summary>
     public void Tell(StrategicView? view, CitizenView? you, ReplyView? reply, DeskNews? news)
     {
-        (View, You, News, _linked) = (view, you, news, news is not null);
+        bool silent = News is { Problem.Length: > 0 };
+        (View, You, News) = (view, you, news);
+        // in a game that is not on the client's server (one of the player's own, say) the map API does not know them: what the game itself can do is offered then
+        _linked = news is not null && (news.Realm is not null || (news.Me is { } me ? !me.At("player").IsObject() || me.At("player").Is("online") : news.Problem.Length == 0));
+        if (!silent && news is { Problem.Length: > 0 }) _said = ""; // an older word does not hide that the server fell silent
         if (_panel.Hear(reply)) Say(reply!.Text, reply.Ok);
         if (news is not null && news.Serial != _serial)
         {
             _serial = news.Serial;
+            _unanswered.Clear();
             Say(news.Answer.Length > 0 ? news.Answer : news.Ok ? "The order is given." : "The order was refused.", news.Ok);
         }
         Prune();
@@ -78,6 +84,16 @@ public sealed partial class WarDesk
     public (string Text, Tone Tone) Status => _said.Length > 0 ? (_said, _good ? Tone.Good : Tone.Bad)
         : News is { Problem.Length: > 0, Realm: not null } old ? ($"What you see is not new: {old.Problem}.", Tone.Bad)
         : View is null ? ("", Tone.Mute) : ($"Day {View.Day}. {View.Nations.Count} nations, {View.Wars} {(View.Wars == 1 ? "war" : "wars")}.", Tone.Mute);
+
+    /// <summary>
+    /// What it takes to see what only the player may.
+    /// </summary>
+    string Needs => News is null ? NeedsClient : $"This is seen while you play on the Art of War server the client chose{(News.Problem.Length > 0 ? $" ({News.Problem})" : "")}.";
+
+    /// <summary>
+    /// What list the player looks at: another one begins at its top.
+    /// </summary>
+    public string Sight => $"{Page}.{Tab}.{_table}.{Errand?.Asking?.Title}";
 
     public string Title => View is null ? "" : $"Day {View.Day}";
 
@@ -120,7 +136,7 @@ public sealed partial class WarDesk
         var rows = new List<Row> { Text("q", q.Title) };
         if (q.Typed)
         {
-            rows.Add(new Row("typed", RowKind.Field) { Typed = _typed, Type = t => _typed = t, Enter = AnswerTyped });
+            rows.Add(new Row("typed", RowKind.Field) { Most = 160, Typed = _typed, Type = t => _typed = t, Enter = AnswerTyped });
             rows.Add(Buttons("typed.go", new Press("typed.ok", "Accept", AnswerTyped, Main: true)));
         }
         else if (q.Choices.Count == 0) rows.Add(Text("empty", "Nobody and nothing fits right now.", Tone.Mute));
@@ -174,10 +190,15 @@ public sealed partial class WarDesk
     /// <summary>
     /// Sends orders one after another: over the map API, which tells the player alone why one is refused, or, without the client, over the game's own connection.
     /// </summary>
-    void Send(params IReadOnlyList<JsonObject> orders)
+    void Send(params IReadOnlyList<JsonObject> orders) => Send(false, orders);
+
+    void Send(bool chained, IReadOnlyList<JsonObject> orders)
     {
         if (orders.Count == 0) return;
-        if (_linked) Wish(new OrdersWish([.. orders.Take(16)]));
+        if (_linked)
+        {
+            if (_unanswered.Add(string.Concat(orders.Select(o => o.ToJsonString())))) Wish(new OrdersWish([.. orders.Take(16)], chained)); // a double click is one order
+        }
         else foreach (var o in orders.Take(16)) Wish(new CitizenWish(new(CitizenAct.Order, 0, o.ToJsonString())));
     }
 
@@ -190,13 +211,17 @@ public sealed partial class WarDesk
     /// <summary>
     /// An order that still has to ask; <paramref name="then"/> follows it.
     /// </summary>
-    void Start(JsonObject draft, IEnumerable<Func<JsonObject, Question>> asks, IReadOnlyList<JsonObject>? then = null) => Begin(draft, asks, done => Send([done, .. then ?? []]));
+    void Start(JsonObject draft, IEnumerable<Func<JsonObject, Question>> asks, IReadOnlyList<JsonObject>? then = null) => Begin(draft, asks, done => Send(then is not null, [done, .. then ?? []]));
 
     void Begin(JsonObject draft, IEnumerable<Func<JsonObject, Question>> asks, Action<JsonObject> done)
     {
         (_typed, _said) = ("", "");
         Errand = null;
-        var errand = new Errand(draft, asks, done);
+        var errand = new Errand(draft, asks, d =>
+        {
+            Errand = null; // gone before its order is made, whatever comes of that
+            done(d);
+        });
         if (errand.Asking is not null) Errand = errand;
     }
 
@@ -259,7 +284,7 @@ public sealed partial class WarDesk
     /// <summary>
     /// Why there is nothing private to show; null when there is.
     /// </summary>
-    Row? Closed() => !_linked ? Text("closed", NeedsClient, Tone.Mute) : Realm is not null ? null
+    Row? Closed() => !_linked ? Text("closed", Needs, Tone.Mute) : Realm is not null ? null
         : Text("closed", News!.Problem.Length > 0 ? $"There is nothing to command yet: {News.Problem}." : "Asking the server…", Tone.Mute);
 
     // ───────────── What is chosen ─────────────
@@ -285,6 +310,10 @@ public sealed partial class WarDesk
             _units.Clear();
         }
         if (_nation is int n && View.Nation(n) is null) _nation = null;
-        if (_table is int t && !View.Armies.Any(a => a.Id == t)) LeaveTable();
+        if (_table is int t && !View.Armies.Any(a => a.Id == t))
+        {
+            Cancel(); // what was asked was about its table
+            LeaveTable();
+        }
     }
 }

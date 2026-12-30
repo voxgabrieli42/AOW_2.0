@@ -29,7 +29,7 @@ internal sealed partial class ArtWindow(string modId, string folder, Action<SimC
     readonly Dictionary<string, Action<string>> _typed = [];
     Theme _look = null!;
     string _act = "";
-    bool _open, _dragged;
+    bool _open, _held, _dragged;
     int _change;
     object? _drawnOf;
     UiNode? _drawn;
@@ -52,6 +52,7 @@ internal sealed partial class ArtWindow(string modId, string folder, Action<SimC
 
     internal void Show(StrategicView? view, CitizensView? citizens, int seat)
     {
+        Post();
         if (!_open) return;
 
         var (you, reply, news) = (citizens?.At(seat), citizens?.ReplyTo(seat), _link?.News);
@@ -72,10 +73,25 @@ internal sealed partial class ArtWindow(string modId, string folder, Action<SimC
         _link?.Watch(_open, _desk.TableArmy);
         foreach (var wish in _desk.Take())
         {
-            if (wish is CitizenWish citizen) enqueue(new CitizenCommand(citizen.Request) { Tick = tick() });
+            if (wish is CitizenWish citizen) _post.Enqueue(citizen.Request);
             else _link?.Send(wish);
         }
+        Post();
     }
+
+    /// <summary>
+    /// Requests over the game's own connection, a few at a time: the server takes no more than three of a player in a tick and drops the rest.
+    /// </summary>
+    void Post()
+    {
+        long now = Environment.TickCount64;
+        if (now - _posted >= 150) (_posted, _together) = (now, 0);
+        for (; _together < 2 && _post.TryDequeue(out var request); _together++) enqueue(new CitizenCommand(request) { Tick = tick() });
+    }
+
+    readonly Queue<CitizenRequest> _post = [];
+    long _posted;
+    int _together;
 
     public void Toggle(ModKeyContext _) => Toggle();
 
@@ -152,14 +168,18 @@ internal sealed partial class ArtWindow(string modId, string folder, Action<SimC
         switch (at.Kind)
         {
             case UiEventKind.Press when at.Button == MouseButton.Right: _desk.Command(x, y); break;
-            case UiEventKind.Press when at.Button == MouseButton.Left: _dragged = false; break;
+            case UiEventKind.Press when at.Button == MouseButton.Left: (_held, _dragged) = (true, false); break;
+            case UiEventKind.Drag or UiEventKind.Release when !_held: break; // it began on a button that stands on the map
             case UiEventKind.Drag:
                 if (!_dragged && Vector2.Distance(at.Start, at.Position) < Still * _desk.Unit) break;
                 var by = _dragged ? at.Delta : at.Position - at.Start; // what it wandered before it was a drag counts too
                 _dragged = true;
                 _desk.Chart.Drag(by.X, by.Y);
                 break;
-            case UiEventKind.Release when !_dragged: _desk.Click(x, y, _desk.More); break;
+            case UiEventKind.Release:
+                _held = false;
+                if (!_dragged) _desk.Click(x, y, _desk.More);
+                break;
             case UiEventKind.Wheel: _desk.Chart.Wheel(sx, sy, at.Wheel); break;
         }
         Send();

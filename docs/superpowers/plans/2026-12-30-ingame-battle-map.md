@@ -32,4 +32,4 @@
 - [x] **4. PlayerLink.** Against the real `MapServer`: me, realm, order refused and given, table edit; review focus 1; key never in errors.
 - [x] **5. The client's hand-off.** `client/desktop/lib/ingame.js` (`write`, `ENV`), `launch({ingame})`, `main.js`. node tests.
 - [x] **6. Theme and window.** Assets by `tools/meitou/theme/make.js`; `ArtWindow`; replaces `OrdersWindow`; pack.sh. Smoke: F1, clicks, right-click march, review focus 4.
-- [ ] **7. Previews, docs, version 0.10.0**, full test run, review, push.
+- [x] **7. Previews, docs, version 0.10.0**, full test run, review, push.

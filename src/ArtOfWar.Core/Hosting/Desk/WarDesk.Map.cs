@@ -17,7 +17,7 @@ public sealed partial class WarDesk
     const double ArmyUp = 20, NextUp = 18, Near = 13;
 
     int? _place, _nation;
-    int _event = -1;
+    int? _event;
     StrategicView? _marksOf;
     List<ArmyMark> _marks = [];
 
@@ -123,8 +123,10 @@ public sealed partial class WarDesk
         var some = Happened();
         if (some.Count == 0) return;
 
-        _event = _event < 0 ? 0 : (_event + by + some.Count) % some.Count;
-        Show(some[_event]);
+        int at = some.FindIndex(e => e.Seq == _event);
+        var next = some[at < 0 ? 0 : (at + by + some.Count) % some.Count];
+        _event = next.Seq;
+        Show(next);
     }
 
     List<NewsView> Happened() => View is null ? [] : [.. View.News.Where(e => e.Site is int s && s >= 0 && !PublicMap.IsHidden(e.Category)).OrderByDescending(e => e.Seq).Take(20)];
@@ -153,9 +155,9 @@ public sealed partial class WarDesk
         }
         var news = Happened();
         if (news.Count > 0) rows.Add(Head("events", "What happened lately"));
-        rows.AddRange(news.Select((e, i) => new Row($"event.{e.Seq}", RowKind.Card, PlaceName(e.Site))
+        rows.AddRange(news.Select(e => new Row($"event.{e.Seq}", RowKind.Card, PlaceName(e.Site))
         {
-            More = e.Text, Value = $"day {e.Day}", Chosen = i == _event, Colour = View.Nation(e.Faction)?.Colour, Run = () => { _event = i; Show(e); },
+            More = e.Text, Value = $"day {e.Day}", Chosen = e.Seq == _event, Colour = View.Nation(e.Faction)?.Colour, Run = () => { _event = e.Seq; Show(e); },
         }));
         return new("side", "沙", "The map", 1, rows);
     }

@@ -310,7 +310,7 @@ public sealed partial class WarDesk
             rows.Add(Head("orders", "Order for all their units"));
             rows.Add(OrderBar(_ => false, k => Send([.. _armies.Select(a => Order("unit_order", ("army", a), ("order", k)))])));
         }
-        rows.Add(Text("client", $"Units, commanders and new armies: {NeedsClient}", Tone.Mute));
+        rows.Add(Text("client", $"Units, commanders and new armies: {Needs}", Tone.Mute));
         return rows;
     }
 }

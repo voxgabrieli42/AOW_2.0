@@ -90,10 +90,15 @@ public sealed class PlayerLinkTests : IDisposable
         news = await Until(link, n => n.Serial == 4 && n.Realm?.GetProperty("armies").GetArrayLength() > 0);
         Assert.True(news.Ok, news.Answer);
         int army = news.Realm!.Value.GetProperty("armies")[0].GetProperty("id").GetInt32();
-        link.Send(new OrdersWish([Order("""{"type":"retreat_army","army":999999}"""), Order($$"""{"type":"disband_army","army":{{army}}}""")]));
+        link.Send(new OrdersWish([Order("""{"type":"retreat_army","army":999999}"""), Order($$"""{"type":"disband_army","army":{{army}}}""")], Chained: true));
         news = await Until(link, n => n.Serial == 5);
         Assert.False(news.Ok);
         Assert.True(w.Armies.Has(army));
+        // orders that stand alone go on after one is refused
+        link.Send(new OrdersWish([Order("""{"type":"retreat_army","army":999999}"""), Order("""{"type":"set_law","offence":"theft","punishment":"banish"}""")]));
+        news = await Until(link, n => n.Serial == 6);
+        Assert.False(news.Ok);
+        Assert.StartsWith("1 of 2 orders refused: ", news.Answer);
 
         link.Watch(true, army);
         await Until(link, n => n.Table?.GetProperty("army").GetInt32() == army);
@@ -129,6 +134,9 @@ public sealed class PlayerLinkTests : IDisposable
         await Until(link, n => !n.Problem.Contains("does not answer"));
         File.WriteAllText(HandOff, "{ not json");
         await Until(link, n => n.Problem.Contains("hand-off"));
+        link.Send(new OrdersWish([new JsonObject { ["type"] = "rise" }]));
+        news = await Until(link, n => n.Serial == 2); // a wish that could not even be tried is answered
+        Assert.False(news.Ok);
         Write(ports[1], key: "short");
         news = await Until(link, n => n.Problem.Contains("key is missing"));
         Assert.DoesNotContain(_errors, e => e.Contains(Key));

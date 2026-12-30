@@ -65,6 +65,9 @@ public sealed record Row(string Id, RowKind Kind, string Text = "")
 
     public Action<string>? Type { get; init; }
 
+    /// <summary>The most letters a field takes.</summary>
+    public int Most { get; init; } = 40;
+
     /// <summary>What Enter does in the box.</summary>
     public Action? Enter { get; init; }
 }
@@ -78,7 +81,8 @@ public sealed record Column(string Id, string Han, string Title, double Weight, 
 public abstract record Wish;
 
 /// <summary>Orders, one after another; the first that is refused ends them.</summary>
-public sealed record OrdersWish(IReadOnlyList<JsonObject> Orders) : Wish;
+/// <param name="Chained">Each order has a point only when the one before it was accepted (war, then the march): the first refusal ends them.</param>
+public sealed record OrdersWish(IReadOnlyList<JsonObject> Orders, bool Chained = false) : Wish;
 
 /// <summary>A change to the pieces on an army's war table.</summary>
 public sealed record TableWish(int Army, JsonObject Edit) : Wish;
