@@ -27,7 +27,7 @@ TEXT
 if want ArtOfWar; then
 folder ArtOfWar "Art of War: nations rise, wage war and fall around you (code mod)"
 build "$root/src/ArtOfWar.Meitou" "$work/bin-aow"
-cp "$work"/bin-aow/ArtOfWar.{Core,Bridge,Meitou}.dll "$root"/src/ArtOfWar.Meitou/mod/{meitou.json,artofwar.json,border.png} "$work/ArtOfWar/ArtOfWar/"
+cp "$work"/bin-aow/ArtOfWar.{Core,Bridge,Meitou}.dll "$root"/src/ArtOfWar.Meitou/mod/{meitou.json,artofwar.json,border.png,ui-theme.json,tips.txt} "$work/ArtOfWar/ArtOfWar/"
 cp -r "$root/src/ArtOfWar.Meitou/mod/scripts" "$work/ArtOfWar/ArtOfWar/" # the KenshiLua magistrate (scripts/init/magistrate.lua)
 licence ArtOfWar "Art of War, inside the game," src/ArtOfWar.Meitou "src/ArtOfWar.Core and src/ArtOfWar.Bridge"
 fi

@@ -19,6 +19,7 @@ characters; their places, armies and battles are on the world map, and the news 
 | Who is online | `PresenceSystem` and `src/ArtOfWar.Bridge`, only on a dedicated server whose environment names a bridge key | Tells the strategic server who is at the server's seats and where they stand, once a second, so the desktop client's Hall and War Table open to them ([BRIDGE.md](BRIDGE.md#a-meitou-servers-side)). It only reads the world. That server then runs no strategic world of its own: the one the players see in the client is the strategic server's. |
 | Joined games | `ViewCodec`, `CitizensCodec` (`RegisterSnapshotExtra`) | A game joined to a server has no world of its own: the server sends it the strategic view and who serves which nation, so the map, the notices and the report work there too. Meitou sends an extra when its bytes change: the view (about 6 KB) once a strategic day. |
 | The players | `CitizenSystem`, `CitizenCommand` (`RegisterCommand`) and the console command `nation` | A seat's identity (`key_…`, `steam_…`) is an account. Its player joins a nation, founds one from their own town (3 buildings, 10 people: the Node server's rule), leaves it or gives it orders; the server asks `Hierarchy.IssueOrder`, as for an order in the desktop client, and answers the player's clan alone. A ruler who is away has their nation under protection. Everybody can see which nation a player serves and their title, nothing else of them. |
+| The look | `mod/ui-theme.json`, `mod/tips.txt` | A theme for Meitou's own interface in the desktop client's colours, "Art Of War: lacquer and cinnabar". Meitou keeps its own until the player chooses this one in Settings, Interface. The loading screen's tips are the mod's (lines of Sun Tzu in Lionel Giles's translation, and how the nations work) in place of Kenshi's. |
 | The report | key action "Art of War: the nations" (U by default, rebound on the Controls page; it was N, which Storage has, [MODS.md](MODS.md)) | The day, the number of nations and wars and the three largest nations. |
 
 The view the map and the notices read is made on the tick's thread once a strategic day and published with each snapshot
@@ -37,7 +38,7 @@ tools/meitou/pack.sh     # builds build/ArtOfWar/
 ```
 
 Copy `build/ArtOfWar/` into the game's `mods` folder and enable it in the launcher. The folder holds `meitou.json`, `ArtOfWar.Core.dll`,
-`ArtOfWar.Bridge.dll`, `ArtOfWar.Meitou.dll`, `artofwar.json` (the settings) and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
+`ArtOfWar.Bridge.dll`, `ArtOfWar.Meitou.dll`, `artofwar.json` (the settings), `ui-theme.json`, `tips.txt` and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
 against `Meitou.References` 0.31.1 (code-mod API 10) and uses no internals; `gameVersion` in `meitou.json` is `>=0.31.0` (a bare `0.31.0` would
 be refused by every later release, nightlies included).
 

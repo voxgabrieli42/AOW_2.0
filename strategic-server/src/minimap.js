@@ -1,6 +1,7 @@
 // A small picture of one journey for the Discord channel: the land, the road, and where the hiver is now. Draws its own PNG.
 import zlib from 'node:zlib';
 import { FONT } from './font.js';
+import { rgbOf } from './colours.js';
 import { lengthOf, progress, whereIs } from './trade.js';
 
 const W = 1040, H = 600, BAR = 52, Z = 2; // Z: how many pixels a dot of a letter takes
@@ -16,7 +17,7 @@ function png(w, h, rgb) {
   const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 2;
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part('IHDR', head), part('IDAT', zlib.deflateSync(raw, { level: 6 })), part('IEND', Buffer.alloc(0))]);
 }
-const colour = (h, s, l) => [0, 8, 4].map((n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); });
+const ground = (id) => rgbOf(id).map((c, k) => Math.round(c * 0.38 + [16, 14, 13][k])); // a nation's colour, dimmed: the road and the names go over it
 
 class Picture {
   px = Buffer.alloc(W * H * 3);
@@ -43,7 +44,7 @@ export function drawJourney(w, s) {
   // the land: every spot belongs to the nearest place
   const near = w.sites.filter((q) => Math.abs(X(q) - W / 2) < W && Math.abs(Y(q) - mh / 2) < mh * 1.5), B = 4, cols = W / B, land = [];
   for (let j = 0; j < mh; j += B) for (let i = 0; i < W; i += B) { let best = null, bd = Infinity; const x = (i - W / 2) * unit + cx, y = (j - mh / 2) * unit + cy; for (const q of near) { const d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < bd) { bd = d; best = q; } } land.push(best.owner); }
-  land.forEach((o, k) => { const edge = (k % cols && land[k - 1] !== o) || (k >= cols && land[k - cols] !== o), c = o == null ? [58, 50, 42] : colour((o * 137.508) % 360, 0.28, 0.27); p.box((k % cols) * B, Math.floor(k / cols) * B, B, B, edge ? c.map((v) => v + 45) : c); });
+  land.forEach((o, k) => { const edge = (k % cols && land[k - 1] !== o) || (k >= cols && land[k - cols] !== o), c = o == null ? [58, 50, 42] : ground(o); p.box((k % cols) * B, Math.floor(k / cols) * B, B, B, edge ? c.map((v) => v + 45) : c); });
 
   const l = s.legs[s.leg], me = whereIs(w, s);
   for (let k = 0; k < l.path.length - 1; k++) { const a = w.sites[l.path[k]], b = w.sites[l.path[k + 1]]; p.line(X(a), Y(a), X(b), Y(b), 4.5, DARK); p.line(X(a), Y(a), X(b), Y(b), 2.6, [222, 190, 168], 14); if (k < s.at) p.line(X(a), Y(a), X(b), Y(b), 3.4, RED); }

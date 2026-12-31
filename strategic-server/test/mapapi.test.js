@@ -82,3 +82,4 @@ test('http: serves the map, refuses writes, streams events and limits requests',
 });
 
 test('colours differ between nations', () => { assert.equal(new Set(Array.from({ length: 60 }, (_, i) => colourOf(i + 1))).size, 60); });
+test('colours are the C# port\'s', () => { assert.deepEqual([1, 5, 13, 25, 61, 0].map(colourOf), ['#c9402c', '#d6cebc', '#da7d70', '#8d2d1f', '#c9402c', '#c9402c']); }); // test/ArtOfWar.Core.Tests/LookTests.cs
