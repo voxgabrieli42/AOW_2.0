@@ -15,12 +15,12 @@ public sealed record Banner(string Id, string Field, string Emblem, string Color
 public sealed record FoundingRules(int Buildings, int People, double Near);
 
 /// <summary>
-/// Banners of the nations players found (strategic-server/src/banners.js). A few are ready made, in the spirit of Kenshi's peoples; any
-/// other is made of the same parts. The plugin draws them.
+/// Banners of the nations players found (strategic-server/src/banners.js). A few are ready made, in the spirit of Kenshi's peoples
+/// and of the five phases; any other is made of the same parts. The desktop client and the plugin show them.
 /// </summary>
 public static class Banners
 {
-    public static readonly IReadOnlyList<string> Emblems = ["sun", "skull", "fist", "tower", "swords", "moon", "eye", "hiver", "wheel", "horn", "crown", "spear"];
+    public static readonly IReadOnlyList<string> Emblems = ["sun", "skull", "fist", "tower", "swords", "moon", "eye", "hiver", "wheel", "horn", "crown", "spear", "dragon", "bird", "tiger", "tortoise"];
 
     public static readonly IReadOnlyList<Banner> Presets =
     [
@@ -32,6 +32,11 @@ public static class Banners
         new("chains", "#5D6268", "fist", "#141414", "#A22A22"), // the ones who broke the chains
         new("cities", "#24466E", "wheel", "#EDE6D2", "#C9A23A"), // traders and noble houses
         new("spears", "#3E0E0E", "spear", "#D8B24A", null), // a warband with nothing but spears
+        new("azure-dragon", "#1F4A46", "dragon", "#E8D9A8", "#C9A24A"), // the dragon of the east: wood and spring
+        new("vermilion-bird", "#9C2A1A", "bird", "#F0D48A", "#3E0E0E"), // the bird of the south: fire and summer
+        new("white-tiger", "#DCD5C4", "tiger", "#1F1510", "#8A6A3A"), // the tiger of the west: metal and autumn
+        new("black-tortoise", "#17191E", "tortoise", "#8FA6B8", "#4A72AA"), // the tortoise of the north: water and winter
+        new("yellow-earth", "#C9A24A", "crown", "#5A1E12", "#7D1A10"), // the emperor's yellow: earth, and the centre
     ];
 
     public static readonly FoundingRules Founding = new(3, 10, 4000);
