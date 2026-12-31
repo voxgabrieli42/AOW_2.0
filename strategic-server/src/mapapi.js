@@ -1,6 +1,7 @@
 // The public live-map API: no controls and no secrets. All of it is read-only except /v1/play, where a player picks a character, and /v1/order, where they command their nation (players.js). The in-game Battle Map (client/rekenshi/battlemap) reads it.
 // It runs on its own port because the dashboard port has controls and must stay on this machine.
 // Times are strategic days. Positions are map units (0..size); `game` in /v1/map gives the matching Kenshi world bounds.
+import { colourOf } from './colours.js';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { sitesOf, popOf, rankOf, allied } from './sim.js';
@@ -18,11 +19,7 @@ export const REGIONS = ROWS.flatMap((r) => COLS.map((c) => {
 }));
 export const regionOf = (w, s) => Math.min(2, Math.floor((s.y / w.size) * 3)) * 3 + Math.min(2, Math.floor((s.x / w.size) * 3));
 
-export function colourOf(id) { // golden-angle hues keep neighbours in the list far apart
-  const h = (id * 137.508) % 360, s = 0.55 + 0.12 * (id % 3), l = 0.5 + 0.07 * ((id >> 1) % 3), a = s * Math.min(l, 1 - l);
-  const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
-  return `#${f(0)}${f(8)}${f(4)}`;
-}
+export { colourOf };
 
 // Each part is measured against the strongest nation of the moment, so the score says how a nation compares today.
 export const POWER_WEIGHTS = { military: 300, territory: 250, economy: 200, diplomacy: 150, trade: 100 };

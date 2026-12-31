@@ -6,7 +6,8 @@
   const aow = wrap(window.aow);
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const flag = (c) => `<span class="flag" style="background:${esc(c || '#8a6a3a')}"></span>`;
+  // a nation's banner: from the map, which knows what it chose, else from the table or its bare id
+  const flag = (id, n) => AowBanner.html(mapDoc?.factions?.find((f) => f.id === id) ?? { id, colour: board.colour(id), ...n });
   const mb = (n) => `${(n / 1048576).toFixed(n > 1e8 ? 0 : 1)} MB`;
   let settings = null, mapDoc = null, page = 'hall';
 
@@ -76,11 +77,11 @@
       mapDoc = await aow.api('map'); board.setMap(mapDoc);
       setServer(true);
       const wars = mapDoc.wars ?? [], names = new Map((mapDoc.factions ?? []).map((f) => [f.id, f]));
-      const fname = (id) => names.get(id)?.name ?? `#${id}`, fcol = (id) => names.get(id)?.colour ?? names.get(id)?.color;
+      const fname = (id) => names.get(id)?.name ?? `#${id}`;
       const alive = (mapDoc.factions ?? []).filter((f) => f.places > 0 || f.armies > 0).length;
       $('#realmCard').classList.remove('muted');
       $('#realmCard').innerHTML = `<div class="kv"><span>Season</span><span>${esc(String(mapDoc.season ?? '—').replace(/^./, (c) => c.toUpperCase()))}</span><span>Day</span><span>${esc(mapDoc.day)}</span><span>Nations</span><span>${alive}</span><span>Places</span><span>${(mapDoc.sites ?? []).length}</span></div>`
-        + (wars.length ? `<div class="mt">${wars.slice(0, 5).map((w) => `<div class="war">${flag(fcol(w.a))}${esc(fname(w.a))} <span class="han">戰</span> ${flag(fcol(w.b))}${esc(fname(w.b))}</div>`).join('')}${wars.length > 5 ? `<div class="muted small">and ${wars.length - 5} more wars</div>` : ''}</div>` : '<div class="mt muted">No wars. For now.</div>');
+        + (wars.length ? `<div class="mt">${wars.slice(0, 5).map((w) => `<div class="war">${flag(w.a)}${esc(fname(w.a))} <span class="han">戰</span> ${flag(w.b)}${esc(fname(w.b))}</div>`).join('')}${wars.length > 5 ? `<div class="muted small">and ${wars.length - 5} more wars</div>` : ''}</div>` : '<div class="mt muted">No wars. For now.</div>');
     } catch (e) {
       setServer(false, e);
       $('#realmCard').innerHTML = `<span class="muted">${esc(why(e))}</span>`;
@@ -98,7 +99,7 @@
       $('#meCard').classList.remove('muted');
       $('#meCard').innerHTML = `<div class="kv"><span>Player</span><span><b>${esc(settings.name)}</b> ${me.player?.online ? `<span style="color:var(--jade)">· ${me.player.council ? 'at the council' : 'in the field'}</span>` : '· away'}${rename}</span>`
         + `<span>Character</span><span>${esc(you?.name ?? (me.characters?.length ? `${me.characters.length} chosen` : 'none yet'))}</span>`
-        + `<span>Nation</span><span>${you?.faction ? flag(board.colour(you.faction.id)) + esc(you.faction.name) : '—'}</span>`
+        + `<span>Nation</span><span>${you?.faction ? flag(you.faction.id) + esc(you.faction.name) : '—'}</span>`
         + `<span>Rank</span><span>${esc(you?.role ?? '—')}</span>`
         + `<span>Where</span><span>${esc(you?.place?.name ?? '—')}</span></div>`
         + (online || you ? '' : '<div class="hint mt">Take the field, and choose here who you are once you stand in it.</div>');
@@ -180,7 +181,7 @@
       const { tables } = await aow.api('tables');
       if (!tables.length) { list.innerHTML = '<li class="muted">No army of your nation or its allies is in the field.</li>'; boardMsg('No headquarters to stand in.'); return; }
       const site = (id) => mapDoc?.sites?.find((s) => s.id === id)?.name ?? 'in the field';
-      list.innerHTML = tables.map((t) => `<li data-army="${t.army}" class="${t.army === army ? 'active' : ''}"><div class="t-name">${flag(board.colour(t.faction))}Army ${t.army}${t.own ? '' : ' <span class="muted small">(ally)</span>'}</div><div class="t-meta">${esc(site(t.site))} · ${t.troops} troops · ${t.markers} pieces</div></li>`).join('');
+      list.innerHTML = tables.map((t) => `<li data-army="${t.army}" class="${t.army === army ? 'active' : ''}"><div class="t-name">${flag(t.faction)}Army ${t.army}${t.own ? '' : ' <span class="muted small">(ally)</span>'}</div><div class="t-meta">${esc(site(t.site))} · ${t.troops} troops · ${t.markers} pieces</div></li>`).join('');
       list.querySelectorAll('li[data-army]').forEach((li) => li.addEventListener('click', () => openTable(Number(li.dataset.army))));
       if (army == null || !tables.some((t) => t.army === army)) openTable(tables.find((t) => t.own)?.army ?? tables[0].army);
       else if (board.view?.army !== army) openTable(army);
@@ -212,7 +213,7 @@
   }
 
   function showNations(v) {
-    $('#nationList').innerHTML = (v?.nations ?? []).map((n) => `<li>${flag(n.colour)}${esc(n.name)} <span class="muted small">· ${v.markers.filter((m) => m.faction === n.id).length} pieces</span></li>`).join('') || '<li class="muted">The table is bare.</li>';
+    $('#nationList').innerHTML = (v?.nations ?? []).map((n) => `<li>${flag(n.id, n)}${esc(n.name)} <span class="muted small">· ${v.markers.filter((m) => m.faction === n.id).length} pieces</span></li>`).join('') || '<li class="muted">The table is bare.</li>';
   }
 
   function showPiece(m) {
@@ -221,7 +222,7 @@
     $('#pieceInfo').classList.remove('muted');
     $('#pieceInfo').innerHTML = `<div class="piece-kv"><span>Piece</span><span><span class="han" style="color:var(--cinnabar)">${WarTable.HAN[m.kind]}</span> ${WarTable.NAMES[m.kind]}</span>`
       + `<span>Side</span><span>${m.side === 'enemy' ? 'the enemy, as we believe' : 'our own'}</span>`
-      + `<span>Nation</span><span>${flag(n?.colour)}${esc(n?.name ?? '')}</span><span>Set by</span><span>${esc(m.by ?? '—')}, day ${esc(m.day)}</span>`
+      + `<span>Nation</span><span>${flag(m.faction, n)}${esc(n?.name ?? '')}</span><span>Set by</span><span>${esc(m.by ?? '—')}, day ${esc(m.day)}</span>`
       + (m.label ? `<span>Label</span><span>${esc(m.label)}</span>` : '') + '</div>';
     $('#pieceEdit').hidden = !m.mine; $('#pieceLabel').value = m.label ?? '';
   }
