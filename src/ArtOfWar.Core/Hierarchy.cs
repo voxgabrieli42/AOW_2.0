@@ -496,6 +496,44 @@ public static class Hierarchy
         return "unknown action";
     }
 
+    /// <summary>
+    /// Whether the rank rules alone refuse <paramref name="order"/> to <paramref name="actorM"/>, and why: the same refusals, in the same words, as
+    /// <see cref="IssueOrder"/> gives before it looks at anything else, so a server may turn an order away at the door. It only reads the world and
+    /// never refuses what <see cref="IssueOrder"/> would take: null for every order whose refusal does not depend on rank alone.
+    /// </summary>
+    public static string? RankRefusal(World w, Faction f, Member actorM, Order order)
+    {
+        var target = order.Member is not null ? MemberOf(f, order.Member) : null;
+        string t = order.Type;
+        if (OnMember.Contains(t) && target is null) return null; // "unknown member" is IssueOrder's to say
+        switch (t)
+        {
+            case "assign_job": return order.Job is null || !Jobs.Contains(order.Job) ? null : Allowed(f, actorM, "job", target, job: order.Job);
+            case "fire": return Allowed(f, actorM, "fire", target);
+            case "expel": return Allowed(f, actorM, "expel", target);
+            case "jail": return Allowed(f, actorM, "jail", target);
+            case "release": return target!.Jail is null || target.Jail.By is not null ? null : Allowed(f, actorM, "jail", target);
+            case "promote":
+            case "demote": return order.Rank is null || !RankLevel.ContainsKey(order.Rank) || order.Rank == "ruler" ? null : Allowed(f, actorM, t, target, rank: order.Rank);
+            case "set_law": return Allowed(f, actorM, "law", null);
+            case "recruit": return Allowed(f, actorM, "recruit", null);
+            case "build": return order.Building is null || !Build.ContainsKey(order.Building) || Own(w, f).Find(s => s.Id == order.Site) is null ? null : Allowed(f, actorM, "build", null, site: order.Site);
+            case "reinforce": return Own(w, f).Find(s => s.Id == order.From) is null || Own(w, f).Find(s => s.Id == order.To) is null || order.From == order.To ? null : Allowed(f, actorM, "reinforce", null);
+            case "raise_army":
+            case "march_army":
+            case "retreat_army":
+            case "disband_army":
+            case "station_troops":
+            case "muster_troops":
+            {
+                var army = order.Army is int id ? w.Armies.Get(id) : null;
+                bool mine = army?.Faction == f.Id;
+                return Allowed(f, actorM, "reinforce", null) is { } err && !(mine && Units.Commands(f, actorM, army)) ? err : null;
+            }
+            default: return null;
+        }
+    }
+
     static readonly string[] OnMember = ["assign_job", "fire", "expel", "jail", "release", "promote", "demote"];
 
     public static OrderResult IssueOrder(World w, int factionId, Order order)
@@ -530,11 +568,13 @@ public static class Hierarchy
             case "expel":
             {
                 if ((err = Allowed(f, actorM, "expel", target)) is not null) return OrderResult.Fail(err);
+                if (Duels.DuelOf(w, f, x => x.M == target) is not null) return OrderResult.Fail(Duels.Busy);
                 return ExpelMember(w, f, target!, "expelled by order") ? OrderResult.Success() : OrderResult.Fail("cannot expel");
             }
             case "jail":
             {
                 if ((err = Allowed(f, actorM, "jail", target)) is not null) return OrderResult.Fail(err);
+                if (Duels.DuelOf(w, f, x => x.M == target) is not null) return OrderResult.Fail(Duels.Busy);
                 int days = (int)Clamp(Math.Floor(order.Days ?? 20), 1, 200);
                 target!.Jail = new Jail { Until = w.Tick + days, Offence = string.IsNullOrEmpty(order.Offence) ? "detained" : order.Offence };
                 target.Order = null;
@@ -587,8 +627,10 @@ public static class Hierarchy
             case "recruit":
             {
                 if ((err = Allowed(f, actorM, "recruit", null)) is not null) return OrderResult.Fail(err);
-                if (f.Members.Count >= MemberCap(w, f)) return OrderResult.Fail("the faction is at its member limit");
-                string kind = order.Kind == "player" ? "player" : "npc";
+                string kind = order.Kind == "player" && order.Actor is null ? "player" : "npc"; // only the server brings a player in, never somebody's order
+                // A nation fills with its own people within days: a player needs a place among the players only.
+                int held = kind == "player" ? f.Members.Count(x => x.Kind == "player") : f.Members.Count;
+                if (held >= MemberCap(w, f)) return OrderResult.Fail("the faction is at its member limit");
                 string? name = string.IsNullOrEmpty(order.Name) ? null : order.Name.Length > 30 ? order.Name[..30] : order.Name;
                 var m = AddMember(w, f, rank: "member", name: name, kind: kind, loyalty: 70, job: "unassigned");
                 Log(w, "court", $"{m.Name} ({(kind == "player" ? "a player" : "a recruit")}) joined {f.Name}", new(Faction: f.Id));
@@ -599,7 +641,7 @@ public static class Hierarchy
                 if (order.Building is null || !Build.ContainsKey(order.Building)) return OrderResult.Fail("unknown building");
                 var site = Own(w, f).Find(s => s.Id == order.Site);
                 if (site is null) return OrderResult.Fail("not one of your places");
-                if ((err = Allowed(f, actorM, "build", null, site: order.Site)) is not null) return OrderResult.Fail(err);
+                if ((err = Allowed(f, actorM, "build", null, site: order.Site)) is not null || (err = Unbuildable(site, order.Building)) is not null) return OrderResult.Fail(err);
                 var ex = target ?? f.Members.Where(m => m.Job is "builder" or "engineer" && m.Jail is null && m.Order is null).ToList().SortJs((a, b) => b.Skill - a.Skill).FirstOrDefault();
                 if (ex is null) return OrderResult.Fail("no free builder or engineer");
                 if (ex.Order is not null) return OrderResult.Fail("that member is busy");
@@ -623,6 +665,8 @@ public static class Hierarchy
             case "march_army":
             case "retreat_army":
             case "disband_army":
+            case "station_troops":
+            case "muster_troops":
             {
                 var army = order.Army is int id ? w.Armies.Get(id) : null;
                 bool mine = army?.Faction == f.Id;
@@ -633,16 +677,20 @@ public static class Hierarchy
                     return Armies.RaiseArmy(w, f.Id, order.From, order.Amount, order.General, escort: order.On == true, kit: order.Kit, levy: order.Levy == true);
                 }
                 if (!mine) return OrderResult.Fail("not one of your armies");
-                if (t == "march_army") return Armies.MarchArmy(w, army!.Id, order.To);
-                if (t == "retreat_army") return Armies.RetreatArmy(w, army!.Id);
-                return Armies.DisbandArmy(w, army!.Id);
+                if (t == "station_troops") return Cities.Station(w, army!, order.Amount);
+                if (t == "muster_troops") return Cities.Muster(w, army!, order.Amount);
+                var duel = Duels.DuelOf(w, f, x => x.Army == army);
+                var done = t == "march_army" ? Armies.MarchArmy(w, army!.Id, order.To, cross: order.Force == true) : t == "retreat_army" ? Armies.RetreatArmy(w, army!.Id) : Armies.DisbandArmy(w, army!.Id);
+                if (done.Ok) Duels.Forsake(w, duel);
+                return done;
             }
             default:
             {
                 if (Units.UnitCommands.TryGetValue(t, out var uc)) return actorM.Jail is not null ? OrderResult.Fail("you are locked up") : uc(w, f, actorM, order);
                 if (Battles.BattleCommands.TryGetValue(t, out var bc)) return actorM.Jail is not null ? OrderResult.Fail("you are locked up") : bc(w, f, actorM, order);
                 if (t == "set_panic_law") return Battles.SetPanicLaw(f, actorM, order.Punishment);
-                var d = Empires.Imperial.GetValueOrDefault(t) ?? Intrigue.Secrets.GetValueOrDefault(t) ?? Colonies.Colonial.GetValueOrDefault(t);
+                if (Cities.Commands.TryGetValue(t, out var cc)) return actorM.Jail is not null ? OrderResult.Fail("you are locked up") : cc(w, f, actorM, order);
+                var d = Empires.Imperial.GetValueOrDefault(t) ?? Intrigue.Secrets.GetValueOrDefault(t) ?? Colonies.Colonial.GetValueOrDefault(t) ?? Spies.Orders.GetValueOrDefault(t);
                 if (d is null) return OrderResult.Fail("unknown order");
                 if (f.Empire is null && !d.Any) return OrderResult.Fail("your nation is not an empire");
                 if (actorM.Jail is not null) return OrderResult.Fail("you are locked up");
@@ -703,6 +751,7 @@ public static class Hierarchy
         if (s.Owner != f.Id) return; // the place was lost while they travelled
         if (o.Type == "build")
         {
+            if (Unbuildable(s, o.Building!) is not null) return; // its wall fell, or somebody built the last one first
             double cost = JsMath.Round(Build[o.Building!] * (1 - GetMods(f).BuildDiscount));
             if (f.Treasury < cost)
             {
@@ -878,7 +927,13 @@ public static class Hierarchy
                 ExpelMember(w, f, m, "a record of crime and disloyalty");
             }
         }
-        // 4. Orders: forts on threatened borders, reinforcements from the interior, civic works.
+        // 4. Orders: forts on threatened borders, reinforcements from the interior, civic works. A place lately taken keeps enough troops to hold it.
+        foreach (var s in sites)
+        {
+            if (!Cities.IsOccupied(w, s) || !(s.Garrison < Cities.HoldOf(s))) continue;
+            var a = Armies.ArmiesOf(w, f.Id).Find(x => x.Site == s.Id && x.Troops > 20);
+            if (a is not null) Cities.Station(w, a, Cities.HoldOf(s) - s.Garrison + 2);
+        }
         var threatened = sites.Where(s => s.Neighbors.Any(n => w.Sites[n].Owner is int o && o != f.Id && AtWar(w, f.Id, o))).ToList();
         double fortChance = f.Archetype == "warmonger" ? 0.5 : 0.2;
         if (f.Treasury > 150 && threatened.Count > 0 && w.Rng.Chance(fortChance))

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Together: makes the creators' mods, written for one player, serve every clan of an Art of War server (docs/MODS.md). A Meitou code mod
+       (MeitouClient docs/modding.md); tools/meitou/pack.sh builds its folder. It has no reference to any of those mods: it finds them when the
+       game has loaded them, and does nothing for one that is not there. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ArtOfWar.Together</AssemblyName>
+    <RootNamespace>ArtOfWar.Together</RootNamespace>
+    <MeitouVersion Condition="'$(MeitouVersion)' == ''">0.31.1</MeitouVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Meitou.References" Version="$(MeitouVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="tests/**" />
+    <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

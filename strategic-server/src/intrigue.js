@@ -9,7 +9,7 @@ import { armiesOf, retreatArmy } from './armies.js';
 const fail = (reason) => ({ ok: false, reason });
 const CAPTIVE_DAYS = 120;
 const worth = (m) => (m.rank === 'ruler' ? 4 : m.office ? 4 - OFFICES[m.office].grade : m.house ? 1.5 : RANK_LEVEL[m.rank] >= 3 ? 1.5 : 0.7); // how hard, and how useful, somebody is to turn
-const watch = (w, g) => clamp(0.12 + 0.4 * weight(w, g, 'censor') + 0.1 * weight(w, g, 'guard_chamberlain'), 0, 0.7);
+export const watch = (w, g) => clamp(0.12 + 0.4 * weight(w, g, 'censor') + 0.1 * weight(w, g, 'guard_chamberlain'), 0, 0.7);
 
 // The target of a secret move: a nation and one of its people. Returns an error text, or null.
 function forbidden(w, f, g, t) {
@@ -47,13 +47,17 @@ export function threaten(w, f, g, t) {
   if (w.rng.chance(watch(w, g) * 0.8)) { caught(w, f, g, t, 'intimidate'); t.loyalty = clamp(t.loyalty + 5, 0, 100); return { ok: true, caught: true }; }
   return { ok: true, hold: Math.round(100 * Math.max(0, turn(t, f, (0.12 + 0.1 * Math.min(3, ratio) + (near ? 0.15 : 0)) * (1.2 - 0.6 * t.temper) / Math.max(1, worth(t) / 2), 'intimidated'))) };
 }
+// Nation f holds t of nation g from now on, until a ransom or the day they are let go.
+export function hold(w, f, g, t) {
+  t.jail = { until: w.tick + CAPTIVE_DAYS, offence: `held by ${f.name}`, by: f.id }; t.order = null; g.cohesion -= t.rank === 'ruler' ? 12 : t.house === 'heir' ? 6 : 2; g.grudge[f.id] = (g.grudge[f.id] || 0) + 1;
+}
 export function abduct(w, f, g, t) {
   const no = forbidden(w, f, g, t); if (no) return fail(no);
   if ((f.spies[g.id] || 0) < 0.4) return fail('you need a spy network there first (40%)'); if (available(f, 'politics') < 60) return fail('the kidnappers want 60 gold');
   spend(f, 'politics', 60); const guarded = t.rank === 'ruler' ? 3 : t.house ? 1.8 : 1, at = w.sites[t.site];
   const p = clamp((0.2 + 0.5 * f.spies[g.id]) / (guarded * (1 + (g.empire?.guard || 0) * (t.site === g.capital ? 0.02 : 0) + at.garrison * 0.005)), 0.02, 0.8);
   if (!w.rng.chance(p)) { caught(w, f, g, t, 'abduct'); return { ok: true, caught: true }; }
-  t.jail = { until: w.tick + CAPTIVE_DAYS, offence: `held by ${f.name}`, by: f.id }; t.order = null; g.cohesion -= t.rank === 'ruler' ? 12 : t.house === 'heir' ? 6 : 2; g.grudge[f.id] = (g.grudge[f.id] || 0) + 1;
+  hold(w, f, g, t);
   log(w, 'abduction', `${styleOf(w, g, t)} ${t.name} of ${g.name} was carried off from ${SN(w, t.site)}`, { b: g.id, site: t.site }); // nobody knows by whom
   return { ok: true, captive: t.id };
 }
@@ -76,7 +80,7 @@ function serveMaster(w, f, m) {
   if (m.office === 'treasurer' || m.rank === 'ruler') { const x = Math.max(0, f.treasury) * (m.rank === 'ruler' ? 0.002 : 0.001); f.treasury -= x; g.treasury += x; }
   if (m.office === 'guard_chamberlain' && f.empire.guard > 2) f.empire.guard *= 0.995;
   if (m.rank === 'ruler' && m.sway.s > 0.85 && !w.vassals.has(f.id) && !atWar(w, f.id, g.id) && automatic(f) && sitesOf(w, g).length >= sitesOf(w, f).length / 2 && w.rng.chance(0.004)) makeVassal(w, g.id, f.id, 300);
-  const army = atWar(w, f.id, g.id) ? armiesOf(w, f.id).find((a) => a.general === m.id) : null;
+  const army = m.rank !== 'ruler' && atWar(w, f.id, g.id) ? armiesOf(w, f.id).find((a) => a.general === m.id) : null; // a ruler does not leave their nation without one
   if (army && army.mission !== 'return' && w.rng.chance(0.03)) { // the general's price
     if (m.sway.s > 0.85 && g.members.length < memberCap(w, g)) {
       f.members.splice(f.members.indexOf(m), 1); clearCourt(m); delete m.sway; m.rank = 'officer'; m.site = g.capital; m.loyalty = 55; g.members.push(m); army.faction = g.id; army.path = []; army.mission = 'idle'; army.idleSince = w.tick;

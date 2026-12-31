@@ -1,0 +1,7 @@
+{
+  "id": "artofwar.squadtactics",
+  "apiVersion": 3,
+  "version": "0.1.0",
+  "assemblies": ["ArtOfWar.SquadTactics.dll"],
+  "entry": "ArtOfWar.SquadTactics.SquadTacticsMod"
+}

@@ -1,7 +1,7 @@
 # Battle Map
 
-The live war map inside Kenshi. `client/battlemap` builds `KenshiAoW.dll`, an Ogre plugin that Kenshi loads next to the
-KenshiMP client. It reads the strategic server's map API, draws over the game, and takes a player who joins a server into the world.
+The live war map inside Kenshi. `client/rekenshi/battlemap` builds `KenshiAoW.dll`, an Ogre plugin that Kenshi loads next to the
+KenshiMP client. In MeitouClient the same map and orders are a window of the mod ([MEITOU.md](MEITOU.md#the-art-of-war-window)). It reads the strategic server's map API, draws over the game, and takes a player who joins a server into the world.
 
 | Key | What it does |
 |---|---|
@@ -75,6 +75,34 @@ The green mark is you and the blue ones are online players of your own nation. N
 at the bottom right has your nation, role, nobility (imperial house or estate), unit, the nearest place and whose land it is; "Find me" goes there.
 Positions come from the game server and are placed with `BRIDGE_MAP` (see `bridge.js`). Its default has not been checked against the real map, so they are approximate.
 
+## War table
+
+Every army in the field carries a mobile headquarters, usually a tent, with a map laid flat on a table in the middle.
+Officers of the army's nation and of its allies stand around it and plan with small iron pieces. One soldier figure
+is a squad. Camps, forts, vehicles, cities and bridges are single pieces, roads, marches and enemy lines are drawn as
+lines, and occupied ground is an area. Each nation's pieces carry its flag colour, so several allies can plan at the
+same table and still tell whose plan is whose. A piece with `side: enemy` is what that officer believes the enemy has there.
+
+- **It is a prediction.** Nothing on the table is checked against the world, and the public map never shows it.
+- **It can change at any time.** An officer moves, relabels or removes only the pieces of their own nation; "clear" sweeps them all.
+- **It is lost with the tent.** When the army is destroyed, disbanded or merged into another, the simulation removes its table on the next day.
+- **There is room for 300 pieces.** At most 120 belong to one nation, a line or area has up to 48 points, and a label up to 40 characters.
+
+| Request | What it does |
+|---|---|
+| `GET /v1/table?name=<player>` | The tables this player may stand at: armies of their nation and of its allies |
+| `GET /v1/table?name=<player>&army=<id>` | One table: its pieces, the nations on it with their colours, and `rev`, which grows with every change |
+| `POST /v1/table` `{ name, army, edit }` | One change. `edit` is `{op:"add", kind, side, at:[x,y] \| path:[[x,y],…], label}`, `{op:"move", id, at \| path}`, `{op:"label", id, label}`, `{op:"remove", id}` or `{op:"clear"}` |
+
+Both need the player's key (`Authorization: Bearer …`). Positions are in map units, like the rest of `/v1/map`. Kinds:
+`squad`, `vehicle`, `camp`, `fort`, `city`, `bridge` (a point); `road`, `march`, `front` (a line); `occupation` (an area).
+A lost table answers 404 with `code: table_lost`.
+
+**Where it is played.** The desktop client (`client/desktop/`, [CLIENT.md](CLIENT.md)) draws the table on Kenshi's own map
+(`GUI_Map.dds`) and edits it through these requests. In the game, the Meitou mod's **War table** button on a headquarters tent
+(records `aow_hq_tent*`, `src/ArtOfWar.Meitou/WarTable.cs`) opens it. **Still to do:** the tent record in the data mod and the meshes of
+the tent and the iron figures (FCS and Blender).
+
 ## Discord
 
 While you play, Discord can show "Playing Art Of War" with your role, nobility and nation, the nearest place, your unit and the time played. It is a place
@@ -90,7 +118,7 @@ The plugin talks to the Discord app on the same computer ([RPC over IPC](https:/
 The Social SDK would do the same for this; it is needed only for friends, invitations, chat or voice, and requires its own DLL.
 
 On Linux the game runs inside Proton and cannot reach Discord. The plugin writes `KenshiAoW.presence` in Kenshi's folder and a small service of the user,
-`aow-discord` (`client/linux/aow-discord.py`), passes it on. `install.sh` adds it and `install.sh uninstall` removes it; `DISCORD=no install.sh` leaves it out. Its log: `journalctl --user -u aow-discord`.
+`aow-discord` (`client/rekenshi/linux/aow-discord.py`), passes it on. `install.sh` adds it and `install.sh uninstall` removes it; `DISCORD=no install.sh` leaves it out. Its log: `journalctl --user -u aow-discord`.
 
 ## Government
 
@@ -132,6 +160,8 @@ The nations and places are the strategic server's own, not Kenshi's original fac
 On its own port (4043) because the dashboard has controls and must stay local. `MAP_HOST` (default `127.0.0.1`)
 and `MAP_PORT` move it; `MAP_API=0` turns it off. `loadtest/tools/play.sh` opens it to the network so players can reach it: it has
 no password, so keep it on a private network. It never shows spies. Where players are is only in `/v1/me`: your own place and that of players of your nation. Only `POST /v1/play`, `POST /v1/order` and `POST /v1/trade` change anything, and all need the player's key.
+Behind a door or proxy on the same machine set `BEHIND_PROXY=1`: the limit then goes by the last address in `X-Forwarded-For`, and only on requests that come
+from this machine.
 
 | Request | Answer |
 |---|---|
@@ -143,7 +173,7 @@ no password, so keep it on a private network. It never shows spies. Where player
 | `GET /v1/season` | Number, id, start, end and seconds left |
 | `GET /v1/me?name=` | That player's characters, and while online `you` (role, nobility, unit, place, friends). Needs `Authorization: Bearer <64 hex>` |
 | `POST /v1/play` | Pick or create a character and its nation, all or nothing. Same header |
-| `GET /v1/realm?name=` | The government of that player's nation, as much as their rank may see. Same header; the player must be online |
+| `GET /v1/realm?name=` | The government of that player's nation, as much as their rank may see, with its battles: each one's `duel`, and in `room` who can fight one, the odds and what this player may do ([DUELS.md](DUELS.md)). Same header; the player must be online |
 | `POST /v1/order` | `{"name": …, "order": {"type": …}}`: an order to that nation. Answers `{"order": {"ok": false, "reason": …}}` when it is refused. Same header |
 | `GET /v1/trade?name=`, `GET /v1/goods?name=`, `POST /v1/trade` | Trade, see `TRADE.md`. Same header |
 | `GET /v1/stream?region=` | Server-sent events: `hello`, `event`, `heartbeat` every 20 s |
@@ -165,7 +195,7 @@ only; the one RE_Kenshi starts has not been checked.
 ## Build and test
 
 ```
-cd client/battlemap
+cd client/rekenshi/battlemap
 make                      # build/KenshiAoW.dll
 make preview && build/preview map.json outdir es      # draw a saved /v1/map document to PNG files
 build/preview map.json outdir es Player 1600 900 realm.json      # also Command and Government, from a saved /v1/realm document; presses every button

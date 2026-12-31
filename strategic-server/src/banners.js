@@ -1,5 +1,5 @@
 // Banners of the nations players found: a field, an emblem and its colour. A few are ready made, in the spirit of Kenshi's peoples;
-// any other is made of the same parts. The plugin draws them (see the emblems in client/battlemap/src/banner.hpp).
+// any other is made of the same parts. The plugin draws them (see the emblems in client/rekenshi/battlemap/src/banner.hpp).
 
 export const EMBLEMS = ['sun', 'skull', 'fist', 'tower', 'swords', 'moon', 'eye', 'hiver', 'wheel', 'horn', 'crown', 'spear'];
 export const BANNERS = [ // id, field, emblem, emblem colour, stripe

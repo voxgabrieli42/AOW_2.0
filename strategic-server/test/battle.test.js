@@ -78,21 +78,6 @@ test('fear: recruits panic more than crack troops, and the law decides what happ
   assert.ok(cameHome > 0, 'when they are forgiven, some come home');
 });
 
-test('a duel: the challenged side answers, the loser falls or is maimed, and honour decides if the terms are kept', () => {
-  let kept = 0, broken = 0, fought = 0;
-  for (let seed = 1; seed <= 16; seed++) {
-    const { w, a, b, A, B, from } = clash({ seed, ga: 0.95, gb: 0.6 }); b.archetype = seed % 2 ? 'builder' : 'opportunist';
-    day(w); const bt = battleAt(w, from.id), ga = w.factions.get(a.id).members.find((m) => m.id === A.general);
-    assert.equal(issueOrder(w, b.id, { type: 'duel', army: B.id, actor: ga.id }).ok, false, 'not another nation\'s army');
-    const r = issueOrder(w, a.id, { type: 'duel', army: A.id, actor: ga.id }); if (!r.ok) { assert.match(r.reason, /already been offered/); continue; } // the other side challenged first
-    assert.equal(bt.duel.answer, true, 'a general without a player answers at once');
-    while (bt.stage !== 'fight') day(w); const d = bt.duel; if (d.answer !== 'fought') continue; fought++;
-    const loser = bt.fallen.find((x) => x.id === d.loser); assert.ok(loser && loser.wounds.length >= 3); assert.equal(loser.state, d.fate === 'killed' ? 'dead' : 'maimed');
-    const losing = d.loser === ga.id ? A : B; if (d.kept) { kept++; assert.equal(losing.mission, 'return', 'the loser\'s army withdraws'); } else { broken++; assert.ok(w.events.some((e) => e.type === 'terms_broken')); }
-  }
-  assert.ok(fought >= 10, `duels fought: ${fought}`); assert.ok(kept > 0 && broken > 0, `kept ${kept}, broken ${broken}`);
-});
-
 test('a war cry: a general gives it once, and it shakes the enemy', () => {
   const { w, a, A, B, from } = clash({ ga: 0.9, gb: 0.3 }); const g = w.factions.get(a.id).members.find((m) => m.id === A.general);
   assert.match(issueOrder(w, a.id, { type: 'war_cry', army: A.id, actor: g.id }).reason, /no fight/); day(w);

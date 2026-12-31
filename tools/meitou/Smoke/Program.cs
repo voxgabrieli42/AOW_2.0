@@ -4,6 +4,7 @@ using Meitou.Simulation;
 
 // The mod's system in a Meitou world, ticked by the engine: days follow the game clock, the view reaches the snapshot the host draws from,
 // the state hash takes the strategic world, a save brings it back, and the map markers are made from the view. Exit code 0 when all hold.
+if (args is ["preview", var to]) return await Preview.Run(to); // pictures of the war window, for tools/meitou/theme/preview.js
 var failures = new List<string>();
 void Check(bool ok, string what)
 {
@@ -52,5 +53,13 @@ var markers = WarMap.Make(world.Snapshot.Extra<StrategicView>()!);
 string[] groups = ["Town", "Village", "Outpost", "Ruin", "Camp", "Nest", "Workcamp", "SmallPlace", "Character", "Movement", "NewDiscovered"];
 Check(markers.Count >= settings.Sites && markers.All(m => groups.Contains(m.Group) && float.IsFinite(m.At.X) && Math.Abs(m.At.X) <= 147456 && Math.Abs(m.At.Y) <= 147456),
     $"{markers.Count} map markers, all of the game's marker set and on the map");
+var shown = world.Snapshot.Extra<StrategicView>()!;
+var borders = Borders.Between(shown.Places).Points([.. shown.Places.Select(p => p.Owner)]);
+Check(borders.Count > 100 && borders.Select(b => b.Nation).Distinct().Count() == shown.Nations.Count(n => n.Places > 0), $"{borders.Count} points of borders, round every nation");
 Console.WriteLine(StrategicHost.Report(world.Snapshot.Extra<StrategicView>()!));
+
+Network.Run(Check);
+Orders.Run(Check);
+Challenge.Run(Check);
+await Presence.Run(Check);
 return failures.Count == 0 ? 0 : 1;

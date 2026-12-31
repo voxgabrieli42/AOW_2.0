@@ -49,6 +49,16 @@ public sealed class Faction
     public JsIdObject<double> Grudge { get; set; } = new();
 
     /// <summary>
+    /// Its people serving other nations under cover (spies.js <c>agents</c>).
+    /// </summary>
+    public List<Agent> Agents { get; set; } = [];
+
+    /// <summary>
+    /// What its spies last told of other nations' places, the latest of each (spies.js <c>intel</c>).
+    /// </summary>
+    public List<IntelReport> Intel { get; set; } = [];
+
+    /// <summary>
     /// Goodwill towards other factions, 0..1 (<c>favour</c>, made on first use), or null.
     /// </summary>
     public JsIdObject<double>? Favour { get; set; }
@@ -109,6 +119,11 @@ public sealed class Faction
     /// What happens to soldiers who flee (<c>panicLaw</c>), or null for the archetype's custom.
     /// </summary>
     public string? PanicLaw { get; set; }
+
+    /// <summary>
+    /// The day until which nobody takes its word in single combat, because its troops broke into a duel (<c>faithless</c>), or null.
+    /// </summary>
+    public int? Faithless { get; set; }
 
     /// <summary>
     /// Proposals envoys brought to a player's nation, or null.
@@ -231,9 +246,20 @@ public sealed class Member
     public Sway? Sway { get; set; }
 
     /// <summary>
+    /// The nation this member secretly serves, as its spy (spies.js <c>cover.for</c>), or null.
+    /// </summary>
+    public int? Cover { get; set; }
+
+    /// <summary>
     /// The day the last threat stops working (<c>threatened</c>), or null.
     /// </summary>
     public int? Threatened { get; set; }
+
+    /// <summary>
+    /// The day until which a fall in single combat still weakens them (<c>hurt</c>), or null: one mark less in a duel, one wound less to endure
+    /// in battle.
+    /// </summary>
+    public int? Hurt { get; set; }
 
     /// <summary>
     /// Fields of a save this model does not know, kept and written back as they were.

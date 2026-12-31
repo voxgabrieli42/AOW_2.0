@@ -7,8 +7,8 @@ to beat, and always arrives; on a bad day with less than he left with.
 |---|---|
 | Rules | `strategic-server/src/trade.js` |
 | What players and the bot may ask | `strategic-server/src/caravan.js`, `botdoor.js`, `minimap.js` |
-| Reading and changing saved games | `client/battlemap/src/save.hpp`, `handover.hpp`, `depot.hpp` |
-| The Trade tab | `client/battlemap/src/trade.hpp` |
+| Reading and changing saved games | `client/rekenshi/battlemap/src/save.hpp`, `handover.hpp`, `depot.hpp` |
+| The Trade tab | `client/rekenshi/battlemap/src/trade.hpp` |
 | The Discord bot | `discord-bot/` |
 
 ## The depot
@@ -139,6 +139,6 @@ A file that would not be written back byte for byte the same is never changed. G
 ```bash
 cd strategic-server && node --test                       # rules, requests, small map
 npm --prefix discord-bot ci && node --test discord-bot/test/   # the bot against an imitation of Discord
-make -C client/battlemap build/save && client/battlemap/build/save <folder of saved games> <empty folder> <game data files>
-SAVE=<a saved game> DATA=<folder with .base and .mod files> client/battlemap/test/run.sh   # the plugin under Wine, with a real handover
+make -C client/rekenshi/battlemap build/save && client/rekenshi/battlemap/build/save <folder of saved games> <empty folder> <game data files>
+SAVE=<a saved game> DATA=<folder with .base and .mod files> client/rekenshi/battlemap/test/run.sh   # the plugin under Wine, with a real handover
 ```

@@ -17,8 +17,9 @@ public class HostTests
     {
         var shipped = HostSettings.Load(Path.Combine(Root(), "src", "ArtOfWar.Meitou", "mod", "artofwar.json"));
         var defaults = new HostSettings();
-        Assert.Equal(defaults with { Notices = shipped.Notices }, shipped);
+        Assert.Equal(defaults with { Notices = shipped.Notices, ServedNotices = shipped.ServedNotices }, shipped);
         Assert.Equal(defaults.Notices, shipped.Notices);
+        Assert.Equal(defaults.ServedNotices, shipped.ServedNotices);
     }
 
     [Fact]
@@ -210,6 +211,16 @@ public class HostTests
         var e = Assert.Throws<InvalidDataException>(() => host.Read(envelope));
         Assert.Contains("market", e.Message);
         Assert.Null(host.World);
+    }
+
+    /// <summary>
+    /// A view of a world some way into its history.
+    /// </summary>
+    internal static StrategicView SomeView()
+    {
+        var host = new StrategicHost(new HostSettings { Seed = 7 });
+        for (int hour = 0; hour <= 500; hour++) host.Advance(hour, 1);
+        return host.View()!;
     }
 
     [Fact]

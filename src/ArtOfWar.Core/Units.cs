@@ -255,6 +255,7 @@ public static class Units
             if (a.Incoming is null || w.Tick < a.Incoming.At) continue;
             var f = w.Factions.Get(a.Faction);
             var m = f is not null ? Hierarchy.MemberOf(f, a.Incoming.Member) : null;
+            if (m is not null && Duels.DuelOf(w, f!, x => x.M == m || x.M.Id == a.General) is not null) continue; // they wait until it is over
             a.Incoming = null;
             if (m is null || m.Jail is not null) continue;
             foreach (var b in Armies.ArmiesOf(w, f!.Id))
@@ -342,6 +343,7 @@ public static class Units
             var t = Hierarchy.MemberOf(f, o.Member);
             if (t is null || t.Jail is not null || t.Rank == "ruler" || t.Mission is not null || Empires.Minor(w, t)) return Fail("that person cannot lead a unit");
             if (Armies.ArmiesOf(w, f.Id).Any(x => x.General == t.Id || (x.Units?.Any(y => y.Leader.Member == t.Id) ?? false))) return Fail("they already lead troops");
+            if (Duels.DuelOf(w, f, x => x.M == t) is not null) return Fail(Duels.Busy);
             u!.Leader = u.Leader with { Member = t.Id };
             Leave(w, f, t.Id);
             return OrderResult.Success();
@@ -351,6 +353,7 @@ public static class Units
         {
             var t = o.Member is null ? m : Hierarchy.MemberOf(f, o.Member);
             if (t is null) return Fail("unknown person");
+            if (Duels.DuelOf(w, f, x => x.M == t) is not null) return Fail(Duels.Busy);
             if (o.On == false)
             {
                 var p = PostOf(w, f, t);
@@ -403,6 +406,7 @@ public static class Units
         {
             var v = a.Units!.Find(x => x.Id == o.With);
             if (v is null || v == u) return Fail("with which unit?");
+            if (Duels.DuelOf(w, f, x => x.M.Id == v.Leader.Member) is not null) return Fail(Duels.Busy);
             u!.N += v.N;
             TakeIn(u, v.Men);
             u.Special = u.Special && u.N < 6;
@@ -413,6 +417,7 @@ public static class Units
         {
             if (a.Units!.Count < 2) return Fail("it is the whole army");
             if (u!.N < 3) return Fail("too few to march alone");
+            if (Duels.DuelOf(w, f, x => x.M.Id == u.Leader.Member || (u.Men?.Contains(x.M.Id) ?? false)) is not null) return Fail(Duels.Busy);
             if (Armies.ArmiesOf(w, f.Id).Count(x => x.Detached == true) >= MaxDetached) return Fail($"at most {N(MaxDetached)} detachments");
             double n = u.N, share = n / a.Troops, elite = Or0(a.Elite ?? 0) * share;
             a.Units.SpliceOut(u);
@@ -435,6 +440,7 @@ public static class Units
             if (a is null || b is null || a == b) return Fail("two of your armies");
             if (a.Site != b.Site || a.Path.Count > 0 || b.Path.Count > 0) return Fail("both must stand at the same place");
             if (!Commands(f, m, a)) return Fail("you do not command that army");
+            if (Duels.DuelOf(w, f, x => x.Army == a || x.Army == b) is not null) return Fail(Duels.Busy);
             double t = a.Troops + b.Troops;
             a.Morale = (a.Morale * a.Troops + b.Morale * b.Troops) / t;
             a.Supply = (a.Supply * a.Troops + b.Supply * b.Troops) / t;

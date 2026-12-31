@@ -8,9 +8,10 @@ import { titleOf } from './hierarchy.js';
 import { realmOf } from './realm.js';
 import { OFFICES, nobleStyle } from './empire.js';
 import { postOf } from './units.js';
-import { REGIONS, regionOf } from './mapapi.js';
+import { REGIONS, regionOf, colourOf } from './mapapi.js';
 import { FOUNDING, cleanBanner } from './banners.js';
 import { purseOf } from './trade.js';
+import { tablesFor, tableView, editTable, sweepTables } from './wartable.js';
 
 export const SEASON_DAYS = 63, MAX_CHARACTERS = 8;
 const DAY = 86400000, HOUR = 3600000;
@@ -46,14 +47,28 @@ export function announceEnd(w, now = Date.now()) { // tell everybody a day, an h
 
 // ───────────── Characters ─────────────
 export class Players {
-  constructor({ getWorld, bridge, now = Date.now, discord = () => null, founding = FOUNDING }) { this.getWorld = getWorld; this.bridge = bridge; this.now = now; this.founding = founding; this.discord = discord; }
+  constructor({ getWorld, bridge, now = Date.now, discord = () => null, founding = FOUNDING, council = null }) { this.getWorld = getWorld; this.bridge = bridge; this.council = council; this.now = now; this.founding = founding; this.discord = discord; }
 
+  // A name belongs to the key that first played under it. A game server may know its players by an identity of their own instead of by name
+  // (Meitou: key_…, steam_…), so several accounts can have one name: the asker's own comes first, and of those the one that is online.
   #account(name, token) {
     need(typeof token === 'string' && /^[0-9a-f]{64}$/.test(token), 'bad_key', 'a 64-character hex key is required');
     need(typeof name === 'string' && name.length > 0 && name.length <= 64, 'bad_name', 'name is required');
-    const a = [...(this.getWorld().accounts?.values() ?? [])].find((x) => x.name === name);
-    if (a?.key) need(crypto.timingSafeEqual(Buffer.from(a.key), Buffer.from(hash(token))), 'name_owned', 'that player name belongs to somebody else');
-    return a ?? null;
+    const key = Buffer.from(hash(token)), called = cleanName(name); // as the bridge keeps it: a long name is cut there
+    const accounts = [...(this.getWorld().accounts?.values() ?? [])], mine = (x) => !!x.key && crypto.timingSafeEqual(Buffer.from(x.key), key);
+    const named = accounts.filter((x) => x.name === called), owned = named.filter((x) => x.key), own = owned.filter(mine);
+    need(!owned.length || own.length, 'name_owned', 'that player name belongs to somebody else');
+    const all = own.length ? own : named, found = all.find((x) => x.online) ?? all[0] ?? null;
+    // A beta without a game server: asking is being there, and under another name they are still who their key says.
+    const present = this.council?.visit(called, token, own.length ? found : accounts.find(mine));
+    return (present && this.getWorld().accounts.get(present)) || found;
+  }
+  // The account this player is connected under now: their own, or the empty one of an identity the game server had not met before (a reinstalled
+  // game, Steam instead of an address). Choosing a character there brings their own account along (play). With two of that name it could be the other one's: neither, then.
+  #playing(w, a) {
+    if (!a || a.online) return a;
+    const empty = [...w.accounts.values()].filter((x) => x.online && x.name === a.name && !x.key && x.faction == null && !x.characters?.length);
+    return empty.length === 1 ? empty[0] : a;
   }
 
   // Bring the list of characters up to date with what happened to the one being played.
@@ -87,7 +102,7 @@ export class Players {
 
   me(name, token) {
     const w = this.getWorld(), a = this.#account(name, token); if (a) this.#sync(w, a);
-    return { season: this.season(), player: { name, online: !!a?.online }, character: a?.character ?? null, characters: (a?.characters ?? []).map((c) => this.#show(w, c)), most: MAX_CHARACTERS, you: a?.online && a.key ? this.#you(w, a) : null, discord: this.discord() };
+    return { season: this.season(), player: { name, online: !!this.#playing(w, a)?.online, council: !!this.council?.isOpen }, character: a?.character ?? null, characters: (a?.characters ?? []).map((c) => this.#show(w, c)), most: MAX_CHARACTERS, you: a?.online && a.key ? this.#you(w, a) : null, discord: this.discord() };
   }
 
   // What the player's own card, the map and Discord show. Only the owner of the name gets it, and of the others only players of the same nation.
@@ -107,8 +122,9 @@ export class Players {
   // All or nothing: when the faction part is refused, no character is made and the old one stays.
   play(token, body) {
     need(body && typeof body === 'object' && !Array.isArray(body), 'bad_request', 'a JSON object is required');
-    const w = this.getWorld(), a = this.#account(body.name, token);
-    need(a?.online, 'offline', 'connect to the game server first');
+    const w = this.getWorld(), a = this.#account(body.name, token), here = this.#playing(w, a);
+    need(here?.online, 'offline', 'connect to the game server first');
+    if (here !== a) this.bridge.adopt(w, a, here);
     this.#sync(w, a);
     let c = null; const made = body.character == null, want = body.faction && typeof body.faction === 'object' ? body.faction : {}, choice = want.choice ?? 'keep';
     need(['keep', 'none', 'join', 'found'].includes(choice), 'bad_choice', 'faction.choice must be keep, none, join or found');
@@ -145,13 +161,24 @@ export class Players {
 
   // The government of the nation of the character being played, and orders to it. Only for whoever owns the name.
   #commander(name, token) {
-    const w = this.getWorld(), a = this.#account(name, token); need(a?.online, 'offline', 'connect to the game server first'); need(a.key, 'no_character', 'choose a character first');
+    const w = this.getWorld(), a = this.#account(name, token), here = this.#playing(w, a); need(here?.online, 'offline', 'connect to the game server first'); need(a.key && here === a, 'no_character', 'choose a character first');
     this.#sync(w, a); return { w, a, ...this.bridge.seat(w, a) };
   }
   realm(name, token) { const { w, f, m } = this.#commander(name, token); return realmOf(w, f, m); }
   order(token, body) { // { name, order: { type, … } }
     need(body && typeof body === 'object' && !Array.isArray(body), 'bad_request', 'a JSON object is required');
     const { w, a } = this.#commander(body.name, token); return { order: this.bridge.order(w, a, body.order) };
+  }
+
+  // War tables in the tents of armies of the player's nation and its allies. Without an army: the tables they may stand at.
+  table(name, token, army) {
+    const { w, f } = this.#commander(name, token); sweepTables(w);
+    return army == null || army === '' ? { tables: tablesFor(w, f) } : tableView(w, f, Number(army), colourOf);
+  }
+  editTable(token, body) { // { name, army, edit: { op, … } }
+    need(body && typeof body === 'object' && !Array.isArray(body), 'bad_request', 'a JSON object is required');
+    const { w, f, m } = this.#commander(body.name, token); sweepTables(w);
+    return editTable(w, f, m, Number(body.army), body.edit, colourOf);
   }
 
   owner(name, token) { const w = this.getWorld(), a = this.#account(name, token); need(a?.key, 'no_character', 'choose a character first'); this.#sync(w, a); return { w, a }; } // also while they are away

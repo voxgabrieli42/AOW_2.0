@@ -9,6 +9,11 @@ import { startBridgeServer } from './bridge-tcp.js';
 import { startMapServer } from './mapapi.js';
 import { Caravan } from './caravan.js';
 import { botDoor } from './botdoor.js';
+import { createBattlemapProxy } from './battlemap.js';
+import { createFrontline } from './frontline.js';
+import { Council } from './council.js';
+import { MeitouWatch } from './meitou.js';
+import { Rcon } from './rcon.js';
 import { Players, discordFrom, ensureSeason, carryPlayers, announceEnd, SEASON_DAYS } from './players.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -50,14 +55,21 @@ if (process.env.BRIDGE !== '0') {
   bridge.mapFile = mapFile;
   startBridgeServer(bridge, { host: BRIDGE_HOST, port: BRIDGE_PORT }).on('listening', () => console.log(`bridge listening on ${BRIDGE_HOST}:${BRIDGE_PORT} (shared key: ${keyFile})`));
 }
-const players = bridge ? new Players({ getWorld: () => world, bridge, discord: discordFrom(path.join(path.dirname(SAVE_FILE), 'discord.json')) }) : null;
+// A beta (server/): players are let in by their client while no game server is connected, and a Meitou server without our mod is asked who plays on it.
+const council = bridge && process.env.COUNCIL === '1' ? new Council({ bridge, getWorld: () => world }) : null;
+if (council) setInterval(() => council.tick(), 5000).unref();
+if (bridge && process.env.RCON_PORT) {
+  const file = process.env.RCON_PASSWORD_FILE, password = () => { try { return fs.readFileSync(file, 'utf8').trim(); } catch { return null; } }; // the game server's keeper writes it
+  new MeitouWatch({ bridge, rcon: new Rcon({ host: process.env.RCON_HOST || '127.0.0.1', port: Number(process.env.RCON_PORT), password }) }).start();
+}
+const players = bridge ? new Players({ council, getWorld: () => world, bridge, discord: discordFrom(path.join(path.dirname(SAVE_FILE), 'discord.json')) }) : null;
 const caravan = players ? new Caravan({ getWorld: () => world, bridge, players, speed: () => (state.paused ? 0 : state.speed) }) : null;
 // Crimson Caravan's Discord bot (discord-bot/) comes in here, with its own key (data/bot.key).
 const bot = caravan ? botDoor({ caravan, getWorld: () => world, key: loadOrCreateKey(path.join(path.dirname(SAVE_FILE), 'bot.key')) }) : null;
 // The live map (/v1/...) that the in-game Battle Map reads. MAP_API=0 turns it off; MAP_HOST exposes it to players.
 if (process.env.MAP_API !== '0') {
   const host = process.env.MAP_HOST || '127.0.0.1', port = Number(process.env.MAP_PORT || 4043);
-  startMapServer({ getWorld: () => world, players, caravan, getOptions: () => ({ map: bridge?.map ?? null, speed: state.paused ? 0 : state.speed }), host, port })
+  startMapServer({ getWorld: () => world, players, caravan, getOptions: () => ({ map: bridge?.map ?? null, speed: state.paused ? 0 : state.speed }), host, port, behindProxy: process.env.BEHIND_PROXY === '1' })
     .on('listening', () => console.log(`live map API on http://${host}:${port}/v1/map`))
     .on('error', (e) => console.error(`live map API unavailable: ${e.message}`)); // the war goes on without it
 }
@@ -79,6 +91,18 @@ function wipe(seed = (Math.random() * 2 ** 32) >>> 0) {
 }
 const clients = new Set();
 
+const battlemap = createBattlemapProxy();
+console.log(battlemap.enabled ? 'battlemap.online proxy on /api/battlemap/*' : 'battlemap.online proxy off: no BATTLEMAP_API_KEY');
+const frontline = process.env.FRONTLINE === '0' ? null : createFrontline({ dir: path.join(path.dirname(SAVE_FILE), 'frontline') });
+if (frontline) { frontline.refresh(); setInterval(() => frontline.refresh(), 6 * 3600_000).unref(); }
+const DIST = path.join(here, '..', 'public', 'dist');
+const TYPES = { '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.map': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+function serveDist(res, pathname) {
+  const file = path.join(DIST, path.normalize(decodeURIComponent(pathname.slice('/dist/'.length))));
+  const type = TYPES[path.extname(file)];
+  if (!file.startsWith(DIST + path.sep) || !type) { res.writeHead(404); return res.end('not found'); }
+  fs.readFile(file, (err, buf) => { if (err) { res.writeHead(404); return res.end('not built: run npm run build'); } res.writeHead(200, { 'content-type': type, 'cache-control': 'no-cache' }); res.end(buf); });
+}
 const html = () => fs.readFileSync(path.join(here, '..', 'public', 'index.html'));
 const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
 
@@ -192,6 +216,9 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (req.method === 'GET' && url.pathname.startsWith('/dist/')) return serveDist(res, url.pathname);
+  if (frontline?.handle(req, res, url, { json })) return;
+  if (battlemap.handle(req, res, url, { json, sameOrigin: (r) => !r.headers.origin || LOCAL.test(new URL(r.headers.origin).host) })) return;
   res.writeHead(404); res.end('not found');
 });
 
