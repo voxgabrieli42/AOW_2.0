@@ -1,0 +1,15 @@
+{
+  "name": "art-of-war-broadcast",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Art Of War, the broadcast: a director that follows battles and marching armies on the war map, a controller for the camera, and one picture sent to every platform at once",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=18.19" },
+  "scripts": {
+    "start": "node server.mjs",
+    "stream": "node stream.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": { "@napi-rs/canvas": "^1.2.1" }
+}
