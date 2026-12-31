@@ -19,15 +19,16 @@ function gameArgs({ game, name, relay = null, modsCfg = null }) {
   return args;
 }
 
+// ingame: the variable that tells the game's own window where the player's things are (ingame.js).
 // log: a file for what the game says, because a game that could not join, or whose link ended, only says why there (lastWords).
-function launch({ current, game, name, relay, modsCfg, kenshiDir, log = null, spawnImpl = spawn, env = process.env }) {
+function launch({ current, game, name, relay, modsCfg, kenshiDir, ingame = {}, log = null, spawnImpl = spawn, env = process.env }) {
   if (!current) throw new Error('Meitou is not installed yet');
   const exe = path.join(current.dir, current.exe), args = gameArgs({ game, name, relay, modsCfg });
   let out = 'ignore'; if (log) { fs.mkdirSync(path.dirname(log), { recursive: true }); out = fs.openSync(log, 'w'); }
   try {
     const child = spawnImpl(exe, args, {
       cwd: current.dir, detached: true, stdio: ['ignore', out, out], windowsHide: false,
-      env: kenshiDir ? { ...env, KENSHI_PATH: kenshiDir } : env,
+      env: { ...env, ...ingame, ...(kenshiDir ? { KENSHI_PATH: kenshiDir } : {}) },
     });
     child.unref?.();
     return { child, pid: child.pid, exe, args };

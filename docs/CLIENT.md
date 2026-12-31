@@ -106,6 +106,12 @@ opens the War Table page; `artofwar://table/<army>` opens that army's table. **N
 `AddBuildingActions` needs `Meitou.References` 0.28 or later (the project now builds against 0.31.1). The tent record itself, its mesh and the iron figures'
 meshes are made in FCS and Blender, not here.
 
+## The window in the game
+
+F1 in the game opens the Art of War window ([MEITOU.md](MEITOU.md#the-art-of-war-window)). For it to show the player's own nation, the client leaves `ingame.json` in its cache folder when it starts
+the game, and names it to the game in `AOW_CLIENT`: the map API's address, the player's name, where their key is kept (not the key) and the picture of the game's map
+(`lib/ingame.js`). It is written again when the server's address changes while the game runs.
+
 ## Releases of the client
 
 Push a tag `client-v<version>` (the version in `package.json`): `.github/workflows/client-release.yml` tests, packs

@@ -15,7 +15,27 @@ public sealed record StrategicView(int Epoch, int Day, IReadOnlyList<NationView>
 
 /// <param name="Colour">The nation's colour on the map: red, green and blue from 0 to 1.</param>
 public sealed record NationView(int Id, string Name, string Leader, string Kind, bool Empire, bool Ai, int Places, int Members, double Treasury,
-    double Cohesion, int Capital, int? Lord, (double R, double G, double B) Colour);
+    double Cohesion, int Capital, int? Lord, (double R, double G, double B) Colour)
+{
+    /// <summary>
+    /// How it stands among the nations, as the public map tells it.
+    /// </summary>
+    public NationStanding Standing { get; init; } = NationStanding.None;
+}
+
+/// <summary>
+/// A nation's power (at most 1000: 300 of arms, 250 of land, 200 of wealth, 150 of diplomacy, 100 of trade, each against the strongest of the day), its
+/// troops, and whom it is allied and at war with.
+/// </summary>
+public sealed record NationStanding(int Score, int Military, int Territory, int Economy, int Diplomacy, int Trade, int Troops, IReadOnlyList<int> Allies, IReadOnlyList<int> Wars)
+{
+    public static readonly NationStanding None = new(0, 0, 0, 0, 0, 0, 0, [], []);
+
+    public bool Equals(NationStanding? o) => o is not null && (Score, Military, Territory, Economy, Diplomacy, Trade, Troops) == (o.Score, o.Military, o.Territory, o.Economy, o.Diplomacy, o.Trade, o.Troops)
+        && Allies.SequenceEqual(o.Allies) && Wars.SequenceEqual(o.Wars);
+
+    public override int GetHashCode() => HashCode.Combine(Score, Military, Territory, Economy, Diplomacy, Trade, Troops);
+}
 
 /// <param name="Tier">The settlement's size: camp, outpost, village, town or city.</param>
 /// <param name="People">Null when it is not told: a strategic server's map leaves it out.</param>

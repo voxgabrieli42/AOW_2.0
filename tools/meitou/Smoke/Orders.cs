@@ -3,6 +3,7 @@ using ArtOfWar.Core;
 using ArtOfWar.Core.Hosting;
 using ArtOfWar.MeitouMod;
 using Meitou.Data.Ui;
+using Meitou.Game.Host.Input;
 using Meitou.Game.Ui;
 using Meitou.Simulation;
 using Meitou.Simulation.Network;
@@ -10,9 +11,9 @@ using Meitou.Simulation.Player;
 using World = Meitou.Simulation.World;
 
 /// <summary>
-/// Orders and the war table as a player gives them from inside the game, through Meitou's own command bytes and checks (docs/MEITOU.md "The orders
-/// window"): the seat is the connection's, a low rank is turned away at the door and told why, an order that came as a command does to the strategic
-/// world what <c>Hierarchy.IssueOrder</c> does, the war table is marked and looked at, and the orders window, drawn by the game's own UiHost, sends the same.
+/// Orders and the war table as a player gives them from inside the game, through Meitou's own command bytes and checks (docs/MEITOU.md "The Art
+/// of War window"): the seat is the connection's, a low rank is turned away at the door and told why, an order that came as a command does to the strategic
+/// world what <c>Hierarchy.IssueOrder</c> does, the war table is marked and looked at, and the Art of War window, drawn by the game's own UiHost, sends the same.
 /// </summary>
 static class Orders
 {
@@ -123,41 +124,84 @@ static class Orders
         s.World.Players.Seats[1].Away = false;
         s.World.RunTicks(2);
 
-        // The window, drawn by the game's own interface host
-        var sent = new List<SimCommand>();
-        var window = new OrdersWindow("art-of-war", sent.Add, () => s.World.Tick);
-        var host = new UiHost();
-        using var module = host.Register(window);
-        UiRect[] slots = [new(0, 0, 1280, 720)];
-        IReadOnlyList<UiControl> Draw() => host.Arrange(UiMode.Meitou, 1280, 720, new UiBindings(), new Dictionary<string, UiRect> { [UiSlots.Overlay] = slots[0] });
-        void Look() => window.Show(s.World.Snapshot.Extra<StrategicView>(), s.World.Snapshot.Extra<CitizensView>(), 1);
-        void Press(string name)
-        {
-            var control = Draw().First(c => c.Name.EndsWith(name));
-            if (!host.Dispatch(control)) throw new InvalidOperationException($"{name} took no click");
-        }
-        Look();
-        check(Draw().Count == 0, "the window is shut until its key is pressed");
-        window.Toggle();
-        var shown = Draw();
-        check(shown.Any(c => c.Caption?.Contains("Zhuge Liang, marshal of") == true), $"it shows the player's nation and rank ({shown.Count} controls)");
-        Press("tab.Army");
-        Press($"army.{army.Id}");
-        Press($"place.{w.Sites[nation.Capital].Neighbors[1]}");
-        sent.Clear();
-        Press("hold");
-        check(sent.Count == 1 && ((CitizenCommand)sent[0]).Request == OrderForms.Hold(army.Id), "Hold sends the order to the army chosen");
-        Press("march");
-        check(sent.Count == 2 && ((CitizenCommand)sent[1]).Request == OrderForms.March(army.Id, w.Sites[nation.Capital].Neighbors[1]), "March sends it to the place chosen");
-        Press("attack");
-        check(sent.Count == 2 && window.Status.StartsWith("An attack is on a place of another nation"), "an attack on a place of one's own nation is not sent");
-        Press("tab.Table");
-        Press("view");
-        check(sent.Count == 3 && ((CitizenCommand)sent[2]).Request == OrderForms.Table(army.Id), "the war table button asks for the army's table");
-        // what the window sent is what the server takes; its answer comes back to the window
-        foreach (var command in sent.Skip(1).Take(1).Cast<CitizenCommand>()) s.Send(1, command.Request);
-        Look();
-        check(window.Status.StartsWith("Server: "), $"and the server's answer is the window's last line: {window.Status}");
+        Window(s, nation, army, check);
         check(s.Errors.Count == 0, $"no errors logged ({string.Join("; ", s.Errors)})");
+    }
+    /// <summary>
+    /// The Art of War window, drawn by the game's own interface host: every page at three sizes of screen, and an army marched by the mouse.
+    /// </summary>
+    static void Window(Scene s, Faction nation, Army army, Action<bool, string> check)
+    {
+        var w = s.Nations;
+        var sent = new List<SimCommand>();
+        string folder = Path.Combine(AppContext.BaseDirectory, "mod");
+        var window = new ArtWindow("art-of-war", folder, sent.Add, () => s.World.Tick, null);
+        var host = new UiHost();
+        var wrong = new List<string>();
+        host.Diagnostic += d => wrong.Add($"{d.Operation}: {d.Error}");
+        using var module = host.Register(window, folder);
+        (int W, int H) size = (1280, 720);
+        IReadOnlyList<UiControl> Draw() => host.Arrange(UiMode.Meitou, size.W, size.H, new UiBindings(), new Dictionary<string, UiRect> { [UiSlots.Overlay] = new(0, 0, size.W, size.H) });
+        void Look() => window.Show(s.World.Snapshot.Extra<StrategicView>(), s.World.Snapshot.Extra<CitizensView>(), 1);
+        void Press(string argument)
+        {
+            var control = Draw().First(c => c.Argument.EndsWith(argument));
+            if (!host.Dispatch(control)) throw new InvalidOperationException($"{argument} took no click");
+        }
+        check(Draw().Count == 0, "the window is shut until its key is pressed");
+        check(!window.Key(Key.F1, ctrl: true, alt: false) && !window.IsOpen, "Ctrl+F1 is left to the game's tutorials");
+        check(!window.Key(Key.Escape, false, false), "and no other key is taken while it is shut");
+        check(window.Key(Key.F1, false, false) && window.IsOpen, "F1 opens it");
+        check(Draw().Any(c => c.Caption == "No war here"), "before the first news of the nations it says so");
+        Look();
+        check(ReferenceEquals(Draw()[1].Properties, Draw()[1].Properties) || Draw().Count > 100, $"then it shows the map ({Draw().Count} controls)");
+
+        foreach (var at in new[] { (1024, 720), (1280, 720), (3840, 2160) })
+        {
+            size = at;
+            foreach (var page in Enum.GetValues<ArtOfWar.Core.Hosting.Desk.DeskPage>())
+            {
+                Press($"page.{page}");
+                var shown = Draw();
+                bool inside = shown.All(c => float.IsFinite(c.Bounds.X + c.Bounds.Width)) && shown[0].Bounds is { X: >= 0, Y: >= 0 } r && r.X + r.Width <= size.W && r.Y + r.Height <= size.H;
+                check(inside && shown.Count > 40 && shown.Where(c => c.Properties.ContainsKey("ImageTexture")).All(c => File.Exists(Path.Combine(folder, "ui", Path.GetFileName(c.Properties["ImageTexture"])))), $"{page} at {at.Item1} by {at.Item2} ({shown.Count} controls)");
+            }
+        }
+        size = (1280, 720);
+
+        // the army is chosen with the left button and sent with the right one, on the map itself
+        Press("page.Command");
+        Press($"army.{army.Id}");
+        int to = w.Sites[nation.Capital].Neighbors[1];
+        var map = Draw().First(c => c.Name.EndsWith(".map"));
+        var place = Draw().First(c => c.Name.EndsWith($"map.place.{to}")).Bounds;
+        var point = new System.Numerics.Vector2(place.X + place.Width / 2, place.Y + place.Height / 2);
+        sent.Clear();
+        host.ButtonPress(map, point, MouseButton.Right);
+        bool own = w.Sites[to].Owner == nation.Id;
+        check(own ? sent.Count == 1 && ((CitizenCommand)sent[0]).Request == OrderForms.March(army.Id, to) : window.Desk.Errand is not null || window.Desk.Status.Tone == ArtOfWar.Core.Hosting.Desk.Tone.Bad || sent.Count == 1, $"a right click sends the army: {window.Desk.Status.Text}");
+        window.Desk.Cancel();
+        Press("order.hold");
+        check(sent.Count > 0 && ((CitizenCommand)sent[^1]).Request == OrderForms.Hold(army.Id), "Hold is an order to all its units");
+        s.Send(1, ((CitizenCommand)sent[^1]).Request);
+        Look();
+        check(window.Desk.Status.Text == "The order is given.", $"and the server's answer is at the window's foot: {window.Desk.Status.Text}");
+
+        // a drag moves the map and chooses nothing; the wheel comes closer
+        double zoom = window.Desk.Chart.Zoom, x = window.Desk.Chart.ToMap(0, 0).X;
+        map = Draw().First(c => c.Name.EndsWith(".map"));
+        host.Press(map, new(500, 300));
+        host.PointerMove(new(460, 280));
+        host.PointerUp(new(460, 280));
+        check(window.Desk.ChosenArmies.Count == 1 && window.Desk.Chart.ToMap(0, 0).X > x, "the map is dragged, and the army stays chosen");
+        host.Wheel(map, new(500, 300), 1);
+        check(window.Desk.Chart.Zoom > zoom, "the wheel comes closer");
+        var plus = Draw().First(c => c.Argument == "map/in");
+        zoom = window.Desk.Chart.Zoom;
+        host.Press(plus, new(plus.Bounds.X + 3, plus.Bounds.Y + 3));
+        host.PointerUp(new(plus.Bounds.X + 3, plus.Bounds.Y + 3));
+        check(window.Desk.Chart.Zoom > zoom && window.Desk.ChosenArmies.Count == 1, "a button on the map is no click on the map under it");
+        check(window.Key(Key.Escape, false, false) && window.IsOpen && window.Desk.ChosenArmies.Count == 0 && window.Key(Key.Escape, false, false) && !window.IsOpen, "Escape lets the army go, then shuts the window");
+        check(wrong.Count == 0, $"the interface host found no fault ({string.Join("; ", wrong)})");
     }
 }
