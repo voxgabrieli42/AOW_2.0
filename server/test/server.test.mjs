@@ -11,7 +11,8 @@ import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import WebSocket from 'ws';
-import { listenSomewhere } from '../../strategic-server/test/ports.js';
+import { listenSomewhere } from './ports.mjs';
+import { FAKE } from './fake.mjs';
 import { startGate } from '../gate.mjs';
 import { findKenshi, survey, whenReady } from '../kenshi.mjs';
 import { Keeper, gameArgs, nationsEnv, ownSaves, secret } from '../game.mjs';
@@ -79,23 +80,6 @@ test('kenshi: found where it is copied to, and not used before it is all there',
   assert.equal(ready, dir); assert.ok(told.length >= 3 && told.every((s) => s === 'receiving Kenshi'));
   assert.equal(await whenReady({ find: () => null, every: 1, stop: (() => { let i = 0; return () => i++ > 2; })() }), null, 'told to stop while it waits');
 });
-
-// A Meitou that has only a console: it notes how it was started, and saves when it is told to stop.
-const FAKE = `#!/usr/bin/env node
-import fs from 'node:fs'; import net from 'node:net'; import path from 'node:path';
-import { packet, packets } from ${JSON.stringify(new URL('../../strategic-server/src/rcon.js', import.meta.url).href)};
-const dir = process.env.MEITOU_DATA_DIR, arg = (n) => process.argv[process.argv.indexOf(n) + 1], note = (o) => fs.appendFileSync(path.join(dir, 'lives.jsonl'), JSON.stringify(o) + '\\n');
-if (process.argv.includes('--load') && fs.readFileSync(path.join(arg('--load'), 'quick.save'), 'utf8') === 'torn') { note({ torn: path.basename(arg('--load')) }); process.exit(1); }
-note({ args: process.argv.slice(2), kenshi: process.env.KENSHI_PATH, map: process.env.AOW_MAP_URL, heap: process.env.DOTNET_GCHeapHardLimit, mods: fs.readFileSync(arg('--mods-cfg'), 'utf8') });
-net.createServer((s) => { const feed = packets(); s.on('error', () => {}); s.on('data', (d) => { for (const p of feed(d)) {
-  if (p.type === 3) { s.write(packet(p.text === process.env.MEITOU_RCON_PASSWORD ? p.id : -1, 2, '')); continue; }
-  if (p.type === 0) { s.write(packet(p.id, 0, '')); continue; }
-  if (p.text === 'status --json') s.write(packet(p.id, 0, JSON.stringify({ players: ['Cao'] })));
-  else if (p.text.startsWith('save')) { note({ saved: p.text }); s.write(packet(p.id, 0, 'saved')); }
-  else if (p.text === 'stop') { fs.mkdirSync(path.join(dir, 'save', 'beta'), { recursive: true }); fs.writeFileSync(path.join(dir, 'save', 'beta', 'quick.save'), 'whole'); note({ stopped: true }); s.write(packet(p.id, 0, 'saved, stopping')); setTimeout(() => process.exit(0), 50); }
-} }); }).listen(Number(arg('--rcon-port')), '127.0.0.1');
-process.on('SIGTERM', () => { note({ killed: true }); process.exit(143); });
-`;
 
 test('keeper: starts without mods, saves now and then, stops by saving, goes on from the save, and starts again after a fall', async (t) => {
   t.after(() => { keeper.leaving = true; keeper.child?.kill('SIGKILL'); });

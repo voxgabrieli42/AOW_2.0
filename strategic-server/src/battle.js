@@ -1,4 +1,4 @@
-// Battles as events (docs/BATTLES.md): who fights over which place, the parley and the minutes for orders before the fight,
+// Battles as events (docs/mechanics/BATTLES.md): who fights over which place, the parley and the minutes for orders before the fight,
 // war cries, fear and the law that punishes it, the equipment an army took along, single combat (duel.js),
 // the dead by cause, the named wounded and fallen, the wounded who recover at home, and how a battle ends.
 // The blows themselves are still those of armies.js; this module decides when they fall and what follows them.

@@ -11,7 +11,7 @@ using Meitou.Simulation;
 namespace ArtOfWar.MeitouMod;
 
 /// <summary>
-/// The Art of War window inside the game (docs/MEITOU.md): <see cref="WarDesk"/> drawn with the game's own interface, in the look of the desktop client. It
+/// The Art of War window inside the game (docs/platform/MEITOU.md): <see cref="WarDesk"/> drawn with the game's own interface, in the look of the desktop client. It
 /// opens and shuts with F1 (Ctrl+F1 is the game's tutorials). What the desk wishes goes to the map API over <see cref="PlayerLink"/>, or as a
 /// <see cref="CitizenCommand"/> over the game's own connection. All of it happens on the host's thread.
 /// </summary>

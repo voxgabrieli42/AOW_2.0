@@ -23,6 +23,13 @@ export const FILES = {
   address: path.join(HOME, 'data', 'server.json'),  // where the players find this server now
   saves: path.join(HOME, 'game'), meitou: path.join(HOME, 'meitou'),
   view: path.join(HOME, 'kenshi-with-mods'),        // links to the copy of Kenshi, and the mods (mods.mjs)
+  hold: path.join(HOME, 'data', 'hold'),            // while this file exists the keeper does not start the game server (restore.mjs makes it)
+};
+// Backups (backup.mjs): where they go, which may be a mounted remote disk, and an optional rsync target the folder is mirrored to after each one.
+export const BACKUP = {
+  dir: process.env.AOW_BACKUP_DIR || path.join(os.homedir(), 'aow-server-backups'),
+  rsync: process.env.AOW_BACKUP_RSYNC || null,
+  everyMinutes: process.env.AOW_BACKUP_EVERY == null ? 60 : Number(process.env.AOW_BACKUP_EVERY), // 0: none
 };
 
 // Whether a module is the program being run. pm2 starts programs through a module of its own, and says which one it is in pm_exec_path.
@@ -34,3 +41,12 @@ export function writeJson(file, value) { // write then rename, so a reader never
 }
 export function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Whether the keeper is held (restore.mjs writes its own pid first in the hold file). A hold whose writer is gone, as when restore.mjs was killed, is stale and is removed,
+// so that the keeper is never held for ever by a dead program; a hold without a pid (made by hand) stays until somebody removes it.
+export function holdActive(file) {
+  let text; try { text = fs.readFileSync(file, 'utf8'); } catch { return false; }
+  const pid = Number(/^\s*(\d+)\b/.exec(text)?.[1] ?? 0);
+  if (pid) { try { process.kill(pid, 0); } catch (e) { if (e.code === 'ESRCH') { fs.rmSync(file, { force: true }); return false; } } }
+  return true;
+}
