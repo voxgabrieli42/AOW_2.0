@@ -11,9 +11,18 @@ namespace ArtOfWar.MeitouMod;
 /// news of the nations on the notice line, siege damage to town buildings (walls breached into ruins), a key (U by default) that reports on the nations, and the War table button on a headquarters tent.
 /// On a server whose environment names the strategic server, the nations are that server's: they are read from its map and sent to every player's game.
 /// </summary>
-public sealed class ArtOfWarMod : IMod
+public sealed class ArtOfWarMod : IMod, IModDataPhase
 {
     public const string SystemName = "art-of-war";
+
+    /// <summary>
+    /// The records of the Red Caravaneer (<see cref="CaravaneerData"/>), made from the game's when it loads.
+    /// </summary>
+    public void EditData(ModDataContext data)
+    {
+        var settings = HostSettings.Load(Path.Combine(data.Folder, "artofwar.json"));
+        foreach (var record in CaravaneerData.Make(data.Data, settings.Caravaneer, data.Log, data.LogError)) data.Apply(record);
+    }
 
     public void Initialize(ModContext context)
     {
@@ -34,6 +43,7 @@ public sealed class ArtOfWarMod : IMod
         if (players is not null) context.AddSystem($"{SystemName}.presence", _ => new PresenceSystem(players), SystemAnchor.End);
         context.AddSystem($"{SystemName}.siege", _ => new SiegeSystem(context.Log), SystemAnchor.End);
         context.AddSystem($"{SystemName}.towns", _ => new TownSystem(settings, context.Id, context.Log, context.LogError), SystemAnchor.End);
+        context.AddSystem($"{SystemName}.caravaneer", _ => new CaravaneerSystem(settings.Caravaneer, context.Id, context.Log, context.LogError), SystemAnchor.End);
         context.AddFrame(notices.Show);
         context.AddKeyAction("report", "Art of War: the nations", Report, Key.U); // N is taken by Storage, G by our Combat Mode (docs/MODS.md)
         context.AddUi(new WarMap(context.Id));

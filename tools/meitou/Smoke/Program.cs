@@ -57,6 +57,7 @@ var borders = Borders.Between(shown.Places).Points([.. shown.Places.Select(p => 
 Check(borders.Count > 100 && borders.Select(b => b.Nation).Distinct().Count() == shown.Nations.Count(n => n.Places > 0), $"{borders.Count} points of borders, round every nation");
 Console.WriteLine(StrategicHost.Report(world.Snapshot.Extra<StrategicView>()!));
 
+Caravaneer.Run(Check);
 Network.Run(Check);
 Challenge.Run(Check);
 await Presence.Run(Check);
