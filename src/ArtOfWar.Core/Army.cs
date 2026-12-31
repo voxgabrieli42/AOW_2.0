@@ -82,6 +82,11 @@ public sealed class Army
     public bool? Cross { get; set; }
 
     /// <summary>
+    /// The horses it rides (horses.js), half its men at most; null for an army that never had any.
+    /// </summary>
+    public double? Horses { get; set; }
+
+    /// <summary>
     /// Fields of a save this model does not know, kept and written back as they were.
     /// </summary>
     public JsonObject? Extra { get; set; }

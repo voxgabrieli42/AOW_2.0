@@ -1,5 +1,6 @@
 import { makeRng } from './rng.js';
 import { placeName } from './names.js';
+import { HORSES, PASTURE } from './horses.js';
 
 export const TERRAINS = [
   { name: 'plains',   defense: 1.0, fertility: [0.5, 0.9],  ore: [0, 0.3] },
@@ -33,6 +34,7 @@ export function generateWorld({ seed = 1, sites = 120, size = 1000 } = {}) {
       fertility: rng.range(...t.fertility), ore: rng.range(...t.ore),
       name: null, neighbors: [], owner: null, pop: 0, tier: 0, garrison: 0,
       buildings: { farm: 0, housing: 0, mine: 0, market: 0, wall: 0, barracks: 0, temple: 0, fort: 0, tower: 0, turret: 0, gate: 0 },
+      herd: Math.round(Math.round(HORSES.cap * PASTURE[t.name]) * HORSES.start), // wild horses round the place (horses.js)
     };
   });
   const used = new Set();

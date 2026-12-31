@@ -59,7 +59,11 @@ public static class WorldGen
             var t = rng.Pick(Terrains);
             double fertility = rng.Range(t.FertilityLo, t.FertilityHi);
             double ore = rng.Range(t.OreLo, t.OreHi);
-            list.Add(new Site { Id = id, X = points[id].X, Y = points[id].Y, Terrain = t.Name, Defense = t.Defense, Fertility = fertility, Ore = ore });
+            list.Add(new Site
+            {
+                Id = id, X = points[id].X, Y = points[id].Y, Terrain = t.Name, Defense = t.Defense, Fertility = fertility, Ore = ore,
+                Herd = JsMath.Round(JsMath.Round(HorseRules.Cap * HorseRules.Pasture(t.Name)) * HorseRules.Start), // wild horses round the place
+            });
         }
         return list;
     }

@@ -48,6 +48,8 @@ public sealed class StrategicHost(HostSettings settings)
     /// </summary>
     public IReadOnlyList<RealPlace>? Places { get; set; }
 
+    (World? World, IReadOnlyList<RealPlace>? Places) _grazed;
+
     /// <summary>
     /// Why there is no world (<see cref="Careful"/>), or null.
     /// </summary>
@@ -123,6 +125,11 @@ public sealed class StrategicHost(HostSettings settings)
         {
             _view = null;
             _epoch = Interlocked.Increment(ref s_epochs);
+        }
+        if (Places is not null && (!ReferenceEquals(_grazed.World, World) || !ReferenceEquals(_grazed.Places, Places)))
+        {
+            _grazed = (World, Places); // once for this world on these places: what the game says each one's land carries for horses
+            if (Anchoring.Graze(World, Places) > 0) _view = null;
         }
         int ran = 0;
         while (ran < Settings.MaxDaysPerTick && World.Tick < DaysDue(gameHours))

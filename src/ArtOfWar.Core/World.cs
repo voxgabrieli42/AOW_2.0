@@ -87,6 +87,17 @@ public sealed class Site : IGarrison
     public int? From { get; set; }
 
     /// <summary>
+    /// The wild horses round the place (horses.js <c>herd</c>): they breed towards what its land carries (<see cref="HorseRules.HerdCap"/>).
+    /// </summary>
+    public double Herd { get; set; }
+
+    /// <summary>
+    /// What a game that hosts the world says of the land round the place, 0 to 1 (<c>pasture</c>): it counts in place of the terrain's. Null
+    /// when nobody has said.
+    /// </summary>
+    public double? Pasture { get; set; }
+
+    /// <summary>
     /// Fields of a save this model does not know (written by a newer server, or by players.js), kept and written back as they were.
     /// </summary>
     public JsonObject? Extra { get; set; }
