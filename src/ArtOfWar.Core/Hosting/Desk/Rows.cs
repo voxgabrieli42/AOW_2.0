@@ -48,6 +48,9 @@ public sealed record Row(string Id, RowKind Kind, string Text = "")
     /// <summary>A nation's colour, for a mark at the row's edge.</summary>
     public (double R, double G, double B)? Colour { get; init; }
 
+    /// <summary>The character on the nation's banner (<see cref="BannerHan"/>), shown in place of the mark; empty: only the mark.</summary>
+    public string Han { get; init; } = "";
+
     /// <summary>How full the row's bar is, 0 to 1; null: no bar.</summary>
     public double? Part { get; init; }
 

@@ -15,6 +15,7 @@ function draw(c, i) {
   const p = c.properties, [cx, cy, cw, ch] = c.clip ?? [c.x, c.y, c.w, c.h], box = `box-sizing:border-box;position:absolute;left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;overflow:hidden;opacity:${p.Alpha ?? 1};`;
   if (p.ImageTexture) {
     const name = path.basename(p.ImageTexture, '.png'), at = `position:absolute;left:${c.x - cx}px;top:${c.y - cy}px;width:${c.w}px;height:${c.h}px;transform:rotate(${p.ImageAngle ?? 0}rad);`;
+    if (p.ImageUv) { const [u, v, uw, vh] = p.ImageUv.split(' ').map(Number); return `<div style="${box}"><i class="p-${name}" style="${at}background-size:${100 / uw}% ${100 / vh}%;background-position:${100 * u / (1 - uw)}% ${100 * v / (1 - vh)}%"></i></div>`; }
     if (!p.Colour) return `<div style="${box}"><i class="p-${name}" style="${at}background-size:100% 100%"></i></div>`;
     const colour = rgba(p.Colour.split(' ').map(Number)); // a tint multiplies
     return `<div style="${box}"><i class="p-${name} m-${name}" style="${at}background-size:100% 100%;background-color:${colour};background-blend-mode:multiply"></i></div>`;

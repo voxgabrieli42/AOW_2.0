@@ -11,7 +11,7 @@ namespace ArtOfWar.MeitouMod;
 sealed class Theme
 {
     public static readonly Vector4 Lacquer = Hex(0x1f1510), Slips = Hex(0x1b120d), Paper = Hex(0xecdfc2), PaperInk = Hex(0x2a1d14), Mute = Hex(0x6e5a44), Cinnabar = Hex(0xb8321f), RedDeep = Hex(0x7d1a10),
-        Gold = Hex(0xc9a24a), GoldLight = Hex(0xe5c977), Bronze = Hex(0x8a6a3a), Jade = Hex(0x4f7f67), JadeDeep = Hex(0x2f5d48), OldGold = Hex(0x7a5614), Light = Hex(0xf6e7cf), Unowned = Hex(0x8d8474);
+        Gold = Hex(0xc9a24a), GoldLight = Hex(0xe5c977), Bronze = Hex(0x8a6a3a), Jade = Hex(0x4f7f67), JadeDeep = Hex(0x2f5d48), OldGold = Hex(0x7a5614), Light = Hex(0xf6e7cf), Unowned = Hex(0x8d8474), Gauge = Hex(0x2a1d14), Amber = Hex(0xe0992e);
 
     readonly string _folder;
 
@@ -39,8 +39,8 @@ sealed class Theme
         Close = Style("close", Vector4.Zero, GoldLight, Cinnabar, "Center");
         Field = Style("field", Hex(0xfffaec), PaperInk);
         Hit = Style("hit", Vector4.Zero, PaperInk);
-        Track = Style("track", Hex(0x8a6a3a, 0.3f), PaperInk);
-        Fill = Style("fill", Bronze, PaperInk);
+        Track = Style("track", Hex(0x4a3524), PaperInk);
+        Fill = Style("fill", Amber, PaperInk);
         FillGood = Style("fill.good", Jade, PaperInk);
         FillBad = Style("fill.bad", Cinnabar, PaperInk);
         Label = Style("label", Hex(0xf4ead3, 0.72f), PaperInk, align: "Center");

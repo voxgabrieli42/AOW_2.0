@@ -48,7 +48,8 @@ The Battle Map of the C++ plugin ([BATTLEMAP.md](BATTLEMAP.md)) and the orders w
 | Right click (Command) | The chosen armies march there, or attack it if you are at war |
 | Esc | Drop the question, the war table or the choice; then close |
 
-- **Map 沙盘** the nations' borders, places, armies and battles, and what happened lately. **Realm 天下** every nation by power, with what its score is made of.
+- **Map 沙盘** the nations' borders, places, armies and battles, and what happened lately. **Realm 天下** every nation by power, with what its score is made of. Each flies a
+  banner hemmed in its colour, with one character from its name (`BannerHan`; `旗` for a name it does not know).
 - **Command 军令** the armies, their units and the units' orders; raise, join, split, detach and disband; the war table, with pieces and lines put down by hand.
 - **Court 大殿** offices and people, edicts, treasury, colonies, and the dealings with other nations. **You 将** the characters, the rank, joining, founding and leaving a nation.
 
