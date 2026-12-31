@@ -29,7 +29,7 @@ public class CitizenDeskTests
         Assert.Equal($"You now serve {nation.Name}.", CitizenDesk.Do(host, ana, Ask(host, $"join {nation.Name.ToUpperInvariant()}"), null));
         Assert.NotSame(before, host.View());
         var shown = CitizenDesk.Show(w, [(4, ana)]);
-        Assert.Equal(new CitizenView(4, nation.Id, ana.Member!.Value, "Ana", "member"), shown.At(4));
+        Assert.Equal(new CitizenView(4, nation.Id, ana.Member!.Value, "Ana", "member", "member"), shown.At(4));
         Assert.Contains($"You are Ana, member of {nation.Name}.", CitizenDesk.Describe(host.View()!, shown.At(4)));
         Assert.Equal("Refused: leave your faction first.", CitizenDesk.Do(host, ana, new(CitizenAct.Enlist, nation.Id), null));
         Assert.StartsWith("Refused: ", CitizenDesk.Do(host, ana, Ask(host, "order raise_army amount=10"), null));

@@ -66,6 +66,7 @@ armies and battles as on the client's war table, on the game's own map; the weig
 |---|---|
 | N | Storage: manage the storehouse |
 | U | Art of War: how the nations stand |
+| Z | Art of War: the orders window (the one letter Meitou 0.31.1 leaves unbound in its defaults; Y is its crafting window) |
 | G, V | Combat Mode (ours, not on the beta yet). WASD & Controller Support wants V as well |
 
 ## How they get to a player

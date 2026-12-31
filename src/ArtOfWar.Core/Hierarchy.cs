@@ -496,6 +496,45 @@ public static class Hierarchy
         return "unknown action";
     }
 
+    /// <summary>
+    /// Whether the rank rules alone refuse <paramref name="order"/> to <paramref name="actorM"/>, and why: the same refusals, in the same words, as
+    /// <see cref="IssueOrder"/> gives before it looks at anything else, so a server may turn an order away at the door. It only reads the world and
+    /// never refuses what <see cref="IssueOrder"/> would take: null for every order whose refusal does not depend on rank alone.
+    /// </summary>
+    public static string? RankRefusal(World w, Faction f, Member actorM, Order order)
+    {
+        var target = order.Member is not null ? MemberOf(f, order.Member) : null;
+        string t = order.Type;
+        if (OnMember.Contains(t) && target is null) return null; // "unknown member" is IssueOrder's to say
+        switch (t)
+        {
+            case "assign_job": return order.Job is null || !Jobs.Contains(order.Job) ? null : Allowed(f, actorM, "job", target, job: order.Job);
+            case "fire": return Allowed(f, actorM, "fire", target);
+            case "expel": return Allowed(f, actorM, "expel", target);
+            case "jail": return Allowed(f, actorM, "jail", target);
+            case "release": return target!.Jail is null || target.Jail.By is not null ? null : Allowed(f, actorM, "jail", target);
+            case "promote":
+            case "demote": return order.Rank is null || !RankLevel.ContainsKey(order.Rank) || order.Rank == "ruler" ? null : Allowed(f, actorM, t, target, rank: order.Rank);
+            case "set_law": return Allowed(f, actorM, "law", null);
+            case "recruit": return Allowed(f, actorM, "recruit", null);
+            case "build": return order.Building is null || !Build.ContainsKey(order.Building) || Own(w, f).Find(s => s.Id == order.Site) is null ? null : Allowed(f, actorM, "build", null, site: order.Site);
+            case "reinforce": return Own(w, f).Find(s => s.Id == order.From) is null || Own(w, f).Find(s => s.Id == order.To) is null || order.From == order.To ? null : Allowed(f, actorM, "reinforce", null);
+            case "raise_army":
+            case "march_army":
+            case "retreat_army":
+            case "disband_army":
+            case "station_troops":
+            case "muster_troops":
+            case "remount":
+            {
+                var army = order.Army is int id ? w.Armies.Get(id) : null;
+                bool mine = army?.Faction == f.Id;
+                return Allowed(f, actorM, "reinforce", null) is { } err && !(mine && Units.Commands(f, actorM, army)) ? err : null;
+            }
+            default: return null;
+        }
+    }
+
     static readonly string[] OnMember = ["assign_job", "fire", "expel", "jail", "release", "promote", "demote"];
 
     public static OrderResult IssueOrder(World w, int factionId, Order order)
