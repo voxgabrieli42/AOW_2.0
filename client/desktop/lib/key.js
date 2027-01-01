@@ -13,8 +13,10 @@ function keyDir({ platform = process.platform, env = process.env, fallback }) {
   return fallback;
 }
 
+const keyFile = (server, opts) => path.join(keyDir(opts), fileName(server));
+
 function keyFor(server, opts) {
-  const file = path.join(keyDir(opts), fileName(server));
+  const file = keyFile(server, opts);
   try {
     const k = fs.readFileSync(file, 'utf8').slice(0, 64);
     if (/^[0-9a-f]{64}$/.test(k)) return k;
@@ -25,4 +27,4 @@ function keyFor(server, opts) {
   return k;
 }
 
-module.exports = { keyFor, fileName };
+module.exports = { keyFor, keyFile, fileName };

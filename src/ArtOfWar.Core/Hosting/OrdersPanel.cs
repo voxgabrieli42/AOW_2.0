@@ -5,7 +5,7 @@ namespace ArtOfWar.Core.Hosting;
 public enum OrdersTab { Nation, Army, Court, Table }
 
 /// <summary>
-/// What the in-game orders window holds and offers, apart from how it is drawn: which tab, which army and place are chosen, and the request each
+/// What the Art of War window can ask for without the desktop client (<see cref="Desk.WarDesk"/>), over the game's own connection: which tab, which army and place are chosen, and the request each
 /// button makes. It knows what a player may see (<see cref="StrategicView"/>, <see cref="CitizenView"/>) and nothing of the world's rules: whether an order
 /// is allowed is the server's to say, and its answer comes back as a <see cref="ReplyView"/>.
 /// </summary>

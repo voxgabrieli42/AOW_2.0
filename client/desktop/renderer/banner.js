@@ -1,10 +1,11 @@
 'use strict';
 // A nation's banner beside its name: the cloth, its stripe and one brushed character for the emblem, as armies wrote on theirs. A nation that
 // chose none flies its own colour, with an emblem that stays the same for its life. The emblems are strategic-server/src/banners.js's.
+// The characters are the simplified ones: the brush font (Ma Shan Zheng) has no others, and a missing one would come out in a plain font.
 (function (root) {
   const GLYPHS = {
-    dragon: '龍', bird: '鳳', tiger: '虎', tortoise: '龜', sun: '日', moon: '月', skull: '骨', fist: '拳', tower: '塔', swords: '劍',
-    eye: '目', hiver: '蟲', wheel: '輪', horn: '角', crown: '冠', spear: '矛',
+    dragon: '龙', bird: '凤', tiger: '虎', tortoise: '龟', sun: '日', moon: '月', skull: '骨', fist: '拳', tower: '塔', swords: '剑',
+    eye: '目', hiver: '虫', wheel: '轮', horn: '角', crown: '冠', spear: '矛',
   };
   const ORDER = Object.keys(GLYPHS), HEX = /^#[0-9a-f]{6}$/i, BRONZE = '#8a6a3a', INK = '#1f1510', PAPER = '#ecdfc2';
   const hex = (c, other) => (typeof c === 'string' && HEX.test(c) ? c : other);

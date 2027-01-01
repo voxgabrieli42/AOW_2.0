@@ -16,9 +16,9 @@ test('banner: the one a nation chose', () => {
 });
 
 test('banner: without one, its colour and an emblem of its own', () => {
-  assert.deepEqual(parts({ id: 1, colour: '#c9402c', banner: null }), { field: '#c9402c', glyph: '龍', ink: '#ecdfc2', stripe: null });
+  assert.deepEqual(parts({ id: 1, colour: '#c9402c', banner: null }), { field: '#c9402c', glyph: '龙', ink: '#ecdfc2', stripe: null });
   assert.equal(parts({ id: 5, colour: '#d6cebc' }).ink, '#1f1510'); // dark on a light cloth
-  assert.equal(parts({ id: 17, colour: '#c9402c' }).glyph, '龍'); // after the last emblem, the first again
+  assert.equal(parts({ id: 17, colour: '#c9402c' }).glyph, '龙'); // after the last emblem, the first again
   assert.deepEqual(parts(undefined), { field: '#8a6a3a', glyph: '', ink: '#ecdfc2', stripe: null });
 });
 

@@ -1,7 +1,7 @@
 # Battle Map
 
 The live war map inside Kenshi. `client/rekenshi/battlemap` builds `KenshiAoW.dll`, an Ogre plugin that Kenshi loads next to the
-KenshiMP client. It reads the strategic server's map API, draws over the game, and takes a player who joins a server into the world.
+KenshiMP client. In MeitouClient the same map and orders are a window of the mod ([MEITOU.md](MEITOU.md#the-art-of-war-window)). It reads the strategic server's map API, draws over the game, and takes a player who joins a server into the world.
 
 | Key | What it does |
 |---|---|
