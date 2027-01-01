@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art of War · control de la transmisión</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="control">
+<header>
+  <h1><span class="dot"></span>ART OF WAR <small>control de la transmisión</small></h1>
+  <p id="air">Conectando…</p>
+</header>
+
+<form id="gate" hidden>
+  <label for="token">Clave de control</label>
+  <input id="token" type="password" autocomplete="off" spellcheck="false" required>
+  <button type="submit">Entrar</button>
+  <p id="gate-note" class="dim">Está en <code>broadcast/data/control-token</code> en el servidor, o en <code>BROADCAST_CONTROL_TOKEN</code>.</p>
+</form>
+
+<main id="desk" hidden>
+  <section class="preview">
+    <canvas id="preview" width="1280" height="720" aria-label="Lo que está saliendo al aire"></canvas>
+    <p class="dim">Arrastra para mover la cámara y usa la rueda para acercar: pasa a cámara libre.</p>
+    <div class="row" id="modes">
+      <button data-mode="auto" title="Tecla A">Automática</button>
+      <button data-mode="overview" title="Tecla O">Panorama</button>
+      <button data-mode="free" title="Tecla F">Libre</button>
+      <button id="next" class="strong" title="Tecla N o espacio">Siguiente plano</button>
+    </div>
+    <div class="sliders">
+      <label>Zoom <output id="zoom-out"></output><input id="zoom" type="range" min="-2" max="2" step="0.05"></label>
+      <label>Segundos por plano <output id="cut-out"></output><input id="cut" type="range" min="4" max="120" step="1"></label>
+      <label>Retraso de la imagen (s) <output id="delay-out"></output><input id="delay" type="range" min="0" max="900" step="5"></label>
+    </div>
+    <fieldset id="layers"><legend>Capas</legend></fieldset>
+  </section>
+
+  <aside>
+    <h2>Batallas</h2>
+    <ul id="battles" class="pick"></ul>
+    <h2>Ejércitos</h2>
+    <ul id="armies" class="pick"></ul>
+    <h2>Emisión</h2>
+    <ul id="stream"></ul>
+    <h2>Mando</h2>
+    <p id="pad-name" class="dim">Conecta un mando y pulsa cualquier botón.</p>
+    <table id="pad"><tbody></tbody></table>
+    <p class="dim">Palanca izquierda: mover la cámara. Palanca derecha (arriba y abajo): zoom.</p>
+    <h2>Teclado</h2>
+    <p class="dim">A automática · O panorama · F libre · N o espacio: siguiente plano · B siguiente batalla · M siguiente ejército · + y − zoom · flechas: mover.</p>
+  </aside>
+</main>
+<script type="module" src="/control.js"></script>
+</body>
+</html>
