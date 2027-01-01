@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ArtOfWar.ALife</RootNamespace>
+    <Description>The people of a world: persistent individuals who live on a shared graph of places and roads whether or not anybody watches. No engine, clock, network or file dependencies, and no reference to the strategic layer: a game hosts it.</Description>
+  </PropertyGroup>
+</Project>
