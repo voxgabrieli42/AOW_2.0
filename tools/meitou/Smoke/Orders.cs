@@ -166,6 +166,11 @@ static class Orders
                 bool inside = shown.All(c => float.IsFinite(c.Bounds.X + c.Bounds.Width)) && shown[0].Bounds is { X: >= 0, Y: >= 0 } r && r.X + r.Width <= size.W && r.Y + r.Height <= size.H;
                 check(inside && shown.Count > 40 && shown.Where(c => c.Properties.ContainsKey("ImageTexture")).All(c => File.Exists(Path.Combine(folder, "ui", Path.GetFileName(c.Properties["ImageTexture"])))), $"{page} at {at.Item1} by {at.Item2} ({shown.Count} controls)");
             }
+            Press("page.Realm");
+            Press("tab.Reputation");
+            var reputation = Draw();
+            check(reputation.Any(c => c.Caption == "Bounties") && reputation.All(c => float.IsFinite(c.Bounds.X + c.Bounds.Width)), $"Reputation at {at.Item1} by {at.Item2} ({reputation.Count} controls)");
+            Press("tab.Factions");
         }
         size = (1280, 720);
 

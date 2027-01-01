@@ -1,3 +1,4 @@
+using System.Text.Json;
 using ArtOfWar.Core.Hosting;
 using ArtOfWar.Core.Hosting.Desk;
 
@@ -54,6 +55,25 @@ public class ReputationTests
         Of(desk, "relations").Single(r => r.Text == "Friends").Run!();
         Assert.Equal(RealmTab.Factions, desk.RealmTab);
         Assert.Equal("Friends", desk.Columns()[1].Title);
+    }
+
+    [Fact]
+    public void The_ground_and_house_and_the_marks_come_only_from_the_players_own_link()
+    {
+        var you = new CitizenView(1, 1, 7, "Ana", "general", "general");
+        var desk = Open(you);
+        Assert.DoesNotContain(Of(desk, "standing"), r => r.Id is "ground" or "house");
+        Assert.Empty(desk.Standers());
+
+        var me = JsonDocument.Parse("""
+            {"you":{"name":"Ana","house":"Reyn","place":{"x":10.5,"y":20,"name":"Heng","region":"The Great Desert","relation":"enemy"},
+              "friends":[{"name":"Bo","x":30,"y":40}]}}
+            """).RootElement;
+        desk.Tell(View(), you, null, new DeskNews { Me = me });
+
+        Assert.Equal("Heng, The Great Desert (enemy)", Of(desk, "standing").Single(r => r.Id == "ground").Value);
+        Assert.Equal("Reyn", Of(desk, "standing").Single(r => r.Id == "house").Value);
+        Assert.Equal([("Ana", 10.5, 20, true), ("Bo", 30, 40, false)], desk.Standers());
     }
 
     [Fact]

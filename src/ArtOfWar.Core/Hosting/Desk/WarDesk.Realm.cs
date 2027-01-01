@@ -47,6 +47,11 @@ public sealed partial class WarDesk
         rows.Add(Fact("nation", "Nation", mine?.Name ?? "none", mine is null ? Tone.Mute : Tone.Gold));
         string post = you.IsObject() ? you.Str("style") : You?.Title ?? "";
         if (post.Length > 0) rows.Add(Fact("post", "Post", post));
+        var me = News?.Me.At("you") ?? default; // what only this player is told, over their own link
+        var place = me.At("place");
+        if (place.IsObject()) rows.Add(Fact("ground", "Standing on", $"{place.Str("name")}, {place.Str("region")} ({Words.Name(place.Str("relation")).ToLowerInvariant()})",
+            place.Str("relation") == "enemy" ? Tone.Bad : place.Str("relation") is "own" or "ally" ? Tone.Good : Tone.Plain));
+        if (me.Has("house")) rows.Add(Fact("house", "House", me.Str("house"), Tone.Gold));
         if (you.IsObject()) rows.Add(Fact("jail", "Jail", you.Has("jailed") ? "jailed" : "free", you.Has("jailed") ? Tone.Bad : Tone.Good));
         if (mine is not null) rows.Add(Fact("power", "Your nation's power", $"{Told.N(mine.Standing.Score)} of 1,000", Tone.Gold, mine.Standing.Score / 1000.0));
         return rows;

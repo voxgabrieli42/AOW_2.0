@@ -86,6 +86,15 @@ internal sealed partial class ArtWindow
                 if (near || chosen) map.Children.Add(Text($"{id}.troops", $"{Math.Round(army.Troops)}", At(x + 11 * u, y - 8 * u, WidthOf($"{Math.Round(army.Troops)}", 0.75f) + 6 * u, 14 * u), 0.75f, Theme.PaperInk, _look.Label));
             }
             foreach (var piece in _desk.Pieces()) Piece(map, piece, w, h);
+            int stander = 0;
+            foreach (var there in _desk.Standers())
+            {
+                if (On(there.X, there.Y, w, h) is not { } at) continue;
+                string id = there.Self ? "you" : $"friend.{stander++}";
+                string called = there.Self ? "You" : there.Name;
+                map.Children.Add(Mark(id, "ring", (at.X, at.Y), 18 * u, there.Self ? Theme.PaperInk : Theme.Unowned, $"{called} ({(there.Self ? "where you stand" : "of your nation")})"));
+                if (near || there.Self) map.Children.Add(Text($"{id}.name", called, At(at.X + 10 * u, at.Y - 7 * u, WidthOf(called, 0.75f) + 6 * u, 14 * u), 0.75f, Theme.PaperInk, _look.Label));
+            }
 
             Press[] zoom = [new("in", "+", () => _own.Zoom(1), Hint: "Closer"), new("out", "-", () => _own.Zoom(-1), Hint: "Farther"), new("fit", "All", chart.Fit, Hint: "The whole map (F)")];
             for (int i = 0; i < zoom.Length; i++) map.Children.Add(Button($"map/{zoom[i].Id}", zoom[i], At(10 * u, (10 + i * 32) * u, 34 * u, 28 * u), 40 * u));

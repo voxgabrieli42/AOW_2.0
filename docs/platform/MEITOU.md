@@ -53,11 +53,11 @@ Map's shortcuts to its nation pages, are not taken: in Meitou they are the three
 
 - **Map 沙盘** (the Battle Map) the nations' borders, places, armies and battles, and what happened lately. **Realm 天下** has two parts. *Factions*: every nation by power, with what its score is made of. Each flies the
   banner the desktop client shows for it (`BannerFace`, as `client/desktop/renderer/banner.js`): the one its founder chose, or its own colour and an emblem. *Reputation*:
-  where you stand (character, nation, post, jail), the bounties in the latest news, and how your nation stands with each other one (war, allied, lord, vassal, neutral).
+  where you stand (character, nation, post, jail; with the client also the ground you stand on and your house), the bounties in the latest news, and how your nation stands with each other one (war, allied, lord, vassal, neutral).
 - **Command 军令** the armies, their units and the units' orders; raise, join, split, detach and disband; the war table, with pieces and lines put down by hand.
 - **Court 大殿** (the Government page) offices and people, edicts, treasury, colonies, and the dealings with other nations. **You 将** (Play) the characters, the rank, joining, founding and leaving a nation, and, to somebody of no nation, how one is chosen (what the server's greeting box said before).
 
-**Where it gets what it shows.** The view of the nations (`StrategicView`) is in every joined game, so Map and Realm always work (the jail line of Reputation needs the client). What only the player may know comes from the
+**Where it gets what it shows.** The view of the nations (`StrategicView`) is in every joined game, so Map and Realm always work (Reputation's jail, ground and house lines need the client, and so do the map's marks for where you and your nation's players are). What only the player may know comes from the
 map API with the player's own key, as in the desktop client: the client, when it starts the game, writes `ingame.json` in its cache (the API's address, the player's name, the
 *path* of the key file, the picture of the game's map) and names it in the environment variable `AOW_CLIENT`. The key is never in that file, in the environment or in a log. The client keeps
 the file up to date while the game runs, and the game reads it before every round, so a server that moves is found again. Only while the window is open, `PlayerLink` asks for
@@ -240,8 +240,8 @@ and why nobody stands in a town.
 
 - A window for battles: whoever is called to single combat reads it in the chat and answers with `nation order answer_duel on=yes`, or on the client's Battle page
   ([DUELS.md](../mechanics/DUELS.md)).
-- The Battle Map's Trade page: the players' market (`trade.js`) is not ported to C#, so a server whose nations live in the game has nothing to show. Nor is the ground a player
-  stands on (Reputation), nor joining servers from inside the game (the client does that).
+- The Battle Map's Trade page: the players' market (`trade.js`) is not ported to C#, so a server whose nations live in the game has nothing to show.
+- The Battle Map's territory toggle (T), and joining servers from inside the game (the client does that).
 - Meitou's tutorial hints still pop up at the left edge: a mod has no way to turn them off. The player can, in Settings ("Tutorials").
 - The Art of War window was built against the game's UI API, and drawn, clicked and dragged in the headless `UiHost` of Smoke, **but not seen in a running game** (no display on the build
   host): how the game's painter shows its sizes, turned pictures and text is unchecked.

@@ -51,6 +51,19 @@ public sealed partial class WarDesk
         return Math.Sqrt(dx * dx + dy * dy);
     }
 
+    /// <summary>
+    /// Where the player and their nation's other players stand, as the map API told this player over their own link; none without one.
+    /// </summary>
+    public IReadOnlyList<(string Name, double X, double Y, bool Self)> Standers()
+    {
+        var me = News?.Me.At("you") ?? default;
+        var marks = new List<(string, double, double, bool)>();
+        var place = me.At("place");
+        if (place.IsObject()) marks.Add((me.Str("name"), place.Amount("x"), place.Amount("y"), true));
+        foreach (var friend in me.List("friends")) marks.Add((friend.Str("name"), friend.Amount("x"), friend.Amount("y"), false));
+        return marks;
+    }
+
     ArmyMark? ArmyAt(double x, double y) => Armies().Where(a => Away(x, y, a.X, a.Y, a.Up) < Near * Unit).MinBy(a => Away(x, y, a.X, a.Y, a.Up));
 
     PlaceView? PlaceAt(double x, double y) => View!.Places.Where(p => Away(x, y, p.MapX, p.MapY) < Near * Unit).MinBy(p => Away(x, y, p.MapX, p.MapY));
