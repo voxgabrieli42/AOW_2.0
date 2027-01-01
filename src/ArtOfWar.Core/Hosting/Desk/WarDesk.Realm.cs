@@ -5,8 +5,20 @@ public sealed partial class WarDesk
     /// <summary>The nations, the strongest first.</summary>
     IEnumerable<NationView> Ranked => View!.Nations.Where(n => n.Places > 0).OrderByDescending(n => n.Standing.Score).ThenByDescending(n => n.Places).ThenBy(n => n.Id);
 
+    public RealmTab RealmTab { get; private set; }
+
+    IReadOnlyList<Press> RealmTabs()
+    {
+        if (View is null || Errand is not null) return [];
+
+        Press To(RealmTab tab) => new($"tab.{tab}", $"{tab}", () => (RealmTab, _said) = (tab, ""), RealmTab == tab);
+        return [To(RealmTab.Factions), To(RealmTab.Reputation)];
+    }
+
     IReadOnlyList<Column> RealmPage()
     {
+        if (RealmTab == RealmTab.Reputation) return ReputationPage();
+
         var all = Ranked.ToList();
         if (all.Count == 0) return [new("nations", "天", "Nations", 1, [Text("none", "No nation is left in the desert.", Tone.Mute)])];
 
@@ -18,6 +30,59 @@ public sealed partial class WarDesk
             More = $"{n.Leader} · {Places(n.Places)}{(n.Empire ? " · empire" : "")}{(n.Id == Nation ? " · yours" : n.Ai ? "" : " · led by a player")}",
         }).ToList();
         return [new("nations", "天", $"Nations by power · {all.Count}", 1.15, list), new("nation", "国", chosen.Name, 1, NationRows(chosen))];
+    }
+
+    // ───────────── Reputation ─────────────
+
+    IReadOnlyList<Column> ReputationPage() => [new("standing", "将", "Where you stand", 0.9, StandingRows()), new("bounties", "战", "Bounties", 1, BountyRows()),
+        new("relations", "天", View!.Nation(Nation) is null ? "The nations" : "Your nation and the others", 1.1, RelationRows())];
+
+    List<Row> StandingRows()
+    {
+        var you = Realm.At("you");
+        var rows = new List<Row>();
+        string name = you.IsObject() ? you.Str("name") : You?.Name ?? "";
+        if (name.Length > 0) rows.Add(Fact("who", "Character", name));
+        var mine = View!.Nation(Nation);
+        rows.Add(Fact("nation", "Nation", mine?.Name ?? "none", mine is null ? Tone.Mute : Tone.Gold));
+        string post = you.IsObject() ? you.Str("style") : You?.Title ?? "";
+        if (post.Length > 0) rows.Add(Fact("post", "Post", post));
+        if (you.IsObject()) rows.Add(Fact("jail", "Jail", you.Has("jailed") ? "jailed" : "free", you.Has("jailed") ? Tone.Bad : Tone.Good));
+        if (mine is not null) rows.Add(Fact("power", "Your nation's power", $"{Told.N(mine.Standing.Score)} of 1,000", Tone.Gold, mine.Standing.Score / 1000.0));
+        return rows;
+    }
+
+    /// <summary>
+    /// The prices put on leaders' heads, from the news: of the player's nation when they serve one, of anybody otherwise; the latest first.
+    /// </summary>
+    List<Row> BountyRows()
+    {
+        var mine = View!.Nation(Nation);
+        var rows = View.News.Where(e => e.Category == "bounty" && (mine is null || e.Faction == mine.Id || e.Text.Contains(mine.Name, StringComparison.Ordinal)))
+            .OrderByDescending(e => e.Seq).Select(e => Text($"bounty.{e.Seq}", $"Day {e.Day}. {e.Text}")).ToList();
+        if (rows.Count == 0) rows.Add(Text("none", mine is null ? "No bounties in the latest news." : "No price on your nation's head in the latest news.", Tone.Mute));
+        return rows;
+    }
+
+    List<Row> RelationRows()
+    {
+        var mine = View!.Nation(Nation);
+        (string Word, Tone Tone) With(NationView n) => mine is null ? (n.Empire ? "an empire" : Places(n.Places), Tone.Mute)
+            : mine.Standing.Wars.Contains(n.Id) ? ("At war", Tone.Bad)
+            : mine.Lord == n.Id ? ("Your lord", Tone.Gold)
+            : n.Lord == mine.Id ? ("Your vassal", Tone.Gold)
+            : mine.Standing.Allies.Contains(n.Id) ? ("Allied", Tone.Good)
+            : ("Neutral", Tone.Mute);
+
+        return [.. Ranked.Where(n => n.Id != mine?.Id).Select(n =>
+        {
+            var (word, tone) = With(n);
+            return new Row($"relation.{n.Id}", RowKind.Card, n.Name)
+            {
+                More = word, MoreTone = tone, Value = Told.N(n.Standing.Score), Colour = n.Colour, Banner = BannerFace.Of(n),
+                Run = () => (_nation, RealmTab) = (n.Id, RealmTab.Factions),
+            };
+        })];
     }
 
     List<Row> NationRows(NationView n)

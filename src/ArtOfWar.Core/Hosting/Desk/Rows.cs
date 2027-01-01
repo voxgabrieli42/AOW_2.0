@@ -7,6 +7,9 @@ public enum DeskPage { Map, Realm, Command, Court, You }
 
 public enum CourtTab { Court, Edicts, Treasury, Colonies, Abroad }
 
+/// <summary>The parts of the realm page: the nations themselves, and where the player and their nation stand with them.</summary>
+public enum RealmTab { Factions, Reputation }
+
 public enum Tone { Plain, Mute, Good, Bad, Gold }
 
 /// <summary>

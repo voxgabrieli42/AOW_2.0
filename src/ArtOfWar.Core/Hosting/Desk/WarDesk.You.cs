@@ -80,6 +80,7 @@ public sealed partial class WarDesk
             return rows;
         }
 
+        rows.Add(Text("welcome", "Choose your nation here, in the Hall of the Art Of War client, or with nation in the console."));
         int? character = Me?.Whole("character");
         if (_linked && character is null)
         {

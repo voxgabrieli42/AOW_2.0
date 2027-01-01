@@ -93,7 +93,7 @@ public sealed partial class WarDesk
     /// <summary>
     /// What list the player looks at: another one begins at its top.
     /// </summary>
-    public string Sight => $"{Page}.{Tab}.{_table}.{Errand?.Asking?.Title}";
+    public string Sight => $"{Page}.{Tab}.{RealmTab}.{_table}.{Errand?.Asking?.Title}";
 
     public string Title => View is null ? "" : $"Day {View.Day}";
 

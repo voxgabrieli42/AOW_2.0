@@ -14,10 +14,11 @@ public sealed partial class WarDesk
     JsonElement Empire => Realm.At("empire");
 
     /// <summary>
-    /// The parts of the court page, or nothing on the others.
+    /// The parts of the realm page and of the court page, or nothing on the others.
     /// </summary>
     public IReadOnlyList<Press> Tabs()
     {
+        if (Page == DeskPage.Realm) return RealmTabs();
         if (Page != DeskPage.Court || Realm is null || Errand is not null) return [];
 
         Press To(CourtTab tab, string name) => new($"tab.{tab}", name, () => (Tab, _said) = (tab, ""), Tab == tab);

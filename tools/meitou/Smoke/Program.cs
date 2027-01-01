@@ -60,6 +60,7 @@ Console.WriteLine(StrategicHost.Report(world.Snapshot.Extra<StrategicView>()!));
 
 Network.Run(Check);
 Orders.Run(Check);
+Menu.Run(Check);
 Challenge.Run(Check);
 await Presence.Run(Check);
 return failures.Count == 0 ? 0 : 1;

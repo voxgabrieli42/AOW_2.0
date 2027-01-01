@@ -169,6 +169,17 @@ static class Orders
         }
         size = (1280, 720);
 
+        // the realm page's two parts
+        Press("page.Realm");
+        Press("tab.Reputation");
+        check(window.Desk.RealmTab == ArtOfWar.Core.Hosting.Desk.RealmTab.Reputation && window.Desk.Columns().Select(c => c.Id).SequenceEqual(["standing", "bounties", "relations"]) && Draw().Any(c => c.Caption == "Bounties"), "Reputation shows where the player stands, the bounties and the other nations");
+        string other = Draw().First(c => c.Argument.Contains("relation.")).Argument;
+        Press(other);
+        check(window.Desk.RealmTab == ArtOfWar.Core.Hosting.Desk.RealmTab.Factions, "a click on a nation there leads to its facts");
+        Press("tab.Reputation");
+        Press("tab.Factions");
+        check(window.Desk.RealmTab == ArtOfWar.Core.Hosting.Desk.RealmTab.Factions && window.Desk.Columns()[0].Id == "nations", "and Factions comes back");
+
         // the army is chosen with the left button and sent with the right one, on the map itself
         Press("page.Command");
         Press($"army.{army.Id}");

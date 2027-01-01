@@ -19,9 +19,8 @@ characters; their places, armies and battles are on the world map, and the news 
 | Who is online | `PresenceSystem` and `src/ArtOfWar.Bridge`, only on a dedicated server whose environment names a bridge key | Tells the strategic server who is at the server's seats and where they stand, once a second, so the desktop client's Hall and War Table open to them ([BRIDGE.md](BRIDGE.md#a-meitou-servers-side)). It only reads the world. That server then runs no strategic world of its own: the one the players see in the client is the strategic server's. |
 | Joined games | `ViewCodec`, `CitizensCodec` (`RegisterSnapshotExtra`) | A game joined to a server has no world of its own: the server sends it the strategic view and who serves which nation, so the map, the notices and the report work there too. Meitou sends an extra when its bytes change: the view (about 6 KB) once a strategic day. |
 | The players | `CitizenSystem`, `CitizenCommand` (`RegisterCommand`) and the console command `nation` | A seat's identity (`key_…`, `steam_…`) is an account. Its player joins a nation, founds one from their own town (3 buildings, 10 people: the Node server's rule), leaves it, gives it orders, lists its court and looks at and marks the war tables of its armies. One networked command carries all of it (`CitizenAct`: enlist, found, resign, order, tables, edit, court); the server asks `Hierarchy.IssueOrder` and `WarTables`, as for an order in the desktop client, and answers the player's clan alone. A ruler who is away has their nation under protection. Everybody can see which nation a player serves, their title and rank, and a one-line answer to what they asked (accepted, or a rank rule's reason): nothing else of them. See [Orders from inside the game](#orders-from-inside-the-game). |
-| The Art of War window | `ArtWindow`, `Theme` (`AddUi`, an overlay of the HUD), `WarDesk` (Core, all it knows and does), `PlayerLink` (Bridge, the player's own line to the map API) | Opened and shut with **F1**. Five pages in the desktop client's look: Map, Realm, Command, Court, You. See [The Art of War window](#the-art-of-war-window). |
+| The Art of War menu | `ArtWindow`, `Theme` (`AddUi`, an overlay of the HUD), `WarDesk` (Core, all it knows and does), `PlayerLink` (Bridge, the player's own line to the map API) | Opened and shut with **F1**. Five pages in the desktop client's look: Map, Realm, Command, Court, You. See [The Art of War window](#the-art-of-war-window). |
 | The look | `mod/ui-theme.json`, `mod/tips.txt` | A theme for Meitou's own interface in the desktop client's colours, "Art Of War: lacquer and cinnabar". Meitou keeps its own until the player chooses this one in Settings, Interface. The loading screen's tips are the mod's (lines of Sun Tzu in Lionel Giles's translation, and how the nations work) in place of Kenshi's. |
-| The report | key action "Art of War: the nations" (U by default, rebound on the Controls page; it was N, which Storage has, [MODS.md](MODS.md)) | The day, the number of nations and wars and the three largest nations. |
 
 The view the map and the notices read is made on the tick's thread once a strategic day and published with each snapshot
 (`WorldSnapshot.Extra<StrategicView>()`); making it only reads the world, so a game that shows it runs the same strategic world as one that does
@@ -34,12 +33,12 @@ default pace a day runs every 109 seconds of play.
 
 ## The Art of War window
 
-The Battle Map of the C++ plugin ([BATTLEMAP.md](BATTLEMAP.md)) and the orders window this mod had before, as one window drawn with Meitou's own interface.
+The Battle Map of the C++ plugin ([BATTLEMAP.md](BATTLEMAP.md)), the orders window this mod had before (Z) and its report key (U), as one menu drawn with Meitou's own interface.
 
 | Key | What it does |
 |---|---|
-| F1 | Open or close the window. Another key can be given to it on the Controls page |
-| Ctrl+F1 | Kenshi's own tutorials (they were on F1; Meitou keeps F6 for its cinema) |
+| F1 | Open or close the menu. The Controls page can give it a second key ("Art of War: the menu") |
+| Ctrl+F1 | Kenshi's own tutorials. Meitou's `toggle_help` stays bound to F1: the menu takes F1 as an interface key (`AddKeyInput`), which comes first. A key action could not take it: Meitou leaves out a mod's default key that a game action holds |
 | Tab | Next page |
 | Wheel, drag, `+` `-` | Zoom and move the map |
 | F | The whole map |
@@ -49,12 +48,16 @@ The Battle Map of the C++ plugin ([BATTLEMAP.md](BATTLEMAP.md)) and the orders w
 | Right click (Command) | The chosen armies march there, or attack it if you are at war |
 | Esc | Drop the question, the war table or the choice; then close |
 
-- **Map 沙盘** the nations' borders, places, armies and battles, and what happened lately. **Realm 天下** every nation by power, with what its score is made of. Each flies the
-  banner the desktop client shows for it (`BannerFace`, as `client/desktop/renderer/banner.js`): the one its founder chose, or its own colour and an emblem.
-- **Command 军令** the armies, their units and the units' orders; raise, join, split, detach and disband; the war table, with pieces and lines put down by hand.
-- **Court 大殿** offices and people, edicts, treasury, colonies, and the dealings with other nations. **You 将** the characters, the rank, joining, founding and leaving a nation.
+In the classic (Faithful) HUD the button that opened the tutorials says **AOW** and opens the menu. Meitou's own HUD, the default, has no such button. F2 to F4, the Battle
+Map's shortcuts to its nation pages, are not taken: in Meitou they are the three game speeds.
 
-**Where it gets what it shows.** The view of the nations (`StrategicView`) is in every joined game, so Map and Realm always work. What only the player may know comes from the
+- **Map 沙盘** (the Battle Map) the nations' borders, places, armies and battles, and what happened lately. **Realm 天下** has two parts. *Factions*: every nation by power, with what its score is made of. Each flies the
+  banner the desktop client shows for it (`BannerFace`, as `client/desktop/renderer/banner.js`): the one its founder chose, or its own colour and an emblem. *Reputation*:
+  where you stand (character, nation, post, jail), the bounties in the latest news, and how your nation stands with each other one (war, allied, lord, vassal, neutral).
+- **Command 军令** the armies, their units and the units' orders; raise, join, split, detach and disband; the war table, with pieces and lines put down by hand.
+- **Court 大殿** (the Government page) offices and people, edicts, treasury, colonies, and the dealings with other nations. **You 将** (Play) the characters, the rank, joining, founding and leaving a nation, and, to somebody of no nation, how one is chosen (what the server's greeting box said before).
+
+**Where it gets what it shows.** The view of the nations (`StrategicView`) is in every joined game, so Map and Realm always work (the jail line of Reputation needs the client). What only the player may know comes from the
 map API with the player's own key, as in the desktop client: the client, when it starts the game, writes `ingame.json` in its cache (the API's address, the player's name, the
 *path* of the key file, the picture of the game's map) and names it in the environment variable `AOW_CLIENT`. The key is never in that file, in the environment or in a log. The client keeps
 the file up to date while the game runs, and the game reads it before every round, so a server that moves is found again. Only while the window is open, `PlayerLink` asks for
@@ -196,7 +199,7 @@ An unknown setting or a value out of range stops the mod at start with the reaso
   agrees with `IssueOrder` for every rank and many orders, and refuses nothing a trace order of Node's gets accepted; a player who is promoted, then marches an army,
   leaves the world a second world given the same orders through `Hierarchy.IssueOrder` leaves (compared as saved); a war table piece put on a place is the piece
   `WarTables.Edit` makes; the table and the court are told to the player alone; the window's buttons make the requests the console's words make.
-- `tools/meitou/Smoke` also runs `Orders.cs` against the game's own assemblies: the real `ModCommands` encode and decode, the door and its reasons, the same order
+- `tools/meitou/Smoke` also runs `Orders.cs` and `Menu.cs` against the game's own assemblies: the key actions the mod asks for, F1 against the game's bindings and interface host, the classic HUD's button, the tent's button, the real `ModCommands` encode and decode, the door and its reasons, the same order
   as a command and as `IssueOrder`, the war table, and the window drawn by the game's own `UiHost` (its controls, a click, the command it queues, the answer it shows).
   Run on 2026-12-30 against Meitou 0.31.1: every line passed.
 - `tools/meitou/live.sh <folder with MeitouClient> <Kenshi install>` runs the mod in the real thing: a dedicated server and a joined game, neither
@@ -206,6 +209,10 @@ An unknown setting or a value out of range stops the mod at start with the reaso
   with its reason, the court listed, the war tables asked for), 4020/4021, Meitou 0.31.1 and the install at `~/kenshi`: all ten lines passed, the server's and the game's logs
   held no error line, and the server's resident memory was about 1.7 GB when sampled in the middle of the run.
 
+Run on 2027-01-01 with this menu, against Meitou 0.31.1 (`live.sh`'s ten lines passed): with `server/beta.json`'s flags, which name no greeting, neither a new
+player nor a returning one got a message box (with `--motd` added, the returning one did), and in the joined game's classic HUD the button where the tutorials' was
+opened the menu and its map.
+
 Not checked here: a march given by a player of a real joined game: in the live run the player is a recruit of an AI nation and the orders above their rank are
 refused, so the successful march and the promotion that allows it are run in Smoke (the ruler's promotion given to the strategic world, the march sent through the real
 command bytes) and in `OrdersDeskTests`, not between two game processes; founding a
@@ -213,7 +220,7 @@ nation from a real town, which takes a clan of ten with three buildings (the rul
 more than two players at once.
 
 Seen on screen on 2026-12-16, in a game joined to a Meitou 0.31.1 server beside the beta's other mods: the map, far and near, with its tooltips, and
-the report. Not seen: siege damage, for which the beta has no engines, and the War table button, which needs our data mod's tent.
+the report key this version drops. Not seen: siege damage, for which the beta has no engines, and the War table button, which needs our data mod's tent.
 
 ## The magistrates
 
@@ -233,7 +240,9 @@ and why nobody stands in a town.
 
 - A window for battles: whoever is called to single combat reads it in the chat and answers with `nation order answer_duel on=yes`, or on the client's Battle page
   ([DUELS.md](../mechanics/DUELS.md)).
-- The Battle Map's trade tab: the beta server has no trade API yet.
+- The Battle Map's Trade page: the players' market (`trade.js`) is not ported to C#, so a server whose nations live in the game has nothing to show. Nor is the ground a player
+  stands on (Reputation), nor joining servers from inside the game (the client does that).
+- Meitou's tutorial hints still pop up at the left edge: a mod has no way to turn them off. The player can, in Settings ("Tutorials").
 - The Art of War window was built against the game's UI API, and drawn, clicked and dragged in the headless `UiHost` of Smoke, **but not seen in a running game** (no display on the build
   host): how the game's painter shows its sizes, turned pictures and text is unchecked.
 - Lines and areas on the war table without the desktop client: a road, march, front or occupation through places is the console's (`nation table 3 add march 4 7 9`).

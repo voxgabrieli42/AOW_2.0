@@ -101,10 +101,9 @@ max Z. Without a picture the table shows the places of `/v1/map`.
 ## The tent in the game
 
 The Meitou mod (`src/ArtOfWar.Meitou/WarTable.cs`): selecting a building whose record id starts with `aow_hq_tent` shows **War table**
-on its panel (Meitou's `AddBuildingActions`), and the button opens `artofwar://table`. The client registers that link when it starts and
-opens the War Table page; `artofwar://table/<army>` opens that army's table. **Not compiled yet** (no .NET SDK where it was written):
-`AddBuildingActions` needs `Meitou.References` 0.28 or later (the project now builds against 0.31.1). The tent record itself, its mesh and the iron figures'
-meshes are made in FCS and Blender, not here.
+on its panel (Meitou's `AddBuildingActions`), and the button opens the Art of War menu (F1) on its Command page, where each army has its war table
+([MEITOU.md](MEITOU.md#the-art-of-war-window)). The client still registers `artofwar://table` and `artofwar://table/<army>` for its own War Table page. The tent record
+itself, its mesh and the iron figures' meshes are made in FCS and Blender, not here.
 
 ## The window in the game
 

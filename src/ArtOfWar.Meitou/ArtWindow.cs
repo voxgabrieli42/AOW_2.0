@@ -11,8 +11,8 @@ using Meitou.Simulation;
 namespace ArtOfWar.MeitouMod;
 
 /// <summary>
-/// The Art of War window inside the game (docs/platform/MEITOU.md): <see cref="WarDesk"/> drawn with the game's own interface, in the look of the desktop client. It
-/// opens and shuts with F1 (Ctrl+F1 is the game's tutorials). What the desk wishes goes to the map API over <see cref="PlayerLink"/>, or as a
+/// The Art of War menu inside the game (docs/platform/MEITOU.md): <see cref="WarDesk"/> drawn with the game's own interface, in the look of the desktop client. It
+/// opens and shuts with F1 (Ctrl+F1 is the game's tutorials), and in the classic HUD with the button where the tutorials' was. What the desk wishes goes to the map API over <see cref="PlayerLink"/>, or as a
 /// <see cref="CitizenCommand"/> over the game's own connection. All of it happens on the host's thread.
 /// </summary>
 internal sealed partial class ArtWindow(string modId, string folder, Action<SimCommand> enqueue, Func<long> tick, PlayerLink? link) : IUiExtension
@@ -102,12 +102,32 @@ internal sealed partial class ArtWindow(string modId, string folder, Action<SimC
         _link?.Watch(_open, _desk.TableArmy);
     }
 
+    /// <summary>
+    /// Opens the menu on the armies, each with its war table: what the headquarters tent's button does.
+    /// </summary>
+    internal void OpenWarTables()
+    {
+        _desk.Turn(DeskPage.Command);
+        if (!_open) Toggle();
+        else _change++;
+    }
+
+    /// <summary>The classic HUD's button that opens Kenshi's tutorials ("HLP").</summary>
+    internal const string HelpButton = "ShortcutHelpButton";
+
     public void Register(UiRegistration registration)
     {
         _look = new Theme(registration, folder);
         _act = registration.RegisterAction("act", Act);
         registration.Contribute(UiSlots.Overlay, Draw);
         registration.AddKeyInput(input => Key(input.Key, input.Ctrl, input.Alt));
+        // The classic HUD has a button for the tutorials: it says AOW instead, and a button of ours over it opens the menu. Meitou's own HUD (the
+        // default) has no such button.
+        registration.AddScreenOverrides(UiScreens.Hud, HelpButton, _ => new UiWidgetOverride { Caption = "AOW" });
+        registration.AddScreenControls(UiScreens.Hud, HelpButton, UiAnchorPlacement.Inside, _ => new UiNode($"{Id}.hud", UiNodeKind.Button)
+        {
+            Placement = UiPlacement.Fill, Style = _look.Hit, Action = _act, Argument = "hud", Pickable = true, Tooltip = "Art of War (F1)",
+        });
     }
 
     // ───────────── What the player does ─────────────
@@ -148,6 +168,11 @@ internal sealed partial class ArtWindow(string modId, string folder, Action<SimC
     void Act(UiActionContext click)
     {
         _change++;
+        if (click.Argument == "hud")
+        {
+            if (click.Kind is UiEventKind.Press or UiEventKind.Submit) Toggle();
+            return;
+        }
         if (click.Argument == "map")
         {
             OnMap(click);
