@@ -42,8 +42,25 @@ public sealed class ArtOfWarMod : IMod
         context.AddUi(window);
         context.AddFrame(window.Frame);
         context.AddKeyAction("window", "Art of War: the war window (also F1)", window.Toggle); // F1 itself comes to it as an interface key: the game holds it for the tutorials
+        AddTheme(context);
         if (here is not null) context.Log($"the desktop client is answered on port {MapServer.PortFrom(Environment.GetEnvironmentVariable)}");
         context.Log(served ? "the nations are the strategic server's" : $"{settings.Sites} places, {settings.StartFactions} nations, {settings.DaysPerGameHour} days a game hour ({file})");
+    }
+
+    /// <summary>
+    /// Our theme for Meitou's interface, which the player may choose in Settings, Interface. Meitou 0.31.1 has a reader for the ui-theme.json in a
+    /// mod's folder but never calls it, so it is handed over here. A theme that cannot be read is logged: it is no reason to be without the nations.
+    /// </summary>
+    static void AddTheme(ModContext context)
+    {
+        try
+        {
+            context.MeitouUi.AddThemeJson(File.ReadAllText(Path.Combine(context.Folder, "ui-theme.json")));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            context.LogError($"the interface theme is not offered: {e.Message}");
+        }
     }
 
     /// <summary>

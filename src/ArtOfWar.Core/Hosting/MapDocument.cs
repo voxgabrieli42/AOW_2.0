@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace ArtOfWar.Core.Hosting;
 
@@ -56,7 +57,7 @@ public static class MapDocument
             if (Number(f, "capital") is int capital) capitals.Add(capital);
             nations.Add(new NationView(f.GetProperty("id").GetInt32(), Text(f, "name") ?? "?", f.TryGetProperty("ruler", out var ruler) ? Text(ruler, "name") ?? "" : "",
                 Text(f, "kind") ?? "npc", Text(f, "rank") == "empire", f.TryGetProperty("open", out var open) && open.ValueKind == JsonValueKind.True,
-                Number(f, "places") ?? 0, 0, Number(f, "cats") ?? 0, Number(f, "cohesion") ?? 0, Number(f, "capital") ?? -1, Number(f, "lord"), Colour(Text(f, "colour"))) { Standing = StandingOf(f) });
+                Number(f, "places") ?? 0, 0, Number(f, "cats") ?? 0, Number(f, "cohesion") ?? 0, Number(f, "capital") ?? -1, Number(f, "lord"), Colour(Text(f, "colour"))) { Standing = StandingOf(f), Banner = f.TryGetProperty("banner", out var banner) && banner.ValueKind == JsonValueKind.Object ? Banners.Read(JsonObject.Create(banner)) : null });
         }
 
         var armies = new List<ArmyView>();

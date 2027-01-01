@@ -21,6 +21,9 @@ public sealed record NationView(int Id, string Name, string Leader, string Kind,
     /// How it stands among the nations, as the public map tells it.
     /// </summary>
     public NationStanding Standing { get; init; } = NationStanding.None;
+
+    /// <summary>The banner its founder chose; null: none (<see cref="Desk.BannerFace"/> says what such a nation flies).</summary>
+    public Banner? Banner { get; init; }
 }
 
 /// <summary>

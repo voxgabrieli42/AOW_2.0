@@ -1,6 +1,6 @@
 import { TIERS } from './world.js';
+import { colourOf } from './colours.js';
 
-const hue = (id) => (id * 137.508) % 360;
 
 // Render a snapshot() as a standalone SVG: sites coloured by owner, size by tier,
 // red lines where nations are at war, gold lines for alliances.
@@ -18,7 +18,7 @@ export function renderSvg(snap, size = 1000) {
   }
   for (const s of snap.sites) {
     const f = s.owner != null ? byId.get(s.owner) : null;
-    const col = f ? `hsl(${hue(f.id)},65%,55%)` : '#555';
+    const col = f ? colourOf(f.id) : '#555';
     const r = 5 + s.tier * 3.5;
     out.push(`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${r}" fill="${col}" stroke="${f?.kind === 'player' ? '#fff' : '#000'}" stroke-width="${f?.kind === 'player' ? 2.5 : 1}"><title>site ${s.id} ${TIERS[s.tier].name} pop ${s.pop} (${f ? f.name : 'unclaimed'})</title></circle>`);
   }

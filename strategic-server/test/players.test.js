@@ -301,7 +301,7 @@ test('a nation is founded from a town of your own in Kenshi, with enough people,
   reportStock(w, id, { cats: 0, goods: [], base: { buildings: 4, members: 7, everyone: 9, ...town } }); assert.throws(() => found('dawn'), code('needs_town'), 'seven of his own are not enough');
   for (const n of ['Liu', 'Sun', 'Ma']) say({ t: 'player_join', uid: `kmp:${n}`, name: n, x: town.x + 500, z: town.z - 800 }); say({ t: 'player_join', uid: 'kmp:Far', name: 'Far', x: town.x + 9000, z: town.z });
   const f = players.me('Cao', T1).characters[0].founding; assert.deepEqual([f.ok, f.people, f.players, f.buildings], [true, 10, 3, 4]);
-  for (const bad of [undefined, 'pink', { field: '#FFF', emblem: 'sun', color: '#000000' }, { field: '#FFFFFF', emblem: 'dragon', color: '#000000' }]) assert.throws(() => found(bad), code('needs_banner'));
+  for (const bad of [undefined, 'pink', { field: '#FFF', emblem: 'sun', color: '#000000' }, { field: '#FFFFFF', emblem: 'unicorn', color: '#000000' }]) assert.throws(() => found(bad), code('needs_banner'));
   const own = { field: '#112233', emblem: 'eye', color: '#ddeeff' }, r = found(own), nation = w.factions.get(r.character.faction.id);
   assert.deepEqual(nation.banner, { id: 'own', field: '#112233', emblem: 'eye', color: '#DDEEFF', stripe: null }); const cap = bridge.toGame(w, w.sites[nation.capital]);
   assert.ok(Math.hypot(cap.x - town.x, cap.z - town.z) < Math.hypot(cap.x - START.x, cap.z - START.z), 'the capital is near the town, not near the start');

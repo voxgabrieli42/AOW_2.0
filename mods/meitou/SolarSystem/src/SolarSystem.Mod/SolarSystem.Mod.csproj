@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>SolarSystem.Mod</RootNamespace>
+    <AssemblyName>SolarSystem</AssemblyName>
+    <!-- ModContext.Sky is API 10, not in a release yet: pass -p:MeitouLib=<dir> pointing at a MeitouClient build that has it (the sky-hook branch). -->
+  </PropertyGroup>
+  <Target Name="NeedMeitouLib" BeforeTargets="ResolveAssemblyReferences" Condition="'$(MeitouLib)' == ''">
+    <Error Text="Set -p:MeitouLib=&lt;dir&gt; to a MeitouClient build that has ModContext.Sky (see README.md)." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="MeitouClient" HintPath="$(MeitouLib)/MeitouClient.dll" Private="false" />
+    <Reference Include="Meitou.Simulation" HintPath="$(MeitouLib)/Meitou.Simulation.dll" Private="false" />
+    <Reference Include="Meitou.Data" HintPath="$(MeitouLib)/Meitou.Data.dll" Private="false" />
+    <Reference Include="Meitou.Core" HintPath="$(MeitouLib)/Meitou.Core.dll" Private="false" />
+    <ProjectReference Include="..\SolarSystem.Core\SolarSystem.Core.csproj" />
+  </ItemGroup>
+</Project>
