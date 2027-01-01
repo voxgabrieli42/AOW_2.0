@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ArtOfWar.Core;
 using ArtOfWar.Core.Hosting;
 using ArtOfWar.Core.Hosting.Desk;
 
@@ -70,10 +71,13 @@ public class ReputationTests
               "friends":[{"name":"Bo","x":30,"y":40}]}}
             """).RootElement;
         desk.Tell(View(), you, null, new DeskNews { Me = me });
+        Assert.Empty(desk.Standers()); // not before the link has said where the strategic map lies on the game's
+
+        desk.Tell(View(), you, null, new DeskNews { Me = me, Ground = new MapGround(100, new GameBounds(-147456, 147456, -147456, 147456)) });
 
         Assert.Equal("Heng, The Great Desert (enemy)", Of(desk, "standing").Single(r => r.Id == "ground").Value);
         Assert.Equal("Reyn", Of(desk, "standing").Single(r => r.Id == "house").Value);
-        Assert.Equal([("Ana", 10.5, 20, true), ("Bo", 30, 40, false)], desk.Standers());
+        Assert.Equal([("Ana", 0.105, 0.2, true), ("Bo", 0.3, 0.4, false)], desk.Standers().Select(m => (m.Name, Math.Round(m.X, 9), Math.Round(m.Y, 9), m.Self)));
     }
 
     [Fact]

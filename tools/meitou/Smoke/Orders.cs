@@ -174,6 +174,22 @@ static class Orders
         }
         size = (1280, 720);
 
+        // where the player and a friend stand, as their own link tells it: in points of the strategic map, drawn where the places are
+        Press("page.Map");
+        var view = s.World.Snapshot.Extra<StrategicView>()!;
+        var citizen = s.World.Snapshot.Extra<CitizensView>()!;
+        double edge = (1 - 2 * new HostSettings().MapInset) * 147456;
+        var mine = w.Sites[nation.Capital];
+        var theirs = w.Sites[mine.Neighbors[1]];
+        string where(Site at) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"\"x\":{at.X},\"y\":{at.Y}");
+        var me = System.Text.Json.JsonDocument.Parse($"{{\"you\":{{\"name\":\"Ana\",\"place\":{{{where(mine)}}},\"friends\":[{{\"name\":\"Bo\",{where(theirs)}}}]}}}}").RootElement.Clone();
+        window.Desk.Tell(view, citizen.People.FirstOrDefault(p => p.Seat == 1), null, new ArtOfWar.Core.Hosting.Desk.DeskNews { Me = me, Ground = new ArtOfWar.Core.Hosting.Desk.MapGround(w.Size, new GameBounds(-edge, edge, -edge, edge)) });
+        var marked = Draw();
+        System.Numerics.Vector2 middle(string end) { var b = marked.First(c => c.Name.EndsWith(end)).Bounds; return new(b.X + b.Width / 2, b.Y + b.Height / 2); }
+        check(System.Numerics.Vector2.Distance(middle("map.you"), middle($"map.place.{mine.Id}")) < 1 && System.Numerics.Vector2.Distance(middle("map.friend.0"), middle($"map.place.{theirs.Id}")) < 1, "the marks for the player and a friend are on the places they stand at");
+        window.Desk.Tell(view, citizen.People.FirstOrDefault(p => p.Seat == 1), null, null); // the rest is a game without the client's link
+        Look();
+
         // the realm page's two parts
         Press("page.Realm");
         Press("tab.Reputation");

@@ -1,3 +1,4 @@
+using System.Text.Json;
 namespace ArtOfWar.Core.Hosting.Desk;
 
 /// <summary>
@@ -52,15 +53,24 @@ public sealed partial class WarDesk
     }
 
     /// <summary>
-    /// Where the player and their nation's other players stand, as the map API told this player over their own link; none without one.
+    /// Where the player and their nation's other players stand, as the map API told this player over their own link, in the view's fractions of the
+    /// game's map; none without one.
     /// </summary>
     public IReadOnlyList<(string Name, double X, double Y, bool Self)> Standers()
     {
-        var me = News?.Me.At("you") ?? default;
         var marks = new List<(string, double, double, bool)>();
+        if (News?.Ground is not { } ground) return marks; // the API speaks in points of the strategic map
+
+        void Add(string name, JsonElement at, bool self)
+        {
+            var (x, y) = ground.ToMap(at.Amount("x"), at.Amount("y"));
+            marks.Add((name, x, y, self));
+        }
+
+        var me = News.Me.At("you");
         var place = me.At("place");
-        if (place.IsObject()) marks.Add((me.Str("name"), place.Amount("x"), place.Amount("y"), true));
-        foreach (var friend in me.List("friends")) marks.Add((friend.Str("name"), friend.Amount("x"), friend.Amount("y"), false));
+        if (place.IsObject()) Add(me.Str("name"), place, true);
+        foreach (var friend in me.List("friends")) Add(friend.Str("name"), friend, false);
         return marks;
     }
 
