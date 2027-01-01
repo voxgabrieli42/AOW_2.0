@@ -54,7 +54,7 @@ player. On a server of clans what a player does in those mods never left the pla
 Together takes the orders to the server, which checks that each names only the sender's own people and buildings, makes "the player" mean every clan
 there, brings each clan its own news, and brings back what the mods' windows show. It finds the mods in memory and touches none of their files.
 
-**Combat Mode** (`mods/meitou/ArtOfWar.CombatMode`, [HORSES.md](HORSES.md), [COMBAT-MODE.md](COMBAT-MODE.md)). The horses of the world: wild herds
+**Combat Mode** (`mods/meitou/ArtOfWar.CombatMode`, [HORSES.md](../mechanics/HORSES.md), [COMBAT-MODE.md](../mechanics/COMBAT-MODE.md)). The horses of the world: wild herds
 where the climate lets them live, a horse trainer in every town who breaks them in for the town's faction, armies that take war horses along and ride
 them, and the nations' pasture taken from the game's own biomes. It also lets a player fight in person, which has not been played with a screen yet. It
 goes last in the load order, after Art of War, and is on the beta since the release `mods-v0.5.1`.
