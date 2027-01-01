@@ -22,12 +22,11 @@ const slip = (on) => on ? 'background:linear-gradient(90deg,var(--red-deep) 0 4%
   : 'background:linear-gradient(90deg,#6b4f2c 0 4%,#8c6a3e 4% 50%,#7a5a33 50% 96%,#5c4325 96%);color:#23170f;filter:brightness(.88)';
 const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block">${body}</svg>`;
 
-// the characters of the nations' banners, in the order BannerHan.Sheet has them: each once, the one for other nations last
-const source = fs.readFileSync(path.join(root, 'src/ArtOfWar.Core/Hosting/Desk/BannerHan.cs'), 'utf8');
-const across = Number(source.match(/Across = (\d+)/)[1]), han = [...new Set([...source.matchAll(/", '(.)'\)/gu)].map((m) => m[1]).concat(source.match(/Other = "(.)"/u)[1]))];
+// the characters of the nations' banners, in the order BannerFace.Glyphs has them
+const source = fs.readFileSync(path.join(root, 'src/ArtOfWar.Core/Hosting/Desk/BannerFace.cs'), 'utf8');
+const across = Number(source.match(/Across = (\d+)/)[1]), han = [...source.matchAll(/", '(.)'\)/gu)].map((m) => m[1]), cell = 40;
 if (han.length > across * across) throw new Error('more characters than the picture holds');
-const cell = 40, sheet = han.map((c, i) => `<span style="position:absolute;left:${i % across * cell}px;top:${Math.floor(i / across) * cell}px;width:${cell}px;font:36px/${cell}px var(--han);text-align:center;color:#2a1d14">${c}</span>`).join('');
-const cloth = (inset) => { const [l, t, r, b, v] = [inset, inset, 40 - inset, 52 - inset * 1.6, 44 - inset]; return `M${l} ${t}H${r}V${b}L20 ${v}L${l} ${b}Z`; };
+const sheet = han.map((c, i) => `<span style="position:absolute;left:${i % across * cell}px;top:${Math.floor(i / across) * cell}px;width:${cell}px;font:34px/${cell}px var(--han);text-align:center;color:#fff">${c}</span>`).join('');
 
 // name, width, height, picture, how many pixels to each of its own
 const all = [
@@ -43,8 +42,8 @@ const all = [
   ['ring', 48, 48, svg(48, 48, '<circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-width="4"/>'), 2],
   ['flag', 36, 32, svg(36, 32, '<path d="M4 1v30" stroke="#15100c" stroke-width="3" stroke-linecap="round"/><path d="M5.5 3H34l-5 7.5 5 7.500H5.500z" fill="#fff" stroke="#15100c" stroke-width="2" stroke-linejoin="round"/>'), 2],
   ['stone', 32, 32, '<div style="width:32px;height:32px;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 2px #15100ccc"></div>', 2],
-  ['banner', 40, 52, svg(40, 52, `<path d="${cloth(1)}" fill="#fff" stroke="#15100c" stroke-width="1.5" stroke-linejoin="round"/>`), 2],
-  ['banner-cloth', 40, 52, svg(40, 52, `<path d="${cloth(5)}" fill="#f3e8cf" stroke="#15100c55" stroke-width=".8"/><path d="M12 6v36M28 6v36" stroke="#8a6a3a22" stroke-width="2"/>`), 2],
+  ['banner', 40, 52, svg(40, 52, '<path d="M1 1H39V50.4L20 43L1 50.4Z" fill="#fff" stroke="#15100c" stroke-width="1.5" stroke-linejoin="round"/>'), 2],
+  ['plain', 8, 8, '<div style="width:8px;height:8px;background:#fff"></div>', 1],
   ['banner-han', cell * across, cell * across, `<div style="position:relative;width:${cell * across}px;height:${cell * across}px">${sheet}</div>`, 2],
   ['gaps', 400, 4, svg(400, 4, Array.from({ length: 39 }, (_, i) => `<path d="M${(i + 1) * 10} 0v4" stroke="#fff" stroke-width="2"/>`).join('')), 2],
   ['battle', 36, 36, `<div style="width:36px;height:36px;border-radius:50%;background:var(--vermilion);box-shadow:inset 0 0 0 2px #15100c,inset 0 0 0 4px var(--gold-2);color:#fff3dc;font:24px/36px var(--han);text-align:center">战</div>`, 2],
@@ -53,6 +52,18 @@ const all = [
 for (const [id, han, en] of slips) for (const on of [false, true]) {
   all.push([`slip-${id}${on ? '-on' : ''}`, 92, 72, `<div style="width:92px;height:72px;border-radius:3px;box-shadow:inset 0 0 0 1px #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;${slip(on)}">`
     + `<span style="font:26px/1 var(--han)">${han}</span><span style="font:700 12px/1 var(--serif);letter-spacing:.12em;text-transform:uppercase">${en}</span></div>`, 2]);
+}
+
+// the fonts the page's words were really drawn with: one that lacks a character gives way to the computer's own without a word
+const ours = /Ma Shan Zheng|Cormorant/;
+async function usedFonts(page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+  const { root: top } = await cdp.send('DOM.getDocument'), { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: top.nodeId, selector: '#x *' });
+  const names = new Set();
+  for (const nodeId of nodeIds) for (const f of (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts) names.add(f.familyName);
+  await cdp.detach();
+  return names;
 }
 
 (async () => {
@@ -66,6 +77,7 @@ for (const [id, han, en] of slips) for (const on of [false, true]) {
       for (const [name, width, height, html, times] of all.filter((a) => a[4] === scale && (process.argv.length < 3 || process.argv.includes(a[0], 2)))) {
         await page.setViewportSize({ width, height });
         await page.evaluate(async (h) => { document.getElementById('x').innerHTML = h; document.body.offsetHeight; await document.fonts.ready; }, html);
+        for (const f of await usedFonts(page)) if (!ours.test(f)) throw new Error(`${name}: a character our fonts do not have came out in ${f}`);
         await page.screenshot({ path: path.join(out, `${name}.png`), omitBackground: true, clip: { x: 0, y: 0, width, height } });
         console.log(name, width * times, height * times);
       }

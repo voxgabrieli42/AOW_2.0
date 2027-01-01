@@ -14,7 +14,7 @@ public sealed partial class WarDesk
         double best = Math.Max(1, all[0].Standing.Score);
         var list = all.Select((n, i) => new Row($"nation.{n.Id}", RowKind.Card, $"{i + 1}. {n.Name}")
         {
-            Value = Told.N(n.Standing.Score), Colour = n.Colour, Han = BannerHan.Of(n.Name), Chosen = n.Id == chosen.Id, Part = n.Standing.Score / best, Run = () => _nation = n.Id,
+            Value = Told.N(n.Standing.Score), Colour = n.Colour, Banner = BannerFace.Of(n), Chosen = n.Id == chosen.Id, Part = n.Standing.Score / best, Run = () => _nation = n.Id,
             More = $"{n.Leader} · {Places(n.Places)}{(n.Empire ? " · empire" : "")}{(n.Id == Nation ? " · yours" : n.Ai ? "" : " · led by a player")}",
         }).ToList();
         return [new("nations", "天", $"Nations by power · {all.Count}", 1.15, list), new("nation", "国", chosen.Name, 1, NationRows(chosen))];

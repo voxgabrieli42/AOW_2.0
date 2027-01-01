@@ -20,6 +20,7 @@ characters; their places, armies and battles are on the world map, and the news 
 | Joined games | `ViewCodec`, `CitizensCodec` (`RegisterSnapshotExtra`) | A game joined to a server has no world of its own: the server sends it the strategic view and who serves which nation, so the map, the notices and the report work there too. Meitou sends an extra when its bytes change: the view (about 6 KB) once a strategic day. |
 | The players | `CitizenSystem`, `CitizenCommand` (`RegisterCommand`) and the console command `nation` | A seat's identity (`key_…`, `steam_…`) is an account. Its player joins a nation, founds one from their own town (3 buildings, 10 people: the Node server's rule), leaves it, gives it orders, lists its court and looks at and marks the war tables of its armies. One networked command carries all of it (`CitizenAct`: enlist, found, resign, order, tables, edit, court); the server asks `Hierarchy.IssueOrder` and `WarTables`, as for an order in the desktop client, and answers the player's clan alone. A ruler who is away has their nation under protection. Everybody can see which nation a player serves, their title and rank, and a one-line answer to what they asked (accepted, or a rank rule's reason): nothing else of them. See [Orders from inside the game](#orders-from-inside-the-game). |
 | The Art of War window | `ArtWindow`, `Theme` (`AddUi`, an overlay of the HUD), `WarDesk` (Core, all it knows and does), `PlayerLink` (Bridge, the player's own line to the map API) | Opened and shut with **F1**. Five pages in the desktop client's look: Map, Realm, Command, Court, You. See [The Art of War window](#the-art-of-war-window). |
+| The look | `mod/ui-theme.json`, `mod/tips.txt` | A theme for Meitou's own interface in the desktop client's colours, "Art Of War: lacquer and cinnabar". Meitou keeps its own until the player chooses this one in Settings, Interface. The loading screen's tips are the mod's (lines of Sun Tzu in Lionel Giles's translation, and how the nations work) in place of Kenshi's. |
 | The report | key action "Art of War: the nations" (U by default, rebound on the Controls page; it was N, which Storage has, [MODS.md](MODS.md)) | The day, the number of nations and wars and the three largest nations. |
 
 The view the map and the notices read is made on the tick's thread once a strategic day and published with each snapshot
@@ -48,8 +49,8 @@ The Battle Map of the C++ plugin ([BATTLEMAP.md](BATTLEMAP.md)) and the orders w
 | Right click (Command) | The chosen armies march there, or attack it if you are at war |
 | Esc | Drop the question, the war table or the choice; then close |
 
-- **Map 沙盘** the nations' borders, places, armies and battles, and what happened lately. **Realm 天下** every nation by power, with what its score is made of. Each flies a
-  banner hemmed in its colour, with one character from its name (`BannerHan`; `旗` for a name it does not know).
+- **Map 沙盘** the nations' borders, places, armies and battles, and what happened lately. **Realm 天下** every nation by power, with what its score is made of. Each flies the
+  banner the desktop client shows for it (`BannerFace`, as `client/desktop/renderer/banner.js`): the one its founder chose, or its own colour and an emblem.
 - **Command 军令** the armies, their units and the units' orders; raise, join, split, detach and disband; the war table, with pieces and lines put down by hand.
 - **Court 大殿** offices and people, edicts, treasury, colonies, and the dealings with other nations. **You 将** the characters, the rank, joining, founding and leaving a nation.
 
@@ -115,7 +116,7 @@ tools/meitou/pack.sh     # builds build/ArtOfWar/
 ```
 
 Copy `build/ArtOfWar/` into the game's `mods` folder and enable it in the launcher. The folder holds `meitou.json`, `ArtOfWar.Core.dll`,
-`ArtOfWar.Bridge.dll`, `ArtOfWar.Meitou.dll`, `artofwar.json` (the settings) and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
+`ArtOfWar.Bridge.dll`, `ArtOfWar.Meitou.dll`, `artofwar.json` (the settings), `ui-theme.json`, `tips.txt` and `ArtOfWar.mod`, an empty data mod (a code mod sits beside one). The mod is built
 against `Meitou.References` 0.31.1 (code-mod API 10) and uses no internals; `gameVersion` in `meitou.json` is `>=0.31.0` (a bare `0.31.0` would
 be refused by every later release, nightlies included).
 

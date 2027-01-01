@@ -60,17 +60,17 @@ internal sealed partial class ArtWindow
         }
 
         /// <summary>
-        /// A nation's banner: a cloth hemmed in its colour, with its character in ink.
+        /// A nation's banner: a cloth of its colour, its stripe, and the character of its emblem in ink.
         /// </summary>
-        IEnumerable<UiNode> Banner(string id, string han, (double R, double G, double B) colour, float x, float y, float w)
+        IEnumerable<UiNode> Banner(string id, BannerFace face, float x, float y, float w)
         {
-            var (column, line) = BannerHan.Cell(han);
-            const float Cell = 1f / BannerHan.Across;
-            yield return Picture($"{id}.banner", _look.Picture("banner"), At(x, y, w, w * 1.3f), Theme.Of(colour));
-            yield return Picture($"{id}.cloth", _look.Picture("banner-cloth"), At(x, y, w, w * 1.3f));
+            const float Cell = 1f / BannerFace.Across;
+            float column = face.Glyph % BannerFace.Across * Cell, line = face.Glyph / BannerFace.Across * Cell, stripe = face.Stripe is null ? 0 : w * 0.11f;
+            yield return Picture($"{id}.banner", _look.Picture("banner"), At(x, y, w, w * 1.3f), Theme.Of(face.Field));
+            if (face.Stripe is { } colour) yield return Picture($"{id}.stripe", _look.Picture("plain"), At(x + w * 0.05f, y + w * 0.05f, w * 0.9f, stripe), Theme.Of(colour));
             yield return new UiNode(Name($"{id}.han"), UiNodeKind.Image)
             {
-                Image = _look.Picture("banner-han"), ImageCrop = UiImageCrop.Uv(column * Cell, line * Cell, (column + 1) * Cell, (line + 1) * Cell), Placement = At(x + w * 0.14f, y + w * 0.17f, w * 0.72f, w * 0.72f),
+                Image = _look.Picture("banner-han"), ImageCrop = UiImageCrop.Uv(column, line, column + Cell, line + Cell), Tint = Theme.Of(face.Ink), Placement = At(x + w * 0.06f, y + w * 0.07f + stripe, w * 0.88f, w * 0.88f),
             };
         }
 
@@ -128,14 +128,13 @@ internal sealed partial class ArtWindow
         /// </summary>
         UiNode CardRow(string id, Row row, float w)
         {
-            bool banner = row.Colour is not null && row.Han.Length > 0;
-            float u = _u, left = (row.Colour is null ? 9 : banner ? 44 : 14) * u, beside = row.Presses.Count > 0 && row.Across == 1 ? Math.Min(w * 0.36f, row.Presses.Max(p => WidthOf(p.Text, 0.92f)) + 20 * u) : 0;
+            float u = _u, left = (row.Banner is not null ? 44 : row.Colour is null ? 9 : 14) * u, beside = row.Presses.Count > 0 && row.Across == 1 ? Math.Min(w * 0.36f, row.Presses.Max(p => WidthOf(p.Text, 0.92f)) + 20 * u) : 0;
             float room = w - left - 8 * u - (beside > 0 ? beside + 8 * u : 0), value = Math.Min(room * 0.6f, WidthOf(row.Value, 0.92f)), title = room - (value > 0 ? value + 8 * u : 0);
             var names = Wrap(row.Text, title, 1, 2);
             var more = row.More.Length == 0 ? [] : Wrap(row.More, room, 0.85f, 6);
             float y = 5 * u, line = LineOf(1) * u, small = LineOf(0.85f) * u;
             var inside = new List<UiNode>();
-            if (row.Colour is { } field && banner) inside.AddRange(Banner(id, row.Han, field, 7 * u, 5 * u, 30 * u));
+            if (row.Banner is { } banner) inside.AddRange(Banner(id, banner, 7 * u, 5 * u, 30 * u));
             else if (row.Colour is { } colour) inside.Add(Picture($"{id}.colour", _look.Picture("stone"), At(3 * u, 5 * u, 7 * u, 14 * u), Theme.Of(colour)));
             for (int i = 0; i < names.Count; i++) inside.Add(Text($"{id}.text.{i}", names[i], At(left, y + i * line, title + 6 * u, line + 2 * u), 1, Theme.Ink(row.Tone)));
             if (value > 0) inside.Add(Text($"{id}.value", Cut(row.Value, value + 1, 0.92f), At(left, y + 1 * u, room, line + 2 * u), 0.92f, Theme.OldGold, _look.Right));
