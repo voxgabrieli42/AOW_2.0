@@ -26,18 +26,9 @@ public static class HorseConsole
     public static string Name(int slot, int generation) => string.Create(CultureInfo.InvariantCulture, $"c:{slot}.{generation}");
 
     /// <summary>
-    /// Why <paramref name="who"/> is not let go for a horse, or null when they are: <paramref name="level"/> is their Beast Taming (null: not
-    /// read yet), <paramref name="trade"/> the level of the horse trainer's trade, <paramref name="wild"/> whether the horse is nobody's (null:
-    /// no such horse).
+    /// Why nobody is sent for a horse, or null when somebody may go: <paramref name="wild"/> says whether the horse is nobody's (null: no
+    /// such horse). Anybody of the players' may try a wild one; how it goes is a matter of their Stealth and Horse Whisperer.
     /// </summary>
-    public static string? Refusal(string who, float? level, float trade, bool? wild)
-    {
-        if (level is not float l) return $"how well {who} handles horses is not known yet: ask again in a moment";
-        if (l < trade)
-        {
-            return string.Create(CultureInfo.InvariantCulture,
-                $"{who} is no horse trainer (Beast Taming {l:0}, the trade asks {trade:0}): only a horse trainer breaks in a wild horse. The trade is learnt by standing near while one works");
-        }
-        return wild switch { null => "no such horse in the loaded world", false => "that horse is somebody's already", _ => null };
-    }
+    public static string? Refusal(bool? wild) =>
+        wild switch { null => "no such horse in the loaded world", false => "that horse is somebody's already", _ => null };
 }

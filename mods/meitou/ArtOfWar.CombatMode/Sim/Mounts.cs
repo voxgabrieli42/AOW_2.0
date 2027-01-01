@@ -117,7 +117,8 @@ partial class CombatModeSystem
 
     const string SaddleKey = "artofwar.combatmode.saddle";
 
-    sealed record Riding(CharacterId Mount, MountKind Kind);
+    /// <param name="Bareback">With no saddle: somebody riding a wild horse out (Sim/Whisperer.cs).</param>
+    sealed record Riding(CharacterId Mount, MountKind Kind, bool Bareback = false);
 
     readonly Dictionary<CharacterId, Riding> _riding = [];
 
@@ -354,13 +355,14 @@ partial class CombatModeSystem
 
     /// <summary>
     /// Keeps each rider in its saddle: at its mount's place, drawn on the mount's bone, playing the riding clip. A rider whose mount died or went
-    /// down, or who left combat mode, gets off.
+    /// down, or who left combat mode, gets off; somebody riding a wild horse out stays on until that ends.
     /// </summary>
     void KeepRiders(World world, long tick)
     {
         foreach (var (riderId, riding) in _riding.OrderBy(p => p.Key.Slot).ToList())
         {
-            bool riderOk = WorldReads.Live(world, riderId, out int slot) && (_controlled.ContainsKey(riderId) || _npcRiders.ContainsKey(riderId));
+            bool riderOk = WorldReads.Live(world, riderId, out int slot)
+                && (_controlled.ContainsKey(riderId) || _npcRiders.ContainsKey(riderId) || (_tamings.TryGetValue(riderId, out var taming) && taming.Riding));
             bool mountOk = WorldReads.Live(world, riding.Mount, out int mountSlot)
                 && world.Characters.Cold(mountSlot) is { } m && m.Medical is not { Dead: true } && m.ModHold is null;
             if (!riderOk || !mountOk)
@@ -375,7 +377,7 @@ partial class CombatModeSystem
             rider.ModHold ??= new CharacterHold(carrier);
             rider.DrawAnchor = new DrawAnchor(riding.Mount, riding.Kind.Bone, riding.Kind.Seat, Quaternion.Identity);
             if (riding.Kind.RiderClip.Length > 0) rider.ModClip = new ModClip(riding.Kind.RiderClip, tick + 1);
-            if (riding.Kind.SaddleMesh.Length > 0)
+            if (!riding.Bareback && riding.Kind.SaddleMesh.Length > 0)
                 world.Characters.Cold(mountSlot)!.SetBoneMesh(new BoneMesh(SaddleKey, riding.Kind.SaddleMesh, riding.Kind.Bone, riding.Kind.SaddleAt, Quaternion.Identity));
         }
     }

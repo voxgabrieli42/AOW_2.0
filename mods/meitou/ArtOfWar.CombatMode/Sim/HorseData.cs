@@ -258,6 +258,17 @@ public sealed record HorseTrainers
 }
 
 /// <summary>
+/// Taming a wild horse: what the horse shows while somebody rides it out.
+/// </summary>
+public sealed record HorseTamingShow
+{
+    /// <summary>
+    /// The clips of the horse's skeleton it plays one after the other while it bucks (none: it only jumps about).
+    /// </summary>
+    public List<string> BuckClips { get; init; } = ["attack2", "attack1"];
+}
+
+/// <summary>
 /// config/horses.json.
 /// </summary>
 public sealed record HorseConfig
@@ -270,6 +281,7 @@ public sealed record HorseConfig
     public HorseStable Stable { get; init; } = new();
     public HorseTrainers Trainers { get; init; } = new();
     public HorseArmies Armies { get; init; } = new();
+    public HorseTamingShow Taming { get; init; } = new();
     public HorseTuning Tuning { get; init; } = new();
 
     /// <summary>

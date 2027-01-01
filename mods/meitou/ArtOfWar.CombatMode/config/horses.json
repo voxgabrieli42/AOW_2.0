@@ -98,6 +98,8 @@
     "from": { "Shek Kingdom": "few", "Slave Traders": "few", "Dust Bandits": "few" },
     "else": "few"
   },
+  // Taming a wild horse (Sim/Whisperer.cs): the clips the horse plays one after the other while somebody rides it out.
+  "taming": { "buckClips": ["attack2", "attack1"] },
   "tuning": {},
   "habitat": {}
 }
