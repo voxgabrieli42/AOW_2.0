@@ -1,0 +1,26 @@
+// The Kenshi system. SI units, angles in degrees, periods in game days (24 game hours).
+// Kenshi and Moon are a tidally locked double planet: Moon's orbit takes one sidereal day, so it hangs still in the sky as in the original game.
+// Moon's period and phase come from `SolarSystem.Tool system.json tune`: no drift over a year (the other bodies change its mean motion) and,
+// at game hour 0, the original's 12° elevation east of the meridian. Rerun it after changing any mass, radius or orbit.
+// Moon2 orbits the pair and wanders across the sky; its phase puts it at the original's 6.5° at hour 0.
+{
+  "stepSeconds": 60,
+  "relativityScale": 1,
+  "secondsPerGameHour": 3600,
+  "bodies": [
+    { "name": "Sun", "mass": 1.5908e30, "radius": 5.4e8, "luminosity": 8.0e25 },
+    {
+      "name": "Kenshi", "mass": 5.972e24, "radius": 6.371e6, "axialTilt": 27, "axisLongitude": 0,
+      "orbit": { "around": ["Sun"], "periodDays": 100, "eccentricity": 0.03 }
+    },
+    {
+      "name": "Moon", "mass": 7.26e24, "radius": 8.33e6,
+      "orbit": { "around": ["Kenshi"], "periodDays": 0.9956185880785196, "meanAnomaly": 327.15, "equatorOf": "Kenshi" }
+    },
+    {
+      "name": "Moon2", "mass": 1.0e25, "radius": 1.37e7,
+      "orbit": { "around": ["Kenshi", "Moon"], "periodDays": 8.5, "meanAnomaly": 348.55, "equatorOf": "Kenshi" }
+    }
+  ],
+  "observer": { "body": "Kenshi", "latitude": -54 }
+}
