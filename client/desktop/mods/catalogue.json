@@ -485,7 +485,7 @@
    "creator": "Art Of War Online",
    "own": true,
    "link": "https://github.com/voxgabrieli42/AOW_2.0",
-   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.6.1/src/ArtOfWar.Meitou",
+   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.6.2/src/ArtOfWar.Meitou",
    "licence": "GPL-3.0",
    "use": "yes",
    "what": "The nations, their armies and their battles on the game's own map (M), the news of the wars as you play, and how the world stands (U).",
@@ -493,11 +493,11 @@
    "packages": [
     {
      "id": "art-of-war",
-     "version": "0.9.1",
+     "version": "0.9.2",
      "folder": "ArtOfWar",
-     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.1/ArtOfWar-0.9.1.zip",
-     "size": 388678,
-     "sha256": "398220019ca9fb8a8753c2274b2df952a375e57a6da9d5b1ccd2cd0f8a1dac8a"
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.2/ArtOfWar-0.9.2.zip",
+     "size": 390828,
+     "sha256": "3c34e1cb3658b9659eef82a4e997c7df58db8a704e5cf15eafdd81ab76c48d17"
     }
    ]
   },
