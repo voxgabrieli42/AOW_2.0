@@ -21,3 +21,6 @@ obj/
 TestResults/
 /build/
 client/desktop/dist/
+
+# SolarSystem keeps its data file under mod/data
+!mods/meitou/SolarSystem/mod/data/

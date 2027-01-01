@@ -1,7 +1,7 @@
 {
   "id": "artofwar.combatmode",
   "apiVersion": 10,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "gameVersion": ">=0.31.0",
   "assemblies": ["ArtOfWar.CombatMode.dll"],
   "entry": "ArtOfWar.CombatMode.CombatModeMod"

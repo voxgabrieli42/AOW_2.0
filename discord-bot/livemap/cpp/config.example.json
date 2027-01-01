@@ -1,0 +1,36 @@
+{
+  "bot": {
+    "token": "your-discord-bot-token-here",
+    "api_key": "your-api-key-here",
+    "api_base": "https://livemap.example.com"
+  },
+  "rich_presence": {
+    "frontline": {
+      "enabled": true,
+      "update_interval_seconds": 30,
+      "large_image": "frontline_map",
+      "large_text": "Kenshi - Live Frontline",
+      "small_image": "battle_active",
+      "small_text": "In Combat"
+    },
+    "diplomatic": {
+      "enabled": true,
+      "update_interval_seconds": 30,
+      "large_image": "political_map",
+      "large_text": "Kenshi - Diplomatic Map",
+      "small_image": "alliance_active",
+      "small_text": "Diplomacy Active"
+    }
+  },
+  "api_endpoints": {
+    "frontline": "/api/livemap/frontline",
+    "diplomatic": "/api/livemap/factions",
+    "events": "/api/livemap/events"
+  },
+  "features": {
+    "alternate_presence": true,
+    "alternate_interval_seconds": 30,
+    "show_party_size": true,
+    "show_buttons": true
+  }
+}
