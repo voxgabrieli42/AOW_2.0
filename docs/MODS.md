@@ -5,8 +5,8 @@ what each one has in common with a mechanic of Art of War and how both live toge
 
 Three rules:
 
-1. **They are theirs.** Nobody's file is changed. The client's Mods page names the creator, the licence and the creator's own page for every mod, used or
-   not, before anything of ours.
+1. **They are theirs.** Nobody's file is changed, but for one line of one manifest (Pathfinding Telemetry, below), and its card says which. The client's
+   Mods page names the creator, the licence and the creator's own page for every mod, used or not, before anything of ours.
 2. **Only what their creator lets others hand out is installed**, from where the creator published it. A mod without a licence is credited and linked,
    never fetched.
 3. **Everybody has the same files.** Meitou refuses a player whose mods are not the server's, byte for byte, so each file is pinned by its SHA-256.
@@ -39,13 +39,15 @@ State: **on** works with many clans on one server and is in the beta's list; **l
 | [NUE](https://github.com/dimasazizh/nue), dimasazizh | Kenshi's windows, tidier, and a map with borders | The map of the nations | Its borders are those of Kenshi's factions, ours those of the nations: the player would see both | own games |
 | [Nitoryu](https://github.com/enths0/Nitoryu), enths0 | A blade in each hand | Combat Mode, one weapon at a time | What Combat Mode lacks most. dxseba has a version for Meitou on the Workshop | other engine |
 | [LEAF](https://github.com/PZA-Mods/LEAF), PZA | Tassels and pendants that swing | Nothing | No overlap | other engine |
+| [Pathfinding Telemetry](https://github.com/kayser195/MeitouPathTelemetry), kayser195 | Measures how people find their way: slow paths, who stands stuck, squads that fall apart | The horses, riders and people our mods put in the world, who walk the game's own ground | It changes nothing in the game. It tells us where ours get stuck, with the place and the names | on |
 | [Squad Arena](https://github.com/Meitou-Modding-Ecosystem/SquadArena), TheIvoryDisaster | Measures squads in repeated fights | How battles weigh training and equipment | It can tell us how far our numbers are from real fights | tool |
 
 - **later**: The Wasteland Remembers was made for an older Meitou; the others wait for what the table says.
 - **asks**: the repository has no licence, so only its creator may let others hand it out. All six are on the Steam Workshop.
 - **own games**: a matter of taste, and on a server everybody would have to have it. NUE's published version does not start without a screen.
 - **other engine**: made for the original Kenshi with RE_Kenshi. Meitou is another program.
-- **tool**: for makers of mods. It puts fighters in the world to measure them, so it never goes on a server.
+- **tool**: for makers of mods. It puts fighters in the world to measure them, so it never goes on a server. Pathfinding Telemetry is a tool too, but it
+  only looks, so it is on the beta while the beta is being measured ([how to read it](#measuring-the-server)).
 
 ## Three mods of ours beside them
 
@@ -90,7 +92,7 @@ file is fixed, was tried here, and cannot be exchanged without a new client.
 ```bash
 node tools/mods/check.mjs                    # does each creator still publish the file we pinned, and is there a newer one
 node tools/mods/check.mjs --take storage     # put the newest in the catalogue
-tools/mods/pack.sh mods-v0.1.1               # our own packages, and Sparring from its creator's source; also writes the catalogue
+tools/mods/pack.sh mods-v0.1.1               # our own packages, and Sparring and Pathfinding Telemetry from their creators' source; also writes the catalogue
 ONLY="ArtOfWar ArtOfWar.CombatMode" tools/mods/pack.sh mods-v0.5.1   # only the packages that changed: the others stay as their release left them
 ```
 
@@ -130,6 +132,27 @@ With Meitou 0.31.1 on Linux, 2026-12-16, a dedicated server and real joined game
 
 Not checked: Windows (the links are junctions there), and more than two players with mods.
 
+**Pathfinding Telemetry**, 2027-01-01, with Meitou 0.31.1 on Linux: the package as it is published, beside the other seventeen, on a dedicated server of
+our own with a copy of the beta's save, and a real game joined to it. All eighteen loaded on both sides with no problem. Twelve of its fourteen probes
+work there; of its own 510 checks against that Meitou seven fail, all for three functions that Meitou does not have. In three minutes it counted 264
+paths asked for, and the game's own counters said the same. With one player in, the server took about 61% of one core with it and 52% without (one run of
+each, three samples of 15 seconds once the start was over), and the world ran as fast either way. Not tried: Windows, and more than one player.
+
+## Measuring the server
+
+Pathfinding Telemetry writes two files, `path-telemetry.txt` to read and `path-telemetry.json` to work with, every ten minutes and when the game is
+stopped by its console (`stop`, as the keeper does), and keeps the last twenty sessions beside them. They are in `~/.local/share/MeitouPathTelemetry` of
+whoever runs the server. Nothing is sent anywhere. The summary at the top has what matters: the slowest paths, walks given up, people who stand stuck,
+and the worst places with their zone and coordinates, which the console's `tp` takes.
+
+The players' games have it as well, because Meitou wants the same mods on both sides. A joined game finds no paths of its own, so the report there is
+empty; on Windows it is in `%LOCALAPPDATA%\MeitouPathTelemetry`, and deleting that folder loses nothing. Take `path-telemetry` out of `server/beta.json` when the
+measuring is over.
+
+It is version 0.4.2 and not the newest. 0.5.0 is made for Meitou 0.61 and asks for it; on 0.31.1 it finds no function to measure a path with. 0.4.2 asks
+for 0.33.0, and with that one line of its manifest changed it measures all but two things: the legs of road routes, and the pass that labels the gates'
+regions. When the beta moves to a newer Meitou, take the version made for it and drop the change.
+
 ## Known limits
 
 - What the windows show of one clan also reaches the games of the others, where nothing shows it: Meitou sends mods' data to every player alike.
@@ -141,8 +164,10 @@ Not checked: Windows (the links are junctions there), and more than two players 
 
 ## Licences
 
-Building Variety is in the public domain (Unlicense). The others installed are GPL-3.0, and each player gets them from their creators' own releases, not
-from us. Sparring has no such release, so we build a package from the source Xillcy2 published, unchanged, with its licence and a note of where the
-source is (`SOURCE.txt`). Our two mods are GPL-3.0 too, as all that is linked with MeitouClient has to be: the licence is beside their source and in
-their packages. For Art of War that is [src/ArtOfWar.Meitou](../src/ArtOfWar.Meitou/LICENSE) with `src/ArtOfWar.Core` and `src/ArtOfWar.Bridge`, which it is
-made of; for Together, [its own folder](../mods/meitou/ArtOfWar.Together/LICENSE).
+Building Variety is in the public domain (Unlicense), and Pathfinding Telemetry is under the MIT licence. The others installed are GPL-3.0, and each
+player gets them from their creators' own releases, not from us. Pathfinding Telemetry has none on GitHub, so we build a package from its creator's
+source with the one line changed, its licence and a note of both (`SOURCE.txt`). Sparring has no such release, so we build a package from the source
+Xillcy2 published, unchanged, with its licence and a note of where the source is (`SOURCE.txt`). Our two mods are GPL-3.0 too, as all that is linked
+with MeitouClient has to be: the licence is beside their source and in their packages. For Art of War that is
+[src/ArtOfWar.Meitou](../src/ArtOfWar.Meitou/LICENSE) with `src/ArtOfWar.Core` and `src/ArtOfWar.Bridge`, which it is made of; for Together, [its own
+folder](../mods/meitou/ArtOfWar.Together/LICENSE).

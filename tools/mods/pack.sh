@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds the packages this project hosts itself, for the players' launchers and the server (client/desktop/lib/mods.js): our own game mods, and Sparring,
-# whose creator publishes its source but no download. Usage: tools/mods/pack.sh [version of the release, as in mods-v0.1.0]
+# Builds the packages this project hosts itself, for the players' launchers and the server (client/desktop/lib/mods.js): our own game mods, and Sparring
+# and Pathfinding Telemetry, whose creators publish their source but no download. Usage: tools/mods/pack.sh [version of the release, as in mods-v0.1.0]
 # They go to build/mods/*.zip, to be published as they are in that release, and their size and SHA-256 to client/desktop/mods/catalogue.json. The same
 # source and SDK give the same bytes. ONLY="ArtOfWar ArtOfWar.CombatMode" packs those folders alone: the others stay in the catalogue as the release
 # that last built them left them.
@@ -63,12 +63,32 @@ $repository/tree/$commit
 TEXT
 fi
 
+# Pathfinding Telemetry, by kayser195 (MIT): built from the source they published, against the same reference assemblies. 0.4.2 and not the newest: 0.5.0
+# is made for Meitou 0.61 and measures no path request on the one the beta runs. Its manifest asks for 0.33.0; that one line is changed, and everything
+# that hands the package out says so (SOURCE.txt, "changed" in the catalogue).
+if want MeitouPathTelemetry; then
+repository=https://github.com/kayser195/MeitouPathTelemetry; commit=3de69fa4f99cab831460780f334f45bbed1c43eb; meitou="$(grep -oP 'Meitou.References" Version="\K[^"]+' "$root/src/ArtOfWar.Meitou/ArtOfWar.Meitou.csproj")"
+git init -q "$work/telemetry" && git -C "$work/telemetry" fetch -q --depth 1 "$repository" "$commit" && git -C "$work/telemetry" checkout -q FETCH_HEAD
+asks='"gameVersion": ">=0.33.0"'; grep -qF "$asks" "$work/telemetry/meitou.json" || { echo "MeitouPathTelemetry: its manifest no longer has $asks" >&2; exit 1; }
+sed -i "s/$asks/\"gameVersion\": \">=$meitou\"/" "$work/telemetry/meitou.json"
+echo "<Project><ItemGroup><PackageReference Update=\"Meitou.References\" Version=\"$meitou\" /></ItemGroup></Project>" > "$work/telemetry/Directory.Build.targets" # built against the Meitou it will run on
+build "$work/telemetry/MeitouPathTelemetry.csproj" "$work/bin-telemetry"
+mkdir -p "$work/MeitouPathTelemetry/MeitouPathTelemetry"; cp "$work/bin-telemetry/MeitouPathTelemetry.dll" "$work"/telemetry/{meitou.json,MeitouPathTelemetry.mod,README.md,LICENSE} "$work/MeitouPathTelemetry/MeitouPathTelemetry/"
+cat > "$work/MeitouPathTelemetry/MeitouPathTelemetry/SOURCE.txt" <<TEXT
+Pathfinding Telemetry (MeitouPathTelemetry) is the work of kayser195, under the MIT License (LICENSE).
+This copy was built for Art Of War Online from its creator's source:
+$repository/tree/$commit
+One line of it is changed, in meitou.json: "gameVersion" is ">=$meitou" and was ">=0.33.0", so that Meitou $meitou starts it. Its creator has not
+tried it there. What that Meitou has no function for is not measured (its log says which): the legs of road routes and the gate-code pass.
+TEXT
+fi
+
 # Zips with the same bytes for the same files: names in order, one date, one mode
 python3 -I - "$root" "$work" "$out" "$release" <<'PY'
 import hashlib, json, pathlib, re, sys, zipfile
 root, work, out, release = [*map(pathlib.Path, sys.argv[1:4]), sys.argv[4]]
 own = []
-for folder in ("SparringMeitou", "ArtOfWarTogether", "ArtOfWar", "ArtOfWar.CombatMode"):
+for folder in ("SparringMeitou", "MeitouPathTelemetry", "ArtOfWarTogether", "ArtOfWar", "ArtOfWar.CombatMode"):
     if not (work / folder / folder).is_dir(): continue  # not packed in this run (ONLY)
     files = sorted(p for p in (work / folder / folder).rglob("*") if p.is_file())
     manifest = json.loads((work / folder / folder / "meitou.json").read_text("utf-8-sig"))
