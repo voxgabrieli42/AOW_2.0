@@ -16,7 +16,8 @@
   "kenzzz",
   "SparringMeitou",
   "artofwar.together",
-  "art-of-war"
+  "art-of-war",
+  "artofwar.combatmode"
  ],
  "mods": [
   {
@@ -188,9 +189,10 @@
      "id": "storage",
      "version": "0.1.42",
      "folder": "Storage",
-     "url": "https://github.com/Meitou-Modding-Ecosystem/Storage/releases/download/storage-0.1.42-beta.3013477/Storage-0.1.42-beta.3013477.zip",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.0/Storage-0.1.42-beta.3013477.zip",
      "size": 7098039,
-     "sha256": "64f9562ff905319044bf918e37182aa6e242f57bd59b227075afafd511fe5f25"
+     "sha256": "64f9562ff905319044bf918e37182aa6e242f57bd59b227075afafd511fe5f25",
+     "built": "https://github.com/Meitou-Modding-Ecosystem/Storage/tree/3013477404b426ff096253a9fe501e9b6df549ac"
     }
    ]
   },
@@ -210,9 +212,10 @@
      "id": "kenzzz",
      "version": "0.12.0",
      "folder": "KenZzz",
-     "url": "https://github.com/Meitou-Modding-Ecosystem/KenZzz/releases/download/kenzzz-0.12.0-beta.9e79e1e/KenZzz-0.12.0-beta.9e79e1e.zip",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.0/KenZzz-0.12.0-beta.9e79e1e.zip",
      "size": 50841,
-     "sha256": "1620f218612f9a07af6a8068ff8c065333ea4ca348bce5f07f8f131e6619363d"
+     "sha256": "1620f218612f9a07af6a8068ff8c065333ea4ca348bce5f07f8f131e6619363d",
+     "built": "https://github.com/Meitou-Modding-Ecosystem/KenZzz/tree/9e79e1ed8e25fe99580964e7f3ee42d9c1e895a5"
     }
    ]
   },
@@ -482,7 +485,7 @@
    "creator": "Art Of War Online",
    "own": true,
    "link": "https://github.com/voxgabrieli42/AOW_2.0",
-   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.5.0/src/ArtOfWar.Meitou",
+   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.5.1/src/ArtOfWar.Meitou",
    "licence": "GPL-3.0",
    "use": "yes",
    "what": "The nations, their armies and their battles on the game's own map (M), the news of the wars as you play, and how the world stands (U).",
@@ -490,11 +493,33 @@
    "packages": [
     {
      "id": "art-of-war",
-     "version": "0.8.0",
+     "version": "0.8.1",
      "folder": "ArtOfWar",
-     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.5.0/ArtOfWar-0.8.0.zip",
-     "size": 351553,
-     "sha256": "99fad9834c99b97536762c41cd9bd492c84ce51a7317f8a73d98a7bb122fd005"
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.5.1/ArtOfWar-0.8.1.zip",
+     "size": 372733,
+     "sha256": "505cc5e5a3ffedcee9c663c2a0eac734f1d7bf9f091d1961c6a53d2c1c1cb0a5"
+    }
+   ]
+  },
+  {
+   "id": "combat-mode",
+   "name": "Combat Mode and horses",
+   "creator": "Art Of War Online",
+   "own": true,
+   "link": "https://github.com/voxgabrieli42/AOW_2.0",
+   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.5.1/mods/meitou/ArtOfWar.CombatMode",
+   "licence": "GPL-3.0",
+   "use": "yes",
+   "what": "Horses in the world: wild herds where the climate lets them live, a horse trainer in every town who breaks them in for the town's faction, and armies that ride to war. And fighting in person: one of your people in your own hands, on foot or in the saddle.",
+   "meets": "The nations of Art of War keep horses in their stables and mount their armies. Here those horses are animals you meet on the road, break in once you have learnt the trade, buy and ride.",
+   "packages": [
+    {
+     "id": "artofwar.combatmode",
+     "version": "0.2.0",
+     "folder": "ArtOfWar.CombatMode",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.5.1/ArtOfWar.CombatMode-0.2.0.zip",
+     "size": 571128,
+     "sha256": "8dc971aa059239db999da6f4ab21c7dbca38efc3766d72938ae3bdc457d5a2e3"
     }
    ]
   }

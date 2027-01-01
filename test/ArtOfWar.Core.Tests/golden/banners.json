@@ -12,7 +12,11 @@
   "wheel",
   "horn",
   "crown",
-  "spear"
+  "spear",
+  "dragon",
+  "bird",
+  "tiger",
+  "tortoise"
  ],
  "banners": [
   {
@@ -70,6 +74,41 @@
    "emblem": "spear",
    "color": "#D8B24A",
    "stripe": null
+  },
+  {
+   "id": "azure-dragon",
+   "field": "#1F4A46",
+   "emblem": "dragon",
+   "color": "#E8D9A8",
+   "stripe": "#C9A24A"
+  },
+  {
+   "id": "vermilion-bird",
+   "field": "#9C2A1A",
+   "emblem": "bird",
+   "color": "#F0D48A",
+   "stripe": "#3E0E0E"
+  },
+  {
+   "id": "white-tiger",
+   "field": "#DCD5C4",
+   "emblem": "tiger",
+   "color": "#1F1510",
+   "stripe": "#8A6A3A"
+  },
+  {
+   "id": "black-tortoise",
+   "field": "#17191E",
+   "emblem": "tortoise",
+   "color": "#8FA6B8",
+   "stripe": "#4A72AA"
+  },
+  {
+   "id": "yellow-earth",
+   "field": "#C9A24A",
+   "emblem": "crown",
+   "color": "#5A1E12",
+   "stripe": "#7D1A10"
   }
  ],
  "founding": {
