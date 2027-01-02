@@ -10,6 +10,29 @@ to beat, and always arrives; on a bad day with less than he left with.
 | Reading and changing saved games | `client/rekenshi/battlemap/src/save.hpp`, `handover.hpp`, `depot.hpp` |
 | The Trade tab | `client/rekenshi/battlemap/src/trade.hpp` |
 | The Discord bot | `discord-bot/` |
+| The hiver as a person of the game's world | `src/ArtOfWar.Meitou/CaravaneerData.cs`, `CaravaneerSystem.cs` |
+
+## In the world
+
+In Art Of War Online (the Meitou mod) the Red Caravaneer is a person of the game: a hiver in red clothes who leads a caravan, Crimson Caravan, from town
+to town. There is one of him.
+
+- **His looks.** When the game loads its data the mod makes him from the game's own records: a hiver trader, and copies of clothes dyed crimson, one for
+  each part of the body that a hiver can cover. Only clothes whose material has a colour map take a dye, so only those are used. His guards wear crimson
+  wherever their clothes have no colour of their own. The game's own traders and clothes stay as they are.
+- **His way.** The game walks him as it does its wandering traders: to one of the four nearest towns not at war with the Traders Guild, some hours there,
+  and on by day, also where nobody is near.
+- **Players** talk to him and trade in the game's own trade window, with their cats and his goods.
+- **The people around him** trade too, which the game's own shoppers do only at a shop's counter. While he stands somewhere, every 45 seconds at most one
+  of no player's within 300 units walks up and buys one thing they can pay for, or sells him one they carry (no food, nothing stolen). Goods and cats
+  change hands at the game's prices; none are made or lost. They wait while he deals with a player. While he walks only those he passes deal.
+- **He can be killed.** His goods lie where he fell, and he is back after three days of the game, from another town.
+
+Names, colours, days and what he is made from are `caravaneer` in `artofwar.json`. The records of Kenshi are looked for by name, then by what they are;
+the log says what was found (`Red Caravaneer: made from …`), and why he is not there when nothing fits.
+
+What he carries here is his own stock. The trades below, between players through the depot, are still the strategic server's; he does not carry those
+goods through the game's world.
 
 ## The depot
 
@@ -131,7 +154,7 @@ A file that would not be written back byte for byte the same is never changed. G
 
 - The server trusts what a player's own game reports, as the multiplayer mod does. Somebody who edits their saved game has those goods. The first game to report a kind of goods fixes its price.
 - Loading an older saved game by hand brings back goods that were handed over since.
-- The hiver exists on the maps, not as a character that walks through Kenshi.
+- In the C++ plugin (`client/rekenshi`) the hiver exists on the maps only. In Art Of War Online he walks through the world, but not with the goods of these trades.
 - **Do it now** loads the game while connected. Outside the real game that could only be tried with a stand-in.
 
 ## Tests
@@ -139,6 +162,7 @@ A file that would not be written back byte for byte the same is never changed. G
 ```bash
 cd strategic-server && node --test                       # rules, requests, small map
 npm --prefix discord-bot ci && node --test discord-bot/test/   # the bot against an imitation of Discord
+dotnet run --project tools/meitou/Smoke -p:MeitouLib=<a MeitouClient build>   # him in a real Meitou world, on invented game data (../platform/MEITOU.md)
 make -C client/rekenshi/battlemap build/save && client/rekenshi/battlemap/build/save <folder of saved games> <empty folder> <game data files>
 SAVE=<a saved game> DATA=<folder with .base and .mod files> client/rekenshi/battlemap/test/run.sh   # the plugin under Wine, with a real handover
 ```

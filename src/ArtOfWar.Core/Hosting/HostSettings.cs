@@ -92,6 +92,11 @@ public sealed record HostSettings
     /// </summary>
     public double HerdShareAtBest { get; init; } = 0.3;
 
+    /// <summary>
+    /// The Red Caravaneer in person (docs/mechanics/TRADE.md "In the world").
+    /// </summary>
+    public CaravaneerSettings Caravaneer { get; init; } = new();
+
     static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -133,5 +138,7 @@ public sealed record HostSettings
         foreach (var (key, id) in new[] { ("magistrateSquad", MagistrateSquad), ("towerBuilding", TowerBuilding), ("turretBuilding", TurretBuilding), ("herdSquads", HerdSquads) })
             Need(id is not null && id.Length <= 200 && id == id.Trim(), $"{key} must be a record's id, or empty for none");
         Need(double.IsFinite(HerdShareAtBest) && HerdShareAtBest is > 0 and <= 1, "herdShareAtBest must be above 0 and at most 1");
+        Need(Caravaneer is not null, "caravaneer must be an object");
+        Caravaneer!.Check(Need);
     }
 }

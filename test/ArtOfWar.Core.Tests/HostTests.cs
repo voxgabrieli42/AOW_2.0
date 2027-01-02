@@ -17,9 +17,10 @@ public class HostTests
     {
         var shipped = HostSettings.Load(Path.Combine(Root(), "src", "ArtOfWar.Meitou", "mod", "artofwar.json"));
         var defaults = new HostSettings();
-        Assert.Equal(defaults with { Notices = shipped.Notices, ServedNotices = shipped.ServedNotices }, shipped);
+        Assert.Equal(defaults with { Notices = shipped.Notices, ServedNotices = shipped.ServedNotices, Caravaneer = shipped.Caravaneer }, shipped);
         Assert.Equal(defaults.Notices, shipped.Notices);
         Assert.Equal(defaults.ServedNotices, shipped.ServedNotices);
+        Assert.Equivalent(defaults.Caravaneer, shipped.Caravaneer, strict: true);
     }
 
     [Fact]
@@ -29,6 +30,8 @@ public class HostTests
         Assert.Throws<InvalidDataException>(() => HostSettings.Parse("{\"daysPerGameHour\": 0}"));
         Assert.Throws<InvalidDataException>(() => HostSettings.Parse("{\"seed\": 1.5}"));
         Assert.Throws<InvalidDataException>(() => HostSettings.Parse("{\"mapInset\": 0.5}"));
+        Assert.Throws<InvalidDataException>(() => HostSettings.Parse("{\"caravaneer\": {\"cloth\": \"red\"}}"));
+        Assert.Throws<InvalidDataException>(() => HostSettings.Parse("{\"caravaneer\": {\"skill\": 0}}"));
         Assert.Equal(3, HostSettings.Parse("// a comment\n{\"maxDaysPerTick\": 3,}").MaxDaysPerTick);
     }
 

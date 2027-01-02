@@ -166,6 +166,8 @@ strategic server's and the mod runs none of its own:
 
 An unknown setting or a value out of range stops the mod at start with the reason in the log, rather than being ignored.
 
+`caravaneer` is the Red Caravaneer in person: whom he is made from, his red, how soon he is back and how often he deals ([TRADE.md](../mechanics/TRADE.md#in-the-world)).
+
 ## How it is checked
 
 - `HostTests` (in `ArtOfWar.Core.Tests`) check the part that knows nothing of the game (`ArtOfWar.Core/Hosting`): days follow the clock and catch
