@@ -118,6 +118,22 @@ test('the beta plays with our Combat Mode, after Art of War, and every package i
   for (const id of ['storage', 'kenzzz']) { const p = packages().find((x) => x.id === id); assert.match(p.url, /^https:\/\/github\.com\/voxgabrieli42\/AOW_2\.0\/releases\/download\//); assert.match(p.built, /^https:\/\/github\.com\/Meitou-Modding-Ecosystem\/[A-Za-z]+\/tree\/[0-9a-f]{40}$/); }
 });
 
+test('the beta measures its own paths, with the version of the tool that can on its Meitou', () => {
+  const beta = require('../../../server/beta.json'), m = CATALOGUE.mods.find((x) => x.id === 'path-telemetry'); assert.ok(m, 'it is in the catalogue'); assert.ok(beta.mods.includes(m.id), 'and on the beta');
+  assert.deepEqual([m.creator, m.licence, m.use], ['kayser195', 'MIT', 'tool']);
+  // 0.5.0 is made for Meitou 0.61 and measures no path request on 0.31.1; 0.4.2 does, once its manifest lets it start there.
+  const [p] = m.packages; assert.deepEqual([p.id, p.version, p.folder, p.built], ['MeitouPathTelemetry', '0.4.2', 'MeitouPathTelemetry', `${m.page}/tree/3de69fa4f99cab831460780f334f45bbed1c43eb`]); assert.ok(p.changed.includes(beta.meitou), p.changed);
+  const list = plan(beta.mods).map((x) => x.id); assert.ok(list.indexOf(p.id) < list.indexOf('artofwar.together'), 'the creators\' before ours');
+});
+
+test('a file that is not as its creator published it says so, on its card and wherever the page speaks of all of them', () => {
+  const AowMods = require('../renderer/mods'), one = { id: 'a', name: 'A', creator: 'c', link: 'https://github.com/c', page: 'https://github.com/c/a', what: 'w', meets: 'm', use: 'yes' };
+  const page = (p) => AowMods.page({ catalogue: [{ ...one, packages: [{ id: 'a', version: '1.0.0', sha256: 'f'.repeat(64), ...p }] }], server: [], toFetch: 0, progress: null, problem: null, unread: false });
+  assert.match(page({}), /changes nothing in it\./); assert.doesNotMatch(page({}), /changed here/i);
+  const changed = page({ changed: 'one <line> of it' }); assert.match(changed, /Changed here: one &lt;line&gt; of it/); assert.match(changed, /changes nothing in it, except where a card says so\./);
+  for (const p of packages()) if (p.changed) assert.ok(p.built, `${p.id}: what we changed, we built, and the card links to the source`);
+});
+
 test('the page says whose work the server plays with, and lists everybody once', () => {
   const AowMods = require('../renderer/mods'), s = { catalogue: CATALOGUE.mods, server: [], toFetch: 0, progress: null, problem: null, unread: false };
   assert.match(AowMods.state(s)[1], /without mods/); assert.equal(AowMods.groups(s).some((g) => g.key === 'on'), false);

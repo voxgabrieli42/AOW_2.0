@@ -55,18 +55,9 @@ public static class PublicMap
     public static int RegionOf(World w, Site s) => (int)Math.Min(2, Math.Floor(s.Y / w.Size * 3)) * 3 + (int)Math.Min(2, Math.Floor(s.X / w.Size * 3));
 
     /// <summary>
-    /// The colour of a nation's pieces and places: golden-angle hues keep neighbours in the list far apart.
+    /// The colour of a nation's pieces and places, as the client reads it (<see cref="NationColours"/>).
     /// </summary>
-    public static string ColourOf(int id)
-    {
-        double h = id * 137.508 % 360, s = 0.55 + 0.12 * (id % 3), l = 0.5 + 0.07 * ((id >> 1) % 3), a = s * Math.Min(l, 1 - l);
-        string F(double n)
-        {
-            double k = (n + h / 30) % 12;
-            return ((int)R(255 * (l - a * Math.Max(-1, Math.Min(Math.Min(k - 3, 9 - k), 1))))).ToString("x2", CultureInfo.InvariantCulture);
-        }
-        return $"#{F(0)}{F(8)}{F(4)}";
-    }
+    public static string ColourOf(int id) => NationColours.HexOf(id);
 
     /// <summary>
     /// The nations, the strongest first. Each part of their power is measured against the strongest of the moment.
@@ -114,6 +105,22 @@ public static class PublicMap
             return (f.Id, f.Shown, Score: score);
         });
         return Arr(scored.OrderByDescending(f => f.Score).ThenBy(f => f.Id), f => f.Shown);
+    }
+
+    /// <summary>
+    /// How each nation stands, by its id: the numbers of <see cref="Nations"/> for a view.
+    /// </summary>
+    internal static Dictionary<int, Hosting.NationStanding> Standings(World w)
+    {
+        static JNode Field(JNode of, string name) => ((JObj)of).Fields.First(f => f.Key == name).Value;
+        static int Number(JNode of, string name) => (int)((JNum)Field(of, name)).Value;
+        static List<int> Ids(JNode of, string name) => [.. ((JArr)Field(of, name)).Items.Select(i => (int)((JNum)i).Value)];
+        return Nations(w).Items.ToDictionary(n => Number(n, "id"), n =>
+        {
+            var power = Field(n, "power");
+            return new Hosting.NationStanding(Number(n, "score"), Number(power, "military"), Number(power, "territory"), Number(power, "economy"), Number(power, "diplomacy"), Number(power, "trade"),
+                Number(n, "troops"), Ids(n, "allies"), Ids(n, "wars"));
+        });
     }
 
     /// <summary>

@@ -1,5 +1,5 @@
 'use strict';
-// The creators' mods of a server (docs/MODS.md), on this machine. The launcher and the server both use this file, so that both have the same mods byte
+// The creators' mods of a server (docs/platform/MODS.md), on this machine. The launcher and the server both use this file, so that both have the same mods byte
 // for byte, which is what Meitou asks of a server and its players. What may be installed is in mods/catalogue.json and nothing else: each package is its
 // creator's own download, with its size and its SHA-256. A server only says which of them it runs, and in which order. It names the file and not just the
 // version, because creators publish other files under the same one.

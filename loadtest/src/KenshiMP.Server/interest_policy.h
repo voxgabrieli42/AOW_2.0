@@ -2,7 +2,7 @@
 // Level-of-detail policy for position updates (used by the KMP_INTEREST_LOD build).
 //
 // A client does not need every entity at the full 20 Hz. The server asks this function, per client and per entity,
-// how often to send. Measurements (docs/DESIGN.md 11.2) show why two different inputs matter:
+// how often to send. Measurements (docs/genesis/DESIGN.md 11.2) show why two different inputs matter:
 //   * distance helps when players are spread out (zone filtering cut demand by 88% in the clustered case);
 //   * distance cannot help when everyone is in one place (a hub: every entity is at distance 0), where only knowing
 //     how crowded the client's view is lets the server hold the total within a budget.

@@ -1,0 +1,6 @@
+{
+  "name": "aow-servers",
+  "version": "0.1.0",
+  "description": "A pane with the Art of War servers live: day and season, players online, battles and the trade bot",
+  "types": "./types/index.d.ts"
+}

@@ -1,5 +1,5 @@
 'use strict';
-// The Art of War map API (strategic-server/src/mapapi.js, docs/BATTLEMAP.md): the public map and the player's own requests.
+// The Art of War map API (strategic-server/src/mapapi.js, docs/platform/BATTLEMAP.md): the public map and the player's own requests.
 // Every call that is the player's carries their key as Authorization: Bearer <64 hex>.
 
 class ApiError extends Error {

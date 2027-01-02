@@ -28,7 +28,7 @@ public sealed class Magistrate
 public readonly record struct Keeper(string Name, double Skill, double Loyalty, int? Member);
 
 /// <summary>
-/// The places a nation holds (strategic-server/src/cities.js, docs/CITIES.md). A magistrate keeps each one: a notable of the place, or somebody
+/// The places a nation holds (strategic-server/src/cities.js, docs/mechanics/CITIES.md). A magistrate keeps each one: a notable of the place, or somebody
 /// of the court sent to keep it, and the governor of a place keeps it themselves. A place taken by force has to be held: while it is occupied, a
 /// garrison short of what holding it takes lets it grow restless, until it rises. And an army that crosses the land of a nation at peace with it
 /// makes war on it there.

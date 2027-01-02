@@ -10,7 +10,7 @@ using ArtOfWar.Bridge;
 namespace ArtOfWar.Bridge.Tests;
 
 /// <summary>
-/// The link against a stand-in bridge that speaks docs/BRIDGE.md: who it proves to be, what it tells, and that it comes back by itself.
+/// The link against a stand-in bridge that speaks docs/platform/BRIDGE.md: who it proves to be, what it tells, and that it comes back by itself.
 /// </summary>
 public sealed class PresenceLinkTests : IDisposable
 {

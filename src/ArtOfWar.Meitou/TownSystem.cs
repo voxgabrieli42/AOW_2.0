@@ -12,7 +12,7 @@ using World = Meitou.Simulation.World;
 namespace ArtOfWar.MeitouMod;
 
 /// <summary>
-/// The strategic world's towns in the game (docs/CITIES.md "In the game"): in each town a nation holds, its magistrate stands as a person, under
+/// The strategic world's towns in the game (docs/mechanics/CITIES.md "In the game"): in each town a nation holds, its magistrate stands as a person, under
 /// the magistrate's own name, and the place's archers' towers and harpoon turrets stand as buildings of the town. Serial, in the tick, after the
 /// strategic world's own step; only where this game runs the nations itself (a joined game has no world, and a game whose nations are a
 /// strategic server's knows too little of them).

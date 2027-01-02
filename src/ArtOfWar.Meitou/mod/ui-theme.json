@@ -1,0 +1,29 @@
+{
+  "id": "aow-lacquer",
+  "name": "Art Of War: lacquer and cinnabar",
+  "rustOpacity": 0.25,
+  "plateOpacity": 0.95,
+  "colors": {
+    "plate": "#1f1510",
+    "plateTintTop": "#2a1c14",
+    "plateTintBottom": "#15100c",
+    "plateRim": "#c9a24a60",
+    "plateRimSoft": "#8a6a3a50",
+    "wellFill": "#15100cc0",
+    "wellBorder": "#8a6a3a80",
+    "paper": "#e2d1ad",
+    "paperLight": "#ecdfc2",
+    "main": "#ecdfc2",
+    "secondary": "#15100c",
+    "title": "#e5c977",
+    "bad": "#b8321f",
+    "badBright": "#d2452b",
+    "good": "#4f7f67",
+    "brass": "#c9a24a",
+    "brassLight": "#e5c977",
+    "barColourLife": "#b8321f",
+    "barColourRobot": "#8a6a3a",
+    "barColourHunger": "#c9a24a"
+  },
+  "radii": { "bar": 0, "portrait": 2, "button": 2, "card": 2, "window": 2 }
+}

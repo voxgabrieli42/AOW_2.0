@@ -3,7 +3,7 @@ using System.Globalization;
 namespace ArtOfWar.Core.Hosting;
 
 /// <summary>
-/// The Red Caravaneer as a person of the game's world (docs/TRADE.md "In the world"): what he is made from and how he deals. Every list names
+/// The Red Caravaneer as a person of the game's world (docs/mechanics/TRADE.md "In the world"): what he is made from and how he deals. Every list names
 /// records of the game by name or id, the first one found counts.
 /// </summary>
 public sealed record CaravaneerSettings

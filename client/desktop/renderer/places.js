@@ -1,7 +1,7 @@
 'use strict';
 // The Places page (城郭, walls and their towns): the places of the player's nation and who keeps them, their works, what holding a place lately taken
 // takes, the armies that may leave troops in a place or take them from it and march, the nation's horses and the wild herds round its places, and
-// its spies abroad with what they have told (docs/CITIES.md, docs/SPIES.md, docs/HORSES.md). It only draws what GET /v1/realm and the map say and what the player is choosing (ui); app.js asks and sends.
+// its spies abroad with what they have told (docs/mechanics/CITIES.md, docs/mechanics/SPIES.md, docs/mechanics/HORSES.md). It only draws what GET /v1/realm and the map say and what the player is choosing (ui); app.js asks and sends.
 // An order to march across the land of a nation at peace is answered with the nations it would make war on: it goes only at a second press.
 const AowPlaces = (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,7 +58,7 @@ const AowPlaces = (() => {
     return `<li><b>${esc(a.name ?? `Army ${a.id}`)}</b> <span class="muted small">${esc(a.troops)} troops${riding} at ${esc(siteName(map, a.site))}${a.next != null ? `, on the way to ${esc(siteName(map, a.target ?? a.next))}` : ''} · ${esc(a.mission)}</span>${duty}${remount}${march}</li>`;
   }
 
-  // The nation's horses (docs/HORSES.md): what its stables hold and who breaks the wild ones in.
+  // The nation's horses (docs/mechanics/HORSES.md): what its stables hold and who breaks the wild ones in.
   function horses(realm) {
     const h = realm.horses; if (!h) return '';
     return `<div class="panel"><h3><span class="han">馬</span> Our horses</h3><p><b>${esc(many(h.stock, 'horse'))}</b> in the stables, room for ${esc(h.stables)} · ${h.trainers > 0 ? esc(many(h.trainers, 'horse trainer')) : 'no horse trainer'}</p>`

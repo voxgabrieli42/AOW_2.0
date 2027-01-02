@@ -255,26 +255,12 @@ public sealed class StrategicHost(HostSettings settings)
     // ───────────── Views ─────────────
 
     /// <summary>
-    /// The colour of a nation on the map: hues a golden angle apart by id, so neighbours rarely look alike, kept the same for the nation's life.
+    /// The colour of a nation on the map, each part from 0 to 1: the one it has in the client too (<see cref="NationColours"/>).
     /// </summary>
     public static (double R, double G, double B) ColourOf(int faction)
     {
-        double hue = (faction * 0.618033988749895) % 1.0;
-        return FromHsv(hue, 0.65, 0.95);
-    }
-
-    static (double, double, double) FromHsv(double h, double s, double v)
-    {
-        double i = Math.Floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
-        return ((int)i % 6) switch
-        {
-            0 => (v, t, p),
-            1 => (q, v, p),
-            2 => (p, v, t),
-            3 => (p, q, v),
-            4 => (t, p, v),
-            _ => (v, p, q),
-        };
+        var (r, g, b) = NationColours.RgbOf(faction);
+        return (r / 255.0, g / 255.0, b / 255.0);
     }
 
     /// <summary>
@@ -306,11 +292,12 @@ public sealed class StrategicHost(HostSettings settings)
         var lords = new Dictionary<int, int>();
         foreach (var (vassal, v) in w.Vassals) lords[vassal] = v.Lord;
 
+        var standing = PublicMap.Standings(w);
         var nations = new List<NationView>();
         foreach (var f in w.Factions.Values)
         {
             nations.Add(new NationView(f.Id, f.Name, f.Leader, f.Kind, f.Empire is not null, f.Ai, Sim.SitesOf(w, f).Count, f.Members.Count, f.Treasury,
-                f.Cohesion, f.Capital, lords.TryGetValue(f.Id, out int lord) ? lord : null, ColourOf(f.Id)));
+                f.Cohesion, f.Capital, lords.TryGetValue(f.Id, out int lord) ? lord : null, ColourOf(f.Id)) { Standing = standing[f.Id], Banner = Banners.Read(f.Extra?["banner"]) });
         }
 
         var besieged = new HashSet<int>();

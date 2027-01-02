@@ -15,7 +15,7 @@ using World = Meitou.Simulation.World;
 namespace ArtOfWar.MeitouMod;
 
 /// <summary>
-/// The Red Caravaneer in the game's world (docs/TRADE.md "In the world"): one caravan of <see cref="CaravaneerData"/>'s, led by him. The game walks
+/// The Red Caravaneer in the game's world (docs/mechanics/TRADE.md "In the world"): one caravan of <see cref="CaravaneerData"/>'s, led by him. The game walks
 /// it from town to town as it does its own wandering traders, also where nobody is near, stocks it, opens its trade window to players, saves it and
 /// sends it to everybody. This system sees that there is one of him, brings him back some days after he was killed, and lets the people around him
 /// trade with him, which the game's own shoppers do only at a building's counter. Serial, in the tick; a joined game has no population and does

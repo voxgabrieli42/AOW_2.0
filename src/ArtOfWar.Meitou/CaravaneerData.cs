@@ -7,7 +7,7 @@ using Meitou.Data.Gameplay;
 namespace ArtOfWar.MeitouMod;
 
 /// <summary>
-/// The Red Caravaneer's records (docs/TRADE.md "In the world"), made from the game's own when it loads: the red, clothes dyed in it, the hiver who
+/// The Red Caravaneer's records (docs/mechanics/TRADE.md "In the world"), made from the game's own when it loads: the red, clothes dyed in it, the hiver who
 /// wears them, and the caravan he leads. The records he is made from are looked for by the names in the settings, then by what they are, since
 /// game data differs from install to install.
 /// </summary>

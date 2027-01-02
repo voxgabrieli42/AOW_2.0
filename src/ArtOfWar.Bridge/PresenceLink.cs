@@ -16,7 +16,7 @@ namespace ArtOfWar.Bridge;
 public sealed record PresentPlayer(string Id, string Name, double? X = null, double? Z = null);
 
 /// <summary>
-/// Keeps the strategic server told who plays here and where they are (docs/BRIDGE.md "Uplink": <c>player_join</c>, <c>player_leave</c>,
+/// Keeps the strategic server told who plays here and where they are (docs/platform/BRIDGE.md "Uplink": <c>player_join</c>, <c>player_leave</c>,
 /// <c>positions</c>). All of it runs on its own task: the game only answers <c>present</c> when asked, once a second, and never waits for the network.
 /// A lost connection is tried again after 1 second, doubling to 30; the strategic server puts everybody of a lost connection offline, so after a new
 /// one everybody present is announced again. A player who drops out is reported gone only after <see cref="LeaveAfter"/>, so a short cut in their own
