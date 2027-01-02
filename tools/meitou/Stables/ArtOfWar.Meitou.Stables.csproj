@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Puts up the stables of Combat Mode's horse dealers beside the towns of Kenshi's map, and writes them as the mod's level data. Reads a Kenshi install
+    and a Meitou release; opens no game. MeitouLib is the folder that holds MeitouClient.dll. Not part of ArtOfWar.slnx.
+    How to run it: the first lines of Program.cs.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Meitou.Data" HintPath="$(MeitouLib)/Meitou.Data.dll" />
+    <Reference Include="Meitou.Core" HintPath="$(MeitouLib)/Meitou.Core.dll" />
+    <Reference Include="Meitou.Simulation" HintPath="$(MeitouLib)/Meitou.Simulation.dll" />
+    <Reference Include="MeitouClient" HintPath="$(MeitouLib)/MeitouClient.dll" />
+  </ItemGroup>
+</Project>

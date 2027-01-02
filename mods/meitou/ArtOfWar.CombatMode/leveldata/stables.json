@@ -1,0 +1,82 @@
+{
+  "stables": [
+    {
+      "town": "The Hub",
+      "x": -49998,
+      "z": 3306,
+      "turned": -111,
+      "house": {
+        "x": -49942,
+        "z": 3161
+      },
+      "zones": [
+        "zone.21.32.zone"
+      ]
+    },
+    {
+      "town": "Squin",
+      "x": -62075,
+      "z": 15001,
+      "turned": -16,
+      "house": {
+        "x": -62224,
+        "z": 14958
+      },
+      "zones": [
+        "zone.18.35.zone"
+      ]
+    },
+    {
+      "town": "Stack",
+      "x": -56494,
+      "z": -14193,
+      "turned": 24,
+      "house": {
+        "x": -56636,
+        "z": -14130
+      },
+      "zones": [
+        "zone.19.28.zone"
+      ]
+    },
+    {
+      "town": "Admag",
+      "x": -89160,
+      "z": 16947,
+      "turned": -176,
+      "house": {
+        "x": -89005,
+        "z": 16936
+      },
+      "zones": [
+        "zone.12.35.zone"
+      ]
+    },
+    {
+      "town": "Blister Hill",
+      "x": -38839,
+      "z": -42950,
+      "turned": 112,
+      "house": {
+        "x": -38781,
+        "z": -42806
+      },
+      "zones": [
+        "zone.23.22.zone"
+      ]
+    },
+    {
+      "town": "Bad Teeth",
+      "x": -33232,
+      "z": -18964,
+      "turned": -141,
+      "house": {
+        "x": -33111,
+        "z": -19062
+      },
+      "zones": [
+        "zone.24.27.zone"
+      ]
+    }
+  ]
+}

@@ -59,6 +59,26 @@ public class HorseBoardTests
     }
 
     [Fact]
+    public void The_one_who_does_something_about_a_horse_is_the_first_person_selected_and_never_a_horse()
+    {
+        var board = Sample();
+
+        Assert.Equal((7, 2), board.FirstPerson([(40, 1), (7, 2)])); // the game selects a horse that was just named
+        Assert.Equal((7, 2), board.FirstPerson([(7, 2)]));
+        Assert.Null(board.FirstPerson([(40, 1)]));
+        Assert.Null(board.FirstPerson([]));
+    }
+
+    [Fact]
+    public void A_horse_is_sold_to_the_nearest_dealer_and_to_none_far_away()
+    {
+        var board = Sample();
+
+        Assert.Equal("Horse Traders", board.DealerNear(1300, -340)?.Name);
+        Assert.Null(board.DealerNear(2000, -340));
+    }
+
+    [Fact]
     public void Bytes_that_are_no_board_are_refused_and_never_read_as_one()
     {
         Assert.Throws<InvalidDataException>(() => HorseBoard.Unpack([1, 2, 3]));

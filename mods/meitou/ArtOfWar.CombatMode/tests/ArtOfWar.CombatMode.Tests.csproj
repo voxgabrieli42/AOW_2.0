@@ -18,5 +18,7 @@
     <ProjectReference Include="..\ArtOfWar.CombatMode.csproj" />
     <None Include="..\lua\**\*.lua" LinkBase="lua" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\config\*.json" LinkBase="config" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\leveldata\*" LinkBase="leveldata" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\assets\*.mesh" LinkBase="assets" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

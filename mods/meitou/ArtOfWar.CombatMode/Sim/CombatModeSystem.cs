@@ -209,6 +209,9 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
                 case CombatMountToggle mount:
                     ToggleMount(world, mount);
                     break;
+                case HorseDeal deal:
+                    Deal(world, deal);
+                    break;
                 case HorseTame tame:
                     StartTaming(world, tame);
                     break;

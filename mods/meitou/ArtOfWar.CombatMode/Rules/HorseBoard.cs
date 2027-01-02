@@ -83,6 +83,9 @@ public enum HorseMoment : byte
 
     /// <summary>The dealer is not near enough to close a deal.</summary>
     TooFar,
+
+    /// <summary>Somebody would ride a horse that wears no saddle.</summary>
+    NoSaddle,
 }
 
 /// <summary>
@@ -178,7 +181,48 @@ public sealed record HorseBoard(long Tick, IReadOnlyList<BoardHorse> Horses, IRe
         HorseMoment.NoMoney => "You cannot pay for that horse",
         HorseMoment.OtherPrice => "The price is another one by now: look again",
         HorseMoment.TooFar => "The dealer is too far away",
+        HorseMoment.NoSaddle => "That horse has no saddle: buy one from a horse dealer or make one, and put it in the horse's pack slot",
         _ => "",
+    };
+
+    /// <summary>
+    /// Who of a selection does something about a horse: the first who is one of the players' people. The game selects a horse that was just named,
+    /// and a horse tames and buys nothing.
+    /// </summary>
+    public (int Slot, int Generation)? FirstPerson(IEnumerable<(int Slot, int Generation)> selected)
+    {
+        foreach (var (slot, generation) in selected)
+        {
+            if (Handler(slot, generation) is not null) return (slot, generation);
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// How near a dealer a horse stands to be sold to them (world units).
+    /// </summary>
+    public const float SellRange = 500;
+
+    /// <summary>
+    /// The nearest dealer a horse at that place can be sold to; null when none is near.
+    /// </summary>
+    public BoardDealer? DealerNear(float x, float z) =>
+        Dealers.Select(d => (Dealer: d, Far: MathF.Sqrt((d.X - x) * (d.X - x) + (d.Z - z) * (d.Z - z)))).Where(d => d.Far <= SellRange).OrderBy(d => d.Far).Select(d => d.Dealer).FirstOrDefault();
+
+    /// <summary>
+    /// The word for a horse of that rank.
+    /// </summary>
+    public static string Word(HorseRank rank) => rank switch
+    {
+        HorseRank.Nag => "a nag", HorseRank.Common => "common", HorseRank.Fine => "a fine horse", HorseRank.Prized => "sought after", _ => "a heavenly horse",
+    };
+
+    /// <summary>
+    /// What a horse wears, in words.
+    /// </summary>
+    public static string Word(SaddleKind saddle) => saddle switch
+    {
+        SaddleKind.Plain => "riding saddle", SaddleKind.War => "barding (a war saddle)", _ => "none: it cannot be ridden",
     };
 
     /// <summary>

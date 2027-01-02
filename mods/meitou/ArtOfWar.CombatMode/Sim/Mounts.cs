@@ -117,8 +117,7 @@ partial class CombatModeSystem
 
     const string SaddleKey = "artofwar.combatmode.saddle";
 
-    /// <param name="Bareback">With no saddle: somebody riding a wild horse out (Sim/Whisperer.cs).</param>
-    sealed record Riding(CharacterId Mount, MountKind Kind, bool Bareback = false);
+    sealed record Riding(CharacterId Mount, MountKind Kind);
 
     readonly Dictionary<CharacterId, Riding> _riding = [];
 
@@ -274,7 +273,7 @@ partial class CombatModeSystem
         var riders = _riding.Keys.ToHashSet();
         foreach (var (horseId, h) in _horses.OrderBy(p => p.Key.Slot).ThenBy(p => p.Key.Generation))
         {
-            if (h.Wild || taken.Contains(horseId) || Bolting(horseId, tick) || !WorldReads.Live(world, horseId, out int horseSlot)) continue;
+            if (h.Wild || !HorseRules.MayRide(horse: true, h.Saddle) || taken.Contains(horseId) || Bolting(horseId, tick) || !WorldReads.Live(world, horseId, out int horseSlot)) continue;
             if (table.Cold(horseSlot) is not { IsPlayer: false, ModHold: null } horse || CharacterFacts.Down(horse)) continue;
             if (mounts.For(horse.Race?.Name) is not { } kind) continue;
             if (world.Squads.Find(horse.SquadId) is not { Dead: false } squad || LeaderOf(squad.Id) is not { } leader) continue;
@@ -318,7 +317,7 @@ partial class CombatModeSystem
         var rider = table.Cold(slot)!;
         var at = WorldReads.Position(world, slot);
         var taken = _riding.Values.Select(r => r.Mount).ToHashSet();
-        (CharacterId Id, MountKind Kind, float Dist) best = (CharacterId.None, null!, float.MaxValue);
+        var near = new List<(CharacterId Id, MountKind Kind, float Distance, bool Horse, SaddleKind Saddle)>();
         for (int other = 0; other < table.HighWater; other++)
         {
             if (other == slot || table.Cold(other) is not { Animal: not null } animal || !table.Previous[other].Alive) continue;
@@ -326,11 +325,18 @@ partial class CombatModeSystem
             if (mounts.For(animal.Race?.Name) is not { } kind) continue;
 
             float d = Vector3.Distance(at, table.Previous[other].Position);
-            if (d <= rules.Tuning.MountRange && d < best.Dist) best = (table.IdOf(other), kind, d);
+            var id = table.IdOf(other);
+            if (d <= rules.Tuning.MountRange) near.Add((id, kind, d, _horses.TryGetValue(id, out var h), h?.Saddle ?? SaddleKind.None));
         }
-        if (best.Id.IsNone) return;
+        int best = HorseRules.Mount([.. near.Select(n => (n.Distance, n.Horse, n.Saddle))], rules.Tuning.MountRange);
+        if (best < 0)
+        {
+            // Only horses without a saddle here: the player is told what is missing.
+            if (near.Count > 0) Tell(world.Tick, command.Character, HorseMoment.NoSaddle, near.MinBy(n => n.Distance).Id);
+            return;
+        }
 
-        _riding[command.Character] = new Riding(best.Id, best.Kind);
+        _riding[command.Character] = new Riding(near[best].Id, near[best].Kind);
         rider.ModHold = new CharacterHold(carrier);
         view.Moment(command.Character, CombatMoment.Mounted);
     }
@@ -345,12 +351,27 @@ partial class CombatModeSystem
         rider.ModClip = null;
         if (WorldReads.Live(world, riding.Mount, out int mountSlot))
         {
-            world.Characters.Cold(mountSlot)?.RemoveBoneMesh(SaddleKey);
+            if (!_horses.ContainsKey(riding.Mount)) world.Characters.Cold(mountSlot)?.RemoveBoneMesh(SaddleKey);
             var mount = world.Characters.Previous[mountSlot];
             var side = MountRules.Right(mount.Yaw) * 12;
             world.Characters.Place(slot, mount.Position + new Vector3(side.X, 0, side.Y), mount.Yaw);
         }
         view.Moment(riderId, CombatMoment.Dismounted);
+    }
+
+    /// <summary>
+    /// What a horse wears, read from its pack slot. A riding saddle is drawn as the pack it is; barding covers the horse's flanks only, so the saddle on
+    /// top of it hangs on the horse's back as a mesh of its own, whether somebody rides it or not.
+    /// </summary>
+    void Saddled(CharacterCold horse, HorseState h)
+    {
+        var wears = horses.Config.SaddleOf(horse.Inventory?.Backpack?.Record);
+        if (wears == h.Saddle) return;
+
+        h.Saddle = wears;
+        if (wears == SaddleKind.War && mounts.For(horse.Race?.Name) is { SaddleMesh.Length: > 0 } kind)
+            horse.SetBoneMesh(new BoneMesh(SaddleKey, kind.SaddleMesh, kind.Bone, kind.SaddleAt, Quaternion.Identity));
+        else horse.RemoveBoneMesh(SaddleKey);
     }
 
     /// <summary>
@@ -377,7 +398,7 @@ partial class CombatModeSystem
             rider.ModHold ??= new CharacterHold(carrier);
             rider.DrawAnchor = new DrawAnchor(riding.Mount, riding.Kind.Bone, riding.Kind.Seat, Quaternion.Identity);
             if (riding.Kind.RiderClip.Length > 0) rider.ModClip = new ModClip(riding.Kind.RiderClip, tick + 1);
-            if (!riding.Bareback && riding.Kind.SaddleMesh.Length > 0)
+            if (!_horses.ContainsKey(riding.Mount) && riding.Kind.SaddleMesh.Length > 0) // a horse wears its own (Saddled)
                 world.Characters.Cold(mountSlot)!.SetBoneMesh(new BoneMesh(SaddleKey, riding.Kind.SaddleMesh, riding.Kind.Bone, riding.Kind.SaddleAt, Quaternion.Identity));
         }
     }

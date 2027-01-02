@@ -57,9 +57,16 @@ partial class CombatModeSystem
     const int HorseTicks = 15, HorsePhase = 7;
     const ulong ThrowSalt = 0x7468726f77UL, TameSalt = 0x74616d65UL, BoltSalt = 0x626f6c74UL;
 
-    sealed class HorseState(HorseBreed breed, float experience)
+    sealed class HorseState(ulong seed, HorseBreed breed, float size, float experience)
     {
+        /// <summary>Its lasting id, which its breed, its size and its beauty are rolled from.</summary>
+        public readonly ulong Seed = seed;
         public HorseBreed Breed = breed;
+        public readonly float Size = size;
+
+        /// <summary>How beautiful it is at its age (0 to 100), and what it is worth in cats.</summary>
+        public float Beauty;
+        public long Worth;
         public float Experience = experience;
         public float SavedExperience = experience;
         public float Panic;
@@ -72,6 +79,9 @@ partial class CombatModeSystem
         public long BoltUntil = -1;
         public long LastHitTick = long.MinValue / 2;
         public bool Wild;
+
+        /// <summary>What it wears on its back: with nothing there nobody rides it.</summary>
+        public SaddleKind Saddle;
         public HorseProfile Profile;
         public (float Athletics, float Strength, float Carry) Applied = (float.NaN, float.NaN, float.NaN);
     }
@@ -122,6 +132,8 @@ partial class CombatModeSystem
         _censusBiomes = null;
         ResetTrainers();
         ResetWhisperer();
+        ResetDealers();
+        _drawing.Clear();
     }
 
     void HashHorses(ref Meitou.Simulation.StateHasher hasher)
@@ -190,7 +202,7 @@ partial class CombatModeSystem
             if (!_horses.TryGetValue(id, out var h))
             {
                 var seed = world.LastingIds.GetOrGive(id).Value;
-                h = new HorseState(HorseFormulas.Breed(seed), world.SaveFields.Float(id, CharacterSaveRecord.Stats, ExperienceKey) ?? 0);
+                h = new HorseState(seed, HorseFormulas.Breed(seed), HorseFormulas.Size(seed), world.SaveFields.Float(id, CharacterSaveRecord.Stats, ExperienceKey) ?? 0);
                 _horses[id] = h;
             }
             h.Wild = cold.Faction == wildFaction;
@@ -201,7 +213,9 @@ partial class CombatModeSystem
             float calm = HorseFormulas.Calm(MathF.Max(TamingLevel(rider), TamingLevel(tamer)));
 
             var (danger, from) = DangerAround(world, slot, riderSlot: rider is null ? -1 : riderSlot, h, tick);
-            h.Profile = HorseFormulas.Profile(cold.Age, h.Experience, h.Breed);
+            h.Profile = HorseFormulas.Profile(cold.Age, h.Experience, h.Breed, h.Size);
+            h.Beauty = HorseFormulas.Beauty(h.Seed, cold.Age);
+            h.Worth = HorseFormulas.Worth(h.Profile, h.Size, h.Beauty, cold.Age);
             h.Danger = danger;
             h.Panic = HorseFormulas.Panic(h.Panic, danger, h.Profile.Fear, calm);
             if (danger > 0)
@@ -227,6 +241,7 @@ partial class CombatModeSystem
             else h.Noticed = 0;
 
             ApplyProfile(cold, h);
+            Saddled(cold, h);
             if (MathF.Abs(h.Experience - h.SavedExperience) >= 0.05f)
             {
                 world.SaveFields.SetFloat(id, CharacterSaveRecord.Stats, ExperienceKey, h.Experience);
@@ -244,6 +259,7 @@ partial class CombatModeSystem
             Startle(world, id, slot, _horses[id], from, tick);
         }
         Alarm(world, bolted, tick);
+        LookForDealers(world);
         _boardDue = true;
     }
 

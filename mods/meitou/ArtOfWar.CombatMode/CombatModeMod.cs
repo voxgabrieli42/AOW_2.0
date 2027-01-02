@@ -39,6 +39,12 @@ public sealed class CombatModeMod : IMod, IModDataPhase
         Group = "Riding",
     });
 
+    /// <summary>
+    /// The first of the players' people among the selected characters of a console command (<see cref="HorseBoard.FirstPerson"/>).
+    /// </summary>
+    static CharacterId? Person(ConsoleCommandContext c) =>
+        c.Snapshot.Extra<HorseBoard>()?.FirstPerson(c.Selected.Select(id => (id.Slot, id.Generation))) is { } who ? new CharacterId(who.Slot, who.Generation) : null;
+
     public void Initialize(ModContext context)
     {
         var tuning = CombatTuning.Load(Path.Combine(context.Folder, "config", "tuning.json"), context.LogError);
@@ -54,6 +60,8 @@ public sealed class CombatModeMod : IMod, IModDataPhase
         context.RegisterCommand("intent", new CombatIntentCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
         context.RegisterCommand("mount", new CombatMountToggleCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
         context.RegisterCommand("tame", new HorseTameCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
+
+        context.RegisterCommand("horse-deal", new HorseDealCodec(), (world, c) => CombatCommandRules.Owns(world, c, c.Character));
 
         // The horse board crosses from a server to the players who joined: their games run no world of their own to read horses from.
         context.RegisterSnapshotExtra("horses", new HorseBoardCodec());
@@ -95,11 +103,10 @@ public sealed class CombatModeMod : IMod, IModDataPhase
         });
         context.AddConsoleCommand("horse-tame", "horse-tame <c:slot.gen>", "the first selected character sneaks up on that wild horse to ride it out, as the menu's Tame does; again, it leaves the horse be", c =>
         {
-            if (c.Selected.Count == 0) return "select a character first";
+            if (Person(c) is not { } tamer) return "select a character first";
             if (c.Arguments.Count == 0 || HorseConsole.ParseId(c.Arguments[0]) is not { } named) return "which horse? horse-tame <c:slot.gen> (the horses command lists the wild ones)";
             if (HorseConsole.Refusal(c.Snapshot.Extra<HorseBoard>()?.Horse(named.Slot, named.Generation)?.Wild) is { } no) return no;
 
-            var tamer = c.Selected[0];
             c.Enqueue(new HorseTame(tamer, new CharacterId(named.Slot, named.Generation)) { Tick = c.Tick });
             return $"{HorseConsole.Name(tamer.Slot, tamer.Generation)} goes for {c.Arguments[0]}";
         });
@@ -116,7 +123,32 @@ public sealed class CombatModeMod : IMod, IModDataPhase
         toggle.After = InputAction.ToggleSneak;
         context.AddKeyAction("view", "Combat mode: first / third person", controller.ToggleView, Binding.Of(Key.V));
         context.AddKeyAction("mount", "Combat mode: mount / dismount", controller.ToggleMount, Binding.Of(Key.G));
-        var hud = new CombatHud(view, controller, context.LogError);
+        context.AddConsoleCommand("horse-dealers", "horse-dealers", "the horse dealers of the loaded world, and every horse they have for sale with its price", c =>
+        {
+            if (c.Snapshot.Extra<HorseBoard>() is not { } board) return "nothing is known of horses here yet";
+            if (board.Dealers.Count == 0) return "no horse dealer in the loaded world";
+
+            return string.Join("; ", board.Dealers.Select((d, i) => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"{HorseConsole.Name(d.Slot, d.Generation)} {d.Name} ({d.Kind}) at {d.X:0} {d.Z:0}, room for {d.Room}: ") + string.Join(", ", board.Horses.Where(h => h.Dealer == i)
+                    .Select(h => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                        $"{HorseConsole.Name(h.Slot, h.Generation)} c.{horses.Rules.Ask(h.Worth, d.Kind)} ({horses.Rules.Rank(h.Worth)}, speed {h.Speed:0.00}, strength {h.Strength:0.00}, size {h.Size:0.00}, beauty {h.Beauty:0})")))));
+        });
+        context.AddConsoleCommand("horse-deal", "horse-deal <c:slot.gen>", "the first selected character buys that horse from its dealer, or sells it to the nearest one if it is theirs, as the menu does", c =>
+        {
+            if (Person(c) is not { } person) return "select a character first";
+            if (c.Arguments.Count == 0 || HorseConsole.ParseId(c.Arguments[0]) is not { } named) return "which horse? horse-deal <c:slot.gen>";
+            if (c.Snapshot.Extra<HorseBoard>() is not { } board || board.Horse(named.Slot, named.Generation) is not { Wild: false } horse) return "no such horse to deal in";
+
+            bool sells = c.Snapshot.Characters.Any(x => x.Id == new CharacterId(named.Slot, named.Generation) && x.IsPlayer);
+            var at = c.Snapshot.Characters.FirstOrDefault(x => x.Id == new CharacterId(named.Slot, named.Generation))?.Position ?? default;
+            if ((sells ? board.DealerNear(at.X, at.Z) : horse.Dealer >= 0 ? board.Dealers[horse.Dealer] : null) is not { } dealer) return "no horse dealer near it";
+
+            long price = sells ? horses.Rules.Pays(horse.Worth, dealer.Kind) : horses.Rules.Ask(horse.Worth, dealer.Kind);
+            c.Enqueue(new HorseDeal(person, new CharacterId(named.Slot, named.Generation), new CharacterId(dealer.Slot, dealer.Generation), sells, price) { Tick = c.Tick });
+            return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{(sells ? "sells" : "buys")} {c.Arguments[0]} for c.{price} {(sells ? "to" : "from")} {dealer.Name}");
+        });
+
+        var hud = new CombatHud(view, controller, horses.Rules, context.LogError);
         context.AddFrame(frame =>
         {
             controller.Frame(frame);
@@ -124,6 +156,7 @@ public sealed class CombatModeMod : IMod, IModDataPhase
         });
         context.AddUi(hud);
         HostBridge.Patch(context.Harmony, context.Log);
+        HorseWindow.Patch(context.Harmony, context.Log);
     }
 }
 
@@ -132,7 +165,7 @@ public sealed class CombatModeMod : IMod, IModDataPhase
 /// the "Tame" row on a wild one, and the notice line for what happens to the player's own people at a horse. Everything about horses comes
 /// from the horse board in the game's snapshot, so a player who joined a server sees what the server's world knows.
 /// </summary>
-sealed class CombatHud(CombatModeView view, CombatController controller, Action<string> logError) : IUiExtension
+sealed class CombatHud(CombatModeView view, CombatController controller, HorseRules rules, Action<string> logError) : IUiExtension
 {
     /// <summary>
     /// Keys combat mode takes from the game while a character is in it (Space would pause, Tab and Q have their own meanings).
@@ -141,6 +174,9 @@ sealed class CombatHud(CombatModeView view, CombatController controller, Action<
 
     /// <summary>The newest board a frame saw: the right-click menu has no snapshot of its own.</summary>
     volatile HorseBoard _board = HorseBoard.Empty;
+
+    /// <summary>The viewing player's faction.</summary>
+    volatile int _mine = -1;
 
     /// <summary>The last event this game has shown, and the world it was of.</summary>
     long _shown = -1;
@@ -159,6 +195,7 @@ sealed class CombatHud(CombatModeView view, CombatController controller, Action<
         {
             var board = frame.Snapshot.Extra<HorseBoard>() ?? HorseBoard.Empty;
             _board = board;
+            _mine = frame.Snapshot.Viewer.Faction;
             if (frame.WorldNumber != _world || (board.Events.Count > 0 && board.Events.Max(e => e.Serial) < _shown))
             {
                 _world = frame.WorldNumber;
@@ -207,7 +244,7 @@ sealed class CombatHud(CombatModeView view, CombatController controller, Action<
         });
 
         registration.AddCharacterPanelLines(context =>
-            context.Snapshot.Extra<HorseBoard>()?.Horse(context.Id.Slot, context.Id.Generation) is { } horse ? HorseLines(horse) : []);
+            context.Snapshot.Extra<HorseBoard>() is { } board && board.Horse(context.Id.Slot, context.Id.Generation) is { } horse ? HorseLines(horse, board) : []);
 
         // "Tame" on a wild horse, for the first selected character: it sneaks up and rides the horse out. On the horse it is at already, the
         // row calls it off.
@@ -215,9 +252,7 @@ sealed class CombatHud(CombatModeView view, CombatController controller, Action<
         {
             var board = _board;
             var target = context.Target.Id;
-            if (context.Selected.Count == 0 || board.Horse(target.Slot, target.Generation) is not { Wild: true }) return [];
-
-            var tamer = context.Selected[0];
+            if (board.Horse(target.Slot, target.Generation) is not { Wild: true } || Person(context) is not { } tamer) return [];
             if (board.Handler(tamer.Slot, tamer.Generation) is not { } handler) return [];
 
             bool atIt = handler.HorseSlot == target.Slot && handler.HorseGeneration == target.Generation;
@@ -225,10 +260,32 @@ sealed class CombatHud(CombatModeView view, CombatController controller, Action<
             return [new UiMenuVerb(caption, () => context.Enqueue(new HorseTame(tamer, target) { Tick = context.Tick }))];
         });
 
+        // "Buy" on a horse a dealer has for sale, and "Sell" on the player's own beside a dealer: both at the horse's own price.
+        registration.AddCharacterMenuVerbs(context =>
+        {
+            var board = _board;
+            var target = context.Target;
+            if (board.Horse(target.Id.Slot, target.Id.Generation) is not { Wild: false } horse || Person(context) is not { } person) return [];
+
+            bool sells = target.IsPlayer && target.Faction == _mine;
+            var dealer = sells ? board.DealerNear(target.Position.X, target.Position.Z) : horse.Dealer >= 0 && horse.Dealer < board.Dealers.Count ? board.Dealers[horse.Dealer] : null;
+            if (dealer is null) return [];
+
+            long price = sells ? rules.Pays(horse.Worth, dealer.Kind) : rules.Ask(horse.Worth, dealer.Kind);
+            string cats = price.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+            var who = new CharacterId(dealer.Slot, dealer.Generation);
+            if (sells && dealer.Room <= 0) return [new UiMenuVerb($"Sell to {dealer.Name} (no room for another horse)", () => { }) { Unavailable = true }];
+
+            return [new UiMenuVerb(sells ? $"Sell to {dealer.Name} (c.{cats})" : $"Buy (c.{cats})", () => context.Enqueue(new HorseDeal(person, target.Id, who, sells, price) { Tick = context.Tick }))];
+        });
+
         registration.AddKeyInput(input => controller.Active && input.Kind == UiKeyInputKind.Down && Taken.Contains(input.Key));
     }
 
-    static IEnumerable<UiCharacterLine> HorseLines(BoardHorse h)
+    CharacterId? Person(UiMenuContext context) =>
+        _board.FirstPerson(context.Selected.Select(id => (id.Slot, id.Generation))) is { } who ? new CharacterId(who.Slot, who.Generation) : null;
+
+    IEnumerable<UiCharacterLine> HorseLines(BoardHorse h, HorseBoard board)
     {
         string fear = h.Fear switch { < 0.45f => "steady", < 0.8f => "calm", < 1.1f => "wary", < 1.4f => "skittish", _ => "flighty" };
         string age = HorseRules.AgeWord(h.Age);
@@ -244,10 +301,27 @@ sealed class CombatHud(CombatModeView view, CombatController controller, Action<
             Tooltip: $"Running speed against a grown average horse (breed x{h.BreedSpeed:0.00}). Quickest just after it grows up.");
         yield return new UiCharacterLine("Strength", $"x{h.Strength:0.00}", Bar: Math.Clamp(h.Strength / 1.4f, 0, 1),
             Tooltip: $"Strength and carrying against a grown average horse (breed x{h.BreedStrength:0.00}). Grows with age, fades when old.");
+        yield return new UiCharacterLine("Size", $"x{h.Size:0.00}", Bar: Math.Clamp((h.Size - 0.8f) / 0.4f, 0, 1),
+            Tooltip: "Its build against an average horse of its age, for life. A big horse is stronger and costs more.");
+        yield return new UiCharacterLine("Beauty", $"{h.Beauty:0}", Bar: Math.Clamp(h.Beauty / 100, 0, 1),
+            Tooltip: "0 to 100, its own for life. At its best from the time it is grown until it ages; most are about 50, and one in a hundred is a wonder.");
         yield return new UiCharacterLine("Fear", $"{fear} ({h.Fear:0.00})", Bar: Math.Clamp(h.Fear / 1.6f, 0, 1),
             Tooltip: "How easily it panics and bolts or throws its rider, and how soon a wild one notices you. Young horses are flighty; battles and age steady it; Horse Whisperer calms it.");
         yield return new UiCharacterLine("Battles", $"{h.Experience:0.0} ({h.Seasoned * 100:0}% seasoned)", Bar: h.Seasoned,
             Tooltip: "Combat experience: time under danger and hits taken. A seasoned horse is calmer, a little stronger and faster.");
+        if (!h.Wild)
+        {
+            yield return new UiCharacterLine("Saddle", HorseBoard.Word(h.Saddle),
+                Tooltip: "What it wears in its pack slot. A horse is ridden with a saddle on: buy one from a horse dealer, or buy the blueprint there and make it of leather and cloth at a leather bench. Barding is a war saddle: dearer, with a pack animal's bags.");
+        }
+        yield return new UiCharacterLine("Worth", $"c.{h.Worth.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} ({HorseBoard.Word(rules.Rank(h.Worth))})",
+            Tooltip: "From its speed most of all, then its strength, size, beauty, temper, battles and the years it has left. A stable asks more than this and pays about half; nomads ask it and pay less.");
+        if (h.Dealer >= 0 && h.Dealer < board.Dealers.Count)
+        {
+            var dealer = board.Dealers[h.Dealer];
+            yield return new UiCharacterLine("For sale", $"c.{rules.Ask(h.Worth, dealer.Kind).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}",
+                Tooltip: $"Right-click it to buy it from {dealer.Name}, or talk to them.");
+        }
     }
 
     static float Fill(float value, float max) => max > 0 ? Math.Clamp(value / max, 0, 1) : 0;

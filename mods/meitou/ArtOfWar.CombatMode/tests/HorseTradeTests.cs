@@ -1,4 +1,5 @@
 using ArtOfWar.CombatMode.Rules;
+using ArtOfWar.CombatMode.Sim;
 using Xunit;
 
 namespace ArtOfWar.CombatMode.Tests;
@@ -161,6 +162,44 @@ public class HorseTradeTests
         Assert.Null(HorseRules.NoDeal(near: true, room: 1, money: 0, price: 6_000, shown: 6_000, sells: true));
         Assert.Equal(HorseMoment.NoRoom, HorseRules.NoDeal(near: true, room: 0, money: 0, price: 6_000, shown: 6_000, sells: true));
         Assert.Null(HorseRules.NoDeal(near: true, room: 0, money: 20_000, price: 12_000, shown: 12_000, sells: false)); // their stable being full is no matter to a buyer
+    }
+
+    #endregion
+
+    #region Who deals
+
+    static readonly HorseConfig Config = HorseConfig.Load(Path.Combine(AppContext.BaseDirectory, "config", "horses.json"));
+
+    [Fact]
+    public void A_stable_is_a_dealer_with_a_house_in_a_town_and_the_same_people_on_the_road_are_nomads()
+    {
+        Assert.Equal(DealerKind.Stable, Config.DealerOf("aow_horse_stable", "Horse Stable", inTown: true));
+        Assert.Equal(DealerKind.Stable, Config.DealerOf("aow_horse_traders", "Horse Traders", inTown: true)); // those a save has in a town already
+        Assert.Equal(DealerKind.Nomads, Config.DealerOf("aow_horse_traders", "Horse Traders", inTown: false));
+        Assert.Equal(DealerKind.Nomads, Config.DealerOf("63537-rebirth.mod", "Merchant Nomads", inTown: false));
+    }
+
+    [Fact]
+    public void Armies_trainers_and_herds_deal_in_no_horses()
+    {
+        Assert.Null(Config.DealerOf("aow_horse_trainer", "Horse Trainer", inTown: true));
+        Assert.Null(Config.DealerOf("aow_wild_horse_herd_many", "Wild Horses", inTown: false));
+        Assert.Null(Config.DealerOf("1161-gamedata.base", "Caravan", inTown: false));
+        Assert.Null(Config.DealerOf(null, null, inTown: false));
+    }
+
+    [Fact]
+    public void Whoever_keeps_a_stable_knows_the_trade_and_the_census_counts_them()
+    {
+        Assert.True(Config.IsTradeSquad("aow_horse_stable"));
+        Assert.Equal("stable", Config.SquadKind("aow_horse_stable", "Horse Stable"));
+    }
+
+    [Fact]
+    public void Nomads_lead_fewer_horses_than_a_stable_keeps()
+    {
+        Assert.True(Config.Stable.Horses.Max < Config.Stable.House.Horses.Max);
+        Assert.True(Config.Stable.Horses.Max <= new HorseTuning().NomadsRoom && Config.Stable.House.Horses.Max <= new HorseTuning().StableRoom);
     }
 
     #endregion

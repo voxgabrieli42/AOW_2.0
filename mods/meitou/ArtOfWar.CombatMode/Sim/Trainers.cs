@@ -243,22 +243,30 @@ partial class CombatModeSystem
     /// </summary>
     bool JoinFaction(World world, CharacterId horseId, int horseSlot, CharacterId tamerId, CharacterCold tamer)
     {
-        if (world.SystemOf<PopulationSystem>() is not { } population || world.Squads.Find(tamer.SquadId) is not { Dead: false } own) return false;
+        if (!TakeIn(world, horseId, horseSlot, tamerId, tamer, out string where) || world.SystemOf<PopulationSystem>() is not { } population) return false;
 
-        bool joined = population.Defect(world, horseId, tamer.Faction, own.Id);
-        string where = "their own squad";
-        if (!joined)
-        {
-            var strings = StringOf(world, tamerId, tamer, own, world.Characters.Previous[horseSlot].Position);
-            joined = population.Defect(world, horseId, tamer.Faction, strings.Id);
-            where = $"their string (squad {strings.Id})";
-        }
-        if (!joined) return false;
-
-        world.CharacterTags.Set(horseId, ModId, KeeperPrefix + world.LastingIds.GetOrGive(tamerId).Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         BrokenIn++;
         string faction = population.Data is { } data && tamer.Faction >= 0 && tamer.Faction < data.Factions.Count ? data.ShownFactionName(tamer.Faction) : $"faction {tamer.Faction}";
         log($"horses: {tamer.Name} of {faction} broke in a wild horse (c:{horseId.Slot}.{horseId.Generation}): it is {faction}'s now, in {where}");
+        return true;
+    }
+
+    /// <summary>
+    /// A horse of no player's goes to somebody who is no player's, a trainer or a dealer: into their own squad, else into their string; and it is theirs
+    /// to keep (the tag). False when the game refuses both.
+    /// </summary>
+    bool TakeIn(World world, CharacterId horseId, int horseSlot, CharacterId keeperId, CharacterCold keeper, out string where)
+    {
+        where = "their own squad";
+        if (world.SystemOf<PopulationSystem>() is not { } population || world.Squads.Find(keeper.SquadId) is not { Dead: false } own) return false;
+
+        if (!population.Defect(world, horseId, keeper.Faction, own.Id))
+        {
+            var strings = StringOf(world, keeperId, keeper, own, world.Characters.Previous[horseSlot].Position);
+            where = $"their string (squad {strings.Id})";
+            if (!population.Defect(world, horseId, keeper.Faction, strings.Id)) return false;
+        }
+        world.CharacterTags.Set(horseId, ModId, KeeperPrefix + world.LastingIds.GetOrGive(keeperId).Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         return true;
     }
 

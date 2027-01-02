@@ -257,7 +257,7 @@ partial class CombatModeSystem : ISnapshotSource
             }
 
             // On its back, with no saddle: the mod holds the rider there while the horse bucks.
-            _riding[tamerId] = new Riding(taming.Horse, kind, Bareback: true);
+            _riding[tamerId] = new Riding(taming.Horse, kind);
             tamer.ModHold = new CharacterHold(carrier);
             taming.Riding = true;
             taming.Try = 1;
@@ -363,7 +363,7 @@ partial class CombatModeSystem : ISnapshotSource
         {
             float age = table.TryResolveNext(id, out int slot) && table.Cold(slot) is { } cold ? cold.Age : 1;
             rows.Add(new BoardHorse(id.Slot, id.Generation, age, h.Experience, h.Profile.Speed, h.Profile.Strength, h.Profile.Fear, h.Profile.Seasoned,
-                h.Breed.Speed, h.Breed.Strength, h.Wild, tick < h.BoltUntil, Math.Clamp(h.Noticed, 0, 1), Size: 1, Beauty: 0, Worth: 0, SaddleKind.None, Dealer: -1));
+                h.Breed.Speed, h.Breed.Strength, h.Wild, tick < h.BoltUntil, Math.Clamp(h.Noticed, 0, 1), h.Size, h.Beauty, h.Worth, h.Saddle, _forSale.GetValueOrDefault(id, -1)));
         }
 
         var handlers = new List<BoardHandler>();
@@ -377,7 +377,9 @@ partial class CombatModeSystem : ISnapshotSource
                 taming?.Horse.Slot ?? -1, taming?.Horse.Generation ?? -1, taming?.Riding ?? false, taming?.Try ?? 0));
         }
 
-        _board = new HorseBoard(tick, rows, handlers, [], [.. _events]);
+        var dealers = _dealers.Select(d => new BoardDealer(d.Leader.Slot, d.Leader.Generation, d.Kind, d.Name, table.Previous[d.Slot].Position.X,
+            table.Previous[d.Slot].Position.Z, HorseFormulas.Room(d.Kind, d.Has), d.Kind == DealerKind.Stable ? HorseFormulas.Tuning.StablePays : HorseFormulas.Tuning.NomadsPay)).ToList();
+        _board = new HorseBoard(tick, rows, handlers, dealers, [.. _events]);
         _boardDue = false;
     }
 
