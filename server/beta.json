@@ -4,5 +4,5 @@
   "meitou": "0.31.1",
   "maxPlayers": 16,
   "world": "mod",
-  "mods": ["kenshi-races", "building-variety", "husbandry", "storage", "kenzzz", "sparring", "together", "art-of-war", "combat-mode"]
+  "mods": ["kenshi-races", "building-variety", "husbandry", "storage", "kenzzz", "sparring", "path-telemetry", "together", "art-of-war", "combat-mode"]
 }

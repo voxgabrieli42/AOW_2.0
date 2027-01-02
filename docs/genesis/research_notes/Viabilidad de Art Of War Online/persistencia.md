@@ -69,7 +69,7 @@ A process crash loses at most about 30 s of the strategic world and about 60 s o
 ## Q3. How should the servers be supervised so they restart on their own? systemd user units with linger, pm2, or tmux, and health checks.
 
 ### Takeaway
-Today nothing restarts a crashed server. play.sh exits when any child dies, except for the season-end code 75, and tmux does not survive a reboot. The host's polkit policy lets gabriel enable linger without sudo. That makes systemd user units with `Restart=always` the strongest option, starting at boot and with no root needed. Because this is a shared host whose rules only explicitly mention gabriel's own pm2, enabling linger should be agreed with the host admin first. pm2 is the fallback: it restarts on crash but cannot start at boot without sudo, except through `crontab @reboot pm2 resurrect`.
+Today nothing restarts a crashed server. play.sh exits when any child dies, except for the season-end code 75, and tmux does not survive a reboot. The host's polkit policy lets operator enable linger without sudo. That makes systemd user units with `Restart=always` the strongest option, starting at boot and with no root needed. Because this is a shared host whose rules only explicitly mention operator's own pm2, enabling linger should be agreed with the host admin first. pm2 is the fallback: it restarts on crash but cannot start at boot without sudo, except through `crontab @reboot pm2 resurrect`.
 
 ### Cited Findings
 **Current supervision**
@@ -78,9 +78,9 @@ Today nothing restarts a crashed server. play.sh exits when any child dies, exce
 - Observed tmux sessions: `0`, `aow` and `bots`, created Dec 8.
 
 **Host constraints (observed)**
-- systemd user manager: `systemctl --user` reports `running`. `loginctl show-user gabriel -p Linger` returns `Linger=no`, and there is no `~/.config/systemd/user` directory.
+- systemd user manager: `systemctl --user` reports `running`. `loginctl show-user operator -p Linger` returns `Linger=no`, and there is no `~/.config/systemd/user` directory.
 - The polkit action `org.freedesktop.login1.set-self-linger` has `allow_any=yes`, `allow_inactive=yes` and `allow_active=yes` in `/usr/share/polkit-1/actions/org.freedesktop.login1.policy`. The file was read locally; local overrides were not checked because /etc is off-limits.
-- pm2 7.1.4 is installed at `~/.local/bin/pm2`; gabriel's pm2 runs `idle-bot` and `kenshi-download`, and `~/.pm2/dump.pm2` exists. gabriel has no crontab, but the `crontab` command is available.
+- pm2 7.1.4 is installed at `~/.local/bin/pm2`; operator's pm2 runs `idle-bot` and `kenshi-download`, and `~/.pm2/dump.pm2` exists. operator has no crontab, but the `crontab` command is available.
 - Rule from `~/.claude/CLAUDE.md`: no sudo; own pm2 only; ports 4000-4099. The game's UDP port 27800 lies outside that range, which is worth flagging separately.
 
 **Reference documentation**
@@ -103,7 +103,7 @@ Today nothing restarts a crashed server. play.sh exits when any child dies, exce
 | Allowed by host rules | Yes | Yes, explicitly | Not forbidden; check with admin |
 
 - Recommendation: split play.sh into two independent supervised processes, `aow-strategic` and `aow-game`, plus the bots. The game server already reconnects to the bridge, and the strategic server marks everyone offline on resume, so they do not need to share fate. The season wipe (exit 75) becomes just another restart. The `world.kmpsave` archiving step moves to an `ExecStartPre=` or a pm2 pre-start wrapper.
-- systemd user unit sketch (after `loginctl enable-linger gabriel`, with admin consent):
+- systemd user unit sketch (after `loginctl enable-linger operator`, with admin consent):
   `Restart=always`, `RestartSec=5`, `RestartSteps=5`, `RestartMaxDelaySec=120`, `KillSignal=SIGINT`, `TimeoutStopSec=60`, `ExecStartPre=` a backup-snapshot script, and `StartLimitIntervalSec=0` so systemd never gives up.
 - Health checks:
   - Strategic: a systemd timer or pm2 cron runs every 60 s and probes `GET 127.0.0.1:4043/v1/season`, which already exists and is used by aow-restart. It also probes a new `/healthz` that reports `savedAt`/`saveError` from `meta()` (`server.js:86`). The process is restarted if the save is older than 3 intervals or the probe fails 3 times.
@@ -211,7 +211,7 @@ Make the strategic server the durable heart of the world: crash-safe snapshots w
 
 **C. Supervision**
 1. Replace "play.sh in tmux" with three supervised units: `aow-strategic`, `aow-game` (with an `ExecStartPre=` doing the season-archive step from `play.sh:37-40`), and `aow-bots`/caravan.
-2. Preferred: systemd user units with `loginctl enable-linger gabriel`, which polkit on this host allows without sudo; confirm with the admin first. Settings: `Restart=always`, back-off via `RestartSteps`, `KillSignal=SIGINT`, `TimeoutStopSec=60`, and a 60 s health timer. Season wipe exit code 75 becomes an ordinary restart.
+2. Preferred: systemd user units with `loginctl enable-linger operator`, which polkit on this host allows without sudo; confirm with the admin first. Settings: `Restart=always`, back-off via `RestartSteps`, `KillSignal=SIGINT`, `TimeoutStopSec=60`, and a 60 s health timer. Season wipe exit code 75 becomes an ordinary restart.
 3. Fallback that fits the host rules exactly: own pm2 with `exp_backoff_restart_delay`, a long `kill_timeout`, `pm2 save`, and `crontab @reboot ~/.local/bin/pm2 resurrect`, plus a pm2 cron job or small health-probe process.
 4. Keep `~/aow-restart`'s pre-restart copy, but let the in-process backup ring be the primary recovery source. Add pruning to `~/aow-backups`.
 5. Off-VM copy: a nightly `rsync` or upload of `data/backups/daily` to another machine. A VM disk loss is the one failure the in-place ring cannot survive.

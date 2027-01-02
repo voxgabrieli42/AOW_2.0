@@ -15,6 +15,7 @@
   "storage",
   "kenzzz",
   "SparringMeitou",
+  "MeitouPathTelemetry",
   "artofwar.together",
   "art-of-war",
   "artofwar.combatmode"
@@ -272,6 +273,31 @@
    "packages": []
   },
   {
+   "id": "path-telemetry",
+   "name": "Pathfinding Telemetry",
+   "creator": "kayser195",
+   "link": "https://github.com/kayser195",
+   "page": "https://github.com/kayser195/MeitouPathTelemetry",
+   "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3860249113",
+   "licence": "MIT",
+   "use": "tool",
+   "what": "Measures how people find their way: how long a path takes, where somebody stands stuck or a squad falls apart, and who it was. It changes nothing in the game. What it measured goes to a file on the same computer, and nowhere else.",
+   "meets": "The horses, their riders and the people our mods put in the world walk the game's own ground. This tells whoever keeps the server where they get stuck, with the place and the names.",
+   "why": "A player gains nothing from it. But Meitou wants the same mods on both sides, so it comes along while the server is being measured.",
+   "packages": [
+    {
+     "id": "MeitouPathTelemetry",
+     "built": "https://github.com/kayser195/MeitouPathTelemetry/tree/3de69fa4f99cab831460780f334f45bbed1c43eb",
+     "changed": "one line of its manifest, so that it starts on Meitou 0.31.1. Its creator asks for 0.33.0 or later.",
+     "version": "0.4.2",
+     "folder": "MeitouPathTelemetry",
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.3/MeitouPathTelemetry-0.4.2.zip",
+     "size": 119099,
+     "sha256": "30f1e661aa5a6c5b4851e4ad279209e836f4395ee772971ed9c4a615b8b7d3f3"
+    }
+   ]
+  },
+  {
    "id": "squad-arena",
    "name": "Squad Arena",
    "creator": "TheIvoryDisaster",
@@ -485,7 +511,7 @@
    "creator": "Art Of War Online",
    "own": true,
    "link": "https://github.com/voxgabrieli42/AOW_2.0",
-   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.6.2/src/ArtOfWar.Meitou",
+   "page": "https://github.com/voxgabrieli42/AOW_2.0/tree/mods-v0.6.3/src/ArtOfWar.Meitou",
    "licence": "GPL-3.0",
    "use": "yes",
    "what": "The nations, their armies and their battles on the game's own map (M), the news of the wars as you play, and how the world stands (U).",
@@ -493,11 +519,11 @@
    "packages": [
     {
      "id": "art-of-war",
-     "version": "0.9.2",
+     "version": "0.9.3",
      "folder": "ArtOfWar",
-     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.2/ArtOfWar-0.9.2.zip",
-     "size": 390828,
-     "sha256": "3c34e1cb3658b9659eef82a4e997c7df58db8a704e5cf15eafdd81ab76c48d17"
+     "url": "https://github.com/voxgabrieli42/AOW_2.0/releases/download/mods-v0.6.3/ArtOfWar-0.9.3.zip",
+     "size": 1016652,
+     "sha256": "09aee2a77fbe3a83b3f0d943ed9086594e2f1cea16d8fb7844ee1b36eae0daeb"
     }
    ]
   },
