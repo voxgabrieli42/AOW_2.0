@@ -5,7 +5,7 @@ the camera, and the same picture goes to YouTube, Twitch, Instagram and TikTok a
 
 It films the **war map**, not Kenshi's 3D world. The map is what this server has: every place, army and battle, live. Kenshi's own
 picture needs a player's game and a graphics card to capture it, which is the later part of the broadcast in
-[docs/BATTLES.md](../docs/BATTLES.md).
+[docs/mechanics/BATTLES.md](../docs/mechanics/BATTLES.md).
 
 ```
  map API (/v1/map)                      server.mjs, port 4046                      stream.mjs

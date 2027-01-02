@@ -13,7 +13,7 @@ Meitou, and nobody has measured more than 100. Past 200 the path is one shared s
 ## What changed: Meitou has a dedicated server
 
 When the first edition was designed, the only Kenshi multiplayer was the KenshiMP line on RE_Kenshi, and our own load test showed that it
-cannot be the base of a large world (`docs/DESIGN.md` §11): a hard cap of 16 players, clients that own their characters' positions, the first
+cannot be the base of a large world (`docs/genesis/DESIGN.md` §11): a hard cap of 16 players, clients that own their characters' positions, the first
 client simulating every NPC, every entity sent to every client every tick, and players dropping at about 100 bots. In November 2026 Meitou's
 maintainer still called multiplayer "kinda far off" ([MeitouClient #749](https://github.com/VlcekM/MeitouClient/issues/749)).
 
@@ -42,7 +42,7 @@ The tick budget at 30 Hz is 33 ms. With 100 players and 3,000 extra characters a
 machine, so a crowded world is close to the edge. Under 50 ms of delay with 1% loss, the worst gap between frames a bot saw doubled (136 to
 262 ms); at 5% loss it reached 792 ms. A real player at about 400 ms saw characters flicker before the send pacing was added.
 
-**Compared with the first edition's sync server** (our own load test, `docs/DESIGN.md` §11.2, 104 bots on loopback): the KenshiMP server sent
+**Compared with the first edition's sync server** (our own load test, `docs/genesis/DESIGN.md` §11.2, 104 bots on loopback): the KenshiMP server sent
 117 to 170 KB/s to each client and still dropped players or delivered only 11 to 69% of the updates; Meitou sends 43 KB/s to each of 100 and
 applies every frame. Meitou already does what §11.2 recommended: updates by zone, deltas, and a per-client budget.
 
@@ -65,7 +65,7 @@ applies every frame. Meitou already does what §11.2 recommended: updates by zon
 ```
 
 - **The strategic world runs only on the server.** `StrategicSystem` already runs `ArtOfWar.Core` on the game's clock and keeps it in the game
-  save (`docs/MEITOU.md`). On a server that is one world for everyone, saved in the same file as the Kenshi world, so the two can never
+  save (`docs/platform/MEITOU.md`). On a server that is one world for everyone, saved in the same file as the Kenshi world, so the two can never
   disagree after a restore.
 - **Every player sees it through a networked snapshot extra.** Today `WarMap` and `Notices` read `WorldSnapshot.Extra<StrategicView>()`. A joined
   game has no world, so that extra is empty there until the mod registers a codec for it (`RegisterSnapshotExtra`, API 9). This is the first
@@ -85,7 +85,7 @@ applies every frame. Meitou already does what §11.2 recommended: updates by zon
 
 ## The rules we follow
 
-These are the rules of Meitou's server integration, plus the ones our own Steam research set (`reports/Viabilidad de Art Of War Online.md` on
+These are the rules of Meitou's server integration, plus the ones our own Steam research set (`docs/genesis/reports/Viabilidad de Art Of War Online.md` on
 the `worktree-kenshi-client-integration` branch, and `src/ArtOfWar.Steam`, reserved for that work).
 
 1. **The server is the authority.** Nothing a player's game sends is trusted beyond its seat: every new command type has an `allow` check.
@@ -95,14 +95,14 @@ the `worktree-kenshi-client-integration` branch, and `src/ArtOfWar.Steam`, reser
    clear permission, so the public server does not depend on it, and an `ArtOfWar.Steam` with our own App ID needs Lo-Fi Games' written
    consent first.
 4. **The player count comes from our server**, never from Steam (Steam's figure for 233860 counts everyone playing Kenshi).
-5. **Our name and art stay clear of Lo-Fi's marks** as the report advises; `docs/NAMING.md` holds the current names.
+5. **Our name and art stay clear of Lo-Fi's marks** as the report advises; `docs/genesis/NAMING.md` holds the current names.
 
 ## What "robust" takes
 
 | Risk | Today | Needed |
 |---|---|---|
 | Losing play on a stop | Meitou autosaves every 10 minutes; `docker stop` (SIGTERM) exits **without saving** | Stop only through RCON `stop` (saves first); a timed RCON `save` every few minutes; a supervisor that restarts it (`--restart unless-stopped`) |
-| A damaged save | Kept as `autosave0`-`2` on the volume; the Node server renames a bad `world.json` and **starts a new world** | **Done** except the machine: hourly copies kept 2 days and daily ones 14, with checksums, and a restore that sets the saves aside, tested on a real server ([server/README.md](../server/README.md#backups-and-restore)). The target is a folder or an rsync address: a second machine is still to be set up |
+| A damaged save | Kept as `autosave0`-`2` on the volume; the Node server renames a bad `world.json` and **starts a new world** | **Done** except the machine: hourly copies kept 2 days and daily ones 14, with checksums, and a restore that sets the saves aside, tested on a real server ([server/README.md](../../server/README.md#backups-and-restore)). The target is a folder or an rsync address: a second machine is still to be set up |
 | A bad AOW save | The mod logs it and starts a new strategic world | **Done** for a server that serves its nations: it runs without any, says so, and its saves keep the bad data |
 | Crowding | 100 bots spread out fit; a town full of players is unmeasured | **Measured** with 50 and 100 bots in one town, the mod on (the spread runs may not have loaded the bots' towns: [results](#load-test-results)); 200 not tried, and bots are not players |
 | Eavesdropping | UDP and TCP are in the clear (Meitou's own note); only Steam's transport is encrypted | Accept for now and say so; never send passwords over the game link (the map API uses TLS) |
@@ -144,7 +144,7 @@ Nobody was refused, closed or dropped, and none of the runs came near the memory
 
 Meitou caps a server at 200 seats, and one Kenshi world on one machine is the limit of its design. An MMO with more players at once needs
 several Meitou servers, each a full copy of the Kenshi map with its own NPCs. What they can share is the strategic world: one set of nations,
-armies, wars and markets, run by an `ArtOfWar.Server` that every shard's mod talks to (the bridge protocol of `docs/BRIDGE.md` already does
+armies, wars and markets, run by an `ArtOfWar.Server` that every shard's mod talks to (the bridge protocol of `docs/platform/BRIDGE.md` already does
 this between a game server and the strategic server, outage and resync included). A player lives on one shard; the nation they serve is on all
 of them. This is a later stage, and only worth starting once one server is regularly full.
 
@@ -165,9 +165,9 @@ of them. This is a later stage, and only worth starting once one server is regul
 
 - Steam identities (`steam_<id>`) are marked untested in Meitou's own docs; key files are what has been verified. Losing a key file means a new
   clan until an admin gives the old one back.
-- How a strategic battle and a real Kenshi fight meet (`docs/BATTLES.md`) is still open; on one server both are in the same process, which
+- How a strategic battle and a real Kenshi fight meet (`docs/mechanics/BATTLES.md`) is still open; on one server both are in the same process, which
   should make it easier, but nothing is designed yet.
-- Meitou is GPL-3.0-or-later. Running it on our server is fine; distributing the mod alongside it needs GPL-compatible terms (`docs/MEITOU.md`,
+- Meitou is GPL-3.0-or-later. Running it on our server is fine; distributing the mod alongside it needs GPL-compatible terms (`docs/platform/MEITOU.md`,
   "Licence"). The repository still has no licence.
 - Meitou moves fast (protocol and API versions change between releases). The server and the mod must be upgraded together, and the mod pinned to
   the release it was built for.

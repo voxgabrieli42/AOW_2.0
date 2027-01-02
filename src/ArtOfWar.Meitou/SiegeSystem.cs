@@ -9,7 +9,7 @@ using World = Meitou.Simulation.World;
 namespace ArtOfWar.MeitouMod;
 
 /// <summary>
-/// Building destruction (docs/SIEGE.md): siege ammunition that lands next to a town building damages it by its wall material
+/// Building destruction (docs/mechanics/SIEGE.md): siege ammunition that lands next to a town building damages it by its wall material
 /// (<see cref="Siege"/>), fire pots and bombs set timber burning, and at 0 Meitou turns the building into its ruin
 /// (<c>world.Fixtures.DamageBuilding</c>, Meitou 0.28+). Serial, in the tick (SlowWorld): every client of a shared world does the same.
 /// </summary>

@@ -1,4 +1,4 @@
-// aow_game_bridge.hpp: the module a game server embeds to talk to the strategic server (docs/BRIDGE.md).
+// aow_game_bridge.hpp: the module a game server embeds to talk to the strategic server (docs/platform/BRIDGE.md).
 //
 // All network work happens on a private thread, so the game loop NEVER blocks on the bridge: an unreachable or
 // slow strategic server costs the game nothing. The game loop calls the uplink functions (cheap, thread-safe,

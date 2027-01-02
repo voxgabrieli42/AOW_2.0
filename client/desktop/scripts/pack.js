@@ -2,7 +2,7 @@
 'use strict';
 // Packs the client for one platform into dist/ArtOfWarOnline-<version>-<rid>/ and zips it as
 // dist/ArtOfWarOnline-<version>-<rid>.zip: one top folder holding ArtOfWarOnline(.exe). This is the release asset the
-// Art Of War Online setup downloads (client-v<version> releases of this repository; docs/NAMING.md).
+// Art Of War Online setup downloads (client-v<version> releases of this repository; docs/genesis/NAMING.md).
 //   node scripts/pack.js win32 x64      (needs `zip` on PATH, or PowerShell on Windows; --no-zip: only the folder)
 const fs = require('node:fs');
 const path = require('node:path');

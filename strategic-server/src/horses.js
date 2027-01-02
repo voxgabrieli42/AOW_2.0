@@ -1,4 +1,4 @@
-// Horses (docs/HORSES.md). Wild herds live round every place, as many as its land carries: plains feed many, hills fewer, forest, desert and
+// Horses (docs/mechanics/HORSES.md). Wild herds live round every place, as many as its land carries: plains feed many, hills fewer, forest, desert and
 // mountain few, a swamp hardly any. Horse trainers (a job of the court, like any other) break them in for their nation, at the place where
 // they are; the nation keeps the horses in its stables, and its armies ride them. A mounted army charges harder where the ground lets it
 // (battle.js) and marches faster (units.js); horses fall with the men, and those that come home go back to the stables.

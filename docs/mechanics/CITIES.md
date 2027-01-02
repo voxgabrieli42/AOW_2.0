@@ -59,7 +59,7 @@ closed; a newcomer who crosses somebody's land gives up its own protection. The 
 
 ## In the game
 
-Kenshi's towns are the places of the strategic world ([MEITOU.md](MEITOU.md)). Each strategic day the game mod writes what their magistrates need to know
+Kenshi's towns are the places of the strategic world ([MEITOU.md](../platform/MEITOU.md)). Each strategic day the game mod writes what their magistrates need to know
 into its own folder, as `cities.json` (`src/ArtOfWar.Core/Hosting/CityFeed.cs`): for each place a nation holds, where it stands in the game's world, who
 keeps it, whether an enemy army is at it or a day's march away, and whether one of the besiegers' spies opened its gate in the last three days. A world
 not yet put on the game's towns writes no places.
@@ -144,7 +144,7 @@ and of the 90 with a piece of wall within 26 m, that piece lies within 30 degree
   fire them itself (`CombatSystem.ModShot`, `GunTarget`).
 - **No gatehouse is built**: the town's own gates are what its magistrate locks.
 - **What happens in the game does not move the war**: a magistrate killed there still keeps the place, and a town taken on the map keeps its Kenshi
-  rulers in the game ([MEITOU.md](MEITOU.md)).
+  rulers in the game ([MEITOU.md](../platform/MEITOU.md)).
 
 ## Where it is
 

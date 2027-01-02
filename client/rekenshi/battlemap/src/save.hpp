@@ -1,6 +1,6 @@
 // Kenshi's files: saved games and game data share one format. Reads what a character owns, and moves goods and cats in or out of a saved game.
 // Everything not understood is kept byte for byte, and a file that does not come out the same as it went in is never changed.
-// Layout, found by reading real saves: docs/TRADE.md.
+// Layout, found by reading real saves: docs/mechanics/TRADE.md.
 #pragma once
 #include <algorithm>
 #include <cmath>

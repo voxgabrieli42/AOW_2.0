@@ -32,7 +32,7 @@ the archived `art-of-war-kenshi` repository.
 | `client/setup/` | the Windows setup (one exe) |
 | `server/` | the beta server: one command, for a handful of testers (pm2 names `aow-<part>`) |
 | `client/rekenshi/` | **legacy:** the RE_Kenshi plugin `KenshiAoW.dll` and its Linux and Windows installers, kept for players on unmodified Kenshi |
-| `discord-bot/`, `loadtest/`, `tools/`, `docs/`, `reports/`, `research_notes/` | as before |
+| `discord-bot/`, `loadtest/`, `tools/`, `docs/`, `docs/genesis/reports/`, `docs/genesis/research_notes/` | as before |
 
 ## Ids
 
@@ -49,7 +49,7 @@ the archived `art-of-war-kenshi` repository.
 |---|---|
 | `client-v<version>` | `ArtOfWarOnline-<version>-win-x64.zip`, `ArtOfWarOnline-<version>-linux-x64.zip` (one top folder, `ArtOfWarOnline(.exe)` inside), and `ArtOfWarOnline-Setup.exe` with no version in its name so `/releases/latest/download/ArtOfWarOnline-Setup.exe` always works |
 | `mod-v<version>` | `ArtOfWar.Meitou-<version>.zip`, the Meitou mod folder |
-| `beta-server` | `server.json`, where the beta server is now; the server writes it ([server/](../server/README.md)). A pre-release, so it is never "latest" |
+| `beta-server` | `server.json`, where the beta server is now; the server writes it ([server/](../../server/README.md)). A pre-release, so it is never "latest" |
 
 ## Branches
 

@@ -1,6 +1,6 @@
 # Load test of the Meitou game server
 
-Meitou's own bot swarm against the beta's game server, on one machine. Results and what they do and do not say: [docs/ONE-WORLD.md](../../docs/ONE-WORLD.md#load-test-results).
+Meitou's own bot swarm against the beta's game server, on one machine. Results and what they do and do not say: [docs/platform/ONE-WORLD.md](../../docs/platform/ONE-WORLD.md#load-test-results).
 
 ```bash
 node loadtest/meitou/setup.mjs                                         # ~/aow-lt from ~/aow-server (read only there): Meitou twice, a copy of the newest save, the mods

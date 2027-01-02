@@ -261,7 +261,7 @@ All in `strategic-server/src/sim.js`; players and AI use the same functions (`es
 - **Known gaps:** armies cannot split or merge, there are no cavalry/siege-engine unit types, no
   ambushes or feints, no naval or caravan-escort roles, and combat constants are first guesses.
 
-### 10.6 The bridge to the game (implemented on the strategic side: `docs/BRIDGE.md`)
+### 10.6 The bridge to the game (implemented on the strategic side: `docs/platform/BRIDGE.md`)
 - **What it is:** a TCP, newline-delimited-JSON protocol (v1) between a Kenshi game server plugin and the
   strategic server, on port 4042 (local by default). Uplink: players joining and leaving, positions, kills,
   crimes, founding and joining factions, and in-game commands run through the same permission matrix as the

@@ -149,7 +149,7 @@ private:
     void HandleServerQuery(ENetPeer* peer, PacketReader& reader);
 
 #ifdef AOW_BRIDGE
-    // Art Of War bridge: reports players to the strategic server and applies what it says back. See docs/BRIDGE.md.
+    // Art Of War bridge: reports players to the strategic server and applies what it says back. See docs/platform/BRIDGE.md.
     std::unique_ptr<aow::GameBridge> m_aow;
     std::unordered_map<std::string, PlayerID> m_aowPlayers;   // bridge uid -> player id
     float m_aowChatBudget = 0.f;                              // limits world-event chatter in the chat window

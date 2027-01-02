@@ -3,7 +3,7 @@ using ArtOfWar.Core.Hosting;
 namespace ArtOfWar.Core.Tests;
 
 /// <summary>
-/// The strategic world's towns in the game (docs/CITIES.md "In the game"), as far as it is decided without the game: the rows the game mod reads
+/// The strategic world's towns in the game (docs/mechanics/CITIES.md "In the game"), as far as it is decided without the game: the rows the game mod reads
 /// of each place (<see cref="CityFeed.Places"/>), who should stand in a town as its magistrate, and where its works go (<see cref="TownPlan"/>).
 /// What the mod then does with the game's own means (ArtOfWar.Meitou's TownSystem) was tried in a Meitou server.
 /// </summary>

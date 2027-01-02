@@ -173,7 +173,7 @@ the report. Not seen: siege damage, for which the beta has no engines, and the W
 
 ## The magistrates
 
-In the game's towns the strategic world's magistrates are at work in three ways ([CITIES.md](CITIES.md) "In the game"):
+In the game's towns the strategic world's magistrates are at work in three ways ([CITIES.md](../mechanics/CITIES.md) "In the game"):
 
 - **The gates.** The towns' magistrates close and lock their gates when an enemy army is near, and open them again when it has gone: the game mod
   writes `cities.json` each strategic day, and its KenshiLua script `scripts/init/magistrate.lua` acts on it in the world's tick.
@@ -188,7 +188,7 @@ and why nobody stands in a town.
 ## Not yet
 
 - A window for battles: whoever is called to single combat reads it in the chat and answers with `nation order answer_duel on=yes`, or on the client's Battle page
-  ([DUELS.md](DUELS.md)).
+  ([DUELS.md](../mechanics/DUELS.md)).
 - The Battle Map's other tabs (factions, government, trade, play). The orders window covers orders to armies and the court and the war table
   ([The orders window](#the-orders-window)); it is a HUD overlay, not a tab of the Battle Map. It was built against the game's UI API and drawn and clicked in
   the headless `UiHost` of Smoke, **but not seen on a screen** (no display on the build host): its layout, sizes and colours are unchecked in a running game.

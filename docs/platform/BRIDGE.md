@@ -65,7 +65,7 @@ A request with an `id` gets `{"t":"result","id":…,"ok":true,…}` or `{"t":"er
 | `found_faction` | `uid`, `name?`, `x`, `z` | Founds a nation on the nearest unclaimed place; the player rules it. Nobody can declare war on it for 360 days unless it attacks first (`player.faction.protectedDays`). Errors: `already_member`, `no_land`, `name_taken`, `need_position`. |
 | `join_faction` | `uid`, `faction` | Joins a **non-player** nation as a member. Errors: `closed` (player-led), `no_such_faction`, `refused` (full). |
 | `leave_faction` | `uid` | Leaves. A ruler cannot (`ruler`). |
-| `command` | `uid`, `order:{type,…}` | Issues an order as that player (see `docs/DESIGN.md` 10.4/10.5). The result is `{order:{ok,reason?}}`; the permission matrix decides. |
+| `command` | `uid`, `order:{type,…}` | Issues an order as that player (see `docs/genesis/DESIGN.md` 10.4/10.5). The result is `{order:{ok,reason?}}`; the permission matrix decides. |
 | `crime` | `uid`, `offence` | Reports an offence seen in-game. The nation's police may catch it and punish it by its own law. |
 | `kill` | `killer:{uid?\|faction?}`, `victim:{…}` | Scores the war if the two nations are at war; killing a hunted ruler collects the bounty. |
 
@@ -108,7 +108,7 @@ A resume number is only valid together with its epoch; sending one without it is
 Accounts (`uid` → faction and member) are stored in the world save, so a player keeps their place across
 restarts. After a restart everyone starts **offline**; each player is online again when their game server
 sends `player_join`. A dropped bridge connection puts that server's players offline. Offline is safe for
-players: a sleeping ruler's nation takes reduced damage and cannot lose its capital (`docs/DESIGN.md` 10.3).
+players: a sleeping ruler's nation takes reduced damage and cannot lose its capital (`docs/genesis/DESIGN.md` 10.3).
 
 **Names and identities.** The `uid` is the account; the `name` is what the player's client asks the map API with, and belongs to the key
 that first played under it. A KenshiMP server only knows names, so its `uid` is the name (`kmp:<name>`). A Meitou server knows each player by the
@@ -143,7 +143,7 @@ their nation to sleep.
 
 ## A Meitou server without our mod: its console
 
-A server without our mod, or whose mod was given no key (the beta, [server/](../server/README.md)), says nothing by itself, so the strategic server asks: every three seconds it sends
+A server without our mod, or whose mod was given no key (the beta, [server/](../../server/README.md)), says nothing by itself, so the strategic server asks: every three seconds it sends
 `players --json` to Meitou's remote console and reports those it names to its own bridge, as a game server called `meitou-rcon` would
 (`strategic-server/src/meitou.js`, `inside.js`). The rules above hold for them as for any others. The console gives no positions, so these players have
 no place on the map. One who drops out is gone after 10 seconds, and a console silent for 15 seconds means that the server is gone and everybody with it.
@@ -210,7 +210,7 @@ units, a useful cross-check once you have measured the extent (unconfirmed).
 | `world_event` | Chat or notification feed |
 | `army` | Spawn or remove the garrison NPCs for that army |
 
-The sync layer's own limits are described in `docs/DESIGN.md` section 11; they apply to anything this plugin adds.
+The sync layer's own limits are described in `docs/genesis/DESIGN.md` section 11; they apply to anything this plugin adds.
 
 ## The game-server module (built and tested on Linux)
 
@@ -275,7 +275,7 @@ Tried under Proton: Kenshi starts, connects, and F1 opens the map. Not yet tried
 3. On the gaming PC: copy that folder over and run `bash kenshi-client/install.sh` with Kenshi closed. `install.sh uninstall` undoes it.
    On Windows: `client/rekenshi/windows/build.sh` makes one `ArtOfWarKenshi.exe` from that folder; double click installs or removes. `client/rekenshi/windows/test.sh` tests it under Wine.
    KenshiMP needs Kenshi 1.0.68 and RE_Kenshi runs 1.0.65: with RE_Kenshi installed, add `--norekenshi` to the launch options in Steam.
-4. In Kenshi's main menu: ART OF WAR, then JOIN GAME and CONNECT, or the server in SERVER BROWSER. Once connected, the Play screen opens: pick a character and a nation (`docs/BATTLEMAP.md`).
+4. In Kenshi's main menu: ART OF WAR, then JOIN GAME and CONNECT, or the server in SERVER BROWSER. Once connected, the Play screen opens: pick a character and a nation (`docs/platform/BATTLEMAP.md`).
 5. Press Enter to chat and type `!aow help`.
 6. To see other players without other people: on the server, `loadtest/tools/companions.sh 3`. Once you are in the world and start walking, three bots follow your path.
 

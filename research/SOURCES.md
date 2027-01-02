@@ -1,7 +1,7 @@
 # Third-party clones (not committed)
 
 The clones in this folder are read-only references. They are not redistributed here; fetch them yourself
-(`git clone --depth 1 <url>`). Each keeps its own licence, which matters if you reuse code (see docs/DESIGN.md).
+(`git clone --depth 1 <url>`). Each keeps its own licence, which matters if you reuse code (see docs/genesis/DESIGN.md).
 
 | Folder | Upstream | Commit studied | Licence |
 |---|---|---|---|
