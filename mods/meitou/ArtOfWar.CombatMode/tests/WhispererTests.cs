@@ -121,6 +121,40 @@ public class WhispererTests
 
     #endregion
 
+    #region Setting out
+
+    [Fact]
+    public void Somebody_sent_for_a_free_wild_horse_sets_out()
+    {
+        Assert.Null(HorseRules.CannotSetOut(there: true, wild: true, HorseHands.Free));
+    }
+
+    [Fact]
+    public void A_trainer_who_only_walks_up_to_a_horse_makes_way_for_a_players_person()
+    {
+        Assert.Null(HorseRules.CannotSetOut(there: true, wild: true, HorseHands.TrainerComing));
+        Assert.Equal(HorseMoment.Taken, HorseRules.CannotSetOut(there: true, wild: true, HorseHands.TrainerAtWork));
+    }
+
+    [Fact]
+    public void Nobody_is_turned_away_from_a_horse_without_a_word()
+    {
+        Assert.Equal(HorseMoment.Taken, HorseRules.CannotSetOut(there: true, wild: true, HorseHands.PlayersPerson));
+        Assert.Equal(HorseMoment.NotWild, HorseRules.CannotSetOut(there: true, wild: false, HorseHands.Free));
+        Assert.Equal(HorseMoment.Gone, HorseRules.CannotSetOut(there: false, wild: false, HorseHands.Free));
+    }
+
+    [Fact]
+    public void Somebody_creeping_up_waits_for_a_horse_that_runs_from_something_else_and_a_rider_cannot()
+    {
+        Assert.True(HorseRules.KeepsAtIt(riding: false, bolting: true));
+        Assert.True(HorseRules.KeepsAtIt(riding: false, bolting: false));
+        Assert.True(HorseRules.KeepsAtIt(riding: true, bolting: false));
+        Assert.False(HorseRules.KeepsAtIt(riding: true, bolting: true));
+    }
+
+    #endregion
+
     #region Riding it out
 
     [Fact]

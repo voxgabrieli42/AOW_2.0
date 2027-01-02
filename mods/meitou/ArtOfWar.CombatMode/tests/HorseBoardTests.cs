@@ -107,6 +107,10 @@ public class HorseBoardTests
     [InlineData(HorseMoment.Tamed, "The horse is tamed: it is yours")]
     [InlineData(HorseMoment.NoPlace, "No room among your people for another animal: the horse goes free")]
     [InlineData(HorseMoment.LetBe, "You let the horse be")]
+    [InlineData(HorseMoment.Taken, "Somebody else is at that horse already")]
+    [InlineData(HorseMoment.NotWild, "That horse is somebody's already")]
+    [InlineData(HorseMoment.Gone, "The horse is gone")]
+    [InlineData(HorseMoment.BrokenOff, "No time for the horse now: the taming is broken off")]
     public void Each_moment_of_a_taming_has_a_line_for_the_player(HorseMoment moment, string line)
     {
         Assert.Equal(line, HorseBoard.Line(moment, amount: 0));

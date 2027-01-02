@@ -193,8 +193,16 @@ partial class CombatModeSystem : ISnapshotSource
             if (running.Horse == command.Horse) return; // told twice about the same horse: it stops
         }
         if (!HorseFormulas.MayTame(tamer.IsPlayer, TamingLevel(tamer))) return;
-        if (!_horses.TryGetValue(command.Horse, out var h) || !h.Wild || !WorldReads.Live(world, command.Horse, out _)) return;
-        if (_tamings.Values.Any(other => other.Horse == command.Horse)) return;
+
+        bool there = _horses.TryGetValue(command.Horse, out var h) && WorldReads.Live(world, command.Horse, out _);
+        var (otherId, other) = _tamings.FirstOrDefault(p => p.Value.Horse == command.Horse);
+        var hands = other is null ? HorseHands.Free : other.Player ? HorseHands.PlayersPerson : other.Start >= 0 ? HorseHands.TrainerAtWork : HorseHands.TrainerComing;
+        if (HorseRules.CannotSetOut(there, h is { Wild: true }, hands) is { } why)
+        {
+            Tell(world.Tick, command.Character, why, command.Horse);
+            return;
+        }
+        if (other is not null) EndTaming(world, otherId, null); // the trainer makes way, and looks for another horse
 
         bool sneaks = (tamer.Orders & CharacterOrders.Sneak) != 0;
         if (!sneaks) tamer.Orders |= CharacterOrders.Sneak;

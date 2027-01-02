@@ -88,7 +88,7 @@ public sealed class CombatModeMod : IMod, IModDataPhase
                 return string.Create(System.Globalization.CultureInfo.InvariantCulture,
                     $"{HorseConsole.Name(p.Slot, p.Generation)} Horse Whisperer {p.Whisperer:0.#} Stealth {p.Stealth:0}{at}");
             }));
-            string some = string.Join(" ", wild.Take(12).Select(h => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            string some = string.Join(" ", wild.OrderByDescending(h => h.Bolting).ThenByDescending(h => h.Noticed).Take(12).Select(h => string.Create(System.Globalization.CultureInfo.InvariantCulture,
                 $"{HorseConsole.Name(h.Slot, h.Generation)}{(h.Bolting ? "(bolting)" : h.Noticed > 0 ? $"(alarm {h.Noticed * 100:0}%)" : "")}")));
             return $"{board.Horses.Count} horse(s), {wild.Count} of them wild{(wild.Count > 0 ? ": " + some : "")}. "
                 + $"The players' people: {(people.Length > 0 ? people : "none")}";

@@ -142,6 +142,27 @@ public sealed record HorseTuning
     public float TameMountGain { get; init; } = 0.3f;
     public float BuckSeconds { get; init; } = 1.2f;
     public float BuckHop { get; init; } = 60;
+
+    // Looks and trade (Rules/HorseTrade.cs). Each horse's size is 1 +- SizeSpread; its beauty shows less in a foal and an old horse. Its worth is
+    // WorthBase cats times its speed, strength and size, each to the power given, times what its beauty, temper, battles and age add or take.
+    public float SizeSpread { get; init; } = 0.08f;
+    public float FoalBeauty { get; init; } = 0.7f;
+    public float OldBeauty { get; init; } = 0.75f;
+    public float WorthBase { get; init; } = 12_000;
+    public float WorthBySpeed { get; init; } = 4;
+    public float WorthByStrength { get; init; } = 2;
+    public float WorthBySize { get; init; } = 3;
+    public float WorthSeasoned { get; init; } = 0.25f;
+    public float FoalWorth { get; init; } = 0.3f;
+    public float OldWorth { get; init; } = 0.4f;
+
+    // The dealers: what share of a horse's worth each kind asks and pays, and how many horses they keep at most.
+    public float StableAsks { get; init; } = 1.2f;
+    public float StablePays { get; init; } = 0.55f;
+    public float NomadsAsk { get; init; } = 1;
+    public float NomadsPay { get; init; } = 0.45f;
+    public int StableRoom { get; init; } = 12;
+    public int NomadsRoom { get; init; } = 6;
 }
 
 /// <summary>
@@ -169,12 +190,13 @@ public sealed partial class HorseRules(HorseTuning tuning)
     /// <summary>
     /// What the horse is now: its speed, strength and fear from age, experience and breed.
     /// </summary>
-    public HorseProfile Profile(float age, float experience, HorseBreed breed)
+    /// <param name="size">The horse's build against an average one (<see cref="Size"/>): a bigger horse is stronger.</param>
+    public HorseProfile Profile(float age, float experience, HorseBreed breed, float size = 1)
     {
         var t = Tuning;
         float seasoned = Seasoned(experience);
         float speed = SpeedByAge(age) * breed.Speed * (1 + t.SeasonedSpeed * seasoned);
-        float strength = StrengthByAge(age) * breed.Strength * (1 + t.SeasonedStrength * seasoned);
+        float strength = StrengthByAge(age) * breed.Strength * size * (1 + t.SeasonedStrength * seasoned);
         float fear = FearByAge(age) * (2 - breed.Spirit) * (1 - t.SeasonedFearCut * seasoned);
         return new HorseProfile(speed, strength, Math.Clamp(fear, 0.05f, 2), seasoned);
     }

@@ -20,8 +20,41 @@ public enum RideOutcome : byte
     Thrown,
 }
 
+/// <summary>
+/// Who has a wild horse in hand when one of the players' people is sent for it.
+/// </summary>
+public enum HorseHands : byte
+{
+    Free,
+
+    /// <summary>A horse trainer who is no player's has chosen it and walks up to it.</summary>
+    TrainerComing,
+
+    /// <summary>Such a trainer stands beside it and calms it.</summary>
+    TrainerAtWork,
+
+    /// <summary>Another of the players' people creeps up on it or rides it out.</summary>
+    PlayersPerson,
+}
+
 public sealed partial class HorseRules
 {
+    /// <summary>
+    /// Why one of the players' people cannot set out for a horse, or null when they can: it must be <paramref name="there"/>, nobody's yet, and
+    /// in nobody's hands. A trainer who only walks up to it makes way. Whoever is turned away is told why.
+    /// </summary>
+    public static HorseMoment? CannotSetOut(bool there, bool wild, HorseHands hands)
+    {
+        if (!there) return HorseMoment.Gone;
+        if (!wild) return HorseMoment.NotWild;
+        return hands is HorseHands.TrainerAtWork or HorseHands.PlayersPerson ? HorseMoment.Taken : null;
+    }
+
+    /// <summary>
+    /// Whether somebody stays at a horse that may be running: who creeps up on it waits for it to stop, and who is on its back is thrown.
+    /// </summary>
+    public static bool KeepsAtIt(bool riding, bool bolting) => !(riding && bolting);
+
     /// <summary>
     /// Seconds a wild horse of that <paramref name="fear"/> takes to notice one of the players' people who stays <paramref name="distance"/>
     /// from it at that bearing (<paramref name="cosBearing"/>: 1 straight in front of the horse, -1 right behind it); infinite beyond its wary

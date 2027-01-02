@@ -371,8 +371,9 @@ partial class CombatModeSystem
         foreach (var (tamerId, taming) in _tamings.OrderBy(p => p.Key.Slot).ToList())
         {
             bool tamerOk = WorldReads.Live(world, tamerId, out int slot) && table.Cold(slot) is { } c && !c.InCombat && !CharacterFacts.Down(c);
-            bool horseOk = WorldReads.Live(world, taming.Horse, out int horseSlot) && _horses.TryGetValue(taming.Horse, out var h) && h.Wild
-                && !Bolting(taming.Horse, tick);
+            bool there = WorldReads.Live(world, taming.Horse, out int horseSlot) && _horses.TryGetValue(taming.Horse, out var h) && h.Wild;
+            bool bolting = Bolting(taming.Horse, tick);
+            bool horseOk = there && (taming.Player ? HorseRules.KeepsAtIt(taming.Riding, bolting) : !bolting);
             if (taming.Asked >= 0 && taming.Start < 0 && tick - taming.Asked > ChaseTicks)
             {
                 horseOk = false; // it never let them near: they let it be for a while
@@ -380,6 +381,13 @@ partial class CombatModeSystem
             }
             if (!tamerOk || !horseOk)
             {
+                if (taming.Player)
+                {
+                    // Whoever is at a horse is told how it ended; off its back, if they were on it.
+                    Tell(tick, tamerId, !there ? HorseMoment.Gone : !horseOk ? HorseMoment.Thrown : HorseMoment.BrokenOff, taming.Horse);
+                    if (taming.Riding && !horseOk) Throw(world, tamerId, tick);
+                    else if (taming.Riding) Dismount(world, tamerId);
+                }
                 EndTaming(world, tamerId, null);
                 continue;
             }

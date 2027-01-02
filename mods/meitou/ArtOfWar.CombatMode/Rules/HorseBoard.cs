@@ -59,6 +59,30 @@ public enum HorseMoment : byte
 
     /// <summary>The character was told to leave the horse it was at.</summary>
     LetBe,
+
+    /// <summary>Somebody else is at the horse: another of the players' people, or a horse trainer who has it in hand.</summary>
+    Taken,
+
+    /// <summary>The horse belongs to somebody by now.</summary>
+    NotWild,
+
+    /// <summary>The horse died, or is no longer in the loaded world.</summary>
+    Gone,
+
+    /// <summary>The character went down or into a fight while it was at the horse.</summary>
+    BrokenOff,
+
+    /// <summary>A horse was bought from a dealer for <see cref="BoardEvent.Amount"/>.</summary>
+    Bought,
+
+    /// <summary>The buyer has less than the horse costs.</summary>
+    NoMoney,
+
+    /// <summary>The horse's price is no longer the one the player was shown.</summary>
+    OtherPrice,
+
+    /// <summary>The dealer is not near enough to close a deal.</summary>
+    TooFar,
 }
 
 /// <summary>
@@ -146,13 +170,21 @@ public sealed record HorseBoard(long Tick, IReadOnlyList<BoardHorse> Horses, IRe
         HorseMoment.NoRoom => "They have no room for another horse",
         HorseMoment.NoPlace => "No room among your people for another animal: the horse goes free",
         HorseMoment.LetBe => "You let the horse be",
+        HorseMoment.Taken => "Somebody else is at that horse already",
+        HorseMoment.NotWild => "That horse is somebody's already",
+        HorseMoment.Gone => "The horse is gone",
+        HorseMoment.BrokenOff => "No time for the horse now: the taming is broken off",
+        HorseMoment.Bought => string.Create(CultureInfo.InvariantCulture, $"Horse bought for c.{amount:N0}"),
+        HorseMoment.NoMoney => "You cannot pay for that horse",
+        HorseMoment.OtherPrice => "The price is another one by now: look again",
+        HorseMoment.TooFar => "The dealer is too far away",
         _ => "",
     };
 
     /// <summary>
     /// Whether a moment is bad news (the notice line's colour).
     /// </summary>
-    public static bool Bad(HorseMoment moment) => moment is HorseMoment.SawYou or HorseMoment.Spooked or HorseMoment.Thrown or HorseMoment.NoRoom or HorseMoment.NoPlace;
+    public static bool Bad(HorseMoment moment) => moment is not (HorseMoment.GotOn or HorseMoment.TryAgain or HorseMoment.Tamed or HorseMoment.Sold or HorseMoment.Bought or HorseMoment.LetBe);
 
     byte[] Pack()
     {
