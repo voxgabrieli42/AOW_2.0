@@ -140,7 +140,14 @@ public sealed record StableHouse
     public List<string> Template { get; init; } = ["63750-rebirth.mod", "Town Merchant Nomad shop"];
 
     /// <summary>
-    /// The kind of house the level data puts up: a storm house under another name, which nobody else of a town moves into while there is another.
+    /// The schedule its people keep (an AI package by id or name): the game's own shops', behind the counter by day and in bed at night. Empty: the
+    /// template's, which gives its keeper a bedtime and nothing else, so that they never get up again.
+    /// </summary>
+    public List<string> Hours { get; init; } = [];
+
+    /// <summary>
+    /// The kind of house the level data puts up: a storm house under another name, which the stable's people choose before any other house.
+    /// Who else lives in the town takes what is left.
     /// </summary>
     public HorseRecord House { get; init; } = new() { Id = "aow_stable_house", Name = "Horse Stable", Template = ["3384-TwoStorey.mod", "Storm House"] };
 
@@ -171,6 +178,12 @@ public sealed record HorseStable
     /// Town names (any case) that keep the horse traders as residents: the stables.
     /// </summary>
     public List<string> Towns { get; init; } = [];
+
+    /// <summary>
+    /// Who leads the nomads, on the road and in their camp, and who keeps a town's stable: the game's animal traders by a name of their own.
+    /// </summary>
+    public HorseRecord Trader { get; init; } = new() { Id = "aow_horse_trader", Name = "Horse Trader", Template = ["63538-rebirth.mod", "Nomad Animal Trader"] };
+    public HorseRecord Dealer { get; init; } = new() { Id = "aow_horse_dealer", Name = "Horse Dealer", Template = ["63752-rebirth.mod", "Nomad Animal Trader Town"] };
 
     /// <summary>
     /// The goods a stable, a camp and a caravan of horse traders have beside their horses.
@@ -752,6 +765,9 @@ public sealed record HorseConfig
 
     void MakeStable(ModDataContext data)
     {
+        // The residents of a town choose their houses by priority, 5 first; the game's own go up to 4. The stable's people choose before them all, or
+        // a town with more squads than houses gives theirs to somebody else.
+        const int ChoosesFirst = 5;
         if (Stable.Id.Length == 0 || data.Data.Find(Stable.Id) is not null) return;
         if (Pick(data, Stable.Template, FcsRecordType.SquadTemplate) is not { } template)
         {
@@ -759,10 +775,16 @@ public sealed record HorseConfig
             return;
         }
 
+        foreach (var who in (HorseRecord[])[Stable.Trader, Stable.Dealer])
+        {
+            if (who.Id.Length > 0) Make(data, who, FcsRecordType.Character);
+        }
+
         var stable = data.Add(Stable.Id, FcsRecordType.SquadTemplate, Stable.Name);
         Copy(template, stable);
         stable.References["animals"] = [Entry(Stable.Horses), .. template.GetReferences("animals").Select(Copy)];
         stable.Floats["animal age random"] = Stable.AgeRandom;
+        ByTheName(data, stable, Stable.Trader);
         stable.References["vendors"] = [new FcsReference(Stable.Goods.Id, 100, 0, 0), .. Named(data, "caravan (survival items)", FcsRecordType.VendorList).Select(v => new FcsReference(v.StringId, 100, 0, 0))];
 
         // Roam wherever the caravan it copies roams, at the same weight.
@@ -793,16 +815,9 @@ public sealed record HorseConfig
             string resident = Of(house.Towns) ? house.Id : Of(house.SwampTowns) ? house.SwampId : Stable.Id;
             foreach (var town in Named(data, name, FcsRecordType.Town))
             {
-                data.Edit(town.StringId).References["residents"] = [new FcsReference(resident, 1, 1, 0)];
+                data.Edit(town.StringId).References["residents"] = [new FcsReference(resident, 1, resident == house.Id ? ChoosesFirst : 1, 0)];
                 towns++;
-                if (resident == Stable.Id) continue;
-
-                housed++;
-                if (resident != house.Id) continue;
-                foreach (string other in town.GetReferences("residents").Concat(town.GetReferences("bar squads")).Concat(town.GetReferences("default resident")).Select(r => r.TargetStringId).Distinct())
-                {
-                    if (data.Data.Find(other) is not null) data.Edit(other).References["building dislike"] = [new FcsReference(house.House.Id, 0, 0, 0)];
-                }
+                if (resident != Stable.Id) housed++;
             }
         }
         data.Log($"horses: {Stable.Id} \"{Stable.Name}\" from {template}, roaming {biomes} biome group(s); a stable in {towns} town(s), {housed} of them with a house");
@@ -821,12 +836,25 @@ public sealed record HorseConfig
         return true;
     }
 
+    /// <summary>
+    /// The squad's leader by a name of this mod's (<see cref="HorseStable.Trader"/>, <see cref="HorseStable.Dealer"/>), where there was one to copy. What
+    /// this phase added cannot be found in the data yet.
+    /// </summary>
+    static void ByTheName(ModDataContext data, FcsRecord squad, HorseRecord who)
+    {
+        if (who.Id.Length == 0 || !squad.References.TryGetValue("leader", out var leaders)) return;
+        if (data.Data.Find(who.Id) is null && Pick(data, who.Template, FcsRecordType.Character) is null) return;
+
+        squad.References["leader"] = [.. leaders.Select(l => l with { TargetStringId = who.Id })];
+    }
+
     void MakeStableSquad(ModDataContext data, GameRecord shop, string id, string interior, List<FcsReference> houses)
     {
         if (id.Length == 0 || data.Data.Find(id) is not null) return;
 
         var record = data.Add(id, FcsRecordType.SquadTemplate, Stable.House.Name);
         Copy(shop, record);
+        ByTheName(data, record, Stable.Dealer);
         record.References["animals"] = [Entry(Stable.House.Horses)];
         record.Floats["animal age random"] = Stable.House.AgeRandom;
         record.Strings["building name"] = Stable.House.Name;
@@ -834,6 +862,12 @@ public sealed record HorseConfig
         record.References["building"] = houses;
         record.References["vendors"] = [new FcsReference(Stable.Goods.Id, 200, 0, 0), .. shop.GetReferences("vendors").Select(Copy)];
         record.Ints["vendors fill total amount"] = 24;
+        if (Pick(data, Stable.House.Hours, FcsRecordType.AiPackage) is not { } hours) return;
+
+        // With a shop's schedule the helpers, who sat about at home, mind the house as a shop's guards do.
+        record.References["AI packages"] = [new FcsReference(hours.StringId, 0, 100, 0)];
+        record.References["squad"] = [.. shop.GetReferences("squad").Concat(shop.GetReferences("squad2")).Select(Copy)];
+        record.References["squad2"] = [];
     }
 
     /// <summary>
@@ -904,6 +938,7 @@ public sealed record HorseConfig
         squad.Ints["vendors fill total amount"] = 30;
         squad.Floats["animal age random"] = Stable.AgeRandom;
         squad.References["leader"] = [.. traders.GetReferences("leader").Select(Copy)];
+        ByTheName(data, squad, Stable.Trader);
         squad.References["squad"] = [.. traders.GetReferences("squad").Take(1).Select(r => new FcsReference(r.TargetStringId, 2, 4, r.Values.Value2))];
         squad.References["animals"] = [Entry(camp.Horses)];
         squad.References["vendors"] = [new FcsReference(Stable.Goods.Id, 100, 0, 0)];

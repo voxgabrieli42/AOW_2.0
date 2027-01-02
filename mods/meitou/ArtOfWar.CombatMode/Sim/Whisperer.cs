@@ -362,8 +362,10 @@ partial class CombatModeSystem : ISnapshotSource
         foreach (var (id, h) in _horses.OrderBy(p => p.Key.Slot).ThenBy(p => p.Key.Generation))
         {
             float age = table.TryResolveNext(id, out int slot) && table.Cold(slot) is { } cold ? cold.Age : 1;
+            var rider = RiderOf(id);
             rows.Add(new BoardHorse(id.Slot, id.Generation, age, h.Experience, h.Profile.Speed, h.Profile.Strength, h.Profile.Fear, h.Profile.Seasoned,
-                h.Breed.Speed, h.Breed.Strength, h.Wild, tick < h.BoltUntil, Math.Clamp(h.Noticed, 0, 1), h.Size, h.Beauty, h.Worth, h.Saddle, _forSale.GetValueOrDefault(id, -1)));
+                h.Breed.Speed, h.Breed.Strength, h.Wild, tick < h.BoltUntil, Math.Clamp(h.Noticed, 0, 1), h.Size, h.Beauty, h.Worth, h.Saddle, _forSale.GetValueOrDefault(id, -1),
+                rider.IsNone ? -1 : rider.Slot, rider.IsNone ? -1 : rider.Generation));
         }
 
         var handlers = new List<BoardHandler>();

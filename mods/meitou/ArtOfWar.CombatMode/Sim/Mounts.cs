@@ -92,20 +92,28 @@ public sealed class MountList(IReadOnlyList<MountKind> kinds, string arrowMesh =
 }
 
 /// <summary>
-/// Mounts and dismounts the character (the mount hotkey).
+/// Mounts and dismounts the character: onto <paramref name="Mount"/> (the right-click row), or the nearest it can ride when that is none (the mount
+/// key).
 /// </summary>
-public sealed record CombatMountToggle(CharacterId Character) : SimCommand;
+public sealed record CombatMountToggle(CharacterId Character, CharacterId Mount) : SimCommand;
 
 /// <inheritdoc cref="CombatModeSetCodec"/>
 sealed class CombatMountToggleCodec : Meitou.Simulation.Network.ICommandCodec<CombatMountToggle>
 {
     public void Write(BinaryWriter writer, CombatMountToggle command)
     {
-        writer.Write(command.Character.Slot);
-        writer.Write(command.Character.Generation);
+        foreach (var id in (CharacterId[])[command.Character, command.Mount])
+        {
+            writer.Write(id.Slot);
+            writer.Write(id.Generation);
+        }
     }
 
-    public CombatMountToggle Read(BinaryReader reader, long tick) => new(new CharacterId(reader.ReadInt32(), reader.ReadInt32())) { Tick = tick };
+    public CombatMountToggle Read(BinaryReader reader, long tick)
+    {
+        CharacterId Id() => new(reader.ReadInt32(), reader.ReadInt32());
+        return new(Id(), Id()) { Tick = tick };
+    }
 }
 
 partial class CombatModeSystem
@@ -306,10 +314,12 @@ partial class CombatModeSystem
     void ToggleMount(World world, CombatMountToggle command)
     {
         if (!_controlled.TryGetValue(command.Character, out var control) || control.Seat != command.Seat) return;
-        if (_riding.ContainsKey(command.Character))
+        _boardDue = true; // who is on which horse is on the board
+        if (_riding.TryGetValue(command.Character, out var riding))
         {
+            // Off the mount; and from it onto another when that other one was named.
             Dismount(world, command.Character);
-            return;
+            if (command.Mount.IsNone || command.Mount == riding.Mount) return;
         }
         if (!WorldReads.Live(world, command.Character, out int slot)) return;
 
@@ -326,6 +336,7 @@ partial class CombatModeSystem
 
             float d = Vector3.Distance(at, table.Previous[other].Position);
             var id = table.IdOf(other);
+            if (!command.Mount.IsNone && id != command.Mount) continue;
             if (d <= rules.Tuning.MountRange) near.Add((id, kind, d, _horses.TryGetValue(id, out var h), h?.Saddle ?? SaddleKind.None));
         }
         int best = HorseRules.Mount([.. near.Select(n => (n.Distance, n.Horse, n.Saddle))], rules.Tuning.MountRange);
@@ -366,6 +377,11 @@ partial class CombatModeSystem
     void Saddled(CharacterCold horse, HorseState h)
     {
         var wears = horses.Config.SaddleOf(horse.Inventory?.Backpack?.Record);
+        if (HorseRules.ShedsSaddle(h.Wild, wears))
+        {
+            horse.Inventory!.Remove(horse.Inventory.Backpack!);
+            wears = SaddleKind.None;
+        }
         if (wears == h.Saddle) return;
 
         h.Saddle = wears;

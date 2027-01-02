@@ -30,6 +30,16 @@ public class SaddleTests
     }
 
     [Fact]
+    public void A_wild_horse_loses_what_a_world_made_before_had_put_on_it()
+    {
+        // Every horse of such a world wore barding, the wild ones too; taming one is no way to a war saddle.
+        Assert.True(HorseRules.ShedsSaddle(wild: true, SaddleKind.War));
+        Assert.True(HorseRules.ShedsSaddle(wild: true, SaddleKind.Plain));
+        Assert.False(HorseRules.ShedsSaddle(wild: true, SaddleKind.None));
+        Assert.False(HorseRules.ShedsSaddle(wild: false, SaddleKind.War)); // an army's, and a player's own, keep theirs
+    }
+
+    [Fact]
     public void A_wild_horse_wears_nothing_and_a_dealers_horse_may()
     {
         Assert.False(Config.ComesSaddled("aow_wild_horse_herd_few", "Wild Horses"));
@@ -75,5 +85,25 @@ public class SaddleTests
         Assert.Equal(-1, HorseRules.Mount([(3, true, SaddleKind.None)], 20)); // only one without a saddle: nobody gets on
         Assert.Equal(-1, HorseRules.Mount([(25, true, SaddleKind.War)], 20)); // too far
         Assert.Equal(-1, HorseRules.Mount([], 20));
+    }
+
+    [Fact]
+    public void The_ride_row_says_what_is_missing()
+    {
+        // The row on a horse of the player's own: what it says to the person who is selected, and whether it can be picked.
+        static (string, bool) Row(SaddleKind saddle, float distance, bool bolting = false, int rider = -1) => HorseBoard.RideRow(
+            new BoardHorse(40, 1, Age: 1, Experience: 0, Speed: 1, Strength: 1, Fear: 1, Seasoned: 0, BreedSpeed: 1, BreedStrength: 1, Wild: false, Bolting: bolting,
+                Noticed: 0, Size: 1, Beauty: 50, Worth: 5_000, Saddle: saddle, Dealer: -1, RiderSlot: rider, RiderGeneration: rider < 0 ? -1 : 3),
+            slot: 7, generation: 3, distance, reach: 40);
+
+        Assert.Equal(("Ride", true), Row(SaddleKind.Plain, 12));
+        Assert.Equal(("Ride", true), Row(SaddleKind.War, 40));
+        Assert.Equal(("Ride (it needs a saddle)", false), Row(SaddleKind.None, 12));
+        Assert.Equal(("Ride (it needs a saddle)", false), Row(SaddleKind.None, 500, bolting: true)); // the first thing to see to
+        Assert.Equal(("Ride (it is bolting)", false), Row(SaddleKind.Plain, 12, bolting: true));
+        Assert.Equal(("Ride (go up to it first)", false), Row(SaddleKind.Plain, 41));
+        Assert.Equal(("Get off", true), Row(SaddleKind.Plain, 0, rider: 7));
+        Assert.Equal(("Get off", true), Row(SaddleKind.Plain, 14, bolting: true, rider: 7)); // at a gallop the rider is drawn a step behind the horse
+        Assert.Equal(("Ride (somebody is on it)", false), Row(SaddleKind.Plain, 12, rider: 8));
     }
 }

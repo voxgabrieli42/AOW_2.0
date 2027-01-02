@@ -1,8 +1,9 @@
 // Horses: each one is its own animal. Its speed, strength and fear of danger come from three things it carries: its age (the game's animal age,
 // 0 a foal, 1 a grown horse, 1.5 an old one), how young it still is (a young horse is quick but skittish, an old one steady but slow) and its
 // combat experience (battles it lived through). A per-horse breed roll, fixed by the horse's lasting id, makes two horses of one age differ. The
-// rider's Beast Taming skill calms a frightened horse and is what tames a wild one. Breaking in a wild horse is a trade: only a horse trainer
-// (Beast Taming at the trade's level) does it, and the trade is learnt by looking on while one works. config/horses.json overrides any default here.
+// rider's Horse Whisperer skill calms a frightened horse and is what tames a wild one. The players' people tame by sneaking up and riding the horse
+// out (Rules/HorseTaming.cs); among everybody else it is a trade, the horse trainer's. What a horse is worth and how it is dealt in is in
+// Rules/HorseTrade.cs, what it wears in Rules/HorseGear.cs. config/horses.json overrides any default here.
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -79,7 +80,7 @@ public sealed record HorseTuning
     public float BoltDistance { get; init; } = 450;
     public float ThrownSeconds { get; init; } = 1.5f;
 
-    // Beast Taming (0 to 100): how much a rider calms its horse, and taming wild ones.
+    // Horse Whisperer (0 to 100): how much a rider calms its horse, and taming wild ones.
     public float CalmAtFullSkill { get; init; } = 0.75f;
     public float TameSecondsBase { get; init; } = 8;
     public float TameSecondsAtFullSkill { get; init; } = 3;
@@ -90,8 +91,9 @@ public sealed record HorseTuning
     public float TameFailGain { get; init; } = 0.6f;
     public float RidingGainPerDangerSecond { get; init; } = 0.04f;
 
-    // The trade. Only a horse trainer breaks in a wild horse: somebody with Beast Taming at TrainerSkill (0 opens it to everybody). Whoever stands
-    // within WatchRange while a wild horse is broken in learns WatchLevels levels of it, up to the trade's level and no further.
+    // The trade. Of those who are no player's only a horse trainer breaks in a wild horse: somebody with Horse Whisperer at TrainerSkill (0 opens it
+    // to everybody). Whoever of the players' stands within WatchRange while a wild horse is broken in learns WatchLevels levels of it, up to the
+    // trade's level and no further.
     public float TrainerSkill { get; init; } = 20;
     public float WatchRange { get; init; } = 400;
     public float WatchLevels { get; init; } = 2;
@@ -291,12 +293,12 @@ public sealed partial class HorseRules(HorseTuning tuning)
         Math.Clamp((Tuning.TameChanceBase + Tuning.TameChancePerSkill * Math.Clamp(whisperer, 0, 100)) / MathF.Max(fear, 0.3f), 0.02f, 0.97f);
 
     /// <summary>
-    /// Whether somebody with that much Beast Taming has the horse trainer's trade: only they break in a wild horse.
+    /// Whether somebody with that much Horse Whisperer has the horse trainer's trade: of those who are no player's only they break in a wild horse.
     /// </summary>
     public bool IsTrainer(float whisperer) => whisperer >= Tuning.TrainerSkill;
 
     /// <summary>
-    /// The Beast Taming of somebody who looked on while a wild horse was broken in: a little more, up to the trade's level; somebody of the
+    /// The Horse Whisperer of somebody who looked on while a wild horse was broken in: a little more, up to the trade's level; somebody of the
     /// trade learns nothing by looking.
     /// </summary>
     public float Watched(float whisperer) =>

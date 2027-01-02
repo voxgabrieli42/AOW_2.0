@@ -81,6 +81,17 @@ public sealed partial class HorseRules
     public int Room(DealerKind kind, int has) => Math.Max(0, (kind == DealerKind.Stable ? Tuning.StableRoom : Tuning.NomadsRoom) - has);
 
     /// <summary>
+    /// How near the dealer or the horse somebody stands to close a deal, and how near the dealer the horse is: a stable's paddock is beside the house.
+    /// </summary>
+    public const float DealRange = 250, DealHorseRange = 600;
+
+    /// <summary>
+    /// Whether a deal can be closed where they stand: beside the dealer, or beside a horse the dealer has at hand.
+    /// </summary>
+    public static bool NearEnough(float dealer, float horse, float horseFromDealer) =>
+        horseFromDealer <= DealHorseRange && MathF.Min(dealer, horse) <= DealRange;
+
+    /// <summary>
     /// Why a deal is not closed, or null when it is: the dealer stands <paramref name="near"/>, the <paramref name="price"/> is still the one the
     /// player was <paramref name="shown"/>, a buyer has the <paramref name="money"/>, and a dealer who buys has <paramref name="room"/>.
     /// </summary>

@@ -59,6 +59,8 @@ public class HorseWagonTests
         Assert.Empty(house.Towns.Intersect(house.SwampTowns, StringComparer.OrdinalIgnoreCase));
         Assert.Contains("Squin", house.Towns);
         Assert.Contains("Shark", house.SwampTowns);
+        // It keeps the hours of the game's own shops. The shop it is a copy of gives its keeper nothing to do by day, so that one never got up again.
+        Assert.Equal(["2824-gamedata.base", "Shop"], house.Hours);
     }
 
     [Fact]

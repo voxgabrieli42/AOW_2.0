@@ -2,8 +2,8 @@
 // (mods/meitou/ArtOfWar.CombatMode/leveldata). A stable is a house for its people and, beside it, a paddock of split-rail fence with an opening, an awning
 // for the horses and a feeder. The ground is chosen for each town: inside the town's own circle, as near its middle as there is a flat and empty
 // place, off the roads, and away from every building and rock of the map; where the land is hilly throughout, the flattest there is. The towns are
-// "stable"."house"."towns" of the mod's config/horses.json. leveldata/stables.json says where each stands. Reads a Kenshi install and a Meitou release;
-// opens no game.
+// "stable"."house"."towns" of the mod's config/horses.json. leveldata/stables.json says where each house and each paddock is: the mod keeps the stable's
+// horses in theirs. Reads a Kenshi install and a Meitou release; opens no game.
 //   dotnet run -p:MeitouLib=/path/to/MeitouClient -- <Kenshi> build <the mod's folder>
 //   dotnet run -p:MeitouLib=/path/to/MeitouClient -- <Kenshi> houses         which houses a shop under the animals' sign can have
 using System.Globalization;
@@ -15,6 +15,7 @@ using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay;
 using Meitou.Data.Ogre;
+using Meitou.Data.Save;
 using Meitou.Data.World;
 using Meitou.Game.Building;
 
@@ -74,18 +75,18 @@ static float ToSegment(Vector2 p, Vector2 a, Vector2 b)
 
 // A stable in its own frame: +Z is its front, +X its right, units of the game (10 a metre). Every piece: what, where, turned how far.
 const string House = "aow_stable_house", Awning = "12855-nodes_otto.mod", FenceA = "18912-Newwworld.mod", FenceB = "18916-Newwworld.mod", FenceC = "18917-Newwworld.mod", Feeder = "64596-rebirth.mod";
-const float Rail = 76; // one length of fence
+const float Rail = 76, Left = -10, Right = Left + 4 * Rail, Back = -84, Front = 84; // one length of fence, and the paddock's four sides
 var pieces = new List<(string Record, Vector2 At, float Yaw)>
 {
     (House, new(-155, 0), 0), (Awning, new(100, -42), 90), (Awning, new(185, -42), 90), (Feeder, new(60, 30), 0),
 };
 for (int i = 0; i < 4; i++)
 {
-    float x = -10 + Rail * (i + .5f);
-    pieces.Add((i % 2 == 0 ? FenceA : FenceB, new(x, -84), 0));
-    if (i != 1) pieces.Add((i % 2 == 0 ? FenceB : FenceC, new(x, 84), 0)); // the opening is beside the house, to the front
+    float x = Left + Rail * (i + .5f);
+    pieces.Add((i % 2 == 0 ? FenceA : FenceB, new(x, Back), 0));
+    if (i != 1) pieces.Add((i % 2 == 0 ? FenceB : FenceC, new(x, Front), 0)); // the opening is beside the house, to the front
 }
-for (int i = 0; i < 2; i++) { float z = -84 + 84 * (i + .5f); pieces.Add((FenceC, new(-10, z), 90)); pieces.Add((FenceA, new(-10 + 4 * Rail, z), 90)); }
+for (int i = 0; i < 2; i++) { float z = Back + (Front - Back) / 2 * (i + .5f); pieces.Add((FenceC, new(Left, z), 90)); pieces.Add((FenceA, new(Right, z), 90)); }
 Vector2 lowest = new(-270, -115), highest = new(305, 115);
 
 string mod = args[2], folder = Path.Combine(mod, "leveldata");
@@ -168,13 +169,31 @@ foreach (string name in towns.Where(t => args.Length < 4 || args[3..].Contains(t
         edits.Add(record, new Vector3(w.X, h, w.Y), Quaternion.CreateFromAxisAngle(Vector3.UnitY, (spot.Yaw + yaw) * MathF.PI / 180), ground.BuildingGroundAt(w.X, w.Y), levels, isHouse ? "General Shop" : null, isHouse ? "Animal Sign" : null);
     }
     var houseAt = spot.At + new Vector2(-155 * cos, 155 * sin);
-    made.Add(new { town = name, x = MathF.Round(spot.At.X), z = MathF.Round(spot.At.Y), turned = MathF.Round(spot.Yaw), house = new { x = MathF.Round(houseAt.X), z = MathF.Round(houseAt.Y) }, zones });
+    float across = (Left + Right) / 2, along = (Back + Front) / 2;
+    var yardAt = spot.At + new Vector2(across * cos + along * sin, -across * sin + along * cos);
+    made.Add(new
+    {
+        town = name, turned = MathF.Round(spot.Yaw, 1), house = new { x = MathF.Round(houseAt.X), z = MathF.Round(houseAt.Y) },
+        paddock = new { x = MathF.Round(yardAt.X), z = MathF.Round(yardAt.Y), width = Right - Left, depth = Front - Back }, zones,
+    });
     Console.WriteLine($"{name}: a stable at {spot.At.X:0} {spot.At.Y:0}, {Vector2.Distance(spot.At, middle):0} from the middle (the town reaches {radius:0}), turned {spot.Yaw:0}, the ground rises {spot.Rise:0.0} units; house at {houseAt.X:0} {houseAt.Y:0}");
 }
 if (made.Count < towns.Count) return 1;
 Directory.CreateDirectory(folder);
 foreach (string old in Directory.EnumerateFiles(folder, "zone.*.zone")) File.Delete(old); // what an earlier run wrote: the edits below are all there is
 var saved = edits.Save(folder, levels, id => db.Find(id)?.Name ?? "Horse Stable");
+
+// A number for each house, as the map's own buildings have one: a save names a squad's home by it, and people whose house has none are homeless after a
+// load. The game's own numbers go up to some forty thousand.
+int number = 1_000_000;
+foreach (var zone in saved)
+{
+    string path = Path.Combine(folder, zone.FileName);
+    var level = LevelFile.ReadFile(path);
+    foreach (var house in level.Data.Records.SelectMany(r => r.Instances).Where(i => i.Target == House).ToList())
+        new Hand((int)FcsRecordType.Building, SaveZone.ContainerIdOf(zone), 11111, number++, 1).Write(level.Data.Records.Single(r => house.States.Contains(r.StringId)), "handle");
+    File.WriteAllBytes(path, level.ToBytes());
+}
 File.WriteAllText(Path.Combine(folder, "stables.json"), JsonSerializer.Serialize(new { stables = made }, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n");
 Console.WriteLine($"{edits.Added.Count} pieces in {saved.Count} zone file(s): {string.Join(" ", saved.Select(z => z.FileName))}");
 return 0;

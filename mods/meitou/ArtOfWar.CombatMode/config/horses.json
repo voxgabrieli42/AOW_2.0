@@ -10,8 +10,9 @@
 //     trainer who is no player's ("trainers" below).
 //   - "traders": livestock caravans that lead horses in their string, each at its own price.
 //   - "stable": the horse dealers: a stable with its house in some towns, traders who roam with a wagon, and camps of them in the wilds.
-// "tuning" overrides the horse formulas (Rules/HorseRules.cs, HorseTuning): age curves, experience, fear, panic, Beast Taming, the trade
-// ("trainerSkill", what looking on teaches, how trainers who are no player's go about it) and their riding ("npcRiding" and its figures).
+// "tuning" overrides the horse formulas (Rules/HorseRules.cs, HorseTuning): age curves, experience, fear, panic, creeping up and riding out, Horse
+// Whisperer, worth and dealers' shares, the trainers' trade ("trainerSkill", what looking on teaches, how they go about it) and their riding
+// ("npcRiding" and its figures).
 // "habitat" overrides where horses live (Rules/HorseHabitat.cs, HabitatTuning): what scrub, swamp and dry land are worth, what acid and storms
 // take, and from which suitability (0 to 1) a land has "few" (0.15), "some" (0.3) and "many" (0.6).
 {
@@ -92,14 +93,20 @@
     "template": ["Merchant Nomads"],
     "horses": { "min": 3, "max": 5, "ageBase": 30 }, // one of them draws the wagon
     "ageRandom": 0.9,
+    // Who leads them on the road and in their camp, and who keeps a town's stable: the game's animal traders by names of their own.
+    "trader": { "id": "aow_horse_trader", "name": "Horse Trader", "template": ["63538-rebirth.mod", "Nomad Animal Trader"] },
+    "dealer": { "id": "aow_horse_dealer", "name": "Horse Dealer", "template": ["63752-rebirth.mod", "Nomad Animal Trader Town"] },
     // Towns where such a squad stays without a house: World's End has no flat ground for one.
     "towns": ["World's End"],
-    // The stable of a town: a copy of a shop that sells animals, under the animals' sign, with the horses outside. It has more horses than the nomads,
-    // asks and pays more. Beside each of "towns" the mod's level data puts up its house with a paddock, an awning and a feeder (leveldata/; made by
-    // tools/meitou/Stables, which has to run again when this list changes); in those of "swampTowns" it moves into one of the town's swamp houses.
+    // The stable of a town: a copy of a shop that sells animals, under the animals' sign. It has more horses than the nomads, asks and pays more.
+    // Beside each of "towns" the mod's level data puts up its house with a paddock for the horses, awnings and a feeder (leveldata/; made by
+    // tools/meitou/Stables, which has to run again when this list changes); in those of "swampTowns" it moves into one of the town's swamp houses, and
+    // the horses stand round it.
     "house": {
       "id": "aow_horse_stable", "swampId": "aow_horse_stable_swamp", "name": "Horse Stable",
       "template": ["63750-rebirth.mod", "Town Merchant Nomad shop"],
+      // The hours they keep: those of the game's own shops, open from 6 to 23. The shop above gives its keeper a bedtime and nothing to do by day.
+      "hours": ["2824-gamedata.base", "Shop"],
       "horses": { "min": 4, "max": 8, "ageBase": 30 }, "ageRandom": 0.9,
       "house": { "id": "aow_stable_house", "name": "Horse Stable", "template": ["3384-TwoStorey.mod", "Storm House"] },
       "towns": ["The Hub", "Squin", "Stack", "Admag", "Blister Hill", "Bad Teeth"],
@@ -122,11 +129,10 @@
       "bone": "Bip01", "offset": [0, -12, 0.5]
     }
   },
-  // Breaking in a wild horse is a trade. Only a horse trainer does it: somebody with Beast Taming at "trainerSkill" (20; "tuning" below).
-  // The trade is learnt by looking on: whoever stands near while a wild horse is broken in learns a little of it, and after ten horses has it.
-  // Some who are no player's have the trade already: the leader of the horse traders, and the lone "trainer" (a copy of a lone civilian), one
-  // of whom every town keeps ("inTowns"). They go for the wild horses they see, and a horse they break in is their faction's from then on:
-  // it goes with their squad, or into a squad of "strings" beside them.
+  // Among those who are no player's, breaking in a wild horse is a trade. Only a horse trainer does it: somebody with Horse Whisperer at
+  // "trainerSkill" (20; "tuning" below). The leader of the horse traders has the trade, and so has the lone "trainer" (a copy of a lone civilian), one
+  // of whom every town keeps ("inTowns"). They go for the wild horses they see, and a horse they break in is their faction's from then on: it goes
+  // with their squad, or into a squad of "strings" beside them. A player's character who stands near while they work learns a little Horse Whisperer.
   "trainers": {
     "trainer": { "id": "aow_horse_trainer", "name": "Horse Trainer", "template": ["1122-gamedata.base", "Civilian solo"] },
     "strings": { "id": "aow_faction_horses", "name": "Horses" },

@@ -71,9 +71,10 @@ Only fighters near a combat-mode player (within 60 m and in a fight) get stamina
 
 ## Riding
 
-G (or Y on a controller) mounts the nearest rideable animal of your faction within 4 m. G again dismounts. Leaving combat mode, or the mount
-dying or going down, also dismounts. `config/mounts.json` lists what can be ridden by race name: the War Horse (below), and bulls and
-garrus too. A panicked horse can bolt with its rider (no steering until it calms) or throw it.
+G (or Y on a controller) mounts the nearest rideable animal of your faction within 4 m. G again dismounts. Without combat mode, right-click a horse of
+yours and choose *Ride*: it turns combat mode on for the selected character and gets on that horse. Leaving combat mode, or the mount
+dying or going down, also dismounts. `config/mounts.json` lists what can be ridden by race name: the War Horse (below), which needs a saddle, and bulls
+and garrus, which do not. A panicked horse can bolt with its rider (no steering until it calms) or throw it.
 
 - **Riding:** the rider sits on the mount's back bone (Meitou bone anchors: `DrawAnchor`, set each tick), held by the mod (`ModHold`) at the
   mount's place. The mount walks where the stick or WASD points, with a longer lead than on foot. A riding clip and a saddle mesh can be set
@@ -90,10 +91,11 @@ garrus too. A panicked horse can bolt with its rider (no steering until it calms
 
 ## Horses
 
-`config/horses.json` makes the **War Horse** in the data phase: race `aow_warhorse` and animal `aow_warhorse_animal`, copies of the Bull
-(else Garru) records, drawn with the pipeline's stand-in horse (`assets/aow_warhorse.mesh` on its own `aow_warhorse.skeleton`, with its clips
-`idle1`, `idle2`, `walk`, `run`, `attack1`, `attack2`, `gotosleep`, `sleep`) and wearing `aow_warhorse_barding` (a copy of the Bull or
-Garru Backpack with the barding mesh). Swap the art by changing `files`; the ids stay, so saves keep their horses.
+`config/horses.json` makes the **War Horse** in the data phase: race `aow_warhorse` and two animals of it, `aow_warhorse_animal`, which wears nothing,
+and `aow_warhorse_armoured`, an army's, which wears barding. They are copies of the Bull (else Garru) records, drawn with the pipeline's stand-in horse
+(`assets/aow_warhorse.mesh` on its own `aow_warhorse.skeleton`, with its clips `idle1`, `idle2`, `walk`, `run`, `attack1`, `attack2`, `gotosleep`,
+`sleep`). What they wear are copies of the Bull or Garru Backpack: `aow_riding_saddle` and `aow_warhorse_barding`. Swap the art by changing `files`;
+the ids stay, so saves keep their horses.
 
 **Where horses come from**
 
@@ -101,10 +103,9 @@ Garru Backpack with the barding mesh). Swap the art by changing `files`; the ids
   live, as many and as large as the land carries: herds of 5 to 10 and three squads in ten on the richest grass (`aow_wild_horse_herd_many`),
   3 to 7 on middling land (`aow_wild_horse_herd`), 2 to 4 and seldom met in deserts and swamps (`aow_wild_horse_herd_few`), none where the
   land is acid, ash or dead. The rule, the lands and what the game made of them are in [HORSES.md](HORSES.md#where-horses-live).
-- **Livestock caravans:** *Merchant Nomads* lead 1 to 3 horses in their string. Their trader's "Buying animals" window sells them like any
-  animal (price from the animal's value and age).
-- **Stables:** *Horse Traders* (`aow_horse_traders`), a copy of Merchant Nomads with 3 to 6 horses, roam wherever the Merchant Nomads roam and
-  live as residents in the towns in `stable.towns` (The Hub, Squin, Stack, Admag, Shark, World's End by default).
+- **Horse dealers:** stables in the towns (a house with a paddock), *Horse Traders* who roam with a wagon wherever the Merchant Nomads roam, their camps
+  in the wilds, and the livestock caravans (*Merchant Nomads* lead 1 to 3 horses). Each horse has its own price, and all of them buy horses too
+  ([HORSES.md](HORSES.md#horse-dealers)).
 - **Armies:** the game's roaming military squads take war horses along, by the land they are of, and their people ride them on the march
   ([HORSES.md](HORSES.md#war-horses-and-riders)).
 - **Trainers:** horse trainers who are no player's break wild horses in for their faction ([HORSES.md](HORSES.md#the-horse-trainers-trade)).
@@ -125,20 +126,22 @@ through strength and carry capacity, all under the key `artofwar.combatmode.hors
 
 **Horses don't fight.** A horse never starts a fight, on its own or under a rider (the engagement filter refuses it). Instead, twice a second it
 reads the danger around it within 30 m: enemies it or its rider senses that are fighting (0.2 each; a stranger walking up is no danger, so a tamer can approach), other fights (0.08 each) and a hit on it or its rider in the
-last 3 s (0.7). Panic builds as danger x fear, eased by the rider's Beast Taming, and fades by a quarter each read. Past 1 the horse **bolts**:
+last 3 s (0.7). Panic builds as danger x fear, eased by the rider's Horse Whisperer, and fades by a quarter each read. Past 1 the horse **bolts**:
 it runs 45 m away from the danger and won't take the rider's steering for 4 s. A ridden horse may first **throw** its rider (35% at the
 threshold, more past it, less with skill): the rider is set down with no poise and out of breath for 1.5 s.
 
-**Beast Taming** is a skill in the stats window (Thievery column, under "Riding"). It calms the horse you ride (up to 75% less fear at 100)
-and lowers the throw chance. **Breaking in a wild horse is a horse trainer's work**: it takes Beast Taming 20, which is learnt by standing near
-while somebody of the trade breaks horses in (2 levels a horse, up to 20). To **tame** a wild horse, select a character of the trade,
-right-click the horse and choose *Tame* (greyed, with what the trade asks, for anybody else): the character walks up and calms it for 8 s (3 s
-at 100 skill) with a task bar. Then it rolls (0.25 + 0.0065 x skill) / fear: on success the horse joins your squad, as a bought animal does; on
-failure it bolts. Getting hit, fighting or walking away cancels it. Taming trains the skill (+2 on success, +0.6 on a failure), and so does
-riding through danger. The whole trade, with the trainers who are no player's, is in [HORSES.md](HORSES.md#the-horse-trainers-trade).
+**Horse Whisperer** is a skill in the stats window (Thievery column, under "Riding"; up to Combat Mode 0.2.0 it was called Beast Taming, and a save keeps
+the levels). It calms the horse you ride (up to 75% less fear at 100), lowers the throw chance and is what **tames** a wild horse: right-click it and
+choose *Tame*, sneak up on it with nobody else near, and ride it out while the bar fills, try after try
+([HORSES.md](HORSES.md#taming-a-wild-horse)). Taming trains it, and so does riding through danger.
+
+**A horse is ridden with a saddle.** Right-click one of your own and choose *Ride*, or press the mount key beside it. Without a saddle or barding in its
+pack slot it cannot be ridden ([HORSES.md](HORSES.md#saddles)).
 
 Every number is in `HorseTuning` (`Rules/HorseRules.cs`) and can be overridden in `horses.json` under `tuning`. The panel of a horse shows its
-age word, Speed, Strength, Fear and Battles.
+age word, Speed, Strength, Fear, Battles, Size, Beauty, what it is worth and its saddle. Who owns what and what horses are about crosses from a server to
+the players who joined as one small record, the *horse board* (`Rules/HorseBoard.cs`): the rows, the panel lines, the notices and the console commands
+read it, so they work there too.
 
 ## Lua combat brains
 
@@ -193,8 +196,15 @@ keep their items. Each entry's `pipeline` block holds the Three Kingdoms pipelin
 | Horses: records and spawns | `IModDataPhase` (`Add`, `Edit` of BIOME_GROUP `homeless spawns`, SQUAD_TEMPLATE `animals`, TOWN `residents`) | Yes |
 | Horse speed, strength, carrying | `Stats.Modifiers`, `Stats.CarryModifiers` | Yes |
 | Horse experience in the save | `world.SaveFields` (STATS record), breed from `world.LastingIds` | Yes |
-| Beast Taming | `AddSkill` | Yes |
-| Taming | `AddCharacterMenuVerbs`, `ModTaskBar`, `AddConsoleCommand`, joining via `DialogueSystem.JoinPlayer` | Menu, bar and console yes; joining **No**, internal |
+| Horse Whisperer | `AddSkill` | Yes |
+| Taming | `AddCharacterMenuVerbs`, `ModTaskBar`, `AddConsoleCommand`, `ModHold`, `DrawAnchor`, `ModClip`, joining via `DialogueSystem.JoinPlayer`, naming via `OpenAnimalEditor` | Menu, bar, hold, clips and console yes; joining and naming **No**, internal |
+| What a joined player sees of horses | `RegisterSnapshotExtra` with a codec | Yes |
+| Horses at their own price in the "Buying Animals" window | Harmony postfixes on `CharacterTrading` (`AnimalPrice`, `AnimalPanel`, `AnimalsForSale`, `BuyAnimals`) | **No**, internal; without them the window keeps the game's own prices |
+| Buying and selling | `RegisterCommand`, `DialogueSystem.JoinPlayer`, `SquadManagement.Dismiss`, `PopulationSystem.Defect` | Command yes; the rest **No**, internal |
+| The stables on the map | `leveldata/` beside the `.mod` file (`LevelEdits`), TOWN `residents`, SQUAD_TEMPLATE `building`, `layout interior`, `vendors` | Yes |
+| The paddock | `CharacterTable.Place`, `World.GiveOrder`, `IWalkability` | Yes |
+| The wagon and the war saddle | `CharacterCold.SetBoneMesh` | Yes |
+| Saddles at the bench | `IModDataPhase` (FUNCTIONALITY `backpack crafts`, CONTAINER `ingredients`, VENDOR_LIST) | Yes |
 | Trainers who are no player's | `World.GiveOrder`, `PopulationSystem.Defect` into their squad or a new one (`world.Squads.Add`), `world.CharacterTags`, `ModSkill.Set` | Yes, but the new squad: **No**, internal |
 | A trainer in every town | `ITownLifecycleObserver`, `PopulationSystem.SpawnPlatoon`, `Platoon.ModTags`, `HoldPlatoon` | Yes |
 | War horses of the game's armies | `IModDataPhase` (`Edit` of SQUAD_TEMPLATE `animals` where `roaming military`) | Yes |
@@ -230,10 +240,12 @@ without that piece. They need `MeitouPublicized`. If Meitou later adds a camera 
 1. Start a game and check the log: `horses: aow_warhorse "War Horse" made from ...`, the number of biomes the wild herds roam, the caravans and
    the stable towns. A line saying a template was not found means a name in `horses.json` needs changing for this install.
 2. `animalage` on a horse (dev console) and its panel: Speed, Strength and Fear should follow the table above.
-3. Find a wild herd and right-click a horse with a character who has not the trade: the *Tame* row is greyed and says what the trade asks. Stand
-   by a town's Horse Trainer (or the Horse Traders' leader) while they break horses in: Beast Taming rises by 2 a horse, up to 20. Then *Tame*:
-   the bar fills; on success the horse joins the squad. The console's `horses` and `horse-tame <c:slot.gen>` do the same without the mouse.
-4. Buy a horse from Merchant Nomads or a stable's Horse Traders.
+3. Find a wild herd, right-click a horse and choose *Tame*. The character sneaks up; the horse's panel shows its Alarm. Reached unnoticed: the character
+   sits on its back, the horse bucks and the bar fills over it. It ends with another try, a fall, or the naming page. Then the same with a second
+   character walking up: the horse is spooked. The console's `horses`, `horse-tame <c:slot.gen>` and `horse-news` do the same without the mouse.
+4. Go to a stable (The Hub's is east of the town): the house with the animals' sign, the paddock with its awnings, the horses in it. Right-click one: *Buy*
+   with its price. Talk to the Horse Dealer: the buying window shows the same prices. Right-click your horse beside the dealer: *Sell to ...*.
+   Right-click the bought horse: *Ride* is greyed until it wears a saddle. Meet Horse Traders on the road: one horse draws the wagon.
 5. Watch a town's Horse Trainer near wild horses: he walks to one, the *Taming* bar fills, and the horse is his faction's (the log says so).
 6. Meet an army on the road (a Holy Army Patrol in Okran's Pride): it has horses, and its soldiers sit on them while it marches and get off to
    fight. Check where they sit and how the horse moves under them.

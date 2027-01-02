@@ -84,6 +84,7 @@ partial class CombatModeSystem
 
         int town = _townsDue.Min;
         _townsDue.Remove(town);
+        FillStable(world, population, town);
         var data = population.Data;
         var trainers = horses.Config.Trainers;
         if ((uint)town >= (uint)data.Sites.Count || trainers.Trainer.Id.Length == 0 || data.Db.Find(trainers.Trainer.Id) is null) return;

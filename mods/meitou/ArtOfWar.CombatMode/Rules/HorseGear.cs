@@ -10,6 +10,11 @@ public sealed partial class HorseRules
     public static bool MayRide(bool horse, SaddleKind saddle) => !horse || saddle != SaddleKind.None;
 
     /// <summary>
+    /// Whether a horse loses what it wears: a wild one does. In a world made before saddles every horse wore barding, the wild ones too.
+    /// </summary>
+    public static bool ShedsSaddle(bool wild, SaddleKind saddle) => wild && saddle != SaddleKind.None;
+
+    /// <summary>
     /// Which of the mounts <paramref name="near"/> somebody gets on: the nearest within <paramref name="reach"/> that can be ridden; -1 none.
     /// </summary>
     public static int Mount(IReadOnlyList<(float Distance, bool Horse, SaddleKind Saddle)> near, float reach)

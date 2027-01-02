@@ -96,8 +96,10 @@ public enum HorseMoment : byte
 /// <param name="Beauty">0 to 100.</param>
 /// <param name="Worth">What it is worth in cats.</param>
 /// <param name="Dealer">The index in <see cref="HorseBoard.Dealers"/> of the dealer who has it for sale; -1 none.</param>
+/// <param name="RiderSlot">Who is on its back (-1 nobody).</param>
 public sealed record BoardHorse(int Slot, int Generation, float Age, float Experience, float Speed, float Strength, float Fear, float Seasoned,
-    float BreedSpeed, float BreedStrength, bool Wild, bool Bolting, float Noticed, float Size, float Beauty, long Worth, SaddleKind Saddle, int Dealer);
+    float BreedSpeed, float BreedStrength, bool Wild, bool Bolting, float Noticed, float Size, float Beauty, long Worth, SaddleKind Saddle, int Dealer,
+    int RiderSlot, int RiderGeneration);
 
 /// <summary>
 /// One of the players' people: how well they handle horses and sneak, and the wild horse they are at (slot -1: none).
@@ -226,6 +228,18 @@ public sealed record HorseBoard(long Tick, IReadOnlyList<BoardHorse> Horses, IRe
     };
 
     /// <summary>
+    /// The right-click row for riding a horse of the player's own, and whether the person of that slot and generation can pick it: how to get off it
+    /// again when they are on it, else what is missing first. <paramref name="distance"/> is theirs from the horse.
+    /// </summary>
+    public static (string Caption, bool Can) RideRow(BoardHorse horse, int slot, int generation, float distance, float reach) =>
+        horse.RiderSlot == slot && horse.RiderGeneration == generation ? ("Get off", true)
+        : horse.RiderSlot >= 0 ? ("Ride (somebody is on it)", false)
+        : !HorseRules.MayRide(horse: true, horse.Saddle) ? ("Ride (it needs a saddle)", false)
+        : horse.Bolting ? ("Ride (it is bolting)", false)
+        : distance > reach ? ("Ride (go up to it first)", false)
+        : ("Ride", true);
+
+    /// <summary>
     /// Whether a moment is bad news (the notice line's colour).
     /// </summary>
     public static bool Bad(HorseMoment moment) => moment is not (HorseMoment.GotOn or HorseMoment.TryAgain or HorseMoment.Tamed or HorseMoment.Sold or HorseMoment.Bought or HorseMoment.LetBe);
@@ -258,6 +272,8 @@ public sealed record HorseBoard(long Tick, IReadOnlyList<BoardHorse> Horses, IRe
                 w.Write7BitEncodedInt64(h.Worth);
                 w.Write((byte)h.Saddle);
                 w.Write7BitEncodedInt(h.Dealer + 1);
+                w.Write7BitEncodedInt(h.RiderSlot + 1);
+                w.Write7BitEncodedInt(h.RiderGeneration + 1);
             }
 
             w.Write7BitEncodedInt(Handlers.Count);
@@ -329,9 +345,9 @@ public sealed record HorseBoard(long Tick, IReadOnlyList<BoardHorse> Horses, IRe
             float noticed = r.ReadSingle(), size = r.ReadSingle(), beauty = r.ReadSingle();
             long worth = r.Read7BitEncodedInt64();
             var saddle = (SaddleKind)r.ReadByte();
-            int dealer = r.Read7BitEncodedInt() - 1;
+            int dealer = r.Read7BitEncodedInt() - 1, riderSlot = r.Read7BitEncodedInt() - 1, riderGeneration = r.Read7BitEncodedInt() - 1;
             horses[i] = new BoardHorse(slot, generation, age, experience, speed, strength, fear, seasoned, breedSpeed, breedStrength, (flags & 1) != 0,
-                (flags & 2) != 0, noticed, size, beauty, worth, saddle, dealer);
+                (flags & 2) != 0, noticed, size, beauty, worth, saddle, dealer, riderSlot, riderGeneration);
         }
 
         var handlers = new BoardHandler[Count()];

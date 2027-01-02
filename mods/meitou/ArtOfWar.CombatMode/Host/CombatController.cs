@@ -95,11 +95,25 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
     }
 
     /// <summary>
+    /// The right-click row "Ride": that character fights and rides in person from now on, and gets on that mount, or off the one it rides.
+    /// </summary>
+    public void Ride(CharacterId rider, CharacterId mount, Action<SimCommand> enqueue, long tick)
+    {
+        if (_active != rider)
+        {
+            if (!_active.IsNone) enqueue(new CombatModeSet(_active, false) { Tick = tick });
+            _active = CharacterId.None;
+            Toggle(null, [rider], enqueue, tick);
+        }
+        enqueue(new CombatMountToggle(rider, mount) { Tick = tick });
+    }
+
+    /// <summary>
     /// The mount key: onto the nearest of the faction's rideable animals, or off.
     /// </summary>
     public void ToggleMount(ModKeyContext key)
     {
-        if (!_active.IsNone) key.Enqueue(new CombatMountToggle(_active) { Tick = key.Tick });
+        if (!_active.IsNone) key.Enqueue(new CombatMountToggle(_active, CharacterId.None) { Tick = key.Tick });
     }
 
     public void ToggleView(ModKeyContext key)
@@ -131,7 +145,7 @@ sealed class CombatController(ModContext mod, CombatModeView view, CombatTuning 
             View = View == CameraView.ThirdPerson ? CameraView.FirstPerson : CameraView.ThirdPerson;
 
         if (_active.IsNone) return;
-        if (Pressed("pad.mount", PadButton(ButtonName.Y))) mod.Enqueue(new CombatMountToggle(_active) { Tick = frame.Tick });
+        if (Pressed("pad.mount", PadButton(ButtonName.Y))) mod.Enqueue(new CombatMountToggle(_active, CharacterId.None) { Tick = frame.Tick });
 
         // The world dropped the character (died, loaded another game, another seat took it): leave quietly.
         var me = Find(frame.Snapshot, _active);

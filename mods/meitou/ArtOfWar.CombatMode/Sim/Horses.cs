@@ -48,7 +48,7 @@ sealed class HorseTameCodec : Meitou.Simulation.Network.ICommandCodec<HorseTame>
 /// <summary>
 /// The horse parts the system needs from the mod: the config, the formulas, the Horse Whisperer skill and the population data (for joining).
 /// </summary>
-public sealed record HorseSetup(HorseConfig Config, HorseRules Rules, ModSkill? Taming, PopulationData? Population);
+public sealed record HorseSetup(HorseConfig Config, HorseRules Rules, ModSkill? Taming, PopulationData? Population, IReadOnlyList<HorseYard> Yards);
 
 partial class CombatModeSystem
 {

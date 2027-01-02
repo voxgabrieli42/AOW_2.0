@@ -12,6 +12,9 @@ after writing. Units: 10 per metre. Axes: Ogre Y up; "forward" is +Z unless note
 | `aow_ammo_arrow.mesh` | bow arrow | 7 long | nose at the origin, shaft along -Y, so it flies along +Y |
 | `aow_warhorse.mesh` + `aow_warhorse.skeleton` | warhorse stand-in, skinned (4,870 bone assignments) | 6.6 wide, 15.5 at the withers, 28 long | origin on the ground under the body; faces +Z; +X is its left |
 | `aow_warhorse_barding.mesh` | lamellar barding skinned to `aow_warhorse.skeleton` (worn like an animal backpack) | | same rig |
+| `aow_riding_saddle.mesh` | the saddle of `aow_warhorse_saddle.mesh`, skinned to `aow_warhorse.skeleton` so that a horse wears it as its pack | | same rig |
+| `aow_horse_wagon.mesh` | the horse traders' large covered wagon with its load, as a horse draws it | 28 wide, 31 high, 68 long with its shafts | the ground under the horse that draws it; the shafts run forward along +Z |
+| `aow_horse_wagon_camp.mesh` | the same wagon standing in a camp, its shafts on the ground | 28 wide, 31 high, 68 long | the ground under its own middle |
 
 ## The warhorse rig
 
@@ -39,6 +42,8 @@ Textures (DXT1 DDS, no mipmaps):
 - Tonic: `aow_cm_stamina_tonic_d.dds` (texture map, 1024 px, baked), `aow_cm_stamina_tonic_n.dds` (flat normal map).
 - Saddle and arrow use the shared stand-in palette: `aow_standin_palette.dds` (texture map), `aow_standin_normal.dds`
   (flat normal map), `aow_standin_metal.dds` (black metalness map).
+
+The riding saddle and both wagons are made by `tools/meitou/horsegear/make.py` from the parts above and the shared palette.
 
 Not checked yet in the game itself. The saddle is modelled in mesh space (up +Y, forward +Z). A bone's local axes
 may differ, so if it sits rotated on a bull's `Bip01 Spine1` it needs a rotation offset where it is attached.

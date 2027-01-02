@@ -14,9 +14,10 @@ public class HorseBoardTests
         [
             new BoardHorse(12, 3, Age: 0.9f, Experience: 4.5f, Speed: 1.08f, Strength: 0.97f, Fear: 1.2f, Seasoned: 0.2f, BreedSpeed: 1.05f,
                 BreedStrength: 0.95f, Wild: true, Bolting: false, Noticed: 0.4f, Size: 1.04f, Beauty: 71, Worth: 5_400, Saddle: SaddleKind.None,
-                Dealer: -1),
+                Dealer: -1, RiderSlot: -1, RiderGeneration: -1),
             new BoardHorse(40, 1, Age: 1.3f, Experience: 0, Speed: 0.9f, Strength: 1.1f, Fear: 0.6f, Seasoned: 0, BreedSpeed: 1, BreedStrength: 1,
-                Wild: false, Bolting: true, Noticed: 0, Size: 0.96f, Beauty: 93.5f, Worth: 31_250, Saddle: SaddleKind.War, Dealer: 0),
+                Wild: false, Bolting: true, Noticed: 0, Size: 0.96f, Beauty: 93.5f, Worth: 31_250, Saddle: SaddleKind.War, Dealer: 0,
+                RiderSlot: 7, RiderGeneration: 2),
         ],
         Handlers: [new BoardHandler(7, 2, Whisperer: 14.5f, Stealth: 31, HorseSlot: 12, HorseGeneration: 3, Riding: true, Try: 2)],
         Dealers: [new BoardDealer(55, 1, DealerKind.Stable, "Horse Traders", X: 1200.5f, Z: -340.25f, Room: 3, Pays: 0.5f)],

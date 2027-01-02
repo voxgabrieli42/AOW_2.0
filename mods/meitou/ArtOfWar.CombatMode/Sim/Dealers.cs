@@ -1,5 +1,6 @@
 // Horse dealers in the running world. Two kinds (config/horses.json "stable"): a stable in a town, whose people live in a house with the animals' sign
-// and whose horses stand outside, and nomads who lead a few horses for sale behind their wagon, the livestock caravans among them. A dealer's horses
+// and whose horses stand in the paddock beside it (Rules/HorseYard.cs: the game would have them in the house), and nomads who lead a few horses for
+// sale behind their wagon, the livestock caravans among them. A dealer's horses
 // are those of their squad and those they took in this session. Every horse has its own price (Rules/HorseTrade.cs), in the right-click menu and in
 // the game's own "Buying Animals" window alike. A player sells by bringing the horse to a dealer; it goes into the dealer's squad, or keeps near them
 // as a trainer's horses do (Sim/Trainers.cs).
@@ -10,6 +11,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using ArtOfWar.CombatMode.Rules;
 using HarmonyLib;
+using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
@@ -49,9 +51,11 @@ sealed class HorseDealCodec : Meitou.Simulation.Network.ICommandCodec<HorseDeal>
 partial class CombatModeSystem
 {
     /// <summary>
-    /// How near a dealer somebody stands to close a deal, and how near the dealer the horse is.
+    /// A horse is under a roof with an inside floor this near; its ground is dry with the terrain no further than that under its hooves; two stand this
+    /// far apart; and one on its way to the paddock is told again after so many looks (<see cref="LookForDealers"/>).
     /// </summary>
-    const float DealRange = 250, DealHorseRange = 600;
+    const float UnderRoof = 12, Dry = 12, Elbow = 30;
+    const int LeadEvery = 20;
 
     /// <summary>A horse dealer of the loaded world, and how many horses they have.</summary>
     sealed record HorseDealer(CharacterId Leader, int Slot, DealerKind Kind, int Squad, string Name, int Has);
@@ -110,8 +114,78 @@ partial class CombatModeSystem
                 HorseWindow.Offer(horse, squad.Leader, id, HorseFormulas.Ask(h.Worth, kind), h.Profile, h.Size, h.Beauty);
             }
             _dealers.Add(new HorseDealer(squad.Leader, slot, kind, squad.Id, leader.Name is { Length: > 0 } name ? name : squad.Name ?? "", has));
+            if (kind == DealerKind.Stable) KeepOutside(world, table.Previous[slot].Position, theirs);
         }
         Hitch(world, drawing);
+    }
+
+    /// <summary>
+    /// A world that made a town before its stable stood there has the house now and nobody in it (<see cref="HorseYard.MovesIn"/>): the stable's people
+    /// move in, as residents of the town like any other shop's. The game makes them into their house from the squad's template, as it makes a town
+    /// squad afresh that was wiped out.
+    /// </summary>
+    void FillStable(World world, PopulationSystem population, int town)
+    {
+        var data = population.Data;
+        var stable = horses.Config.Stable.House;
+        if ((uint)town >= (uint)data.Sites.Count || data.Db.Find(stable.Id) is not { } squad) return;
+
+        var site = data.Sites[town];
+        var house = site.Buildings.FirstOrDefault(b => b.BuildingId == stable.House.Id);
+        var squads = world.Platoons.All.Where(p => p.Origin == town).Select(p => p.TemplateId).Concat(world.Squads.All.Where(s => s.Town == town).Select(s => s.TemplateId));
+        if (house is null || !HorseYard.MovesIn(true, stable.Id, squads)) return;
+
+        int own = squad.GetReferences("faction").Select(f => data.FactionIndex(f.TargetStringId)).FirstOrDefault(-1);
+        int id = population.SpawnPlatoon(world, own >= 0 ? own : data.FactionOfSite(town), stable.Id, town, new(house.Position.X, house.Position.Z), 0, 200);
+        if (id < 0 || world.Platoons.Find(id) is not { } made) return; // no ground to stand on yet: when the town next loads
+
+        made.Stored = new StoredSquad { Name = stable.Name, HomeBuilding = house, Pinned = true };
+        made.Regenerate = true;
+        log($"horses: the people of the stable move in at {site.Town.Name}");
+    }
+
+    /// <summary>
+    /// The horses of a stable stand outside: in the paddock beside the house, or round a house without one.
+    /// </summary>
+    void KeepOutside(World world, Vector3 dealer, List<(CharacterId Id, HorseState State, CharacterCold Cold)> theirs)
+    {
+        var walk = world.Walkability;
+        var table = world.Characters;
+        var house = new Vector2(dealer.X, dealer.Z);
+        var yard = HorseYard.Of(horses.Yards, house);
+        List<Vector2>? taken = null;
+        foreach (var (id, h, horse) in theirs)
+        {
+            if (!WorldReads.Live(world, id, out int slot)) continue;
+
+            var at = table.Previous[slot].Position;
+            bool free = !horse.InCombat && !CharacterFacts.Down(horse) && world.Tick >= h.BoltUntil && horse.ModHold is null && RiderOf(id).IsNone;
+            var step = HorseYard.Step(free, walk.InteriorNear(at, UnderRoof) is not null, yard?.Holds(new(at.X, at.Z)) == true, yard is not null);
+            if (step == YardStep.Stay || (step == YardStep.Lead && (world.Tick / HorseTicks + slot) % LeadEvery != 0)) continue;
+
+            taken ??= [.. theirs.Where(t => WorldReads.Live(world, t.Id, out _)).Select(t => WorldReads.Live(world, t.Id, out int s) ? table.Previous[s].Position : default).Select(p => new Vector2(p.X, p.Z))];
+            if (FreeSpot(walk, yard?.Stalls ?? HorseYard.Round(house), taken) is not { } to) continue;
+
+            taken.Add(new(to.X, to.Z));
+            if (step == YardStep.Put) table.Place(slot, to, h.Seed % 628 / 100f);
+            else world.GiveOrder(id, TaskType.MoveCusOrdered, point: to);
+        }
+    }
+
+    /// <summary>
+    /// The first of those spots that is dry ground under the open sky with nobody of <paramref name="taken"/> on it.
+    /// </summary>
+    static Vector3? FreeSpot(IWalkability walk, IEnumerable<Vector2> spots, List<Vector2> taken)
+    {
+        foreach (var p in spots)
+        {
+            if (walk.AwaitsMesh(p.X, p.Y) || taken.Any(t => Vector2.Distance(t, p) < Elbow)) continue;
+            if (WalkableSpots.GroundLevel(walk, p) is not { } y || y > walk.TerrainHeight(p.X, p.Y) + Dry) continue;
+
+            var at = new Vector3(p.X, y, p.Y);
+            if (walk.InteriorNear(at, UnderRoof) is null) return at;
+        }
+        return null;
     }
 
     /// <summary>
@@ -165,8 +239,8 @@ partial class CombatModeSystem
 
         var dealer = _dealers[index];
         long price = command.Sells ? HorseFormulas.Pays(h.Worth, dealer.Kind) : HorseFormulas.Ask(h.Worth, dealer.Kind);
-        var to = table.Previous[dealerSlot].Position;
-        bool near = Vector3.Distance(table.Previous[slot].Position, to) <= DealRange && Vector3.Distance(table.Previous[horseSlot].Position, to) <= DealHorseRange;
+        var (at, stands, to) = (table.Previous[slot].Position, table.Previous[horseSlot].Position, table.Previous[dealerSlot].Position);
+        bool near = HorseRules.NearEnough(Vector3.Distance(at, to), Vector3.Distance(at, stands), Vector3.Distance(stands, to));
         var player = world.Players.OfCharacter(person);
         if (player is null || horses.Population is not { } population) return;
         if (HorseRules.NoDeal(near, HorseFormulas.Room(dealer.Kind, dealer.Has), player.Money, price, command.Shown, command.Sells) is { } why)
