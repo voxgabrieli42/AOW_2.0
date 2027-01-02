@@ -1,8 +1,9 @@
 // Horses: each one is its own animal. Its speed, strength and fear of danger come from three things it carries: its age (the game's animal age,
 // 0 a foal, 1 a grown horse, 1.5 an old one), how young it still is (a young horse is quick but skittish, an old one steady but slow) and its
 // combat experience (battles it lived through). A per-horse breed roll, fixed by the horse's lasting id, makes two horses of one age differ. The
-// rider's Beast Taming skill calms a frightened horse and is what tames a wild one. Breaking in a wild horse is a trade: only a horse trainer
-// (Beast Taming at the trade's level) does it, and the trade is learnt by looking on while one works. config/horses.json overrides any default here.
+// rider's Horse Whisperer skill calms a frightened horse and is what tames a wild one. The players' people tame by sneaking up and riding the horse
+// out (Rules/HorseTaming.cs); among everybody else it is a trade, the horse trainer's. What a horse is worth and how it is dealt in is in
+// Rules/HorseTrade.cs, what it wears in Rules/HorseGear.cs. config/horses.json overrides any default here.
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -79,7 +80,7 @@ public sealed record HorseTuning
     public float BoltDistance { get; init; } = 450;
     public float ThrownSeconds { get; init; } = 1.5f;
 
-    // Beast Taming (0 to 100): how much a rider calms its horse, and taming wild ones.
+    // Horse Whisperer (0 to 100): how much a rider calms its horse, and taming wild ones.
     public float CalmAtFullSkill { get; init; } = 0.75f;
     public float TameSecondsBase { get; init; } = 8;
     public float TameSecondsAtFullSkill { get; init; } = 3;
@@ -90,8 +91,9 @@ public sealed record HorseTuning
     public float TameFailGain { get; init; } = 0.6f;
     public float RidingGainPerDangerSecond { get; init; } = 0.04f;
 
-    // The trade. Only a horse trainer breaks in a wild horse: somebody with Beast Taming at TrainerSkill (0 opens it to everybody). Whoever stands
-    // within WatchRange while a wild horse is broken in learns WatchLevels levels of it, up to the trade's level and no further.
+    // The trade. Of those who are no player's only a horse trainer breaks in a wild horse: somebody with Horse Whisperer at TrainerSkill (0 opens it
+    // to everybody). Whoever of the players' stands within WatchRange while a wild horse is broken in learns WatchLevels levels of it, up to the
+    // trade's level and no further.
     public float TrainerSkill { get; init; } = 20;
     public float WatchRange { get; init; } = 400;
     public float WatchLevels { get; init; } = 2;
@@ -119,12 +121,56 @@ public sealed record HorseTuning
     // How near a free horse such a rider gets on, and how far from the squad's leader its horse may fall behind before it gets off and runs.
     public float NpcMountRange { get; init; } = 60;
     public float NpcStrayRange { get; init; } = 450;
+
+    // Creeping up (Rules/HorseTaming.cs). A wild horse keeps away from the players' people: within WaryRange (world units, 10 a metre) it
+    // notices them and bolts. Somebody walking upright is noticed within WaryUprightSeconds at the range's edge, sooner nearer. Somebody who
+    // sneaks has SneakNoticeSeconds with no Stealth and SneakNoticeSecondsAtFullSkill at 100, in front of the horse and beside it; WaryBehind
+    // times that right behind it and WaryFar times that at the range's edge; a skittish horse (fear) takes less. What it has noticed fades by
+    // NoticeFadePerSecond while nobody is in range. A horse that bolts adds AlarmShare to what the wild horses within AlarmRange have noticed.
+    public float WaryRange { get; init; } = 300;
+    public float WaryUprightSeconds { get; init; } = 1;
+    public float SneakNoticeSeconds { get; init; } = 3.5f;
+    public float SneakNoticeSecondsAtFullSkill { get; init; } = 14;
+    public float WaryBehind { get; init; } = 2.5f;
+    public float WaryFar { get; init; } = 2;
+    public float NoticeFadePerSecond { get; init; } = 0.25f;
+    public float AlarmRange { get; init; } = 150;
+    public float AlarmShare { get; init; } = 0.5f;
+
+    // Riding it out. Whoever gets on unnoticed rides the horse while it bucks: a try lasts TameSeconds and ends with the horse tamed
+    // (TameChance), the rider thrown (BuckOff, times the horse's fear, less with Horse Whisperer) or another try. Getting on teaches
+    // TameMountGain, a try that fails TameFailGain, the horse tamed TameGain. Between two bucks the horse jumps BuckHop units.
+    public float BuckOff { get; init; } = 0.5f;
+    public float TameMountGain { get; init; } = 0.3f;
+    public float BuckSeconds { get; init; } = 1.2f;
+    public float BuckHop { get; init; } = 60;
+
+    // Looks and trade (Rules/HorseTrade.cs). Each horse's size is 1 +- SizeSpread; its beauty shows less in a foal and an old horse. Its worth is
+    // WorthBase cats times its speed, strength and size, each to the power given, times what its beauty, temper, battles and age add or take.
+    public float SizeSpread { get; init; } = 0.08f;
+    public float FoalBeauty { get; init; } = 0.7f;
+    public float OldBeauty { get; init; } = 0.75f;
+    public float WorthBase { get; init; } = 12_000;
+    public float WorthBySpeed { get; init; } = 4;
+    public float WorthByStrength { get; init; } = 2;
+    public float WorthBySize { get; init; } = 3;
+    public float WorthSeasoned { get; init; } = 0.25f;
+    public float FoalWorth { get; init; } = 0.3f;
+    public float OldWorth { get; init; } = 0.4f;
+
+    // The dealers: what share of a horse's worth each kind asks and pays, and how many horses they keep at most.
+    public float StableAsks { get; init; } = 1.2f;
+    public float StablePays { get; init; } = 0.55f;
+    public float NomadsAsk { get; init; } = 1;
+    public float NomadsPay { get; init; } = 0.45f;
+    public int StableRoom { get; init; } = 12;
+    public int NomadsRoom { get; init; } = 6;
 }
 
 /// <summary>
 /// The horse formulas. Pure: no game state, so the tests run them directly.
 /// </summary>
-public sealed class HorseRules(HorseTuning tuning)
+public sealed partial class HorseRules(HorseTuning tuning)
 {
     public HorseTuning Tuning { get; } = tuning;
 
@@ -146,12 +192,13 @@ public sealed class HorseRules(HorseTuning tuning)
     /// <summary>
     /// What the horse is now: its speed, strength and fear from age, experience and breed.
     /// </summary>
-    public HorseProfile Profile(float age, float experience, HorseBreed breed)
+    /// <param name="size">The horse's build against an average one (<see cref="Size"/>): a bigger horse is stronger.</param>
+    public HorseProfile Profile(float age, float experience, HorseBreed breed, float size = 1)
     {
         var t = Tuning;
         float seasoned = Seasoned(experience);
         float speed = SpeedByAge(age) * breed.Speed * (1 + t.SeasonedSpeed * seasoned);
-        float strength = StrengthByAge(age) * breed.Strength * (1 + t.SeasonedStrength * seasoned);
+        float strength = StrengthByAge(age) * breed.Strength * size * (1 + t.SeasonedStrength * seasoned);
         float fear = FearByAge(age) * (2 - breed.Spirit) * (1 - t.SeasonedFearCut * seasoned);
         return new HorseProfile(speed, strength, Math.Clamp(fear, 0.05f, 2), seasoned);
     }
@@ -214,9 +261,9 @@ public sealed class HorseRules(HorseTuning tuning)
         Math.Clamp(enemies * Tuning.DangerPerEnemy + fighters * Tuning.DangerPerFighter + (recentHit ? Tuning.DangerFromHit : 0), 0, 2);
 
     /// <summary>
-    /// How much a rider (or tamer) with <paramref name="beastTaming"/> takes off the horse's fear: 0 to <see cref="HorseTuning.CalmAtFullSkill"/>.
+    /// How much a rider (or tamer) with <paramref name="whisperer"/> takes off the horse's fear: 0 to <see cref="HorseTuning.CalmAtFullSkill"/>.
     /// </summary>
-    public float Calm(float beastTaming) => Math.Clamp(beastTaming, 0, 100) / 100 * Tuning.CalmAtFullSkill;
+    public float Calm(float whisperer) => Math.Clamp(whisperer, 0, 100) / 100 * Tuning.CalmAtFullSkill;
 
     /// <summary>
     /// The next panic level: the last one fading, plus this read's danger through the horse's fear and its rider's calm.
@@ -230,32 +277,32 @@ public sealed class HorseRules(HorseTuning tuning)
     /// The chance a panicked horse throws its rider rather than bolting with it: higher the further past the threshold, lower with the rider's
     /// skill.
     /// </summary>
-    public float ThrowChance(float panic, float beastTaming) =>
-        Math.Clamp(Tuning.ThrowChance * (panic / Tuning.PanicThreshold) * (1 - Calm(beastTaming)), 0, 0.95f);
+    public float ThrowChance(float panic, float whisperer) =>
+        Math.Clamp(Tuning.ThrowChance * (panic / Tuning.PanicThreshold) * (1 - Calm(whisperer)), 0, 0.95f);
 
     /// <summary>
-    /// Seconds a tamer of <paramref name="beastTaming"/> spends calming a wild horse.
+    /// Seconds a tamer of <paramref name="whisperer"/> spends calming a wild horse.
     /// </summary>
-    public float TameSeconds(float beastTaming) =>
-        Lerp(Tuning.TameSecondsBase, Tuning.TameSecondsAtFullSkill, Math.Clamp(beastTaming, 0, 100) / 100);
+    public float TameSeconds(float whisperer) =>
+        Lerp(Tuning.TameSecondsBase, Tuning.TameSecondsAtFullSkill, Math.Clamp(whisperer, 0, 100) / 100);
 
     /// <summary>
     /// The chance a taming works: skill against the horse's fear (a foal or a skittish breed is harder, a battle-worn one easier).
     /// </summary>
-    public float TameChance(float beastTaming, float fear) =>
-        Math.Clamp((Tuning.TameChanceBase + Tuning.TameChancePerSkill * Math.Clamp(beastTaming, 0, 100)) / MathF.Max(fear, 0.3f), 0.02f, 0.97f);
+    public float TameChance(float whisperer, float fear) =>
+        Math.Clamp((Tuning.TameChanceBase + Tuning.TameChancePerSkill * Math.Clamp(whisperer, 0, 100)) / MathF.Max(fear, 0.3f), 0.02f, 0.97f);
 
     /// <summary>
-    /// Whether somebody with that much Beast Taming has the horse trainer's trade: only they break in a wild horse.
+    /// Whether somebody with that much Horse Whisperer has the horse trainer's trade: of those who are no player's only they break in a wild horse.
     /// </summary>
-    public bool IsTrainer(float beastTaming) => beastTaming >= Tuning.TrainerSkill;
+    public bool IsTrainer(float whisperer) => whisperer >= Tuning.TrainerSkill;
 
     /// <summary>
-    /// The Beast Taming of somebody who looked on while a wild horse was broken in: a little more, up to the trade's level; somebody of the
+    /// The Horse Whisperer of somebody who looked on while a wild horse was broken in: a little more, up to the trade's level; somebody of the
     /// trade learns nothing by looking.
     /// </summary>
-    public float Watched(float beastTaming) =>
-        beastTaming >= Tuning.TrainerSkill ? beastTaming : MathF.Min(Tuning.TrainerSkill, beastTaming + MathF.Max(0, Tuning.WatchLevels));
+    public float Watched(float whisperer) =>
+        whisperer >= Tuning.TrainerSkill ? whisperer : MathF.Min(Tuning.TrainerSkill, whisperer + MathF.Max(0, Tuning.WatchLevels));
 
     /// <summary>
     /// The Beast Taming of somebody whose trade it is and who is no player's, with lasting id <paramref name="seed"/>: their own, and always the

@@ -1,13 +1,19 @@
-# Horses: herds, trainers, stables and mounted armies
+# Horses: taming, dealers, saddles, herds and mounted armies
 
-Horses live in the world as animals of their own, wild in herds where the climate lets them. Horse trainers break them in for a faction. The nations
-keep them in stables, and their armies ride them to war. The nations' side is built in `strategic-server/src/horses.js` and, the same to the last bit,
+Horses live in the world as animals of their own, wild in herds where the climate lets them. A player's character tames one by sneaking up on it and
+riding it out, or buys one from a horse dealer, and rides it with a saddle. Horse trainers break horses in for a faction. The nations keep them in
+stables, and their armies ride them to war. The nations' side is built in `strategic-server/src/horses.js` and, the same to the last bit,
 in `src/ArtOfWar.Core/Horses.cs`; the animals, their herds, the trainer's trade and the riding are the Combat Mode mod's
 (`mods/meitou/ArtOfWar.CombatMode`, [COMBAT-MODE.md](COMBAT-MODE.md)); the client shows a nation's horses on its **Places** page.
 
 It was asked for on 2026-12-30: horses must exist in the game as living, interactive NPCs with abilities and statistics; some people with a
 specialty, such as a horse trainer, turn a free horse into a faction's horse; every army uses horses in war, and that must be as plain to whoever
 plays and travels the world; and some places have few horses, by their climate and biome.
+
+More was asked for on 2027-01-02: that anybody can tame a horse by sneaking up on it and riding it out, with a skill of its own that grows by it; that
+the tamed horse is named and its stats seen; that horses are bought and sold at a stable with its house or at a nomads' camp with its wagon, each at a
+price that its size, speed and beauty make; and that a horse is ridden with a saddle, sewn from a blueprint those dealers sell. See
+[Taming a wild horse](#taming-a-wild-horse), [Horse dealers](#horse-dealers) and [Saddles](#saddles).
 
 ## The nations' horses
 
@@ -110,29 +116,123 @@ Swamp, Heng, Skimsands...), and 27 none (the Ashlands, the Deadlands, the Iron V
 each biome's own roaming squads; every squad that roamed there before still does. `config/horses.json` holds every figure (`habitat`, `herd`), a list
 of biomes that always have some, and one of biomes that never have any.
 
+### Taming a wild horse
+
+Any of a player's characters may try. How it goes is a matter of two of their skills: the game's own **Stealth**, and **Horse Whisperer**, which the
+mod adds to the stats window (Thievery column, under "Riding"). Select the character, right-click a wild horse and choose *Tame*.
+
+1. **Sneak up.** The character goes up to the horse sneaking. A wild horse notices any character of any player within 30 m and **bolts** once it has
+   noticed enough; its panel shows the **Alarm** growing. Somebody who walks upright is noticed within a second. Somebody who sneaks has from 3.5 s
+   (Stealth 0) to 14 s (Stealth 100) in front of the horse, up to two and a half times that right behind it, and twice that at the edge of the
+   30 m; a skittish horse takes less time. What it has noticed fades in four seconds once nobody is near. A horse that bolts gallops up to 45 m away,
+   by a way that is clear, and alarms those within 15 m of it; nobody gets on its back until it stands again.
+2. **Nobody else near.** Every character of every player counts: a second one who comes close fills the Alarm too, and while the horse is being ridden
+   out, somebody who comes near spooks it and the rider is thrown.
+3. **Ride it out.** Reached unnoticed, the character gets on its bare back. The horse bucks and jumps, and a bar like the one for picking a lock fills
+   over it, 8 s long with no skill and 3 s at 100. When it is full, the game rolls:
+
+   | | Chance |
+   |---|---|
+   | The horse gives in | (0.25 + 0.0065 x Horse Whisperer) / the horse's fear |
+   | Otherwise the rider is **thrown**, and the horse bolts: start over from the approach | 0.5 x fear, up to 75% less with Horse Whisperer |
+   | Otherwise **another try** starts by itself, with a new bar | the rest |
+
+4. **Every try teaches.** Getting on gives 0.3 of Horse Whisperer, a try that fails 0.6, a horse tamed 2. Riding through danger trains it as well, and
+   so does standing within 40 m while somebody else breaks a horse in (2 a horse, up to 20).
+5. **Name it.** A tamed horse joins the player's squad and the game's own page for a new animal opens, where it gets its name. Its panel shows what it
+   is: age, speed, strength, fear, battles, size, beauty, what it is worth and what it wears.
+
+The notice line says what happened at each step. *Tame* on the horse the character is at already calls it off. The console's
+`horse-tame <c:slot.gen>` does what the row does, `horses` lists the wild horses in sight with their alarm, and `horse-news` what happened lately. How
+long each thing takes and every chance is in `tuning` (`config/horses.json`).
+
 ### The horse trainer's trade
 
-**Breaking in a wild horse is a trade.** Only a horse trainer does it: somebody whose **Beast Taming** is 20 or more (`trainerSkill`; 0 opens the
-trade to everybody).
+Among those who are no player's, breaking in a wild horse is a trade: a **horse trainer** is somebody whose Horse Whisperer is 20 or more
+(`trainerSkill`). They need no stealth: horses let them near.
 
-- **A player's character with the trade** selects itself, right-clicks a wild horse and chooses *Tame*: it walks up, calms the horse for 8 s (3 s at
-  skill 100) and rolls its skill against the horse's fear; the horse joins the player's squad, or bolts. For anybody else the row is greyed and says
-  what the trade asks. The console's `horse-tame <c:slot.gen>` does the same, and `horses` lists the wild horses in sight.
-- **Learning it.** Whoever of the players' stands within 40 m of a wild horse as it is broken in, by anybody, learns 2 levels of Beast Taming, up
-  to 20 and no further: after ten horses seen broken in, the trade is theirs. A trainer keeps six horses at most, so an apprentice looks on at
-  more than one. From there the skill grows by taming and by riding through danger.
-- **Trainers who are no player's.** The leader of every squad of **Horse Traders** has the trade, and **every town or village of a people that
+- **Who they are.** The leader of every squad of **Horse Traders** has the trade, and **every town or village of a people that
   rides, on land where horses live, keeps a Horse Trainer of its own faction**: a squad of one (`aow_horse_trainer`), put there when the town
   first loads and found again by its squad's tag after a load. Each has a skill of their own between 40 and 75, the same for good. Anybody else
-  whose Beast Taming is high enough counts too. Every two seconds each of them who is free (in no fight, not down, keeping fewer than six horses,
+  whose Horse Whisperer is high enough counts too. Every two seconds each of them who is free (in no fight, not down, keeping fewer than six horses,
   those of their squad and those they broke in, and rested 40 s from the last horse) goes for the nearest wild horse within 150 m that nobody is
-  at: they walk to it, by whatever way leads to the ground it stands on, calm it and roll, exactly as a player's character does. A horse they could
-  not come near in 60 s they let be for five minutes. A town whose trainer was killed gets another when it next loads; one whose town changes hands
-  stays of the faction that put them there.
+  at: they walk to it, by whatever way leads to the ground it stands on, calm it for some seconds and roll the same chance. A horse they could
+  not come near in 60 s they let be for five minutes. A trainer who is only on the way makes room for a player's character who goes for the same horse.
+  A town whose trainer was killed gets another when it next loads; one whose town changes hands stays of the faction that put them there.
 - **A faction's horse.** The horse they break in leaves Wildlife for **their faction**: into their own squad where the game lets a newcomer in (a
   squad made in this session), else into a squad of its own beside them, a *string* (`aow_faction_horses`), whose horses keep within 22 m of their
   keeper while the keeper is about (the game takes no newcomer into a squad it loaded from a save). The horse carries its keeper's lasting id as a tag, saved with it. The log says each one:
   `horses: <trainer> of <faction> broke in a wild horse (c:12.0): it is <faction>'s now`.
+
+### What a horse is worth
+
+Every horse has its own **price**. Its *size* (0.92 to 1.08 of an average horse) and its *beauty* (0 to 100, most of them middling) are rolled from its
+lasting id like its breed, so they are its own for life; beauty shows less in a foal and an old horse. Then:
+
+    worth = 12,000 x speed^4 x strength^2 x size^3 x (0.5 + 1.5 x (beauty / 100)^1.5) x temper x battles x age
+
+A calm horse is worth up to a fifth more and a flighty one up to 30% less, a war-hardened one up to a quarter more, a foal 30% of what it may become and an
+old one 40%. Speed counts most, so most horses cost a few thousand cats and a few cost several times that. The panel says what people call it:
+
+| | Worth against 12,000 | |
+|---|---|---|
+| A nag | under 0.5 | |
+| Common | 0.5 to 1.6 | |
+| A fine horse | 1.6 to 3 | |
+| Sought after | 3 to 5 | about one grown horse in thirty |
+| A heavenly horse | over 5 | the best there are |
+
+### Horse dealers
+
+Two kinds, and both **buy and sell**:
+
+| | A stable | Nomads |
+|---|---|---|
+| Where | In a town: The Hub, Squin, Stack, Admag, Blister Hill, Bad Teeth, and Shark in a swamp house; at World's End the traders stay without a house | On the road, and in a camp in the wilds |
+| What it is | A **house** under the animals' sign and, beside it, a fenced **paddock** with awnings and a feeder, where the horses stand | *Horse Traders* with a **large covered wagon** full of their goods, drawn by one of their horses; in a **camp** the wagon stands among tents and a fire |
+| Horses | 4 to 8, room for 12 | 3 to 5 on the road, 2 to 5 in a camp, room for 6 |
+| Asks | 1.2 x the horse's worth | its worth |
+| Pays | 0.55 x | 0.45 x |
+
+The game's livestock caravans (*Merchant Nomads*) lead 1 to 3 horses as well and deal as nomads do.
+
+- **To buy**, right-click a horse that a dealer has for sale (*Buy*, with its price), within 25 m of the horse or of the dealer. Or talk to the dealer: the
+  game's own "Buying Animals" window shows each horse at its own price, with its speed, strength, size and beauty. A horse keeps its skills when it is
+  bought (the game cuts those of other animals to a quarter).
+- **To sell**, bring a horse of yours to a dealer and right-click it: *Sell to ...*, with what they pay. They take no more than they have room for.
+- **The horse that draws the wagon** is not for sale. If it is lost, another grown horse of the string takes its place.
+- **Their goods:** saddles, now and then barding, the **blueprints** of both (about 3,600 and 13,500 cats), fabrics and leather; the wagon on the road
+  carries food and first aid as well. Right-click the dealer, *Trade*. A stable keeps the hours of the game's own shops: it is open from 6 to 23, and its
+  people sleep the rest of the night. A horse in the paddock can be bought at any hour.
+- The console's `horse-dealers` lists the dealers of the loaded world with every horse and price, and `horse-deal <c:slot.gen>` buys or sells.
+
+The houses and paddocks stand on the game's map as level data of the mod (`leveldata/`, six zones), made by `tools/meitou/Stables`: for each town it
+picks the flattest free ground inside the town's circle, off the roads and away from every building and rock. Each house has a number of its own, by
+which a save names it as its people's home. `stables.json` beside them says where each house and paddock is: the game would have the horses in the house
+with their people, and the mod keeps them in the paddock. The stable's people choose their house before everybody else of the town does.
+
+**In a world made before this**, the house and the paddock stand there as in a new one, and the stable's people move in when the town next loads, as
+residents like any other shop's. Camps are laid when a world is made, one in twelve of a land's camps where horses live well and one in twenty-five
+where few do, so a world made before has none.
+
+### Saddles
+
+**A tamed horse is ridden with a saddle.** Without one *Ride* is greyed and says so, and the mount key tells the same.
+
+| | Riding Saddle | Lamellar Barding |
+|---|---|---|
+| What | A leather saddle over a cloth pad, with small bags (8 x 4) | A war saddle with lacquered armour, with a pack bull's bags |
+| Costs about | 2,400 | 9,000 |
+| Made from | 2 fabrics, 3 leather | 6 fabrics, 12 leather |
+| Worn by | the players' horses | the armies' horses |
+
+- **Put it on** as a pack animal's bags: open the horse's inventory and put the saddle in its pack slot.
+- **Ride it:** right-click the horse, *Ride*. The character fights and rides in person from then on ([COMBAT-MODE.md](COMBAT-MODE.md)); the mount key (G)
+  does the same there, and both get off again.
+- **Make one** at the **leather armour bench**, once its blueprint is known: stables, camps and caravans of horse traders sell the blueprints, and a
+  right click on one in the bags reads it. A piece takes a smith four hours at a bench with electricity, and its materials cost about three quarters of
+  what the piece does.
+- Bulls and garrus are ridden as before, without one. A wild horse wears nothing.
 
 ### War horses and riders
 
@@ -147,7 +247,9 @@ trade to everybody).
   walks, and the horses follow the leader as any animal of a squad does. A rider gets off at the first danger its horse feels, to fight on foot;
   when the squad has stood for 8 s; when it comes into a town; or when its horse has fallen 45 m behind. A horse that panics bolts as any horse
   does. `npcRiding` in the tuning turns this off.
-- **A player's own** ride with the mount key (G), fight from the saddle and shoot a bow: [COMBAT-MODE.md](COMBAT-MODE.md).
+- **An army's horses wear the lamellar barding**; those of traders, trainers and wild herds come bare.
+- **A player's own** ride a [saddled](#saddles) horse with the right-click row *Ride* or the mount key (G), fight from the saddle and shoot a bow:
+  [COMBAT-MODE.md](COMBAT-MODE.md).
 
 ### The nations follow the game's land
 
@@ -277,8 +379,9 @@ beta's mode) to see that both mods load there ("17 enabled, 17 loaded, 0 problem
   70 m; with six horses he broke in no more. A horse at the foot of the town's platform, which no path of his led to, was let be.
 - **Saved and loaded.** The horse broken in, its faction, its keeper and the trainer's name and skill were the same after a save and a load, also
   in a new process. No barding was lost (before, every load left one out: "saved item aow_warhorse_barding did not fit").
-- **The trade for players.** `horse-tame` answered a character with Beast Taming 1: "c:0.0 is no horse trainer (Beast Taming 1, the trade asks
-  20)". Standing 4 m from the trainer as he broke a horse in, the character had Beast Taming 3. With the trade opened to everybody in the test
+- **The trade for players.** That day only a horse trainer could break a horse in, and Horse Whisperer was called Beast Taming; since then any
+  character may [try](#taming-a-wild-horse). `horse-tame` answered a character with Beast Taming 1: "c:0.0 is no horse trainer (Beast Taming 1, the
+  trade asks 20)". Standing 4 m from the trainer as he broke a horse in, the character had Beast Taming 3. With the trade opened to everybody in the test
   installation (`trainerSkill` 0), `horse-tame c:482.0` sent the character to a wild herd of Okran's Pride: it walked up, broke the horse in, and
   the horse joined the player's squad (2 members to 3) and faction.
 - **War horses and riders.** The data phase: `45 army squad(s) take war horses by the land they are of: a horse for every two people in 10 (rich
@@ -294,13 +397,55 @@ beta's mode) to see that both mods load there ("17 enabled, 17 loaded, 0 problem
   none)`. In the save, every one of the nations' 120 places had the pasture of its biome: 1 at World's End, Okran's Fist and the farms of Blister
   Hill, 0.19 to 0.3 in the deserts, and 0 with no herd left at the hive villages, the Black Desert's waystation and the Barrier Tower.
 
+### Taming, dealers and saddles
+
+Run on 2027-01-02, with Meitou 0.31.1 and the mod installed as a player has it: single-player sessions without graphics, driven through the control
+channel, in a **new world** and in a **copy of the beta's world**, which was made before any of this.
+
+- **Taming.** A character with Stealth 100 and Horse Whisperer 1 went for six wild horses in a row, by the right-click row (*Tame (sneak up, then ride it
+  out)*; on the horse they are at it reads *Leave the horse be*). Four threw them, after one try or two, one saw them coming and bolted, and the sixth
+  gave in on the second try; the skill stood at 7.8 by then, and the naming page opened. When another of the player's people stood 12 m from a horse
+  that was being ridden out, it was spooked and threw its rider. One of the four was already in flight, past the character, who got on all the same;
+  since then nobody does.
+- **In flight.** A horse that bolted went 10 m in 8 seconds: the game has every animal walk that is not told otherwise. On a narrow hilltop it stood where
+  it was, for it could not go straight away from the danger. Now it gallops, and takes the way that is clear: 44 m in open country, some 20 m on the same
+  hilltop, 36 m once it had thrown its rider. From there a character with Stealth 100 was at it again in four seconds. A ridden horse among five bandits
+  bolted with its rider on its back, 68 m in nine seconds, and then obeyed again.
+- **The stables.** In the new world each of them stood with its dealer and all its horses in the paddock: The Hub 8, Squin 6, Stack 5, Admag 7, Blister
+  Hill 8, Bad Teeth 8; at Shark 4 horses stood round the swamp house. Prices ran from 800 to 52,600 cats.
+- **A world made before.** In the copy of the beta's world the people of the stable moved in when The Hub loaded (`horses: the people of the stable move
+  in at The Hub`). They slept at 5:39, were up at 6:03, and at 7:05 the dealer was at the counter and all 8 horses stood in the paddock. A herd that the
+  mod's older version had saved with 4 bardings came back wearing none.
+- **Saved and loaded.** In both worlds the same dealer was in the same house after a save and a load, with the same horses (at the same prices, but for
+  what some hours of age change), and nobody moved in a second time. Two faults showed up here first and are mended: a house without a number of its own
+  is not a home a save can name, and a squad that a mod made travels after a load.
+- **Nomads.** The new world had 32 of their camps. One, come upon from 150 m off, had its dealer, four nomads, 4 horses for sale (3,600 to 18,550
+  cats) and the wagon standing among the tents. On the road a horse of the string had the wagon hitched and was not for sale; the three others were
+  (4,300, 18,450 and 32,000). Their dealer first had no goods to offer: the game gives the row *Trade* only to whom its data calls a trader, which he is now.
+- **Goods.** The stable of The Hub sold 3 riding saddles (2,400 cats), 3 bardings (9,000), fabrics (141), leather (690) and the blueprints of the saddle
+  (3,600) and of the barding (13,500). A camp had 8 saddles and one barding beside them, and three wagons on the road 8 to 10 saddles, none to 4
+  bardings, food and first aid.
+- **By the right-click menu.** On a horse in the paddock: *Buy (c.2,450)*, which took 2,450 cats and opened the naming page. On that horse, bare:
+  *Ride (it needs a saddle)*, which did nothing, and *Sell to Horse Dealer (c.1,150)*, which paid 1,150 and put the horse back among those for sale.
+- **Saddles.** A saddle bought over the counter went from the bags onto the horse's pack slot; the row was *Ride* then, and put the character on its back.
+  In open country this horse, one of the cheapest (speed x0.83), ran 44 km/h under its rider, as fast as a runner with athletics 100. The mount key put
+  the rider down again. Its name and its saddle were the same after a save and a load, and in a new process.
+- **Making one.** The leather bench refused the saddle ("no recipe") until both blueprints, bought from a nomad for 3,600 and 13,500, had been read by a
+  right click. With a wind generator beside it a smith of skill 100 took 2 fabrics and 3 leather from their bags, worked an hour and a half by the
+  game's clock, and a riding saddle lay in the bench. Without electricity the smith stands idle, as at any bench of the game.
+- **An army's horses.** A squad of the United Cities' samurai had two horses, both in lamellar barding.
+- **Two players on one server.** A dedicated server ran a copy of the beta's world, and a player joined it from a game of their own. By their own
+  right-click menu they tamed a horse (the bar over the character ran from *Horse's alarm* to *Taming*, and the naming page opened), bought another
+  for 2,700, were offered no ride on it bare, put a saddle on it, rode it with the commands that the keys send and sold it for 1,250. Then a second
+  player joined, with a clan of their own. Their character, come up to 10 m from the horse, was noticed in a second and a half: it threw the first
+  player, who was riding it out (*Somebody came too near: the horse is spooked and throws its rider*), and ran when the first was still creeping up on it
+  (*Somebody else came near and the horse bolted*). Neither side logged an error.
+
 ### What was not seen
 
-- **Nothing was looked at on a screen.** The sessions ran without graphics: where the riders sit, the saddle, the horses' clips and the trainer's
-  taming bar are the mod's riding and taming as written, not seen. The combat mode itself (fighting in person, the camera, the controls) has still
-  not been run by a player.
-- **No joined players.** The dedicated server was started and its log read; nobody joined it, so the menu row, the panel lines and the console
-  commands were not tried from a joined game.
+- **Nothing was looked at on a screen.** The sessions ran without graphics: where the riders sit, the saddle, the wagon, the horses' clips, the bucking
+  and the bar are the mod's as written, not seen. Riding in person was driven with the commands that the keys send; the keys, the camera and fighting
+  in person have still not been tried by a player.
 - **No long run.** The longest session ran under 40 minutes of the game. What trainers, strings and riding armies do to a world over days of
   play, and to the server's tick with many squads loaded, was not measured.
 - **The client's page** was tested against the real rules (`client/desktop/test/places.test.js`), not against a running server.
@@ -309,7 +454,11 @@ beta's mode) to see that both mods load there ("17 enabled, 17 loaded, 0 problem
 ## Who has it
 
 The Combat Mode mod is in the client's catalogue (`combat-mode`) and among the mods of the beta server (`server/beta.json`) since Art of War 0.8.1,
-Combat Mode 0.2.0 and the client 0.7.1 (the release `mods-v0.5.1`): a player's client fetches it by itself when it takes the field. Art of War 0.9.1 (the release `mods-v0.6.1`) is the first package of the mod with the horses of the nations in it.
+Combat Mode 0.2.0 and the client 0.7.1 (the release `mods-v0.5.1`): a player's client fetches it by itself when it takes the field. Art of War 0.9.1
+(the release `mods-v0.6.1`) is the first package of the mod with the horses of the nations in it.
+
+Taming by sneaking up, the dealers with their stables and camps, and the saddles are in no released package yet: they come after Combat Mode 0.2.0.
+A server and its players need the same version of the mod.
 
 ## Where it is
 
@@ -319,7 +468,12 @@ Combat Mode 0.2.0 and the client 0.7.1 (the release `mods-v0.5.1`): a player's c
 | The same in C# | `src/ArtOfWar.Core/Horses.cs` (`HorseRules`) and the same hooks; `test/ArtOfWar.Core.Tests/HorsesTests.cs` replays `golden/horses.json` (`tools/trace/horses.trace.mjs`) |
 | The game's land for the nations | `src/ArtOfWar.Core/Hosting/Grazing.cs`, `Anchoring.Graze`, `StrategicSystem.Towns` (the game mod), `herdSquads` and `herdShareAtBest` in `artofwar.json` |
 | The animals, the herds and the climate | `mods/meitou/ArtOfWar.CombatMode`: `Rules/HorseRules.cs`, `Rules/HorseHabitat.cs`, `Sim/HorseData.cs`, `Sim/Horses.cs`, `config/horses.json` |
-| The trade | `Sim/Trainers.cs`, `Rules/HorseConsole.cs`, the menu row and the console commands in `CombatModeMod.cs` |
+| Taming | `Rules/HorseTaming.cs` (being noticed, the bar, the rolls, what a try teaches), `Sim/Whisperer.cs`; the menu rows, the bar, the naming page and the console commands in `CombatModeMod.cs` |
+| What every player's game is told | `Rules/HorseBoard.cs`, `Sim/HorseBoardCodec.cs`: every horse, every player's character, the dealers and what happened lately, sent from the server to who joined; `Rules/HorseConsole.cs` |
+| The trainers' trade | `Sim/Trainers.cs` |
+| Dealers, prices and goods | `Rules/HorseTrade.cs`, `Sim/Dealers.cs`, `HorseStable` in `Sim/HorseData.cs`, `stable` in `config/horses.json` |
+| The stables on the map | `leveldata/` (the houses, the paddocks and `stables.json`), made by `tools/meitou/Stables`; `Rules/HorseYard.cs` |
+| Saddles and barding | `Rules/HorseGear.cs`, `Sim/Mounts.cs`; the models by `tools/meitou/horsegear/make.py` |
 | War horses and riders | `HorseArmies` in `Sim/HorseData.cs`, `Sim/Mounts.cs` |
 | The census | `Sim/HorseCensus.cs`, written by `Sim/Horses.cs` |
 | The client | `client/desktop/renderer/places.js`, `test/places.test.js` |

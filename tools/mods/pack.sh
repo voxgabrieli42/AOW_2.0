@@ -41,12 +41,13 @@ cp "$work/bin-together/ArtOfWar.Together.dll" "$root/mods/meitou/ArtOfWar.Togeth
 licence ArtOfWarTogether Together mods/meitou/ArtOfWar.Together
 fi
 
-# Combat Mode: the horses of the world, their trainers and riders, and fighting in person. Its stand-in art, its settings and its Lua brains go with it.
+# Combat Mode: the horses of the world, their trainers, dealers and riders, and fighting in person. Its stand-in art, its settings, its stables on the map and
+# its Lua brains go with it.
 if want ArtOfWar.CombatMode; then
 folder ArtOfWar.CombatMode "Art of War Combat Mode: horses, their trainers and riders, and fighting in person (code mod)"
 build "$root/mods/meitou/ArtOfWar.CombatMode" "$work/bin-combat"
 cp "$work/bin-combat/ArtOfWar.CombatMode.dll" "$root/mods/meitou/ArtOfWar.CombatMode/meitou.json" "$work/ArtOfWar.CombatMode/ArtOfWar.CombatMode/"
-cp -r "$root"/mods/meitou/ArtOfWar.CombatMode/{assets,config,lua} "$work/ArtOfWar.CombatMode/ArtOfWar.CombatMode/"
+cp -r "$root"/mods/meitou/ArtOfWar.CombatMode/{assets,config,leveldata,lua} "$work/ArtOfWar.CombatMode/ArtOfWar.CombatMode/"
 licence ArtOfWar.CombatMode "Combat Mode" mods/meitou/ArtOfWar.CombatMode
 fi
 

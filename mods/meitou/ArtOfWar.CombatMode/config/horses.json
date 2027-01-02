@@ -6,11 +6,13 @@
 //     comes how well a herd lives there (Rules/HorseHabitat.cs, "habitat" below): many and large herds on rich grass ("many"), some on scrub
 //     ("horses"), few and small in deserts and swamps ("few"), none where nothing grows or the land burns. "biomes" always have some, "never"
 //     never any; a biome whose data says nothing of its climate has some where a squad of "besideAnimals" already roams.
-//     Wild horses can be tamed by a horse trainer (right-click, "Tame"): Beast Taming against the horse's fear ("trainers" below).
-//   - "traders": livestock caravans that lead horses in their string, sold through their trader's "Buying animals" window.
-//   - "stable": a horse traders' squad copied from a caravan: it roams where that caravan roams and stays as residents (the stable) in "towns".
-// "tuning" overrides the horse formulas (Rules/HorseRules.cs, HorseTuning): age curves, experience, fear, panic, Beast Taming, the trade
-// ("trainerSkill", what looking on teaches, how trainers who are no player's go about it) and their riding ("npcRiding" and its figures).
+//     A wild horse is tamed by sneaking up to it and riding it out (right-click, "Tame"; the Horse Whisperer skill), or broken in by a horse
+//     trainer who is no player's ("trainers" below).
+//   - "traders": livestock caravans that lead horses in their string, each at its own price.
+//   - "stable": the horse dealers: a stable with its house in some towns, traders who roam with a wagon, and camps of them in the wilds.
+// "tuning" overrides the horse formulas (Rules/HorseRules.cs, HorseTuning): age curves, experience, fear, panic, creeping up and riding out, Horse
+// Whisperer, worth and dealers' shares, the trainers' trade ("trainerSkill", what looking on teaches, how they go about it) and their riding
+// ("npcRiding" and its figures).
 // "habitat" overrides where horses live (Rules/HorseHabitat.cs, HabitatTuning): what scrub, swamp and dry land are worth, what acid and storms
 // take, and from which suitability (0 to 1) a land has "few" (0.15), "some" (0.3) and "many" (0.6).
 {
@@ -31,19 +33,42 @@
     // A bull's fur and linked clip files are made for the bull's skeleton; the horse plays the clips in its own aow_warhorse.skeleton.
     "clearReferences": ["hairs", "animation files"]
   },
+  // Two horses of that race, alike but for what they wear: "animal" wears nothing (the wild ones, a dealer's, a trainer's), and "armouredId" is the
+  // same horse in its barding (an army's).
   "animal": {
     "id": "aow_warhorse_animal",
     "name": "War Horse",
     "template": ["Bull", "Pack Bull", "Garru"],
-    "floats": { "scale min": 0.55, "scale max": 1.0 }
+    "floats": { "scale min": 0.55, "scale max": 1.0 },
+    "without": { "death items": ["42314-changes_otto.mod"] } // a bull's two Animal Horns
   },
+  "armouredId": "aow_warhorse_armoured",
+  // A horse is ridden with one of these in its pack slot. Both are made at the "benches" (by id or name; the leather armour bench) once their blueprint
+  // is known: dealers sell it, and the game makes one for every pack. "ingredients" is what one piece takes: the same two materials the bench takes for
+  // everything else, in the bench's order, or its input slots would not fit.
   "barding": {
     "id": "aow_warhorse_barding",
     "name": "Lamellar Barding",
-    "description": "Lacquered lamellar over quilted cloth, laced to a horse's chest and flanks.",
+    "description": "A war saddle with lacquered leather lamellar over quilted cloth, laced to a horse's chest and flanks. Carries as much as a pack bull's bags.",
     "template": ["Bull Backpack", "Garru Backpack"],
-    "files": { "mesh": "aow_warhorse_barding.mesh" }
+    "files": { "mesh": "aow_warhorse_barding.mesh", "mesh female": "aow_warhorse_barding.mesh" },
+    "ints": { "value": 9000 },
+    "ingredients": [{ "item": "584-gamedata.base", "each": 6 }, { "item": "2292-gamedata.base", "each": 12 }] // Fabrics, Leather
   },
+  "saddle": {
+    "id": "aow_riding_saddle",
+    "name": "Riding Saddle",
+    "description": "A leather saddle over a cloth pad, with a pair of small saddlebags. A tamed horse is ridden with one on: put it in the horse's pack slot.",
+    "template": ["Bull Backpack", "Garru Backpack"],
+    "files": { "mesh": "aow_riding_saddle.mesh", "mesh female": "aow_riding_saddle.mesh" },
+    "ints": {
+      "value": 2400, "storage size width": 8, "storage size height": 4,
+      "inventory footprint width": 4, "inventory footprint height": 3, "combat skill bonus": 0
+    },
+    "floats": { "weight kg": 8, "combat speed mult": 1 },
+    "ingredients": [{ "item": "584-gamedata.base", "each": 2 }, { "item": "2292-gamedata.base", "each": 3 }]
+  },
+  "benches": ["2219-gamedata.base", "armour leather"],
   "herd": {
     "id": "aow_wild_horse_herd",
     "name": "Wild Horses",
@@ -67,15 +92,55 @@
     "id": "aow_horse_traders",
     "name": "Horse Traders",
     "template": ["Merchant Nomads"],
-    "horses": { "min": 3, "max": 6, "ageBase": 30 },
+    "horses": { "min": 3, "max": 5, "ageBase": 30 }, // one of them draws the wagon
     "ageRandom": 0.9,
-    "towns": ["The Hub", "Squin", "Stack", "Admag", "Shark", "World's End"]
+    // Who leads them on the road and in their camp, and who keeps a town's stable: the game's animal traders by names of their own.
+    "trader": {
+      "id": "aow_horse_trader", "name": "Horse Trader", "template": ["63538-rebirth.mod", "Nomad Animal Trader"],
+      "bools": { "is trader": true } // their talk is of animals only: by this mark the game lets them trade in goods, too
+    },
+    "dealer": { "id": "aow_horse_dealer", "name": "Horse Dealer", "template": ["63752-rebirth.mod", "Nomad Animal Trader Town"] },
+    // Towns where such a squad stays without a house: World's End has no flat ground for one.
+    "towns": ["World's End"],
+    // The stable of a town: a copy of a shop that sells animals, under the animals' sign. It has more horses than the nomads, asks and pays more.
+    // Beside each of "towns" the mod's level data puts up its house with a paddock for the horses, awnings and a feeder (leveldata/; made by
+    // tools/meitou/Stables, which has to run again when this list changes); in those of "swampTowns" it moves into one of the town's swamp houses, and
+    // the horses stand round it.
+    "house": {
+      "id": "aow_horse_stable", "swampId": "aow_horse_stable_swamp", "name": "Horse Stable",
+      "template": ["63750-rebirth.mod", "Town Merchant Nomad shop"],
+      // The hours they keep: those of the game's own shops, open from 6 to 23. The shop above gives its keeper a bedtime and nothing to do by day.
+      "hours": ["2824-gamedata.base", "Shop"],
+      "horses": { "min": 4, "max": 8, "ageBase": 30 }, "ageRandom": 0.9,
+      "house": { "id": "aow_stable_house", "name": "Horse Stable", "template": ["3384-TwoStorey.mod", "Storm House"] },
+      "towns": ["The Hub", "Squin", "Stack", "Admag", "Blister Hill", "Bad Teeth"],
+      "swampTowns": ["Shark"]
+    },
+    // What they sell beside horses, each by its weight against the others: saddles, barding, the blueprints of both, and leather and cloth; and how much
+    // stock a stable, a camp and a caravan fill up with.
+    "goods": {
+      "id": "aow_horse_goods", "name": "Horse goods", "saddle": 60, "barding": 15, "saddleBlueprint": 100, "bardingBlueprint": 40, "materials": 70,
+      "inAStable": 24, "inACamp": 30, "onTheRoad": 60
+    },
+    // Their camp: a place of its own in the wilds (a copy of the goat herders'), with a few horses, an awning, a feeder and the wagon. "share" is how
+    // many of a land's camps and nests are theirs where horses live well, "shareWhereFew" where few do. The game puts camps up when a world is made:
+    // a world made before has none.
+    "camp": {
+      "enabled": true, "id": "aow_horse_camp", "squadId": "aow_horse_camp_traders", "name": "Horse Traders' Camp",
+      "template": ["42096-rebirth.mod", "Goat Herder's Camp"], "squadTemplate": ["62843-rebirth.mod", "goat herder camp"],
+      "horses": { "min": 2, "max": 5, "ageBase": 30 }, "share": 0.08, "shareWhereFew": 0.04
+    },
+    // Their wagon. On the road one grown horse of the string draws it ("mesh", hitched to "bone" at "offset" in the bone's frame; that horse is not for
+    // sale); in a camp it stands as a building's piece ("campMesh").
+    "wagon": {
+      "mesh": "aow_horse_wagon.mesh", "campMesh": "aow_horse_wagon_camp.mesh", "buildingId": "aow_horse_wagon",
+      "bone": "Bip01", "offset": [0, -12, 0.5]
+    }
   },
-  // Breaking in a wild horse is a trade. Only a horse trainer does it: somebody with Beast Taming at "trainerSkill" (20; "tuning" below).
-  // The trade is learnt by looking on: whoever stands near while a wild horse is broken in learns a little of it, and after ten horses has it.
-  // Some who are no player's have the trade already: the leader of the horse traders, and the lone "trainer" (a copy of a lone civilian), one
-  // of whom every town keeps ("inTowns"). They go for the wild horses they see, and a horse they break in is their faction's from then on:
-  // it goes with their squad, or into a squad of "strings" beside them.
+  // Among those who are no player's, breaking in a wild horse is a trade. Only a horse trainer does it: somebody with Horse Whisperer at
+  // "trainerSkill" (20; "tuning" below). The leader of the horse traders has the trade, and so has the lone "trainer" (a copy of a lone civilian), one
+  // of whom every town keeps ("inTowns"). They go for the wild horses they see, and a horse they break in is their faction's from then on: it goes
+  // with their squad, or into a squad of "strings" beside them. A player's character who stands near while they work learns a little Horse Whisperer.
   "trainers": {
     "trainer": { "id": "aow_horse_trainer", "name": "Horse Trainer", "template": ["1122-gamedata.base", "Civilian solo"] },
     "strings": { "id": "aow_faction_horses", "name": "Horses" },
@@ -98,6 +163,8 @@
     "from": { "Shek Kingdom": "few", "Slave Traders": "few", "Dust Bandits": "few" },
     "else": "few"
   },
+  // Taming a wild horse (Sim/Whisperer.cs): the clips the horse plays one after the other while somebody rides it out.
+  "taming": { "buckClips": ["attack2", "attack1"] },
   "tuning": {},
   "habitat": {}
 }

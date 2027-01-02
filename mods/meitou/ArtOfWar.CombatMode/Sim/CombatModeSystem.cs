@@ -49,28 +49,11 @@ public sealed class CombatModeView
 {
     volatile IReadOnlyDictionary<CharacterId, FighterView> _fighters = new Dictionary<CharacterId, FighterView>();
     volatile IReadOnlyList<CharacterId> _controlled = [];
-    volatile IReadOnlyDictionary<CharacterId, HorseView> _horses = new Dictionary<CharacterId, HorseView>();
     readonly System.Collections.Concurrent.ConcurrentQueue<(CharacterId Who, CombatMoment What)> _moments = new();
 
     public IReadOnlyDictionary<CharacterId, FighterView> Fighters => _fighters;
 
     public IReadOnlyList<CharacterId> Controlled => _controlled;
-
-    /// <summary>
-    /// Every horse in the world, refreshed twice a second.
-    /// </summary>
-    public IReadOnlyDictionary<CharacterId, HorseView> Horses => _horses;
-
-    internal void PublishHorses(IReadOnlyDictionary<CharacterId, HorseView> horses) => _horses = horses;
-
-    volatile IReadOnlyDictionary<CharacterId, float> _tamers = new Dictionary<CharacterId, float>();
-
-    /// <summary>
-    /// The Beast Taming of every player's character, refreshed every two seconds: the host says who may break in a wild horse.
-    /// </summary>
-    public IReadOnlyDictionary<CharacterId, float> Tamers => _tamers;
-
-    internal void PublishTamers(IReadOnlyDictionary<CharacterId, float> tamers) => _tamers = tamers;
 
     internal void Publish(IReadOnlyDictionary<CharacterId, FighterView> fighters, IReadOnlyList<CharacterId> controlled)
     {
@@ -226,6 +209,9 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
                 case CombatMountToggle mount:
                     ToggleMount(world, mount);
                     break;
+                case HorseDeal deal:
+                    Deal(world, deal);
+                    break;
                 case HorseTame tame:
                     StartTaming(world, tame);
                     break;
@@ -352,7 +338,6 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
         {
             HorseStep(world, tick);
             NpcRidingStep(world, tick);
-            PublishHorses(world, tick);
         }
         TrainerStep(world, tick);
         CensusStep(world, tick);
@@ -360,6 +345,7 @@ sealed partial class CombatModeSystem(CombatRules rules, StandIns standIns, Moun
         if (tick % ScanTicks == 0) Scan(world, tick);
         foreach (var f in _fighters.Values) f.Regen(rules, tick);
         if (tick % BrainTicks == 0) Think(world, tick);
+        if (_boardDue) BuildBoard(world, tick);
         Publish(tick);
     }
 

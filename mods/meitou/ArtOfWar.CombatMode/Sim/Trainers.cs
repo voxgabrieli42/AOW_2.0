@@ -1,6 +1,7 @@
-// Horse trainers in the running world. Breaking in a wild horse is a trade (Rules/HorseRules.cs "The trade"): a player's character needs Beast
-// Taming at the trade's level, and learns it by standing near while somebody of the trade works. Those who are no player's and have the trade (the
-// leader of the horse traders, a lone Horse Trainer another mod put somewhere, anybody whose Beast Taming is high enough) go about it themselves:
+// Horse trainers in the running world. Among those who are no player's, breaking in a wild horse is a trade (Rules/HorseRules.cs "The trade");
+// the players' people tame by sneaking up and riding the horse out (Sim/Whisperer.cs), and learn a little by standing near while somebody of
+// the trade works. Those who are no player's and have the trade (the leader of the horse traders, a lone Horse Trainer another mod put
+// somewhere, anybody whose Horse Whisperer is high enough) go about it themselves:
 // every two seconds each one that is free looks for the nearest wild horse in sight, walks up, calms it and rolls as a player's character does;
 // the horse they break in leaves Wildlife for their faction, into their own squad where the game lets a newcomer in, else into a squad of its own
 // beside them (a "string"), and keeps near them. Every town or village of a people that rides, on land where horses live, keeps a trainer of its
@@ -83,6 +84,7 @@ partial class CombatModeSystem
 
         int town = _townsDue.Min;
         _townsDue.Remove(town);
+        FillStable(world, population, town);
         var data = population.Data;
         var trainers = horses.Config.Trainers;
         if ((uint)town >= (uint)data.Sites.Count || trainers.Trainer.Id.Length == 0 || data.Db.Find(trainers.Trainer.Id) is null) return;
@@ -146,8 +148,8 @@ partial class CombatModeSystem
         world.Squads.Find(cold.SquadId) is { Dead: false } squad && squad.Leader == id && horses.Config.IsTradeSquad(squad.TemplateId);
 
     /// <summary>
-    /// Every two seconds: each trainer who is no player's and is free goes for the nearest wild horse in sight, the horses of the strings are
-    /// called back to their keepers, and the host is told how well each player's character handles horses.
+    /// Every two seconds: each trainer who is no player's and is free goes for the nearest wild horse in sight, and the horses of the strings
+    /// are called back to their keepers.
     /// </summary>
     void TrainerStep(World world, long tick)
     {
@@ -168,18 +170,12 @@ partial class CombatModeSystem
             else if (!Bolting(id, tick)) wild.Add((slot, id, table.Previous[slot].Position));
         }
 
-        var levels = new Dictionary<CharacterId, float>();
         for (int slot = 0; slot < table.HighWater; slot++)
         {
-            if (table.Cold(slot) is not { Animal: null } cold || !table.Previous[slot].Alive || cold.Medical is { Dead: true }) continue;
+            if (table.Cold(slot) is not { Animal: null, IsPlayer: false } cold || !table.Previous[slot].Alive || cold.Medical is { Dead: true }) continue;
+            if (cold.Stats is null) continue;
 
             var id = table.IdOf(slot);
-            if (cold.IsPlayer)
-            {
-                levels[id] = TamingLevel(cold);
-                continue;
-            }
-            if (cold.Stats is null) continue;
 
             // Somebody whose trade it is knows it: their own level, set once and kept with them; a lone trainer goes by the trade's name.
             if (LeadsTradeSquad(world, cold, id) && !HorseFormulas.IsTrainer(TamingLevel(cold)))
@@ -203,8 +199,6 @@ partial class CombatModeSystem
             _tamings[id] = new Taming(horseId, -1) { Asked = tick };
             claimed.Add(horseId);
         }
-        view.PublishTamers(levels);
-
         CallStrings(world, tick);
     }
 
@@ -250,22 +244,30 @@ partial class CombatModeSystem
     /// </summary>
     bool JoinFaction(World world, CharacterId horseId, int horseSlot, CharacterId tamerId, CharacterCold tamer)
     {
-        if (world.SystemOf<PopulationSystem>() is not { } population || world.Squads.Find(tamer.SquadId) is not { Dead: false } own) return false;
+        if (!TakeIn(world, horseId, horseSlot, tamerId, tamer, out string where) || world.SystemOf<PopulationSystem>() is not { } population) return false;
 
-        bool joined = population.Defect(world, horseId, tamer.Faction, own.Id);
-        string where = "their own squad";
-        if (!joined)
-        {
-            var strings = StringOf(world, tamerId, tamer, own, world.Characters.Previous[horseSlot].Position);
-            joined = population.Defect(world, horseId, tamer.Faction, strings.Id);
-            where = $"their string (squad {strings.Id})";
-        }
-        if (!joined) return false;
-
-        world.CharacterTags.Set(horseId, ModId, KeeperPrefix + world.LastingIds.GetOrGive(tamerId).Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         BrokenIn++;
         string faction = population.Data is { } data && tamer.Faction >= 0 && tamer.Faction < data.Factions.Count ? data.ShownFactionName(tamer.Faction) : $"faction {tamer.Faction}";
         log($"horses: {tamer.Name} of {faction} broke in a wild horse (c:{horseId.Slot}.{horseId.Generation}): it is {faction}'s now, in {where}");
+        return true;
+    }
+
+    /// <summary>
+    /// A horse of no player's goes to somebody who is no player's, a trainer or a dealer: into their own squad, else into their string; and it is theirs
+    /// to keep (the tag). False when the game refuses both.
+    /// </summary>
+    bool TakeIn(World world, CharacterId horseId, int horseSlot, CharacterId keeperId, CharacterCold keeper, out string where)
+    {
+        where = "their own squad";
+        if (world.SystemOf<PopulationSystem>() is not { } population || world.Squads.Find(keeper.SquadId) is not { Dead: false } own) return false;
+
+        if (!population.Defect(world, horseId, keeper.Faction, own.Id))
+        {
+            var strings = StringOf(world, keeperId, keeper, own, world.Characters.Previous[horseSlot].Position);
+            where = $"their string (squad {strings.Id})";
+            if (!population.Defect(world, horseId, keeper.Faction, strings.Id)) return false;
+        }
+        world.CharacterTags.Set(horseId, ModId, KeeperPrefix + world.LastingIds.GetOrGive(keeperId).Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         return true;
     }
 

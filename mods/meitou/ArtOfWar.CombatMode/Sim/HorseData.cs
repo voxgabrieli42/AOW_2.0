@@ -29,11 +29,32 @@ public sealed record HorseRecord
 
     public Dictionary<string, string> Files { get; init; } = [];
     public Dictionary<string, float> Floats { get; init; } = [];
+    public Dictionary<string, int> Ints { get; init; } = [];
+    public Dictionary<string, bool> Bools { get; init; } = [];
+
+    /// <summary>
+    /// What one piece is made of at a bench (empty: the bench's own materials).
+    /// </summary>
+    public List<Ingredient> Ingredients { get; init; } = [];
 
     /// <summary>
     /// Reference lists emptied on the copy (a bull's fur would not fit the horse's skeleton).
     /// </summary>
     public List<string> ClearReferences { get; init; } = [];
+
+    /// <summary>
+    /// What the copy's reference lists leave out, by the id of what they name (a bull's horns are none of a horse's).
+    /// </summary>
+    public Dictionary<string, List<string>> Without { get; init; } = [];
+}
+
+/// <summary>
+/// An item something is made of, and how many of it one piece takes.
+/// </summary>
+public sealed record Ingredient
+{
+    public string Item { get; init; } = "";
+    public float Each { get; init; } = 1;
 }
 
 /// <summary>
@@ -112,11 +133,47 @@ public sealed record HorseTraders
 }
 
 /// <summary>
-/// The horse traders: a copy of a livestock caravan with a string of horses, roaming where that caravan roams and kept as a stable in the towns
-/// named.
+/// A stable with its house: a copy of a shop that sells animals in a town, whose people live in a house with the animals' sign and whose animals stand
+/// outside. It keeps more horses than nomads lead. Beside the towns of <see cref="Towns"/> the mod's level data (leveldata/, made by
+/// tools/meitou/Stables) puts up a house of its own kind for it, with a paddock, an awning and a feeder; in those of <see cref="SwampTowns"/> it moves
+/// into one of the town's swamp houses.
+/// </summary>
+public sealed record StableHouse
+{
+    public string Id { get; init; } = "aow_horse_stable";
+    public string SwampId { get; init; } = "aow_horse_stable_swamp";
+    public string Name { get; init; } = "Horse Stable";
+    public List<string> Template { get; init; } = ["63750-rebirth.mod", "Town Merchant Nomad shop"];
+
+    /// <summary>
+    /// The schedule its people keep (an AI package by id or name): the game's own shops', behind the counter by day and in bed at night. Empty: the
+    /// template's, which gives its keeper a bedtime and nothing else, so that they never get up again.
+    /// </summary>
+    public List<string> Hours { get; init; } = [];
+
+    /// <summary>
+    /// The kind of house the level data puts up: a storm house under another name, which the stable's people choose before any other house.
+    /// Who else lives in the town takes what is left.
+    /// </summary>
+    public HorseRecord House { get; init; } = new() { Id = "aow_stable_house", Name = "Horse Stable", Template = ["3384-TwoStorey.mod", "Storm House"] };
+
+    public List<string> Towns { get; init; } = [];
+    public List<string> SwampTowns { get; init; } = [];
+    public HorseGroup Horses { get; init; } = new() { Min = 4, Max = 8, AgeBase = 30 };
+    public float AgeRandom { get; init; } = 0.9f;
+}
+
+/// <summary>
+/// The horse traders: nomads who lead a few horses for sale, a copy of a livestock caravan, roaming where that caravan roams; and the stables they keep
+/// in the towns named, each with a house (<see cref="House"/>).
 /// </summary>
 public sealed record HorseStable
 {
+    /// <summary>
+    /// The stable of a town. Where no house is free for it, the town keeps the horse traders without one, as before.
+    /// </summary>
+    public StableHouse House { get; init; } = new();
+
     public string Id { get; init; } = "aow_horse_traders";
     public string Name { get; init; } = "Horse Traders";
     public List<string> Template { get; init; } = [];
@@ -127,6 +184,83 @@ public sealed record HorseStable
     /// Town names (any case) that keep the horse traders as residents: the stables.
     /// </summary>
     public List<string> Towns { get; init; } = [];
+
+    /// <summary>
+    /// Who leads the nomads, on the road and in their camp, and who keeps a town's stable: the game's animal traders by a name of their own.
+    /// </summary>
+    public HorseRecord Trader { get; init; } = new() { Id = "aow_horse_trader", Name = "Horse Trader", Template = ["63538-rebirth.mod", "Nomad Animal Trader"] };
+    public HorseRecord Dealer { get; init; } = new() { Id = "aow_horse_dealer", Name = "Horse Dealer", Template = ["63752-rebirth.mod", "Nomad Animal Trader Town"] };
+
+    /// <summary>
+    /// The goods a stable, a camp and a caravan of horse traders have beside their horses.
+    /// </summary>
+    public HorseGoods Goods { get; init; } = new();
+
+    public HorseCamp Camp { get; init; } = new();
+    public HorseWagon Wagon { get; init; } = new();
+}
+
+/// <summary>
+/// What horse dealers sell beside horses: saddles and barding, the blueprints to make them, and what they are made of. Each weight is how often it
+/// turns up in the stock against the others.
+/// </summary>
+public sealed record HorseGoods
+{
+    public string Id { get; init; } = "aow_horse_goods";
+    public string Name { get; init; } = "Horse goods";
+    public int Saddle { get; init; } = 60;
+    public int Barding { get; init; } = 15;
+    public int SaddleBlueprint { get; init; } = 100;
+    public int BardingBlueprint { get; init; } = 40;
+    public int Materials { get; init; } = 70;
+
+    /// <summary>
+    /// How much stock a stable, a camp and a caravan fill up with (the game's "vendors fill total amount"; the caravan they are a copy of has 200).
+    /// </summary>
+    public int InAStable { get; init; } = 24;
+    public int InACamp { get; init; } = 30;
+    public int OnTheRoad { get; init; } = 200;
+}
+
+/// <summary>
+/// The horse traders' camp: a place of its own in the wilds, as the game's goat herders have, with tents, a fire, an awning for the horses and the
+/// wagon. The game puts camps up when a world is made.
+/// </summary>
+public sealed record HorseCamp
+{
+    public bool Enabled { get; init; } = true;
+    public string Id { get; init; } = "aow_horse_camp";
+    public string SquadId { get; init; } = "aow_horse_camp_traders";
+    public string Name { get; init; } = "Horse Traders' Camp";
+    public List<string> Template { get; init; } = ["42096-rebirth.mod", "Goat Herder's Camp"];
+    public List<string> SquadTemplate { get; init; } = ["62843-rebirth.mod", "goat herder camp"];
+    public HorseGroup Horses { get; init; } = new() { Min = 2, Max = 5, AgeBase = 30 };
+
+    /// <summary>
+    /// The share of a land's camps and nests that are horse traders', where horses live well, and where few do.
+    /// </summary>
+    public float Share { get; init; } = 0.08f;
+    public float ShareWhereFew { get; init; } = 0.04f;
+}
+
+/// <summary>
+/// The nomads' wagon: a mesh of this mod's. In a camp it stands as a building's piece; on the road one of the caravan's horses draws it.
+/// </summary>
+public sealed record HorseWagon
+{
+    /// <summary>The mesh drawn behind a horse, whose origin is the ground under the horse (empty: no wagon on the road).</summary>
+    public string Mesh { get; init; } = "aow_horse_wagon.mesh";
+
+    /// <summary>The mesh that stands in a camp, its origin under its own middle (empty: none).</summary>
+    public string CampMesh { get; init; } = "aow_horse_wagon_camp.mesh";
+
+    public string BuildingId { get; init; } = "aow_horse_wagon";
+
+    /// <summary>The bone it is hitched to, and where the ground under the horse lies in that bone's frame.</summary>
+    public string Bone { get; init; } = "Bip01";
+    public float[] Offset { get; init; } = [0, -12, 0.5f];
+
+    public System.Numerics.Vector3 HitchedAt => Offset.Length >= 3 ? new(Offset[0], Offset[1], Offset[2]) : default;
 }
 
 /// <summary>
@@ -258,6 +392,17 @@ public sealed record HorseTrainers
 }
 
 /// <summary>
+/// Taming a wild horse: what the horse shows while somebody rides it out.
+/// </summary>
+public sealed record HorseTamingShow
+{
+    /// <summary>
+    /// The clips of the horse's skeleton it plays one after the other while it bucks (none: it only jumps about).
+    /// </summary>
+    public List<string> BuckClips { get; init; } = ["attack2", "attack1"];
+}
+
+/// <summary>
 /// config/horses.json.
 /// </summary>
 public sealed record HorseConfig
@@ -265,11 +410,27 @@ public sealed record HorseConfig
     public HorseRecord Race { get; init; } = new();
     public HorseRecord Animal { get; init; } = new();
     public HorseRecord Barding { get; init; } = new();
+
+    /// <summary>
+    /// The riding saddle: what a tamed horse needs to be ridden, worn as its pack.
+    /// </summary>
+    public HorseRecord Saddle { get; init; } = new();
+
+    /// <summary>
+    /// The same horse in barding: an army's. The plain one of <see cref="Animal"/> wears nothing.
+    /// </summary>
+    public string ArmouredId { get; init; } = "aow_warhorse_armoured";
+
+    /// <summary>
+    /// The benches (BUILDING_FUNCTIONALITY ids or names) that make saddles and barding, once their blueprint is known.
+    /// </summary>
+    public List<string> Benches { get; init; } = ["2219-gamedata.base", "armour leather"];
     public HorseHerd Herd { get; init; } = new();
     public HorseTraders Traders { get; init; } = new();
     public HorseStable Stable { get; init; } = new();
     public HorseTrainers Trainers { get; init; } = new();
     public HorseArmies Armies { get; init; } = new();
+    public HorseTamingShow Taming { get; init; } = new();
     public HorseTuning Tuning { get; init; } = new();
 
     /// <summary>
@@ -315,7 +476,37 @@ public sealed record HorseConfig
     /// names.
     /// </summary>
     public bool IsTradeSquad(string? template) =>
-        template is { Length: > 0 } && (template == Trainers.Trainer.Id || template == Stable.Id || Trainers.Squads.Contains(template));
+        template is { Length: > 0 } && (template == Trainers.Trainer.Id || IsHorseDealers(template) || Trainers.Squads.Contains(template));
+
+    bool IsHorseDealers(string template) =>
+        template == Stable.Id || template == Stable.House.Id || template == Stable.House.SwampId || template == Stable.Camp.SquadId;
+
+    /// <summary>
+    /// What kind of horse dealer the leader of a squad of that template, called <paramref name="name"/>, is: a stable when it lives
+    /// <paramref name="inTown"/>, nomads on the road, a livestock caravan among them; null for anybody else.
+    /// </summary>
+    public DealerKind? DealerOf(string? template, string? name, bool inTown) => SquadKind(template, name) switch
+    {
+        "stable" => inTown && template != Stable.Camp.SquadId ? DealerKind.Stable : DealerKind.Nomads,
+        "caravan" => DealerKind.Nomads,
+        _ => null,
+    };
+
+    /// <summary>
+    /// Whether one of that squad's horses draws the wagon: the horse traders on the road have it. In a camp it stands beside the tents.
+    /// </summary>
+    public bool DrawsWagon(string? template, bool inTown) => !inTown && template is { Length: > 0 } && template == Stable.Id && Stable.Wagon.Mesh.Length > 0;
+
+    /// <summary>
+    /// What a horse that wears that item on its back is saddled with.
+    /// </summary>
+    public SaddleKind SaddleOf(string? item) =>
+        string.IsNullOrEmpty(item) ? SaddleKind.None : item == Saddle.Id ? SaddleKind.Plain : item == Barding.Id ? SaddleKind.War : SaddleKind.None;
+
+    /// <summary>
+    /// Whether the horses of a squad of that template come saddled: an army's do; a wild one's, a dealer's and a trainer's come bare.
+    /// </summary>
+    public bool ComesSaddled(string? template, string? name) => SquadKind(template, name) is null;
 
     /// <summary>
     /// What a squad of that template, called <paramref name="name"/>, has to do with horses: "wild" a wild herd, "stable" the horse traders,
@@ -325,7 +516,7 @@ public sealed record HorseConfig
     public string? SquadKind(string? template, string? name)
     {
         if (Herd.IsHerd(template)) return "wild";
-        if (template is not null && Stable.Id.Length > 0 && template == Stable.Id) return "stable";
+        if (template is { Length: > 0 } && IsHorseDealers(template)) return "stable";
         if (template is { Length: > 0 } && template == Trainers.Trainer.Id) return "trainer";
         if (template is { Length: > 0 } && template == Trainers.Strings.Id) return "string";
         return Traders.AddTo.Any(t => string.Equals(t, name, StringComparison.OrdinalIgnoreCase) || t == template) ? "caravan" : null;
@@ -396,15 +587,26 @@ public sealed record HorseConfig
         }
 
         var race = Make(data, Race, FcsRecordType.Race);
+        MakeMaterials(data);
         var barding = Barding.Id.Length > 0 ? Make(data, Barding, FcsRecordType.Container) : null;
+        var saddle = Saddle.Id.Length > 0 ? Make(data, Saddle, FcsRecordType.Container) : null;
         // The copy is cut for the animal it was copied from (its "races" are the bull's): a horse wears a horse's barding, so that the one a horse
         // carries fits again when a save loads (the game checks who may wear what then, and left a bull's pack out of a horse's save).
-        if (barding is not null) barding.References["races"] = [new FcsReference(Race.Id, 0, 0, 0)];
-        var animal = Make(data, Animal, FcsRecordType.AnimalCharacter);
-        if (animal is not null)
+        foreach (var (gear, spec) in ((FcsRecord?, HorseRecord)[])[(barding, Barding), (saddle, Saddle)])
         {
+            if (gear is null) continue;
+
+            gear.References["races"] = [new FcsReference(Race.Id, 0, 0, 0)];
+            gear.References["material"] = [new FcsReference(GearMaterial, 0, 0, 0)]; // the stand-ins are coloured by their own palette
+            if (spec.Ingredients.Count > 0) gear.References["ingredients"] = [.. spec.Ingredients.Select(i => new FcsReference(i.Item, (int)MathF.Round(i.Each * 100), 0, 0))];
+        }
+        // Two horses: the plain one wears nothing, and an army's wears its barding.
+        foreach (string id in (string[])[Animal.Id, ArmouredId])
+        {
+            if (id.Length == 0 || Make(data, Animal with { Id = id }, FcsRecordType.AnimalCharacter) is not { } animal) continue;
+
             animal.References["race"] = [new FcsReference(Race.Id, 0, 0, 0)];
-            animal.References["backpack"] = barding is not null || data.Data.Find(Barding.Id) is not null ? [new FcsReference(Barding.Id, 0, 0, 0)] : [];
+            animal.References["backpack"] = id == ArmouredId && (barding is not null || data.Data.Find(Barding.Id) is not null) ? [new FcsReference(Barding.Id, 0, 0, 0)] : [];
         }
         if (race is null && data.Data.Find(Race.Id) is null)
         {
@@ -414,7 +616,9 @@ public sealed record HorseConfig
 
         MakeHerd(data);
         AddToTraders(data);
+        MakeGoods(data);
         MakeStable(data);
+        MakeCamp(data);
         MakeTrainers(data);
         AddToArmies(data);
     }
@@ -443,7 +647,7 @@ public sealed record HorseConfig
 
             string? faction = squad.GetReferences("faction").Select(f => data.Data.Find(f.TargetStringId)?.BaseName).FirstOrDefault(n => n is not null);
             if (!Armies.Rides(faction)) continue;
-            if (new[] { "animals", "animals2" }.Any(list => squad.GetReferences(list).Any(a => a.TargetStringId == Animal.Id))) continue;
+            if (new[] { "animals", "animals2" }.Any(list => squad.GetReferences(list).Any(a => a.TargetStringId == Animal.Id || a.TargetStringId == ArmouredId))) continue;
 
             var own = Roams(squad.StringId);
             if (!HorseArmies.TakesTheRoad(own is not null, OfATown(squad.StringId)))
@@ -474,7 +678,7 @@ public sealed record HorseConfig
             counts[land] = counts.GetValueOrDefault(land) + 1;
             if (most <= 0) continue;
 
-            data.Edit(squad.StringId).References["animals"] = [new FcsReference(Animal.Id, fewest, most, Armies.AgeBase)];
+            data.Edit(squad.StringId).References["animals"] = [new FcsReference(ArmouredId.Length > 0 ? ArmouredId : Animal.Id, fewest, most, Armies.AgeBase)];
         }
         data.Log($"horses: {armies.Count} army squad(s) take war horses by the land they are of: a horse for every two people in {counts.GetValueOrDefault(HorseLand.Many)} (rich land), "
             + $"about one for three in {counts.GetValueOrDefault(HorseLand.Some)}, one for seven in {counts.GetValueOrDefault(HorseLand.Few)}, none in {counts.GetValueOrDefault(HorseLand.None)}; "
@@ -527,9 +731,12 @@ public sealed record HorseConfig
         var record = data.Add(spec.Id, type, spec.Name.Length > 0 ? spec.Name : template.BaseName);
         Copy(template, record);
         foreach (string list in spec.ClearReferences) record.References[list] = [];
+        foreach (var (list, ids) in spec.Without) record.References[list] = [.. template.GetReferences(list).Where(r => !ids.Contains(r.TargetStringId)).Select(Copy)];
         if (spec.Description.Length > 0) record.Strings["description"] = spec.Description;
         foreach (var (key, path) in spec.Files) record.Filenames[key] = path;
         foreach (var (key, value) in spec.Floats) record.Floats[key] = value;
+        foreach (var (key, value) in spec.Ints) record.Ints[key] = value;
+        foreach (var (key, value) in spec.Bools) record.Bools[key] = value;
         data.Log($"horses: {spec.Id} \"{record.Name}\" made from {template}");
         return record;
     }
@@ -573,6 +780,9 @@ public sealed record HorseConfig
 
     void MakeStable(ModDataContext data)
     {
+        // The residents of a town choose their houses by priority, 5 first; the game's own go up to 4. The stable's people choose before them all, or
+        // a town with more squads than houses gives theirs to somebody else.
+        const int ChoosesFirst = 5;
         if (Stable.Id.Length == 0 || data.Data.Find(Stable.Id) is not null) return;
         if (Pick(data, Stable.Template, FcsRecordType.SquadTemplate) is not { } template)
         {
@@ -580,10 +790,18 @@ public sealed record HorseConfig
             return;
         }
 
+        foreach (var who in (HorseRecord[])[Stable.Trader, Stable.Dealer])
+        {
+            if (who.Id.Length > 0) Make(data, who, FcsRecordType.Character);
+        }
+
         var stable = data.Add(Stable.Id, FcsRecordType.SquadTemplate, Stable.Name);
         Copy(template, stable);
         stable.References["animals"] = [Entry(Stable.Horses), .. template.GetReferences("animals").Select(Copy)];
         stable.Floats["animal age random"] = Stable.AgeRandom;
+        ByTheName(data, stable, Stable.Trader);
+        stable.Ints["vendors fill total amount"] = Stable.Goods.OnTheRoad;
+        stable.References["vendors"] = [new FcsReference(Stable.Goods.Id, 100, 0, 0), .. Named(data, "caravan (survival items)", FcsRecordType.VendorList).Select(v => new FcsReference(v.StringId, 100, 0, 0))];
 
         // Roam wherever the caravan it copies roams, at the same weight.
         int biomes = 0;
@@ -595,16 +813,198 @@ public sealed record HorseConfig
             biomes++;
         }
 
-        int towns = 0;
-        foreach (string name in Stable.Towns)
+        // The stable of a town: a shop that sells animals, with its house and its sign, and horses outside in place of the shop's animals. The towns the
+        // level data puts a house up for have it there; a swamp town's moves into a swamp house; the others keep the traders without a house.
+        var house = Stable.House;
+        bool built = false;
+        if (house.Id.Length > 0 && data.Data.Find(house.Id) is null && Pick(data, house.Template, FcsRecordType.SquadTemplate) is { } shop)
         {
+            MakeStableSquad(data, shop, house.Id, "General Shop", MakeHouse(data) ? [new FcsReference(house.House.Id, 0, 0, 0)] : []);
+            MakeStableSquad(data, shop, house.SwampId, shop.GetString("layout interior"), [.. shop.GetReferences("building").Select(Copy)]);
+            built = true;
+        }
+
+        int towns = 0, housed = 0;
+        foreach (string name in Stable.Towns.Concat(house.Towns).Concat(house.SwampTowns).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            bool Of(List<string> list) => built && list.Contains(name, StringComparer.OrdinalIgnoreCase);
+            string resident = Of(house.Towns) ? house.Id : Of(house.SwampTowns) ? house.SwampId : Stable.Id;
             foreach (var town in Named(data, name, FcsRecordType.Town))
             {
-                data.Edit(town.StringId).References["residents"] = [new FcsReference(Stable.Id, 1, 1, 0)];
+                data.Edit(town.StringId).References["residents"] = [new FcsReference(resident, 1, resident == house.Id ? ChoosesFirst : 1, 0)];
                 towns++;
+                if (resident != Stable.Id) housed++;
             }
         }
-        data.Log($"horses: {Stable.Id} \"{Stable.Name}\" from {template}, roaming {biomes} biome group(s), a stable in {towns} town(s)");
+        data.Log($"horses: {Stable.Id} \"{Stable.Name}\" from {template}, roaming {biomes} biome group(s); a stable in {towns} town(s), {housed} of them with a house");
+    }
+
+    /// <summary>
+    /// The house the level data puts up beside a town: a storm house under another name, with the storm house's rooms and signs.
+    /// </summary>
+    bool MakeHouse(ModDataContext data)
+    {
+        var spec = Stable.House.House;
+        if (spec.Id.Length == 0 || data.Data.Find(spec.Id) is not null) return spec.Id.Length > 0;
+        if (Make(data, spec, FcsRecordType.Building) is not { } house || Pick(data, spec.Template, FcsRecordType.Building) is not { } like) return false;
+
+        house.References["shares interiors with"] = [new FcsReference(like.StringId, 0, 0, 0), .. like.GetReferences("shares interiors with").Select(Copy)];
+        return true;
+    }
+
+    /// <summary>
+    /// The squad's leader by a name of this mod's (<see cref="HorseStable.Trader"/>, <see cref="HorseStable.Dealer"/>), where there was one to copy. What
+    /// this phase added cannot be found in the data yet.
+    /// </summary>
+    static void ByTheName(ModDataContext data, FcsRecord squad, HorseRecord who)
+    {
+        if (who.Id.Length == 0 || !squad.References.TryGetValue("leader", out var leaders)) return;
+        if (data.Data.Find(who.Id) is null && Pick(data, who.Template, FcsRecordType.Character) is null) return;
+
+        squad.References["leader"] = [.. leaders.Select(l => l with { TargetStringId = who.Id })];
+    }
+
+    void MakeStableSquad(ModDataContext data, GameRecord shop, string id, string interior, List<FcsReference> houses)
+    {
+        if (id.Length == 0 || data.Data.Find(id) is not null) return;
+
+        var record = data.Add(id, FcsRecordType.SquadTemplate, Stable.House.Name);
+        Copy(shop, record);
+        ByTheName(data, record, Stable.Dealer);
+        record.References["animals"] = [Entry(Stable.House.Horses)];
+        record.Floats["animal age random"] = Stable.House.AgeRandom;
+        record.Strings["building name"] = Stable.House.Name;
+        record.Strings["layout interior"] = interior;
+        record.References["building"] = houses;
+        record.References["vendors"] = [new FcsReference(Stable.Goods.Id, 200, 0, 0), .. shop.GetReferences("vendors").Select(Copy)];
+        record.Ints["vendors fill total amount"] = Stable.Goods.InAStable;
+        if (Pick(data, Stable.House.Hours, FcsRecordType.AiPackage) is not { } hours) return;
+
+        // With a shop's schedule the helpers, who sat about at home, mind the house as a shop's guards do.
+        record.References["AI packages"] = [new FcsReference(hours.StringId, 0, 100, 0)];
+        record.References["squad"] = [.. shop.GetReferences("squad").Concat(shop.GetReferences("squad2")).Select(Copy)];
+        record.References["squad2"] = [];
+    }
+
+    /// <summary>
+    /// The materials of the mod's own pieces: the colours of the stand-in palette, for what is worn and for what stands.
+    /// </summary>
+    const string GearMaterial = "aow_standin_gear", WoodMaterial = "aow_standin_wood";
+
+    static void MakeMaterials(ModDataContext data)
+    {
+        foreach (var (id, like, type) in ((string, string, FcsRecordType)[])[(GearMaterial, "4003-gamedata.base", FcsRecordType.MaterialSpecsClothing), (WoodMaterial, "3386-TwoStorey.mod", FcsRecordType.MaterialSpec)])
+        {
+            if (data.Data.Find(id) is not null || data.Data.Find(like) is not { } template) continue;
+
+            var record = data.Add(id, type, "Art of War stand-in");
+            Copy(template, record);
+            record.Filenames["texture map"] = "aow_standin_palette.dds";
+            record.Filenames["normal map"] = "aow_standin_normal.dds";
+        }
+    }
+
+    /// <summary>
+    /// The dealers' goods (<see cref="HorseGoods"/>), and the benches that make a saddle once its blueprint is known: the game makes a blueprint of every
+    /// pack there is.
+    /// </summary>
+    void MakeGoods(ModDataContext data)
+    {
+        var goods = Stable.Goods;
+        if (goods.Id.Length > 0 && data.Data.Find(goods.Id) is null)
+        {
+            var list = data.Add(goods.Id, FcsRecordType.VendorList, goods.Name);
+            list.Ints["items count"] = 30;
+            static List<FcsReference> Of(params (string Id, int Weight)[] entries) => [.. entries.Where(e => e.Id.Length > 0 && e.Weight > 0).Select(e => new FcsReference(e.Id, e.Weight, 0, 0))];
+            list.References["containers"] = Of((Saddle.Id, goods.Saddle), (Barding.Id, goods.Barding));
+            list.References["backpack blueprints"] = Of((Saddle.Id, goods.SaddleBlueprint), (Barding.Id, goods.BardingBlueprint));
+            list.References["items"] = Of([.. Saddle.Ingredients.Select(i => (i.Item, goods.Materials))]);
+        }
+        int benches = 0;
+        foreach (string name in Benches)
+        {
+            foreach (var bench in Named(data, name, FcsRecordType.BuildingFunctionality))
+            {
+                data.Edit(bench.StringId).References["backpack crafts"] = [.. ((string[])[Saddle.Id, Barding.Id]).Where(i => i.Length > 0).Select(i => new FcsReference(i, 1, 0, 0))];
+                benches++;
+            }
+            if (benches > 0) break;
+        }
+        data.Log($"horses: {Saddle.Name} and {Barding.Name} are made at {benches} kind(s) of bench, and {goods.Id} sells them, their blueprints and what they are made of");
+    }
+
+    /// <summary>
+    /// The horse traders' camp (<see cref="HorseCamp"/>): a copy of the goat herders' place and squad, with horses, a dealer to talk to, an awning, a
+    /// feeder and the wagon, among the camps and nests of every land where horses live.
+    /// </summary>
+    void MakeCamp(ModDataContext data)
+    {
+        var camp = Stable.Camp;
+        if (!camp.Enabled || camp.Id.Length == 0 || data.Data.Find(camp.Id) is not null) return;
+        if (Pick(data, camp.Template, FcsRecordType.Town) is not { } place || Pick(data, camp.SquadTemplate, FcsRecordType.SquadTemplate) is not { } herders
+            || Pick(data, Stable.Template, FcsRecordType.SquadTemplate) is not { } traders)
+        {
+            data.Log("horses: no camp to copy, the horse traders have none");
+            return;
+        }
+
+        var squad = data.Add(camp.SquadId, FcsRecordType.SquadTemplate, "Horse Traders");
+        Copy(herders, squad);
+        squad.Bools["is trader"] = true;
+        squad.Ints["vendors fill total amount"] = Stable.Goods.InACamp;
+        squad.Floats["animal age random"] = Stable.AgeRandom;
+        squad.References["leader"] = [.. traders.GetReferences("leader").Select(Copy)];
+        ByTheName(data, squad, Stable.Trader);
+        squad.References["squad"] = [.. traders.GetReferences("squad").Take(1).Select(r => new FcsReference(r.TargetStringId, 2, 4, r.Values.Value2))];
+        squad.References["animals"] = [Entry(camp.Horses)];
+        squad.References["vendors"] = [new FcsReference(Stable.Goods.Id, 100, 0, 0)];
+
+        bool wagon = MakeWagon(data);
+        var town = data.Add(camp.Id, FcsRecordType.Town, camp.Name);
+        Copy(place, town);
+        town.Ints["nest resident population"] = 9; // one such squad
+        town.References["roaming squads"] = [new FcsReference(camp.SquadId, 100, 0, 0)];
+        foreach (var (name, count, from, to) in ((string, int, int, int)[])[("Market Tent Long", 1, 90, 140), ("Animal Feeder", 1, 80, 120)])
+        {
+            if (Named(data, name, FcsRecordType.Building).FirstOrDefault() is { } piece) town.References["debris building"].Add(new FcsReference(piece.StringId, count, from, to));
+        }
+        if (wagon) town.References["debris building"].Add(new FcsReference(Stable.Wagon.BuildingId, 1, 90, 130));
+
+        int lands = 0;
+        foreach (var biome in Biomes(data.Data).ToList())
+        {
+            if (biome.Land == HorseLand.None || data.Data.Find(biome.Id) is not { } record) continue;
+
+            int others = record.GetReferences("nests").Sum(n => Math.Max(0, n.Values.Value0));
+            float share = biome.Land == HorseLand.Few ? camp.ShareWhereFew : camp.Share;
+            if (others == 0 || share <= 0) continue;
+
+            data.Edit(biome.Id).References["nests"] = [new FcsReference(camp.Id, Math.Max(1, (int)MathF.Round(others * share / (1 - share))), 0, 0)];
+            lands++;
+        }
+        data.Log($"horses: {camp.Id} \"{camp.Name}\" from {place} among the camps of {lands} biome group(s){(wagon ? ", with a wagon" : "")}");
+    }
+
+    /// <summary>
+    /// The wagon as a piece that stands in a camp: a tent's building with the wagon's mesh in place of its cloth.
+    /// </summary>
+    bool MakeWagon(ModDataContext data)
+    {
+        var wagon = Stable.Wagon;
+        if (wagon.CampMesh.Length == 0 || wagon.BuildingId.Length == 0 || data.Data.Find(wagon.BuildingId) is not null) return false;
+        if (Pick(data, ["12853-nodes_otto.mod", "Market Tent Small"], FcsRecordType.Building) is not { } tent || tent.GetReferences("parts").Select(p => data.Data.Find(p.TargetStringId)).FirstOrDefault(p => p is not null) is not { } cloth) return false;
+
+        string partId = wagon.BuildingId + "_part";
+        var part = data.Add(partId, FcsRecordType.BuildingPart, "horse traders' wagon");
+        Copy(cloth, part);
+        part.Filenames["phs or mesh"] = wagon.CampMesh;
+        part.References["material"] = [new FcsReference(WoodMaterial, 0, 0, 0)];
+        var building = data.Add(wagon.BuildingId, FcsRecordType.Building, "Horse Traders' Wagon");
+        Copy(tent, building);
+        building.Floats["scale"] = 1;
+        building.Floats["building height"] = 32;
+        building.References["parts"] = [new FcsReference(partId, 0, 0, 0)];
+        return true;
     }
 
     FcsReference Entry(HorseGroup group) => new(Animal.Id, Math.Max(0, group.Min), Math.Max(group.Min, group.Max), group.AgeBase);
