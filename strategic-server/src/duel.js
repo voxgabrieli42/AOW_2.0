@@ -1,4 +1,4 @@
-// Single combat in a battle (docs/DUELS.md): who may call whom out and with whose leave, the odds, the exchanges day by day, and what it does to both
+// Single combat in a battle (docs/mechanics/DUELS.md): who may call whom out and with whose leave, the odds, the exchanges day by day, and what it does to both
 // armies. battle.js says when: a duel agreed in the parley is fought before the lines while both armies stand and watch, one in the fight goes on amid it.
 // What players are shown (chances, showDuel, duelRoom) only reads the world: it draws no random number and writes nothing.
 // Imports from the other modules are used only inside functions (the modules import each other).
@@ -21,7 +21,7 @@ export const WILLS = ['stand', 'hurt', 'honour'], MERCIES = ['spare', 'take', 'k
 const MERCY = { builder: 'spare', warmonger: 'kill', opportunist: 'take' }, SEEK = { builder: 0.07, warmonger: 0.2, opportunist: 0.1 };
 
 export const might = (m) => m.skill + 0.15 * legendOf(m);
-// The chance that the blow that lands is the first one's, by how much better he is. Only + - * / : exp differs in the last bit between V8 and .NET (docs/PORT.md).
+// The chance that the blow that lands is the first one's, by how much better he is. Only + - * / : exp differs in the last bit between V8 and .NET (docs/genesis/PORT.md).
 const edge = (d) => { const x = STEEP * d; return 0.5 + (0.5 * x) / (1 + Math.abs(x)); };
 
 const landing = (a, b) => LAND + (a === 'p' ? 0.1 : a === 'g' ? -0.2 : 0) + (b === 'p' ? 0.1 : b === 'g' ? -0.2 : 0); // who presses opens himself, who guards gives nothing away

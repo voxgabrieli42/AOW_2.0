@@ -1,4 +1,4 @@
-// Horses (docs/HORSES.md): wild herds round every place, by its land; horse trainers, who break them in for their nation; the nation's stock;
+// Horses (docs/mechanics/HORSES.md): wild herds round every place, by its land; horse trainers, who break them in for their nation; the nation's stock;
 // and the armies that ride them.
 import test from 'node:test';
 import assert from 'node:assert/strict';

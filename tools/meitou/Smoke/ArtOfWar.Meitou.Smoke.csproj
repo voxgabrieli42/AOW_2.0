@@ -17,5 +17,7 @@
     <Reference Include="ArtOfWar.Core" HintPath="$(ModBin)/ArtOfWar.Core.dll" />
     <Reference Include="ArtOfWar.Bridge" HintPath="$(ModBin)/ArtOfWar.Bridge.dll" />
     <Reference Include="ArtOfWar.Meitou" HintPath="$(ModBin)/ArtOfWar.Meitou.dll" />
+    <Content Include="../../../build/ArtOfWar/ui/*" LinkBase="mod/ui" CopyToOutputDirectory="PreserveNewest" /> <!-- as pack.sh ships them -->
+    <Content Include="../../../build/ArtOfWar/*.json;../../../build/ArtOfWar/tips.txt" LinkBase="mod" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

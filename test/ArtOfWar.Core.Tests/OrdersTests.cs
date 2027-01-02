@@ -23,7 +23,12 @@ public class OrdersTests
             {
                 n++;
                 var order = Order.FromJson((JsonObject)JsonNode.Parse(o.GetRawText())!);
+                var nation = w.Factions.Get(e.GetProperty("faction").GetInt32());
+                var by = nation is null ? null : order.Actor is null ? Hierarchy.RulerOf(nation) : Hierarchy.MemberOf(nation, order.Actor);
+                string? turned = nation is null || by is null ? null : Hierarchy.RankRefusal(w, nation, by, order);
                 var got = Hierarchy.IssueOrder(w, e.GetProperty("faction").GetInt32(), order);
+                if (turned is not null) Assert.Equal(turned, got.Reason); // the door turns away only what the world refuses, in its words
+                if (got.Ok) Assert.Null(turned);
                 var want = JsonNode.Parse(e.GetProperty("result").GetRawText());
                 Assert.True(JsonNode.DeepEquals(want, JsonNode.Parse(got.ToJson())), $"order {n} ({order.Type}): Node answered {want?.ToJsonString()}, C# {got.ToJson()}");
                 continue;

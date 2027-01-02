@@ -1,4 +1,4 @@
--- Art of War's magistrates in the game (docs/CITIES.md "In the game"). The strategic world keeps a magistrate in every town a nation holds; the
+-- Art of War's magistrates in the game (docs/mechanics/CITIES.md "In the game"). The strategic world keeps a magistrate in every town a nation holds; the
 -- game mod writes what they need to know, each strategic day, into this mod's cities.json (src/ArtOfWar.Core/Hosting/CityFeed.cs). Where an enemy
 -- army is at a town or a day's march from it, its magistrate has the town's gates closed and locked; once the danger has passed, the gates they
 -- locked are unlocked again. Where one of the besiegers' spies has opened a gate, it stands open.

@@ -1,4 +1,4 @@
-// aow_bridge.hpp: a small, dependency-light client for the Art Of War Kenshi bridge (docs/BRIDGE.md).
+// aow_bridge.hpp: a small, dependency-light client for the Art Of War Kenshi bridge (docs/platform/BRIDGE.md).
 // Header-only, C++17. Needs nlohmann/json. Includes its own SHA-256/HMAC so a game plugin need not link OpenSSL.
 // POSIX sockets are tested on Linux; the Windows (Winsock) branch is written but has NOT been compiled or run.
 #pragma once

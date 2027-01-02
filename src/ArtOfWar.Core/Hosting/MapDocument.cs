@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace ArtOfWar.Core.Hosting;
 
@@ -13,7 +14,7 @@ public static class MapDocument
     /// <summary>
     /// Half the width of Kenshi's world in its units: the game's world map spans this much to each side (Meitou's <c>WorldMap.MapExtent</c>).
     /// </summary>
-    const double Extent = 147456;
+    internal const double Extent = 147456;
 
     static readonly string[] Tiers = ["camp", "outpost", "village", "town", "city"];
 
@@ -56,7 +57,7 @@ public static class MapDocument
             if (Number(f, "capital") is int capital) capitals.Add(capital);
             nations.Add(new NationView(f.GetProperty("id").GetInt32(), Text(f, "name") ?? "?", f.TryGetProperty("ruler", out var ruler) ? Text(ruler, "name") ?? "" : "",
                 Text(f, "kind") ?? "npc", Text(f, "rank") == "empire", f.TryGetProperty("open", out var open) && open.ValueKind == JsonValueKind.True,
-                Number(f, "places") ?? 0, 0, Number(f, "cats") ?? 0, Number(f, "cohesion") ?? 0, Number(f, "capital") ?? -1, Number(f, "lord"), Colour(Text(f, "colour"))));
+                Number(f, "places") ?? 0, 0, Number(f, "cats") ?? 0, Number(f, "cohesion") ?? 0, Number(f, "capital") ?? -1, Number(f, "lord"), Colour(Text(f, "colour"))) { Standing = StandingOf(f), Banner = f.TryGetProperty("banner", out var banner) && banner.ValueKind == JsonValueKind.Object ? Banners.Read(JsonObject.Create(banner)) : null });
         }
 
         var armies = new List<ArmyView>();
@@ -97,6 +98,14 @@ public static class MapDocument
 
         return new StrategicView(epoch, map.GetProperty("day").GetInt32(), nations, places, armies, battles, latest, map.GetProperty("seq").GetInt32(),
             map.GetProperty("wars").GetArrayLength(), map.GetProperty("alliances").GetArrayLength(), Served: true);
+    }
+
+    static NationStanding StandingOf(JsonElement f)
+    {
+        var power = f.TryGetProperty("power", out var p) && p.ValueKind == JsonValueKind.Object ? p : (JsonElement?)null;
+        int Part(string name) => power is { } o ? Number(o, name) ?? 0 : 0;
+        List<int> Ids(string name) => f.TryGetProperty(name, out var l) && l.ValueKind == JsonValueKind.Array ? [.. l.EnumerateArray().Select(x => x.GetInt32())] : [];
+        return new NationStanding(Number(f, "score") ?? 0, Part("military"), Part("territory"), Part("economy"), Part("diplomacy"), Part("trade"), Number(f, "troops") ?? 0, Ids("allies"), Ids("wars"));
     }
 
     static IEnumerable<int> Sides(JsonElement battle) => battle.GetProperty("sides").EnumerateArray().Select(s => s.GetProperty("faction").GetInt32());

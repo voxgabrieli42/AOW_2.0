@@ -1,4 +1,4 @@
-// Golden trace of horses (horses.js, docs/HORSES.md). Small worlds of three nations, each from its own save: herds that breed by their land
+// Golden trace of horses (horses.js, docs/mechanics/HORSES.md). Small worlds of three nations, each from its own save: herds that breed by their land
 // (some places with the pasture a game told of them), horse trainers appointed and at work, a ruler who sees to the horses of a band without
 // one, stables that fill, armies raised mounted and on foot, remounted, stationed and sent home, a war in which mounted armies march, fight
 // and besiege, what the rulers see, and a save in the middle. Each order's answer, every day and every view must come out the same in C#.

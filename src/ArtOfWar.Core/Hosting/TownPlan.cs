@@ -25,7 +25,7 @@ public enum KeeperStep
 public readonly record struct TownGate(double X, double Z, double Yaw);
 
 /// <summary>
-/// The strategic world's towns in the game (docs/CITIES.md "In the game"), as far as it can be decided without the game: who should stand in a
+/// The strategic world's towns in the game (docs/mechanics/CITIES.md "In the game"), as far as it can be decided without the game: who should stand in a
 /// town as its magistrate, and where its works go. The game mod's <c>TownSystem</c> asks here and does it with the game's own means; the game's
 /// world is the only record of what stands there, so nothing here keeps any.
 /// </summary>

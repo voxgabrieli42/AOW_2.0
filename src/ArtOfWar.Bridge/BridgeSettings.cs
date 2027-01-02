@@ -1,7 +1,7 @@
 namespace ArtOfWar.Bridge;
 
 /// <summary>
-/// Where the strategic server's bridge is and what proves this game server to it (docs/BRIDGE.md "Handshake and authentication"). It comes from the
+/// Where the strategic server's bridge is and what proves this game server to it (docs/platform/BRIDGE.md "Handshake and authentication"). It comes from the
 /// environment of the server's process, never from a mod's folder: players load the same mod folder, and the key must not reach them.
 /// </summary>
 /// <param name="Host">The strategic server's address for game servers (<c>AOW_BRIDGE_HOST</c>, 127.0.0.1).</param>

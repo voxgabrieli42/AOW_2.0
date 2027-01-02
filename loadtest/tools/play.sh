@@ -3,7 +3,7 @@
 # Ctrl+C stops both; both worlds are saved. Build first: tools/fetch-vendor.sh && make V=aow AOW=1 MAXP=16
 # GAME_PORT changes the game port. SPEED is strategic days per second (default 0.1: a day every 10 s; the demo dashboard uses 6).
 # A season lasts SEASON_DAYS real days (default 63, nine weeks). When it ends both worlds are archived and both servers start again, empty.
-# With CARAVAN_TOKEN and CARAVAN_CHANNEL in the environment or in ~/.env.services, the Crimson Caravan bot starts too (docs/TRADE.md). If it stops, the servers go on.
+# With CARAVAN_TOKEN and CARAVAN_CHANNEL in the environment or in ~/.env.services, the Crimson Caravan bot starts too (docs/mechanics/TRADE.md). If it stops, the servers go on.
 # The game server and the live map listen on every network interface and check no password: keep them on a private network such as Tailscale.
 set -euo pipefail
 cd "$(dirname "$0")/.."; L=$PWD; S="$L/../strategic-server"; R="$L/run/play"; GP=${GAME_PORT:-27800}

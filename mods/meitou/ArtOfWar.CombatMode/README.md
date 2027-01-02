@@ -7,8 +7,8 @@ stables, have their own speed, strength and fear from age and battles, and are c
 horse trainer's trade: every town keeps a trainer who does it for the town's faction, and a player's character learns it by looking on. The
 game's armies take war horses along, and their people ride them on the march.
 
-Design, controls, formulas and status: [docs/COMBAT-MODE.md](../../../docs/COMBAT-MODE.md); the horses, with what the real game made of them:
-[docs/HORSES.md](../../../docs/HORSES.md). **Fighting in person has not been run in the game yet; the horses have, without graphics.**
+Design, controls, formulas and status: [docs/mechanics/COMBAT-MODE.md](../../../docs/mechanics/COMBAT-MODE.md); the horses, with what the real game made of them:
+[docs/mechanics/HORSES.md](../../../docs/mechanics/HORSES.md). **Fighting in person has not been run in the game yet; the horses have, without graphics.**
 
 ## Layout
 

@@ -5,7 +5,7 @@ using MoonSharp.Interpreter;
 namespace ArtOfWar.Core.Tests;
 
 /// <summary>
-/// The magistrates in the game (docs/CITIES.md "In the game"): what the game mod writes for them each strategic day (<see cref="CityFeed"/>), and
+/// The magistrates in the game (docs/mechanics/CITIES.md "In the game"): what the game mod writes for them each strategic day (<see cref="CityFeed"/>), and
 /// the KenshiLua script that reads it (src/ArtOfWar.Meitou/mod/scripts/init/magistrate.lua), run in MoonSharp, as the game runs its KenshiLua
 /// mods, against the parts of KenshiLua's API it uses: a mod's own files, json, the world's doors, door orders (queued, at most 16 a tick, and
 /// carried out by the world after the tick, as KenshiLuaHost.MaxActionsPerTick and the world's commands have it), and coroutines that wait.

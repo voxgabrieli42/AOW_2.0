@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ArtOfWar.Core.Hosting;
 
@@ -14,7 +15,37 @@ public static class ViewPacket
     /// </summary>
     const int Most = 8 << 20;
 
-    static readonly JsonSerializerOptions Options = new() { IncludeFields = true }; // a colour is a tuple
+    static readonly JsonSerializerOptions Options = new() { IncludeFields = true, Converters = { new Standings() } }; // a colour is a tuple
+
+    /// <summary>
+    /// A nation's standing as numbers alone, <c>[arms, land, wealth, diplomacy, trade, troops, allies, wars]</c>: every player is sent every nation's.
+    /// </summary>
+    sealed class Standings : JsonConverter<NationStanding>
+    {
+        public override NationStanding Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+        {
+            using var document = JsonDocument.ParseValue(ref reader);
+            var a = document.RootElement;
+            if (a.ValueKind != JsonValueKind.Array || a.GetArrayLength() != 8) throw new JsonException("not a standing");
+
+            int N(int i) => a[i].GetInt32();
+            List<int> Ids(int i) => [.. a[i].EnumerateArray().Select(x => x.GetInt32())];
+            return new(N(0) + N(1) + N(2) + N(3) + N(4), N(0), N(1), N(2), N(3), N(4), N(5), Ids(6), Ids(7));
+        }
+
+        public override void Write(Utf8JsonWriter writer, NationStanding s, JsonSerializerOptions options)
+        {
+            writer.WriteStartArray();
+            foreach (int n in (int[])[s.Military, s.Territory, s.Economy, s.Diplomacy, s.Trade, s.Troops]) writer.WriteNumberValue(n);
+            foreach (var ids in (IReadOnlyList<int>[])[s.Allies, s.Wars])
+            {
+                writer.WriteStartArray();
+                foreach (int id in ids) writer.WriteNumberValue(id);
+                writer.WriteEndArray();
+            }
+            writer.WriteEndArray();
+        }
+    }
 
     public static byte[] Pack(StrategicView view)
     {
@@ -41,7 +72,7 @@ public static class ViewPacket
             var view = JsonSerializer.Deserialize<StrategicView>(text.GetBuffer().AsSpan(0, (int)text.Length), Options);
             return view is { Nations: not null, Places: not null, Armies: not null, Battles: not null, News: not null } ? view : throw new InvalidDataException("not a view");
         }
-        catch (Exception e) when (e is JsonException or InvalidOperationException or NotSupportedException)
+        catch (Exception e) when (e is JsonException or InvalidOperationException or NotSupportedException or FormatException)
         {
             throw new InvalidDataException($"not a view: {e.Message}", e);
         }

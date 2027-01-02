@@ -17,3 +17,4 @@ Armies live off their supplies. Winter in the enemy's land kills more soldiers t
 Every place has a magistrate who keeps it. A skilled one holds a siege better, and is harder to fool with spies.
 Ladders and trebuchets count against walls, forts and gatehouses, not against towers.
 Wild horses gather on the plains. Few live in the mountains, and fewer in the swamps.
+F1 opens the Art of War: the war map, the nations, your armies and your place among them. The game's tutorials are on Ctrl+F1.

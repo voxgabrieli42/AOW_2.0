@@ -1,7 +1,7 @@
 namespace ArtOfWar.Together.Guests;
 
 /// <summary>
-/// The creators' mods this one serves (docs/MODS.md has who made them, and what of Art of War each one meets).
+/// The creators' mods this one serves (docs/platform/MODS.md has who made them, and what of Art of War each one meets).
 /// </summary>
 public static class Known
 {

@@ -108,6 +108,22 @@ public static class PublicMap
     }
 
     /// <summary>
+    /// How each nation stands, by its id: the numbers of <see cref="Nations"/> for a view.
+    /// </summary>
+    internal static Dictionary<int, Hosting.NationStanding> Standings(World w)
+    {
+        static JNode Field(JNode of, string name) => ((JObj)of).Fields.First(f => f.Key == name).Value;
+        static int Number(JNode of, string name) => (int)((JNum)Field(of, name)).Value;
+        static List<int> Ids(JNode of, string name) => [.. ((JArr)Field(of, name)).Items.Select(i => (int)((JNum)i).Value)];
+        return Nations(w).Items.ToDictionary(n => Number(n, "id"), n =>
+        {
+            var power = Field(n, "power");
+            return new Hosting.NationStanding(Number(n, "score"), Number(power, "military"), Number(power, "territory"), Number(power, "economy"), Number(power, "diplomacy"), Number(power, "trade"),
+                Number(n, "troops"), Ids(n, "allies"), Ids(n, "wars"));
+        });
+    }
+
+    /// <summary>
     /// What moves on the map: armies in the field and caravans.
     /// </summary>
     public static JArr Assets(World w)

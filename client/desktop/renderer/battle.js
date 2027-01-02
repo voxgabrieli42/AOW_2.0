@@ -1,5 +1,5 @@
 'use strict';
-// The Battle page (陣前, before the lines): the battles of the player's nation and single combat in them (docs/DUELS.md). It only draws what GET /v1/realm says
+// The Battle page (陣前, before the lines): the battles of the player's nation and single combat in them (docs/mechanics/DUELS.md). It only draws what GET /v1/realm says
 // and what the player is choosing (ui); app.js asks, sends the orders and keeps ui. A day of a duel is five exchanges that arrive together: they are shown one by one.
 const AowBattle = (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -105,7 +105,7 @@ const AowBattle = (() => {
     return `<div class="panel battle"><h3><span class="han">陣</span> ${esc(b.name)} <span class="muted small">· ${esc(b.ground)}, day ${esc(b.days)} of it</span></h3><div class="b-two">${side(b.sides[0])}<div class="versus han">戰</div>${side(b.sides[1])}</div><div class="hint">${STAGES[b.stage] ?? ''}${b.until != null ? `, until day ${esc(b.until)} (today is ${esc(realm.day)})` : ''}.</div></div>`;
   }
 
-  const CODE = [ // what it is and where it comes from (docs/DUELS.md): quoted from the books named
+  const CODE = [ // what it is and where it comes from (docs/mechanics/DUELS.md): quoted from the books named
     ['Nobody fights alone without leave.', 'Whoever commands your army gives it. Wu Qi beheaded a man who ran ahead of the line and came back with two heads: “A picked man, yes; but it was not my order.” <i>Wei Liaozi</i>'],
     ['Equals meet equals.', 'A lower station may be refused without shame, and so may somebody far stronger. A ruler may always refuse: “I would rather contend in wits than in strength,” Liu Bang told Xiang Yu. <i>Shiji</i>'],
     ['While two fight, nobody else does.', 'When Xia Luqi fought two generals of Yan, “the soldiers put down their weapons and watched”. To fall on a fighter is the worst disgrace: for sixty days nobody takes the word of a nation that did. <i>Old History of the Five Dynasties</i>'],
