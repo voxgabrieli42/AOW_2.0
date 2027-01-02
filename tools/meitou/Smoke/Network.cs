@@ -63,7 +63,7 @@ static class Network
         check(people.At(1) is { } you && you.Nation == nation && you.Name == "Zhuge Liang" && people.At(2) is null, $"it is theirs, by the connection's seat: {people.At(1)}");
         check(!Ask(0, new(CitizenAct.Enlist, nation)), "the server's own seat is nobody");
         check(!Ask(1, new(CitizenAct.Order, 0, new string('x', CitizenRequest.MaxText + 1))) && !Ask(1, new((CitizenAct)77)), "an endless request and an unknown one are not let in");
-        check(Ask(1, new(CitizenAct.Order, 0, "{\"type\":\"recruit\",\"type\":1}")) && Ask(1, new(CitizenAct.Order, 0, "{\"type\":\"expel\",\"member\":1}")), "a garbled order and a presumptuous one are only refused");
+        check(Ask(1, new(CitizenAct.Order, 0, "{\"type\":\"recruit\",\"type\":1}")) && !Ask(1, new(CitizenAct.Order, 0, "{\"type\":\"expel\",\"member\":1}")), "a garbled order is only refused, and a presumptuous one is turned away at the door");
 
         world.Players.Seats[1].Away = true;
         world.RunTicks(2);
