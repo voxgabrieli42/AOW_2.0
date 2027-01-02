@@ -121,6 +121,7 @@ public class HorseBoardTests
 
     [Theory]
     [InlineData(HorseMoment.SawYou, "The horse saw you coming and bolted")]
+    [InlineData(HorseMoment.Startled, "Somebody else came near and the horse bolted")]
     [InlineData(HorseMoment.Spooked, "Somebody came too near: the horse is spooked and throws its rider")]
     [InlineData(HorseMoment.GotOn, "On its back: hold on")]
     [InlineData(HorseMoment.TryAgain, "It has not given in yet: trying again")]

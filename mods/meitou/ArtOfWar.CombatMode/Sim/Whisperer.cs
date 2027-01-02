@@ -89,16 +89,17 @@ partial class CombatModeSystem : ISnapshotSource
     }
 
     /// <summary>
-    /// How fast a wild horse notices the players' people round it at this look (the sum of one over the seconds each would take alone), and
-    /// the middle of those it has in range; its <paramref name="rider"/> is no news to it.
+    /// How fast a wild horse notices the players' people round it at this look (the sum of one over the seconds each would take alone), the
+    /// middle of those it has in range, and which of them it notices the most; its <paramref name="rider"/> is no news to it.
     /// </summary>
-    (float Rate, Vector3? From) NoticeAround(World world, int slot, HorseState h, CharacterId rider)
+    (float Rate, Vector3? From, CharacterId Most) NoticeAround(World world, int slot, HorseState h, CharacterId rider)
     {
         var state = world.Characters.Previous[slot];
         var at = state.Position;
         var facing = MountRules.Forward(state.Yaw);
         float range = HorseFormulas.Tuning.WaryRange;
-        float rate = 0;
+        float rate = 0, most = 0;
+        var whom = CharacterId.None;
         var sum = Vector3.Zero;
         int near = 0;
         foreach (var p in _people)
@@ -112,10 +113,11 @@ partial class CombatModeSystem : ISnapshotSource
             if (!float.IsFinite(seconds)) continue;
 
             rate += 1 / seconds;
+            if (1 / seconds > most) (most, whom) = (1 / seconds, p.Id);
             sum += p.At;
             near++;
         }
-        return (rate, near > 0 ? sum / near : null);
+        return (rate, near > 0 ? sum / near : null, whom);
     }
 
     /// <summary>
@@ -131,18 +133,15 @@ partial class CombatModeSystem : ISnapshotSource
     }
 
     /// <summary>
-    /// A wild horse that noticed somebody: whoever was creeping up on it has been seen, whoever rode it is thrown, and it bolts.
+    /// A wild horse that noticed somebody, <paramref name="most"/> of all: it bolts, whoever rode it is thrown, and whoever crept up on it is told
+    /// whether it was them it saw.
     /// </summary>
-    void Startle(World world, CharacterId id, int slot, HorseState h, Vector3? from, long tick)
+    void Startle(World world, CharacterId id, int slot, HorseState h, Vector3? from, CharacterId most, long tick)
     {
         foreach (var (tamerId, taming) in _tamings.Where(p => p.Value.Horse == id && p.Value.Player).OrderBy(p => p.Key.Slot).ThenBy(p => p.Key.Generation).ToList())
         {
-            if (taming.Riding)
-            {
-                Tell(tick, tamerId, HorseMoment.Spooked, id);
-                Throw(world, tamerId, tick);
-            }
-            else Tell(tick, tamerId, HorseMoment.SawYou, id);
+            Tell(tick, tamerId, HorseRules.WhenItBolts(taming.Riding, tamerId == most), id);
+            if (taming.Riding) Throw(world, tamerId, tick);
             EndTaming(world, tamerId, null);
         }
         Bolt(world, id, slot, h, from, tick);
@@ -243,7 +242,7 @@ partial class CombatModeSystem : ISnapshotSource
             var flat = new Vector3(at.X - horseAt.X, 0, at.Z - horseAt.Z);
             float d = flat.Length();
             tamer.ModTaskBar = new TaskBar(CreepBar, Math.Clamp(horse.Noticed, 0, 1));
-            if (!HorseFormulas.Reached(d, at.Y - horseAt.Y))
+            if (!HorseRules.GetsOn(HorseFormulas.Reached(d, at.Y - horseAt.Y), Bolting(taming.Horse, tick)))
             {
                 // To the horse's own ground, a little to this side of it: the game finds the way there.
                 if (tick % HorseTicks == 0)

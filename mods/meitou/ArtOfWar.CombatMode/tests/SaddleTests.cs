@@ -57,6 +57,11 @@ public class SaddleTests
         Assert.Equal(bench, Config.Barding.Ingredients.Select(i => i.Item));
         Assert.All(Config.Saddle.Ingredients, i => Assert.True(i.Each > 0));
         Assert.True(Config.Barding.Ingredients.Sum(i => i.Each) > Config.Saddle.Ingredients.Sum(i => i.Each));
+
+        // Making one pays: what goes into it costs a good part less than the piece, at the game's own prices.
+        var prices = new Dictionary<string, int> { ["584-gamedata.base"] = 300, ["2292-gamedata.base"] = 400 };
+        Assert.All([Config.Saddle, Config.Barding], made => Assert.InRange(
+            made.Ingredients.Sum(i => i.Each * prices[i.Item]) / (float)made.Ints["value"], 0.6f, 0.8f));
     }
 
     [Fact]

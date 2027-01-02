@@ -55,6 +55,53 @@ public sealed partial class HorseRules
     /// </summary>
     public static bool KeepsAtIt(bool riding, bool bolting) => !(riding && bolting);
 
+    /// <summary>The game's speed mode without a cap (walk 0, run 1 and this).</summary>
+    public const byte FullSpeed = 2;
+
+    /// <summary>
+    /// The speed mode forced on a horse; null: none, and it goes at the game's own pace, which for an animal of the world is a walk.
+    /// </summary>
+    /// <param name="forced">What is forced on it now.</param>
+    /// <param name="byFlight">Whether its flight did that.</param>
+    public static byte? ForcedPace(bool bolting, byte? forced, bool byFlight) => bolting ? FullSpeed : byFlight ? null : forced;
+
+    /// <summary>
+    /// Which way a horse flees, and how much of its run it makes that way: the further a way is clear and the more it leads away from the danger,
+    /// the better. Where no way is clear it makes straight away all the same.
+    /// </summary>
+    /// <param name="away">The heading straight away from the danger, in radians.</param>
+    /// <param name="clear">How much of a straight run on a heading is clear: 0 nothing, 1 all of it.</param>
+    public static (float Heading, float Share) Flight(float away, Func<float, float> clear)
+    {
+        const int steps = 6; // to either side, half a turn in all
+        var best = (Heading: away, Share: 1f);
+        float most = 0;
+        for (int i = 0; i <= steps; i++)
+        {
+            float turn = MathF.PI * i / steps;
+            for (int side = 1; side >= (i is 0 or steps ? 1 : -1); side -= 2)
+            {
+                float share = clear(away + side * turn);
+                float worth = share * (1.2f + MathF.Cos(turn));
+                if (worth > most + 1e-4f) (best, most) = ((away + side * turn, share), worth);
+            }
+            if (i == 0 && best.Share >= 1 && most > 0) break; // straight away is clear
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// What whoever is at a wild horse is told when it noticed somebody and bolts: whether it was them (<paramref name="sawThem"/>: of everybody near,
+    /// it noticed them the most) or somebody else. Of whoever is on its back it takes no notice.
+    /// </summary>
+    public static HorseMoment WhenItBolts(bool riding, bool sawThem) =>
+        riding ? HorseMoment.Spooked : sawThem ? HorseMoment.SawYou : HorseMoment.Startled;
+
+    /// <summary>
+    /// Whether whoever creeps up on a horse gets on its back now: within reach, and the horse standing. One that runs past them they let run.
+    /// </summary>
+    public static bool GetsOn(bool reached, bool bolting) => reached && !bolting;
+
     /// <summary>
     /// Seconds a wild horse of that <paramref name="fear"/> takes to notice one of the players' people who stays <paramref name="distance"/>
     /// from it at that bearing (<paramref name="cosBearing"/>: 1 straight in front of the horse, -1 right behind it); infinite beyond its wary

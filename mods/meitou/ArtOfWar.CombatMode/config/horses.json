@@ -39,7 +39,8 @@
     "id": "aow_warhorse_animal",
     "name": "War Horse",
     "template": ["Bull", "Pack Bull", "Garru"],
-    "floats": { "scale min": 0.55, "scale max": 1.0 }
+    "floats": { "scale min": 0.55, "scale max": 1.0 },
+    "without": { "death items": ["42314-changes_otto.mod"] } // a bull's two Animal Horns
   },
   "armouredId": "aow_warhorse_armoured",
   // A horse is ridden with one of these in its pack slot. Both are made at the "benches" (by id or name; the leather armour bench) once their blueprint
@@ -65,7 +66,7 @@
       "inventory footprint width": 4, "inventory footprint height": 3, "combat skill bonus": 0
     },
     "floats": { "weight kg": 8, "combat speed mult": 1 },
-    "ingredients": [{ "item": "584-gamedata.base", "each": 2 }, { "item": "2292-gamedata.base", "each": 4 }]
+    "ingredients": [{ "item": "584-gamedata.base", "each": 2 }, { "item": "2292-gamedata.base", "each": 3 }]
   },
   "benches": ["2219-gamedata.base", "armour leather"],
   "herd": {
@@ -94,7 +95,10 @@
     "horses": { "min": 3, "max": 5, "ageBase": 30 }, // one of them draws the wagon
     "ageRandom": 0.9,
     // Who leads them on the road and in their camp, and who keeps a town's stable: the game's animal traders by names of their own.
-    "trader": { "id": "aow_horse_trader", "name": "Horse Trader", "template": ["63538-rebirth.mod", "Nomad Animal Trader"] },
+    "trader": {
+      "id": "aow_horse_trader", "name": "Horse Trader", "template": ["63538-rebirth.mod", "Nomad Animal Trader"],
+      "bools": { "is trader": true } // their talk is of animals only: by this mark the game lets them trade in goods, too
+    },
     "dealer": { "id": "aow_horse_dealer", "name": "Horse Dealer", "template": ["63752-rebirth.mod", "Nomad Animal Trader Town"] },
     // Towns where such a squad stays without a house: World's End has no flat ground for one.
     "towns": ["World's End"],
@@ -112,8 +116,12 @@
       "towns": ["The Hub", "Squin", "Stack", "Admag", "Blister Hill", "Bad Teeth"],
       "swampTowns": ["Shark"]
     },
-    // What they sell beside horses, each by its weight against the others: saddles, barding, the blueprints of both, and leather and cloth.
-    "goods": { "id": "aow_horse_goods", "name": "Horse goods", "saddle": 60, "barding": 15, "saddleBlueprint": 100, "bardingBlueprint": 40, "materials": 70 },
+    // What they sell beside horses, each by its weight against the others: saddles, barding, the blueprints of both, and leather and cloth; and how much
+    // stock a stable, a camp and a caravan fill up with.
+    "goods": {
+      "id": "aow_horse_goods", "name": "Horse goods", "saddle": 60, "barding": 15, "saddleBlueprint": 100, "bardingBlueprint": 40, "materials": 70,
+      "inAStable": 24, "inACamp": 30, "onTheRoad": 60
+    },
     // Their camp: a place of its own in the wilds (a copy of the goat herders'), with a few horses, an awning, a feeder and the wagon. "share" is how
     // many of a land's camps and nests are theirs where horses live well, "shareWhereFew" where few do. The game puts camps up when a world is made:
     // a world made before has none.

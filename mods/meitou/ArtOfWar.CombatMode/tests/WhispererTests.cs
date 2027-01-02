@@ -211,4 +211,76 @@ public class WhispererTests
     }
 
     #endregion
+
+    [Fact]
+    public void A_horse_that_bolts_gallops_until_its_flight_is_over()
+    {
+        // Seen in the game: a wild horse "in flight" went 10 m in 8 seconds, as the game has every animal walk that is not told otherwise.
+        Assert.Equal(HorseRules.FullSpeed, HorseRules.ForcedPace(bolting: true, forced: null, byFlight: false));
+        Assert.Equal(HorseRules.FullSpeed, HorseRules.ForcedPace(bolting: true, forced: HorseRules.FullSpeed, byFlight: true));
+        Assert.Null(HorseRules.ForcedPace(bolting: false, forced: HorseRules.FullSpeed, byFlight: true));
+    }
+
+    /// <summary>How far a heading is turned from straight away, in degrees (0 to 180).</summary>
+    static float Turn(float heading, float away) => MathF.Round(MathF.Abs(MathF.IEEERemainder(heading - away, MathF.Tau)) * 180 / MathF.PI);
+
+    [Fact]
+    public void On_open_ground_a_horse_flees_straight_away_from_the_danger()
+    {
+        var (heading, share) = HorseRules.Flight(away: 2, _ => 1);
+
+        Assert.Equal(0, Turn(heading, 2));
+        Assert.Equal(1, share);
+    }
+
+    [Fact]
+    public void A_horse_before_a_cliff_flees_along_it()
+    {
+        // Seen in the game: on a narrow hilltop a horse that bolted stood where it was, for it could not go straight away from the danger.
+        var (heading, share) = HorseRules.Flight(away: 2, h => Turn(h, 2) < 75 ? 0 : 1);
+
+        Assert.Equal(90, Turn(heading, 2));
+        Assert.Equal(1, share);
+    }
+
+    [Fact]
+    public void A_horse_flees_a_short_way_rather_than_back_past_the_danger()
+    {
+        var (heading, share) = HorseRules.Flight(away: 2, h => Turn(h, 2) switch { 0 => 0.25f, 180 => 1, _ => 0 });
+
+        Assert.Equal(0, Turn(heading, 2));
+        Assert.Equal(0.25f, share);
+    }
+
+    [Fact]
+    public void A_horse_with_no_way_out_makes_away_all_the_same()
+    {
+        Assert.Equal((2f, 1f), HorseRules.Flight(away: 2, _ => 0));
+    }
+
+    [Fact]
+    public void A_pace_that_somebody_else_forced_on_a_horse_stays()
+    {
+        Assert.Equal((byte)1, HorseRules.ForcedPace(bolting: false, forced: 1, byFlight: false));
+        Assert.Null(HorseRules.ForcedPace(bolting: false, forced: null, byFlight: false));
+    }
+
+    [Theory]
+    [InlineData(false, true, HorseMoment.SawYou)]
+    [InlineData(false, false, HorseMoment.Startled)]
+    [InlineData(true, false, HorseMoment.Spooked)]
+    public void Whoever_is_at_a_horse_that_bolts_is_told_whom_it_took_fright_at(bool riding, bool sawThem, HorseMoment told)
+    {
+        // Seen in the game with two players: one crept up, the other walked near, and the first was told that the horse had seen them.
+        Assert.Equal(told, HorseRules.WhenItBolts(riding, sawThem));
+    }
+
+    [Fact]
+    public void Nobody_gets_on_a_horse_that_is_bolting()
+    {
+        // Seen in the game: a horse in flight ran past the one creeping up on it, who got on its back and was thrown in the same moment.
+        Assert.False(HorseRules.GetsOn(reached: true, bolting: true));
+        Assert.True(HorseRules.GetsOn(reached: true, bolting: false));
+        Assert.False(HorseRules.GetsOn(reached: false, bolting: false));
+    }
 }

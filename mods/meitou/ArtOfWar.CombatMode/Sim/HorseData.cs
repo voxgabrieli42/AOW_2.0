@@ -30,6 +30,7 @@ public sealed record HorseRecord
     public Dictionary<string, string> Files { get; init; } = [];
     public Dictionary<string, float> Floats { get; init; } = [];
     public Dictionary<string, int> Ints { get; init; } = [];
+    public Dictionary<string, bool> Bools { get; init; } = [];
 
     /// <summary>
     /// What one piece is made of at a bench (empty: the bench's own materials).
@@ -40,6 +41,11 @@ public sealed record HorseRecord
     /// Reference lists emptied on the copy (a bull's fur would not fit the horse's skeleton).
     /// </summary>
     public List<string> ClearReferences { get; init; } = [];
+
+    /// <summary>
+    /// What the copy's reference lists leave out, by the id of what they name (a bull's horns are none of a horse's).
+    /// </summary>
+    public Dictionary<string, List<string>> Without { get; init; } = [];
 }
 
 /// <summary>
@@ -207,6 +213,13 @@ public sealed record HorseGoods
     public int SaddleBlueprint { get; init; } = 100;
     public int BardingBlueprint { get; init; } = 40;
     public int Materials { get; init; } = 70;
+
+    /// <summary>
+    /// How much stock a stable, a camp and a caravan fill up with (the game's "vendors fill total amount"; the caravan they are a copy of has 200).
+    /// </summary>
+    public int InAStable { get; init; } = 24;
+    public int InACamp { get; init; } = 30;
+    public int OnTheRoad { get; init; } = 200;
 }
 
 /// <summary>
@@ -718,10 +731,12 @@ public sealed record HorseConfig
         var record = data.Add(spec.Id, type, spec.Name.Length > 0 ? spec.Name : template.BaseName);
         Copy(template, record);
         foreach (string list in spec.ClearReferences) record.References[list] = [];
+        foreach (var (list, ids) in spec.Without) record.References[list] = [.. template.GetReferences(list).Where(r => !ids.Contains(r.TargetStringId)).Select(Copy)];
         if (spec.Description.Length > 0) record.Strings["description"] = spec.Description;
         foreach (var (key, path) in spec.Files) record.Filenames[key] = path;
         foreach (var (key, value) in spec.Floats) record.Floats[key] = value;
         foreach (var (key, value) in spec.Ints) record.Ints[key] = value;
+        foreach (var (key, value) in spec.Bools) record.Bools[key] = value;
         data.Log($"horses: {spec.Id} \"{record.Name}\" made from {template}");
         return record;
     }
@@ -785,6 +800,7 @@ public sealed record HorseConfig
         stable.References["animals"] = [Entry(Stable.Horses), .. template.GetReferences("animals").Select(Copy)];
         stable.Floats["animal age random"] = Stable.AgeRandom;
         ByTheName(data, stable, Stable.Trader);
+        stable.Ints["vendors fill total amount"] = Stable.Goods.OnTheRoad;
         stable.References["vendors"] = [new FcsReference(Stable.Goods.Id, 100, 0, 0), .. Named(data, "caravan (survival items)", FcsRecordType.VendorList).Select(v => new FcsReference(v.StringId, 100, 0, 0))];
 
         // Roam wherever the caravan it copies roams, at the same weight.
@@ -861,7 +877,7 @@ public sealed record HorseConfig
         record.Strings["layout interior"] = interior;
         record.References["building"] = houses;
         record.References["vendors"] = [new FcsReference(Stable.Goods.Id, 200, 0, 0), .. shop.GetReferences("vendors").Select(Copy)];
-        record.Ints["vendors fill total amount"] = 24;
+        record.Ints["vendors fill total amount"] = Stable.Goods.InAStable;
         if (Pick(data, Stable.House.Hours, FcsRecordType.AiPackage) is not { } hours) return;
 
         // With a shop's schedule the helpers, who sat about at home, mind the house as a shop's guards do.
@@ -935,7 +951,7 @@ public sealed record HorseConfig
         var squad = data.Add(camp.SquadId, FcsRecordType.SquadTemplate, "Horse Traders");
         Copy(herders, squad);
         squad.Bools["is trader"] = true;
-        squad.Ints["vendors fill total amount"] = 30;
+        squad.Ints["vendors fill total amount"] = Stable.Goods.InACamp;
         squad.Floats["animal age random"] = Stable.AgeRandom;
         squad.References["leader"] = [.. traders.GetReferences("leader").Select(Copy)];
         ByTheName(data, squad, Stable.Trader);

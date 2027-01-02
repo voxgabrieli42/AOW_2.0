@@ -87,4 +87,13 @@ public class HorseWagonTests
         Assert.True(goods.Barding < goods.Saddle);
         Assert.NotEmpty(Config.Benches);
     }
+
+    [Fact]
+    public void A_wagon_carries_no_more_than_a_wagon_load()
+    {
+        // With the caravan's own 200 the game loaded it with a dozen saddles and half a dozen bardings: gear for an army, there to be robbed.
+        var goods = Config.Stable.Goods;
+        Assert.InRange(goods.OnTheRoad, goods.InACamp, 80);
+        Assert.InRange(goods.InACamp, goods.InAStable, 40);
+    }
 }

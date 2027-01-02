@@ -127,7 +127,7 @@ through strength and carry capacity, all under the key `artofwar.combatmode.hors
 **Horses don't fight.** A horse never starts a fight, on its own or under a rider (the engagement filter refuses it). Instead, twice a second it
 reads the danger around it within 30 m: enemies it or its rider senses that are fighting (0.2 each; a stranger walking up is no danger, so a tamer can approach), other fights (0.08 each) and a hit on it or its rider in the
 last 3 s (0.7). Panic builds as danger x fear, eased by the rider's Horse Whisperer, and fades by a quarter each read. Past 1 the horse **bolts**:
-it runs 45 m away from the danger and won't take the rider's steering for 4 s. A ridden horse may first **throw** its rider (35% at the
+it gallops up to 45 m away from the danger, by a way that is clear, and won't take the rider's steering for 4 s. A ridden horse may first **throw** its rider (35% at the
 threshold, more past it, less with skill): the rider is set down with no poise and out of breath for 1.5 s.
 
 **Horse Whisperer** is a skill in the stats window (Thievery column, under "Riding"; up to Combat Mode 0.2.0 it was called Beast Taming, and a save keeps

@@ -96,4 +96,12 @@ public class LuaAndDataTests
             .Where(f => f.Length > 0).Distinct();
         foreach (string file in named) Assert.True(File.Exists(Path.Combine(root, "assets", file)), $"assets/{file} is missing");
     }
+
+    [Fact]
+    public void A_horse_has_no_horns()
+    {
+        // It is a copy of the game's bull, whose body gives two: an Animal Horn is 42314-changes_otto.mod.
+        var horses = HorseConfig.Load(Path.Combine(AppContext.BaseDirectory, "config", "horses.json"));
+        Assert.Contains("42314-changes_otto.mod", horses.Animal.Without.GetValueOrDefault("death items", []));
+    }
 }

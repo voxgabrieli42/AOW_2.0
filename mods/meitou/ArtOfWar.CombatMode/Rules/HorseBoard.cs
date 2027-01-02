@@ -86,6 +86,9 @@ public enum HorseMoment : byte
 
     /// <summary>Somebody would ride a horse that wears no saddle.</summary>
     NoSaddle,
+
+    /// <summary>The horse that was being crept up on took fright at somebody else.</summary>
+    Startled,
 }
 
 /// <summary>
@@ -166,6 +169,7 @@ public sealed record HorseBoard(long Tick, IReadOnlyList<BoardHorse> Horses, IRe
     public static string Line(HorseMoment moment, long amount) => moment switch
     {
         HorseMoment.SawYou => "The horse saw you coming and bolted",
+        HorseMoment.Startled => "Somebody else came near and the horse bolted",
         HorseMoment.Spooked => "Somebody came too near: the horse is spooked and throws its rider",
         HorseMoment.GotOn => "On its back: hold on",
         HorseMoment.TryAgain => "It has not given in yet: trying again",

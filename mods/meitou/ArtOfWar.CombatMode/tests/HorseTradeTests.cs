@@ -202,5 +202,13 @@ public class HorseTradeTests
         Assert.True(Config.Stable.Horses.Max <= new HorseTuning().NomadsRoom && Config.Stable.House.Horses.Max <= new HorseTuning().StableRoom);
     }
 
+    [Fact]
+    public void Nomads_deal_in_goods_as_well_as_horses()
+    {
+        // The game's own animal trader of the road has no word for it in their talk, as the one of a town has: only the mark of a trader gives the
+        // right-click "Trade" its row, and the saddles and blueprints of a camp or a caravan a buyer.
+        Assert.True(Config.Stable.Trader.Bools.GetValueOrDefault("is trader"));
+    }
+
     #endregion
 }

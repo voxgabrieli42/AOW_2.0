@@ -77,6 +77,9 @@ partial class CombatModeSystem
         /// <summary>What a wild horse has noticed of the players' people near it: 0 nothing, 1 it bolts.</summary>
         public float Noticed;
         public long BoltUntil = -1;
+
+        /// <summary>Its flight has it at full speed (<see cref="HorseRules.ForcedPace"/>).</summary>
+        public bool Galloping;
         public long LastHitTick = long.MinValue / 2;
         public bool Wild;
 
@@ -186,7 +189,7 @@ partial class CombatModeSystem
     {
         var table = world.Characters;
         var seen = new HashSet<CharacterId>();
-        var startled = new List<(CharacterId Id, int Slot, Vector3? From)>();
+        var startled = new List<(CharacterId Id, int Slot, Vector3? From, CharacterId Most)>();
         LookForPeople(world);
         int wildFaction = horses.Population?.WildlifeFaction ?? -1;
         var t = HorseFormulas.Tuning;
@@ -206,6 +209,7 @@ partial class CombatModeSystem
                 _horses[id] = h;
             }
             h.Wild = cold.Faction == wildFaction;
+            if (h.Galloping && tick >= h.BoltUntil) SetPace(cold, h, bolting: false);
 
             var riderId = RiderOf(id);
             CharacterCold? rider = WorldReads.Live(world, riderId, out int riderSlot) ? table.Cold(riderSlot) : null;
@@ -234,9 +238,9 @@ partial class CombatModeSystem
             // A wild horse is wary of the players' people; one that a trainer has in hand, or that runs already, looks at nobody.
             if (h.Wild && tick >= h.BoltUntil && !CharacterFacts.Down(cold) && !CalmedByTrainer(id))
             {
-                var (rate, who) = NoticeAround(world, slot, h, riderId);
+                var (rate, where, whom) = NoticeAround(world, slot, h, riderId);
                 h.Noticed = HorseFormulas.Noticing(h.Noticed, seconds, rate);
-                if (HorseFormulas.Noticed(h.Noticed)) startled.Add((id, slot, who));
+                if (HorseFormulas.Noticed(h.Noticed)) startled.Add((id, slot, where, whom));
             }
             else h.Noticed = 0;
 
@@ -253,10 +257,10 @@ partial class CombatModeSystem
         _horseIds = seen;
 
         var bolted = new List<(CharacterId, Vector3)>(startled.Count);
-        foreach (var (id, slot, from) in startled)
+        foreach (var (id, slot, from, most) in startled)
         {
             bolted.Add((id, table.Previous[slot].Position));
-            Startle(world, id, slot, _horses[id], from, tick);
+            Startle(world, id, slot, _horses[id], from, most, tick);
         }
         Alarm(world, bolted, tick);
         LookForDealers(world);
@@ -309,7 +313,7 @@ partial class CombatModeSystem
     }
 
     /// <summary>
-    /// The horse runs from the danger for a few seconds; a rider on it cannot steer until it calms.
+    /// The horse gallops from the danger for a few seconds, by a way that is clear; a rider on it cannot steer until it calms.
     /// </summary>
     void Bolt(World world, CharacterId id, int slot, HorseState h, Vector3? from, long tick)
     {
@@ -322,10 +326,36 @@ partial class CombatModeSystem
             float angle = HorseRules.Roll(tick, slot, BoltSalt) * MathF.Tau;
             away = new Vector3(MathF.Sin(angle), 0, MathF.Cos(angle));
         }
-        world.GiveOrder(id, TaskType.MoveCusOrdered, point: at + Vector3.Normalize(away) * t.BoltDistance);
+        var (heading, share) = HorseRules.Flight(MathF.Atan2(away.X, away.Z), way => Clear(world.Walkability, at, way, t.BoltDistance));
+        world.GiveOrder(id, TaskType.MoveCusOrdered, point: Along(world.Walkability, at, heading, t.BoltDistance * share));
         h.BoltUntil = tick + CombatRules.Ticks(t.BoltSeconds);
+        if (world.Characters.Cold(slot) is { } cold) SetPace(cold, h, bolting: true);
         h.Panic *= 0.5f;
         view.Moment(id, CombatMoment.Bolted);
+    }
+
+    /// <summary>
+    /// How much of a straight run of <paramref name="distance"/> from <paramref name="at"/> is clear, by quarters (cliffs, walls and fences end it).
+    /// </summary>
+    static float Clear(IWalkability walk, Vector3 at, float heading, float distance)
+    {
+        for (int quarters = 4; quarters > 0; quarters--)
+        {
+            if (walk.LineOfSight(at, Along(walk, at, heading, distance * quarters / 4))) return quarters / 4f;
+        }
+        return 0;
+    }
+
+    static Vector3 Along(IWalkability walk, Vector3 at, float heading, float distance)
+    {
+        float x = at.X + MathF.Sin(heading) * distance, z = at.Z + MathF.Cos(heading) * distance;
+        return new Vector3(x, walk.GroundHeight(x, z, at.Y), z);
+    }
+
+    static void SetPace(CharacterCold cold, HorseState h, bool bolting)
+    {
+        cold.ModeOverride = HorseRules.ForcedPace(bolting, cold.ModeOverride, h.Galloping);
+        h.Galloping = bolting;
     }
 
     /// <summary>

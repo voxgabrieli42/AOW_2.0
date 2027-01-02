@@ -141,6 +141,7 @@ partial class CombatModeSystem
 
         made.Stored = new StoredSquad { Name = stable.Name, HomeBuilding = house, Pinned = true };
         made.Regenerate = true;
+        made.ModSpawned = false; // they live here now: a squad a mod made travels after a load, and would have no home any more
         log($"horses: the people of the stable move in at {site.Town.Name}");
     }
 
