@@ -309,7 +309,7 @@ beta's mode) to see that both mods load there ("17 enabled, 17 loaded, 0 problem
 ## Who has it
 
 The Combat Mode mod is in the client's catalogue (`combat-mode`) and among the mods of the beta server (`server/beta.json`) since Art of War 0.8.1,
-Combat Mode 0.2.0 and the client 0.7.1 (the release `mods-v0.5.1`): a player's client fetches it by itself when it takes the field.
+Combat Mode 0.2.0 and the client 0.7.1 (the release `mods-v0.5.1`): a player's client fetches it by itself when it takes the field. Art of War 0.9.1 (the release `mods-v0.6.1`) is the first package of the mod with the horses of the nations in it.
 
 ## Where it is
 
