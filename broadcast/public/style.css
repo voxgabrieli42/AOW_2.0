@@ -1,0 +1,53 @@
+:root { --night: #120c0b; --panel: #1d1512; --line: #3a2c26; --ink: #f3e9dc; --dim: #b9a898; --red: #e8412f; --gold: #e0b354; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink); font: 16px/1.45 Lato, system-ui, sans-serif; }
+
+/* The stage: the picture, as large as the window lets it be, nothing else. */
+body.stage { overflow: hidden; display: grid; place-items: center; background: #000; }
+body.stage canvas { width: min(100vw, 100vh * 16 / 9); height: min(100vh, 100vw * 9 / 16); display: block; }
+body.stage canvas.tall { width: min(100vw, 100vh * 9 / 16); height: min(100vh, 100vw * 16 / 9); }
+
+/* The controller. */
+body.control { padding: 18px 22px 40px; }
+body.control header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin-bottom: 14px; }
+h1 { font-size: 22px; letter-spacing: 0.06em; margin: 0; }
+h1 small { font-weight: 400; color: var(--dim); letter-spacing: 0; margin-left: 8px; }
+h1 .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--red); margin-right: 10px; }
+h2 { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin: 20px 0 8px; }
+#air { margin: 0; color: var(--ink); font-weight: 700; }
+.dim { color: var(--dim); }
+code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+main { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); gap: 26px; align-items: start; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+#preview { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; border: 1px solid var(--line); border-radius: 8px; cursor: grab; touch-action: none; background: #000; }
+#preview:active { cursor: grabbing; }
+.preview > p { margin: 6px 0 12px; font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 8px 14px; cursor: pointer; }
+button:hover { border-color: var(--dim); }
+button:focus-visible, input:focus-visible, .pick li:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+button.on { background: var(--gold); border-color: var(--gold); color: var(--night); font-weight: 700; }
+button.strong { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; margin-left: auto; }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 22px; margin: 18px 0; }
+.sliders label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 14px; color: var(--dim); }
+.sliders output { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.sliders input { grid-column: 1 / -1; width: 100%; accent-color: var(--gold); }
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px 12px; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+legend { color: var(--gold); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; padding: 0 6px; }
+fieldset input { accent-color: var(--gold); }
+ul { list-style: none; margin: 0; padding: 0; }
+ul li { padding: 6px 10px; border-radius: 6px; font-size: 14px; overflow-wrap: anywhere; }
+.pick { max-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
+.pick li { cursor: pointer; border-bottom: 1px solid var(--line); border-radius: 0; }
+.pick li:last-child { border-bottom: 0; }
+.pick li:hover { background: var(--panel); }
+.pick li.on { background: var(--gold); color: var(--night); font-weight: 700; }
+#stream li.live { color: #9be08a; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+td:last-child { text-align: right; }
+td button { padding: 3px 9px; font-size: 13px; }
+#gate { max-width: 420px; display: grid; gap: 10px; margin-top: 30px; }
+#gate input { font: inherit; padding: 9px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }

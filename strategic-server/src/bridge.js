@@ -1,5 +1,5 @@
 // The bridge: how a Kenshi game server (the plugin side) talks to the strategic server.
-// Transport-independent: a connection is any object with send(obj) and close(). See ../../docs/BRIDGE.md.
+// Transport-independent: a connection is any object with send(obj) and close(). See ../../docs/platform/BRIDGE.md.
 //
 //   uplink   (game -> strategy): requests and facts: players joining, positions, kills, crimes, commands
 //   downlink (strategy -> game): a numbered event stream that survives reconnects, plus direct replies

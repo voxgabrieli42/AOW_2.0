@@ -1,4 +1,4 @@
-// Golden trace of single combat (duel.js, docs/DUELS.md). First the players' meter, bit by bit. Then battles between two small nations, each from its own
+// Golden trace of single combat (duel.js, docs/mechanics/DUELS.md). First the players' meter, bit by bit. Then battles between two small nations, each from its own
 // save: generals, unit leaders and soldiers of the court, some of them players, with an ally of one side looking on, who call each other out, answer, plan, cheer,
 // withdraw and break in, most of it made up at random. Each order's answer, every day, what the officers see and a save in the middle of it all must come out
 // the same in C#. Between days the armies are rested, so the battles last, and an army whose general fell gets the next one.

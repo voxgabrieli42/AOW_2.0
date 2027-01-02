@@ -62,7 +62,7 @@ public sealed record HostSettings
     public int News { get; init; } = 40;
 
     /// <summary>
-    /// In the game's towns (docs/CITIES.md "In the game"): the SQUAD_TEMPLATE whose leader stands in a town as its magistrate, under the
+    /// In the game's towns (docs/mechanics/CITIES.md "In the game"): the SQUAD_TEMPLATE whose leader stands in a town as its magistrate, under the
     /// magistrate's own name, in the town's faction. Kenshi's "Civilian solo"; empty, nobody stands there, and those who did leave.
     /// </summary>
     public string MagistrateSquad { get; init; } = "1122-gamedata.base";
@@ -79,7 +79,7 @@ public sealed record HostSettings
     public string TurretBuilding { get; init; } = "2870-gamedata.base";
 
     /// <summary>
-    /// Horses (docs/HORSES.md "In the game"): the SQUAD_TEMPLATEs that are wild herds of horses, by how their ids begin (the Combat Mode mod's
+    /// Horses (docs/mechanics/HORSES.md "In the game"): the SQUAD_TEMPLATEs that are wild herds of horses, by how their ids begin (the Combat Mode mod's
     /// "aow_wild_horse_herd" and its "_few" and "_many"). Where the game's biomes hold such herds among their roaming squads, the land round
     /// each town carries horses by its biome's share of them, in place of the terrain the strategic world made up; empty, or with no such
     /// herd anywhere, the terrain decides.

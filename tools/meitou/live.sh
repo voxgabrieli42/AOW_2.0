@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The mod on a real Meitou server with a real joined game, neither with a window: a player lists the nations, joins one and is refused an order
-# above their rank; the server saves, starts again from the save, and the player is still of that nation.
+# The mod on a real Meitou server with a real joined game, neither with a window: a player lists the nations, joins one, is refused an order
+# above their rank (at the door, with the reason), asks for the court and the war tables; the server saves, starts again from the save, and the player is still of that nation.
 #   tools/meitou/live.sh <folder with MeitouClient> <Kenshi install>      (a Linux release zip, unpacked; the install is only read)
 # Needs tools/meitou/pack.sh run before, about 4.5 GB of free memory and five minutes. PORTS="game rcon" to use others.
 set -euo pipefail
@@ -50,6 +50,9 @@ say "nation"; heard "You serve no nation" "a joined game sees the server's natio
 say "nation join 1"; heard "You now serve" "the player joins one, and is told so"
 say "nation"; heard "You are Ana, member of" "and sees their place in it"
 say "nation order raise_army amount=10"; heard "relations Refused:" "an order above their rank is refused"
+say "nation order set_law offence=theft punishment=banish"; heard "Refused: only the ruler writes law" "a recruit's order of law is turned away at the door, with its reason"
+say "nation court"; heard "The court of" "the court is listed to the player"
+say "nation table"; heard "ar table" "the war tables are asked for, and answered"
 say "nation found The Red Sun"; heard "A nation is founded from your own town" "and a nation is not founded without a town"
 
 python3 -I - "$rcon" "$password" "save live" <<'P'

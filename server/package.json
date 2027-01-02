@@ -6,6 +6,6 @@
   "type": "module",
   "license": "UNLICENSED",
   "engines": { "node": ">=18.19" },
-  "scripts": { "test": "node --test test/server.test.mjs" },
+  "scripts": { "test": "node --test test/server.test.mjs test/backup.test.mjs" },
   "dependencies": { "ws": "^8.18.0" }
 }

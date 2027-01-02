@@ -20,7 +20,7 @@ sh -c "$(curl -fsSL https://github.com/voxgabrieli42/AOW_2.0/releases/latest/dow
 Kenshi's folder is never written to. Running it again updates what is out of date and changes nothing else.
 The client later keeps the server's mods beside its own folder, in `ArtOfWarOnline-Game`, which holds links to Kenshi's folders. `uninstall.sh` removes both, and
 only the links of those.
-From version 0.2.0 on the client also updates itself ([docs/CLIENT.md](../../../docs/CLIENT.md#updates-of-the-client-itself)).
+From version 0.2.0 on the client also updates itself ([docs/platform/CLIENT.md](../../../docs/platform/CLIENT.md#updates-of-the-client-itself)).
 
 ## Build and test
 

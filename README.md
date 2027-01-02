@@ -27,7 +27,7 @@ To remove it, run `~/.local/share/ArtOfWarOnline/uninstall.sh`.
 Both setups install for your user only. If the setup can't find Kenshi, it asks where it is. After that there is nothing to set up: the client finds the
 server by itself, installs the version of Meitou and the mods that server runs (some 260 MB the first time), and keeps itself up to date. Press **Take the
 field** to play. Your own Kenshi and your own mods are left as they are.
-The mods are the work of other people, who gave them away: the client's **Mods** page and [docs/MODS.md](docs/MODS.md) say whose each one is.
+The mods are the work of other people, who gave them away: the client's **Mods** page and [docs/platform/MODS.md](docs/platform/MODS.md) say whose each one is.
 For the details of the setup, see [client/setup](client/setup/README.md) (Windows) and [client/setup/linux](client/setup/linux/README.md) (Linux).
 
 **One world, always running, with every player in it.** Art Of War Online turns Kenshi into a persistent war: nations rise, raise armies,
@@ -37,7 +37,7 @@ intelligence, costly sieges, and avoiding needless war.
 
 It is built on [MeitouClient](https://github.com/VlcekM/MeitouClient), the open-source C# reimplementation of the Kenshi engine, whose
 dedicated server simulates the whole world for up to 200 players and sends each one only what is near them. Art of War runs on that server as
-a code mod. How it fits, what was measured, and what is left to build: [docs/ONE-WORLD.md](docs/ONE-WORLD.md).
+a code mod. How it fits, what was measured, and what is left to build: [docs/platform/ONE-WORLD.md](docs/platform/ONE-WORLD.md).
 
 > Not affiliated with Lo-Fi Games. Meitou is a separate project; we neither ship nor rename it.
 
@@ -61,13 +61,14 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 
 | Part | State |
 |---|---|
-| Strategic simulation in C# (`src/ArtOfWar.Core`) | Done: the whole simulation and its saves, checked against the Node server day by day ([docs/PORT.md](docs/PORT.md)) |
-| Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the War table button, siege damage that breaches walls into ruins, each town's magistrate in person and its towers and turrets as buildings ([docs/CITIES.md](docs/CITIES.md)); on a server, sends the nations to every joined game and takes the players' orders, whether it runs them itself or shows the strategic server's; built against Meitou 0.31 ([docs/MEITOU.md](docs/MEITOU.md), [docs/SIEGE.md](docs/SIEGE.md)) |
-| Desktop client (`client/desktop`) and setup (`client/setup`) | Hall (your character and nation), War Table, Places (who keeps each place, its works, garrison duty, marches, spies, the nation's horses: [docs/CITIES.md](docs/CITIES.md), [docs/SPIES.md](docs/SPIES.md), [docs/HORSES.md](docs/HORSES.md)), Battle (single combat, [docs/DUELS.md](docs/DUELS.md)), Play joins the beta server with nothing to set up; keeps Meitou and itself up to date ([docs/CLIENT.md](docs/CLIENT.md)) |
+| Strategic simulation in C# (`src/ArtOfWar.Core`) | Done: the whole simulation and its saves, checked against the Node server day by day ([docs/genesis/PORT.md](docs/genesis/PORT.md)) |
+| Meitou mod (`src/ArtOfWar.Meitou`) | Runs the strategic world on the game's clock, map markers, news, the Art of War menu on F1 (map, realm and reputation, command, court, you), the War table button, siege damage that breaches walls into ruins, each town's magistrate in person and its towers and turrets as buildings ([docs/mechanics/CITIES.md](docs/mechanics/CITIES.md)); on a server, sends the nations to every joined game and takes the players' orders, whether it runs them itself or shows the strategic server's; built against Meitou 0.31 ([docs/platform/MEITOU.md](docs/platform/MEITOU.md), [docs/mechanics/SIEGE.md](docs/mechanics/SIEGE.md)) |
+| Desktop client (`client/desktop`) and setup (`client/setup`) | Hall (your character and nation), War Table, Places (who keeps each place, its works, garrison duty, marches, spies, the nation's horses: [docs/mechanics/CITIES.md](docs/mechanics/CITIES.md), [docs/mechanics/SPIES.md](docs/mechanics/SPIES.md), [docs/mechanics/HORSES.md](docs/mechanics/HORSES.md)), Battle (single combat, [docs/mechanics/DUELS.md](docs/mechanics/DUELS.md)), Play joins the beta server with nothing to set up; keeps Meitou and itself up to date ([docs/platform/CLIENT.md](docs/platform/CLIENT.md)) |
 | Beta server (`server/`) | For a handful of testers: one command on a Linux machine, reached without opening a port; Meitou with the mods of `beta.json`, the nations on the game's map ([server/README.md](server/README.md)) |
-| Other people's mods | Six of them work for every clan on a server, beside our own; each creator is credited in the client; how all 22 we looked at compare with Art of War ([docs/MODS.md](docs/MODS.md)) |
-| One-world server | Planned: the mod on Meitou's mod API 9, the strategic view shared with every player, orders as networked commands, a supervised and backed-up server ([docs/ONE-WORLD.md](docs/ONE-WORLD.md#plan-in-order-of-risk)) |
-| Node strategic server (`strategic-server`) | Still runs the strategic world the players see and its map API, told by the game server who plays ([docs/BRIDGE.md](docs/BRIDGE.md)); the reference for the port; replaced by the server mod step by step |
+| Broadcast (`broadcast/`) | A director that follows the battles and the marching armies on the war map by itself, a controller for the camera (mouse, keyboard, gamepad), and one picture sent to YouTube, Twitch, Instagram and TikTok at once, with an announcement to Discord; 1080p at 60 frames a second ([broadcast/README.md](broadcast/README.md)) |
+| Other people's mods | Six of them work for every clan on a server, beside our own, and a seventh measures it; each creator is credited in the client; how all 23 we looked at compare with Art of War ([docs/platform/MODS.md](docs/platform/MODS.md)) |
+| One-world server | Planned: the mod on Meitou's mod API 9, the strategic view shared with every player, orders as networked commands, a supervised and backed-up server ([docs/platform/ONE-WORLD.md](docs/platform/ONE-WORLD.md#plan-in-order-of-risk)) |
+| Node strategic server (`strategic-server`) | Still runs the strategic world the players see and its map API, told by the game server who plays ([docs/platform/BRIDGE.md](docs/platform/BRIDGE.md)); the reference for the port; replaced by the server mod step by step |
 | Legacy client (`client/rekenshi`) | The first edition's RE_Kenshi plugin, kept for players on unmodified Kenshi; no new features |
 
 ## Rules
@@ -98,11 +99,11 @@ a code mod. How it fits, what was measured, and what is left to build: [docs/ONE
 | `client/rekenshi/` | Legacy: the RE_Kenshi plugin (C++), its Linux and Windows installers |
 | `strategic-server/` | The Node strategic server: reference for the port, and the map API until the server mod serves it |
 | `server/` | The beta server: the door, the keeper of the Meitou server and the tunnel, started with one command |
-| `loadtest/` | The first edition's KenshiMP load test (the measurements in `docs/DESIGN.md` §11) |
-| `discord-bot/` | Crimson Caravan, the trade bot ([docs/TRADE.md](docs/TRADE.md)); `livemap/` holds the live-map Discord bot and API |
+| `loadtest/` | The first edition's KenshiMP load test (the measurements in `docs/genesis/DESIGN.md` §11) |
+| `discord-bot/` | Crimson Caravan, the trade bot ([docs/mechanics/TRADE.md](docs/mechanics/TRADE.md)); `livemap/` holds the live-map Discord bot and API |
 | `tools/claude-code/` | `aow-servers`, a Claude Code plugin: the `/aow` pane of the servers |
-| `docs/` | [ONE-WORLD](docs/ONE-WORLD.md) (the server plan), [DESIGN](docs/DESIGN.md), [MEITOU](docs/MEITOU.md), [MODS](docs/MODS.md) (other people's mods), [CLIENT](docs/CLIENT.md), [PORT](docs/PORT.md), [NAMING](docs/NAMING.md), [SIEGE](docs/SIEGE.md), [BATTLEMAP](docs/BATTLEMAP.md), [BATTLES](docs/BATTLES.md), [DUELS](docs/DUELS.md), [CITIES](docs/CITIES.md) (works, magistrates, occupation, borders), [SPIES](docs/SPIES.md), [HORSES](docs/HORSES.md) (herds by the land, horse trainers, stables, mounted armies), [BRIDGE](docs/BRIDGE.md), [TRADE](docs/TRADE.md), [PROJECTS](docs/PROJECTS.md) (where everything lives: the older repositories and what was imported) |
-| `reports/`, `research_notes/` | Research (Spanish reports, English notes) |
+| `docs/` | The documentation, in three folders: [docs/README.md](docs/README.md) indexes `mechanics/` (what players live through), `genesis/` (why and how the project came to be) and `platform/` (what runs it) |
+| `docs/genesis/reports/`, `docs/genesis/research_notes/` | Research (Spanish reports, English notes) |
 
 ## Build and test
 

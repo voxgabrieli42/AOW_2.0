@@ -1,7 +1,7 @@
 namespace ArtOfWar.Core.Hosting;
 
 /// <summary>
-/// What the game says of the land round its towns (docs/HORSES.md "In the game"): where a mod spreads wild herds over the game's biomes by their
+/// What the game says of the land round its towns (docs/mechanics/HORSES.md "In the game"): where a mod spreads wild herds over the game's biomes by their
 /// climate, the herds' share of a biome's roaming squads is how well horses live there, and the nations' herds follow it
 /// (<see cref="RealPlace.Pasture"/>, <see cref="Anchoring.Graze"/>) in place of the terrain the strategic world made up for the place.
 /// </summary>

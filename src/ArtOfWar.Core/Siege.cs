@@ -2,7 +2,7 @@ namespace ArtOfWar.Core;
 
 /// <summary>
 /// What a wall, gate or building is made of. Decides how much it takes before it is breached and which weapons can hurt it at all
-/// (docs/SIEGE.md).
+/// (docs/mechanics/SIEGE.md).
 /// </summary>
 public enum WallMaterial
 {
@@ -131,7 +131,7 @@ public static class Siege
     };
 
     /// <summary>
-    /// The material of a building by its record id, following docs/NAMING.md's <c>aow_</c> ids (docs/SIEGE.md "Which material a building is"). Any other record (Kenshi's
+    /// The material of a building by its record id, following docs/genesis/NAMING.md's <c>aow_</c> ids (docs/mechanics/SIEGE.md "Which material a building is"). Any other record (Kenshi's
     /// own buildings) is <paramref name="fallback"/>; null means it cannot be damaged.
     /// </summary>
     public static WallMaterial? MaterialOf(string recordId, WallMaterial? fallback = WallMaterial.Stone)

@@ -1,4 +1,4 @@
-// The creators' mods this server runs (docs/MODS.md): beta.json names them, and the same code as the players' launcher (client/desktop/lib/mods.js)
+// The creators' mods this server runs (docs/platform/MODS.md): beta.json names them, and the same code as the players' launcher (client/desktop/lib/mods.js)
 // installs them, from the same catalogue, so both sides have the same files. The copy of Kenshi stays as it is.
 import { createRequire } from 'node:module';
 import { BETA, FILES } from './config.mjs';

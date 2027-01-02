@@ -6,7 +6,7 @@ namespace ArtOfWar.Together.Views;
 
 /// <summary>
 /// What the creators' windows read, on its way from the server to the players' games: each thing as bytes, under its name. It never changes once
-/// made. The engine gives every seat the same one, so a clan's is also in the others' games, where nothing shows it (docs/MODS.md).
+/// made. The engine gives every seat the same one, so a clan's is also in the others' games, where nothing shows it (docs/platform/MODS.md).
 /// </summary>
 sealed class Carried
 {

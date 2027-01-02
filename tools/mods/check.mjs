@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Compares client/desktop/mods/catalogue.json with what the creators publish on GitHub.
 //   node tools/mods/check.mjs                 each package: still the same file, and whether there is a newer one
-//   node tools/mods/check.mjs --take storage  puts the newest of that package in the catalogue. Try it before you give it to players (docs/MODS.md)
+//   node tools/mods/check.mjs --take storage  puts the newest of that package in the catalogue. Try it before you give it to players (docs/platform/MODS.md)
 // GITHUB_TOKEN is used when it is set: without one GitHub answers 60 questions an hour.
 import crypto from 'node:crypto';
 import fs from 'node:fs';

@@ -22,13 +22,13 @@ public readonly record struct DuelOdds(double Win, double Lose, double Stand)
 public sealed record Fighter(Member M, Army Army, string As);
 
 /// <summary>
-/// Single combat in a battle (strategic-server/src/duel.js, docs/DUELS.md): who may call whom out and with whose leave, the odds, the
+/// Single combat in a battle (strategic-server/src/duel.js, docs/mechanics/DUELS.md): who may call whom out and with whose leave, the odds, the
 /// exchanges day by day, and what it does to both armies. <see cref="Battles"/> says when: a duel agreed in the parley is fought before the
 /// lines while both armies stand and watch, one in the fight goes on amid it.
 /// </summary>
 /// <remarks>
 /// What players are shown (<see cref="Chances"/>, <see cref="Show"/>, <see cref="Room"/>) only reads the world: it draws no random number
-/// and writes nothing. The formulas use only + - * / : exp differs in the last bit between V8 and .NET (docs/PORT.md).
+/// and writes nothing. The formulas use only + - * / : exp differs in the last bit between V8 and .NET (docs/genesis/PORT.md).
 /// </remarks>
 public static class Duels
 {

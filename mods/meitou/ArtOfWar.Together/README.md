@@ -1,7 +1,7 @@
 # Together
 
 A [MeitouClient](https://github.com/VlcekM/MeitouClient) code mod that lets every clan on a server use mods written for a game with one player. It comes
-with Art Of War Online's beta server; who made those mods, and what of Art of War each one meets, is in [docs/MODS.md](../../../docs/MODS.md).
+with Art Of War Online's beta server; who made those mods, and what of Art of War each one meets, is in [docs/platform/MODS.md](../../../docs/platform/MODS.md).
 
 It ships none of their code and changes none of their files. It finds them once the game has loaded them, does nothing for one that is not on the list, and
 must come after them in it (`dependencies`, all optional).
@@ -48,4 +48,4 @@ dotnet test tests            # the codec: every shape there and back, and everyt
 ../../../tools/mods/pack.sh  # the mod folder, as players get it
 ```
 
-Limits are in [docs/MODS.md](../../../docs/MODS.md#known-limits). Licence: [GPL-3.0](LICENSE).
+Limits are in [docs/platform/MODS.md](../../../docs/platform/MODS.md#known-limits). Licence: [GPL-3.0](LICENSE).

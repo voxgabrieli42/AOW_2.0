@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Reads the mod's strategic world out of a Meitou save with StrategicHost.Read, as the mod does on load, and says what is in it (and, with a step of n, what n
+    days more make of it). The proof that a restored save holds the same nations: server/README.md, "Backups and restore". Not part of ArtOfWar.slnx.
+      dotnet run (project tools/meitou/ReadWorld) with save-folder-or-art-of-war.dat, then a step of 30 days if wanted
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/ArtOfWar.Core/ArtOfWar.Core.csproj" />
+  </ItemGroup>
+</Project>
