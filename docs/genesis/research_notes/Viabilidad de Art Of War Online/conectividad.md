@@ -1,10 +1,10 @@
-# Connectivity for the Art Of War Online launcher: Mongoose and reaching gabriel-vm (Tailscale)
+# Connectivity for the Art Of War Online launcher: Mongoose and reaching game-vm (Tailscale)
 
 Scope: a standalone Windows launcher for the Kenshi multiplayer mod. It must reach:
 - KenshiMP: ENet over UDP on port 27800.
 - The strategic Node HTTP/WebSocket server on ports 4043-4044.
 
-Both run on gabriel-vm, which today is reachable only over Tailscale. Research date: 2026-12-10.
+Both run on game-vm, which today is reachable only over Tailscale. Research date: 2026-12-10.
 
 ## 1. Mongoose (Cesanta): licensing and what it gives a desktop client
 
@@ -44,7 +44,7 @@ Mongoose is a two-file C library (mongoose.c/.h) that runs on Windows. It provid
 - Commercial licence prices are not published (quote only).
 - Whether the GPL text is "GPLv2 only" or "GPLv2 or later" was not checked in the LICENSE file.
 
-## 2. Can players reach gabriel-vm on the tailnet without each installing Tailscale and joining the tailnet?
+## 2. Can players reach game-vm on the tailnet without each installing Tailscale and joining the tailnet?
 
 ### Takeaway
 Not in a clean way.
@@ -110,25 +110,25 @@ Not in a clean way.
 
 ### Inferences
 - **UDP over Funnel: confirmed not possible in practice.** Funnel is a TLS-only TCP proxy on 443/8443/10000, and its docs describe only TCP and HTTP forwarders. ENet (UDP/27800) cannot go through it, though the docs do not state the word "UDP".
-- **Funnel for the strategic server: possible.** `tailscale funnel` on gabriel-vm can map `https://gabriel-vm.<tailnet>.ts.net:443` to Node on 4043, and 8443 to 4044 (wss works since it is HTTP/1.1 upgrade over TLS). Caveats: beta status, bandwidth limits that cannot be configured, and the `ts.net` hostname.
+- **Funnel for the strategic server: possible.** `tailscale funnel` on game-vm can map `https://game-vm.<tailnet>.ts.net:443` to Node on 4043, and 8443 to 4044 (wss works since it is HTTP/1.1 upgrade over TLS). Caveats: beta status, bandwidth limits that cannot be configured, and the `ts.net` hostname.
 - **Node sharing does not scale to public players.**
   - Every player must install Tailscale, create an account and accept an invite.
   - The invite exposes their email.
-  - If gabriel-vm is a tagged node, it cannot be shared at all.
+  - If game-vm is a tagged node, it cannot be shared at all.
   - Fine for a handful of testers only.
 - **Embedding an auth key in a public launcher (tsnet or libtailscale) is high risk.**
   - Anyone can pull the key out of the binary and join the tailnet as that tag, from any tool, indefinitely, until the key is revoked or expires. Even after revocation, devices already joined stay until deleted.
   - Keys last at most 90 days, so every release would need a new key, or a backend that mints keys on demand (an OAuth client calling the Tailscale API), which in turn needs its own abuse protection.
   - If attempted, the minimum safeguards are:
     - an ephemeral, pre-approved key tagged e.g. `tag:player`;
-    - a default-deny ACL that only allows `tag:player -> gabriel-vm:27800/udp, 4043-4044/tcp` and blocks player-to-player traffic;
+    - a default-deny ACL that only allows `tag:player -> game-vm:27800/udp, 4043-4044/tcp` and blocks player-to-player traffic;
     - no subnet routes or exit nodes reachable;
     - possibly a dedicated tailnet just for the game, so a leaked key exposes nothing else.
 - **Free-plan limits make embedding impractical.** 1,000 ephemeral minutes per month is about 16.7 player-hours per month across all players. Sessions over 4 hours turn into tagged resources: 50 included, then $1/month each. The Personal plan is non-commercial only. Paid tiers price per *user*, and how tagged player devices would be billed at scale is unclear.
 - **Windows build problem.** If libtailscale truly does not build on Windows, a C++ launcher would need one of these, each a Go toolchain build that adds about 10+ MB and maintenance:
   - (a) its own small Go wrapper around tsnet, built with `-buildmode=c-shared` into a DLL;
   - (b) a Go tsnet sidecar .exe that the launcher starts, exposing local ports.
-- **Local forwarding would be required.** The Kenshi DLL's ENet binds a normal OS UDP socket and cannot use a userspace tsnet connection directly. The sidecar would have to listen on 127.0.0.1:27800/udp and forward datagrams over tsnet/libtailscale `dial("udp", ...)` to gabriel-vm, and do the same for TCP 4043-4044.
+- **Local forwarding would be required.** The Kenshi DLL's ENet binds a normal OS UDP socket and cannot use a userspace tsnet connection directly. The sidecar would have to listen on 127.0.0.1:27800/udp and forward datagrams over tsnet/libtailscale `dial("udp", ...)` to game-vm, and do the same for TCP 4043-4044.
 - **Overall:** a Tailscale-native path for public players is technically feasible but carries:
   - key-leak risk;
   - free-plan quota limits;
@@ -138,7 +138,7 @@ Not in a clean way.
   It is better kept for the developer's own access and admin traffic.
 
 ### Gaps
-- Whether gabriel-vm is currently a tagged node (which decides whether node sharing is even possible) is unknown.
+- Whether game-vm is currently a tagged node (which decides whether node sharing is even possible) is unknown.
 - No official Tailscale statement on libtailscale Windows support was found. The "does not compile on Windows" claim comes from a third-party README.
 - UDP support in tsnet (`ListenPacket`/`Dial("udp")`) was not confirmed in the tsnet docs page fetched. Only the libtailscale header lists "udp" as an example network value.
 - Whether users who *receive* a node share count against the sharer's 6-user Personal limit was not found.
@@ -148,7 +148,7 @@ Not in a clean way.
 
 ### Takeaway
 The most practical setup is a cheap VPS with a public IP that joins the tailnet as a relay. Clients connect to it with no extra software:
-- it forwards UDP 27800 (ENet) to gabriel-vm over Tailscale;
+- it forwards UDP 27800 (ENet) to game-vm over Tailscale;
 - it reverse-proxies HTTPS/WSS (with TLS) to Node on 4043-4044.
 
 Cloudflare Tunnel handles HTTP/WS only for public clients. UDP needs either the Cloudflare One/WARP client on every player machine or Spectrum UDP (an Enterprise-only paid add-on). Steam Datagram Relay requires the game to ship on Steam, so a Kenshi mod launcher does not qualify.
@@ -179,18 +179,18 @@ Cloudflare Tunnel handles HTTP/WS only for public clients. UDP needs either the 
   - each player installs Cloudflare One/WARP and enrols in the developer's Zero Trust org (as heavy as asking them to install Tailscale); or
   - the developer buys Enterprise plus the Spectrum UDP add-on (unrealistic for a mod).
 - **Steam Datagram Relay is out.** Art Of War Online is a mod of Kenshi (owned by Lo-Fi Games), not its own Steam app with an AppID, so SDR does not apply. Even if the mod used GameNetworkingSockets, it would get no relay network.
-- **Public IP on gabriel-vm.** Open UDP 27800 and TCP 443 (TLS reverse proxy to 4043-4044). This is the simplest option if the VM's host allows inbound ports, but it exposes the VM's real IP to DDoS and scanning.
+- **Public IP on game-vm.** Open UDP 27800 and TCP 443 (TLS reverse proxy to 4043-4044). This is the simplest option if the VM's host allows inbound ports, but it exposes the VM's real IP to DDoS and scanning.
 - **VPS relay (recommended).** Rent a small VPS with a public IPv4 and install Tailscale on it as a tagged node. Then:
-  - forward UDP 27800 to gabriel-vm's tailnet IP (e.g. nftables DNAT/masquerade, socat, or a small UDP proxy);
-  - run a TLS reverse proxy (e.g. Caddy with Let's Encrypt) for `wss://` and `https://` that proxies to gabriel-vm:4043-4044 over Tailscale.
+  - forward UDP 27800 to game-vm's tailnet IP (e.g. nftables DNAT/masquerade, socat, or a small UDP proxy);
+  - run a TLS reverse proxy (e.g. Caddy with Let's Encrypt) for `wss://` and `https://` that proxies to game-vm:4043-4044 over Tailscale.
 
   Benefits:
-  - gabriel-vm keeps no public ports and its location stays hidden;
+  - game-vm keeps no public ports and its location stays hidden;
   - the launcher just uses a DNS name;
   - the relay can be replaced or scaled;
   - Tailscale stays an internal backbone, where the free plan fits: a few tagged servers, no ephemeral player devices.
 
-  Cost: one extra network hop of latency (pick a VPS region close to gabriel-vm and the players).
+  Cost: one extra network hop of latency (pick a VPS region close to game-vm and the players).
 - **Hybrid.** Use Tailscale Funnel (or Cloudflare Tunnel) for the HTTP/WS server, and a VPS relay or open port only for UDP 27800.
 - **Recommended architecture.**
   - The launcher uses Mongoose (if licensing is accepted) as an HTTPS/WSS client to `api.<domain>` (VPS reverse proxy, or Funnel/Cloudflare) for login, server list, mod/version check and strategic-layer sync.
@@ -235,14 +235,14 @@ UDP game traffic is the hardest to protect cheaply. Only SDR or Spectrum-class p
   - cap peers and the bandwidth per peer;
   - at the relay firewall, apply per-source-IP packet-rate limits (e.g. nftables `limit`/`meter` rules) and drop non-ENet ports.
 - **DDoS.**
-  - A cheap VPS relay hides gabriel-vm, but a volumetric UDP flood can still knock the relay offline. Mitigations are a provider with included network DDoS filtering, or the ability to rotate the relay IP and DNS.
+  - A cheap VPS relay hides game-vm, but a volumetric UDP flood can still knock the relay offline. Mitigations are a provider with included network DDoS filtering, or the ability to rotate the relay IP and DNS.
   - At mod scale this is usually acceptable. Managed UDP protection (SDR, Spectrum Enterprise) is not reachable for this project.
 - **Launcher binary:**
   - No secrets in the binary: no Tailscale auth keys, no API keys.
   - Pin or verify TLS certificates in the Mongoose client: set the CA and the expected hostname.
   - Sign the launcher, and verify the integrity of any mod/DLL updates it downloads (signature check), since an auto-updating launcher is a malware-distribution target.
 - **Tailnet hygiene (if Tailscale stays as the backbone):**
-  - Tag gabriel-vm and the relay (e.g. `tag:gameserver`, `tag:relay`).
+  - Tag game-vm and the relay (e.g. `tag:gameserver`, `tag:relay`).
   - Use an ACL that only allows `tag:relay -> tag:gameserver:27800,4043,4044`.
   - Keep the developer's personal devices separate.
   - Never hand player-facing keys into the same tailnet.
