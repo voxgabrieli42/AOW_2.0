@@ -61,6 +61,16 @@ public static class Banners
         return new Banner("own", Upper(field), e, Upper(color), JsValue.Truthy(stripe) ? Upper(stripe) : null);
     }
 
+    /// <summary>
+    /// A banner as a world or a server's map keeps it; null when there is none or it is something else.
+    /// </summary>
+    public static Banner? Read(JsonNode? kept)
+    {
+        if (kept is not JsonObject o) return null;
+        string? Text(string name) => JsValue.IsString(o[name], out string s) ? s : null;
+        return Text("field") is { } field && Text("emblem") is { } emblem && Text("color") is { } color ? new Banner(Text("id") ?? "own", field, emblem, color, Text("stripe")) : null;
+    }
+
     static Banner? Preset(string id) => Presets.FirstOrDefault(x => x.Id == id);
 
     static bool IsHex(JsonNode? v) => Hex.IsMatch(JsValue.ToJsString(v));

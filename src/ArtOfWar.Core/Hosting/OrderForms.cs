@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace ArtOfWar.Core.Hosting;
 
 /// <summary>
-/// The requests the orders window and the console's words both make: an order to an army or the court, and what is done at a war table. Each is the
+/// The requests the Art of War menu and the console's words both make: an order to an army or the court, and what is done at a war table. Each is the
 /// order as the Node server takes it (<see cref="Citizens.CleanOrder"/> reads it again on the server), so the window knows no rule of its own.
 /// </summary>
 public static class OrderForms

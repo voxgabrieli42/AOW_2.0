@@ -292,11 +292,12 @@ public sealed class StrategicHost(HostSettings settings)
         var lords = new Dictionary<int, int>();
         foreach (var (vassal, v) in w.Vassals) lords[vassal] = v.Lord;
 
+        var standing = PublicMap.Standings(w);
         var nations = new List<NationView>();
         foreach (var f in w.Factions.Values)
         {
             nations.Add(new NationView(f.Id, f.Name, f.Leader, f.Kind, f.Empire is not null, f.Ai, Sim.SitesOf(w, f).Count, f.Members.Count, f.Treasury,
-                f.Cohesion, f.Capital, lords.TryGetValue(f.Id, out int lord) ? lord : null, ColourOf(f.Id)));
+                f.Cohesion, f.Capital, lords.TryGetValue(f.Id, out int lord) ? lord : null, ColourOf(f.Id)) { Standing = standing[f.Id], Banner = Banners.Read(f.Extra?["banner"]) });
         }
 
         var besieged = new HashSet<int>();

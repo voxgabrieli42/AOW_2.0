@@ -1,6 +1,5 @@
 using ArtOfWar.Bridge;
 using ArtOfWar.Core.Hosting;
-using Meitou.Game.Host.Input;
 using Meitou.Modding;
 using Meitou.Simulation;
 
@@ -8,7 +7,7 @@ namespace ArtOfWar.MeitouMod;
 
 /// <summary>
 /// The mod's entry (meitou.json): the strategic world as a system of the game's tick, its places, armies and battles on the world map, the
-/// news of the nations on the notice line, siege damage to town buildings (walls breached into ruins), a key (U by default) that reports on the nations, the orders window (Z by default), and the War table button on a headquarters tent.
+/// news of the nations on the notice line, siege damage to town buildings (walls breached into ruins), the Art of War menu (F1), and the War table button on a headquarters tent.
 /// On a server whose environment names the strategic server, the nations are that server's: they are read from its map and sent to every player's game.
 /// </summary>
 public sealed class ArtOfWarMod : IMod
@@ -35,14 +34,15 @@ public sealed class ArtOfWarMod : IMod
         context.AddSystem($"{SystemName}.siege", _ => new SiegeSystem(context.Log), SystemAnchor.End);
         context.AddSystem($"{SystemName}.towns", _ => new TownSystem(settings, context.Id, context.Log, context.LogError), SystemAnchor.End);
         context.AddFrame(notices.Show);
-        context.AddKeyAction("report", "Art of War: the nations", Report, Key.U); // N is taken by Storage, G by our Combat Mode (docs/platform/MODS.md)
         context.AddUi(new WarMap(context.Id));
-        context.AddUi(new WarTable($"{context.Id}.table"));
+        var window = new ArtWindow(context.Id, context.Folder, context.Enqueue, () => context.Tick, PlayerLink.FromEnvironment(Environment.GetEnvironmentVariable, context.LogError));
+        context.AddUi(new WarTable($"{context.Id}.table", window.OpenWarTables));
+        context.AddUi(window);
+        context.AddFrame(window.Frame);
+        // F1 comes to the menu as an interface key (ArtWindow.Key): a key action's default never takes a key the game's own bindings hold, and F1 is
+        // toggle_help's. The action has no default and is there for a player who wants the menu on a second key.
+        context.AddKeyAction("menu", "Art of War: the menu (also F1)", window.Toggle);
         AddTheme(context);
-        var orders = new OrdersWindow(context.Id, context.Enqueue, () => context.Tick);
-        context.AddUi(orders);
-        context.AddFrame(orders.Frame);
-        context.AddKeyAction("orders", "Art of War: the orders window", orders.Toggle, OrdersWindow.Opens);
         if (here is not null) context.Log($"the desktop client is answered on port {MapServer.PortFrom(Environment.GetEnvironmentVariable)}");
         context.Log(served ? "the nations are the strategic server's" : $"{settings.Sites} places, {settings.StartFactions} nations, {settings.DaysPerGameHour} days a game hour ({file})");
     }
@@ -115,10 +115,5 @@ public sealed class ArtOfWarMod : IMod
         var here = new ServedNations(context.LogError);
         new MapServer(port, here.Api, context.LogError).Start();
         return here;
-    }
-
-    static void Report(ModKeyContext key)
-    {
-        if (key.Snapshot.Extra<StrategicView>() is { } view) key.Frame?.Notify(StrategicHost.Report(view));
     }
 }

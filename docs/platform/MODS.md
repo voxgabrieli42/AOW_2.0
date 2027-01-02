@@ -21,7 +21,7 @@ State: **on** works with many clans on one server and is in the beta's list; **l
 | [Building Variety](https://github.com/teppuM/BuildingVariety), teppuM | 96 buildings in five styles | A nation's farms, markets and walls (`buildings` of a place): numbers on the war map | No overlap: one is a place to live in, the other what it yields | on |
 | [Kenshi Races](https://github.com/Meitou-Modding-Ecosystem/KenshiRaces), TheIvoryDisaster | Races for the character editor (we take six packs), 229 animations | Nations, which a player joins or founds | No overlap: a nation never asks for a race. It loads before the mods that give races clips | on |
 | [Husbandry](https://github.com/Meitou-Modding-Ecosystem/Husbandry), TheIvoryDisaster | Hitching posts, breeding, training, beast capsules | The war horses of our Combat Mode (ridden, tamed; still in the making) | It takes any animal, so a war horse can be hitched, bred and trained: ours is for riding into battle, theirs for keeping it | on |
-| [Storage](https://github.com/Meitou-Modding-Ecosystem/Storage), TheIvoryDisaster | Storehouses, haulers, a network that feeds machines | Trade routes, caravans and armies' supplies | Theirs moves goods inside a base, ours between nations. Both wanted the N key: it is Storage's, and our report is on U | on |
+| [Storage](https://github.com/Meitou-Modding-Ecosystem/Storage), TheIvoryDisaster | Storehouses, haulers, a network that feeds machines | Trade routes, caravans and armies' supplies | Theirs moves goods inside a base, ours between nations. Both wanted the N key: it is Storage's, and our news are in the Art of War menu (F1) | on |
 | [KenZzz](https://github.com/Meitou-Modding-Ecosystem/KenZzz), TheIvoryDisaster | People tire and need sleep | Morale and supplies of an army; the stamina of Combat Mode, back in seconds | Three clocks of three sizes: an army's season, a person's day, a fighter's blow. None reads another | on |
 | [Sparring](https://github.com/Xillcy2/SparringMeitou), Xillcy2 | Practice fights between your own people | [Duels](../mechanics/DUELS.md) in a battle, which may decide it and may kill | One teaches, the other decides. A bout breaks off when a real enemy strikes | on |
 | [The Wasteland Remembers](https://github.com/Meitou-Modding-Ecosystem/TheWastelandRemembers), aaallleeeccc | Towns gossip, rivals return, a wronged town hires hunters | Laws, trials, bounties, grudges and rumours between nations | Two sets of hunters after one person would be one too many: its towns should ask our courts first | later |
@@ -60,13 +60,12 @@ them, and the nations' pasture taken from the game's own biomes. It also lets a 
 goes last in the load order, after Art of War, and is on the beta since the release `mods-v0.5.1`.
 
 **Art of War** (`src/ArtOfWar.Meitou`, [MEITOU.md](MEITOU.md#on-a-server)). The nations inside the game, beside all of the above: the same places,
-armies and battles as on the client's war table, on the game's own map; the weightiest news every two minutes; how the world stands, on the U key.
+armies and battles as on the client's war table, on the game's own map; the weightiest news every two minutes; all the rest in the Art of War menu, on F1.
 
 | Key | Whose |
 |---|---|
 | N | Storage: manage the storehouse |
-| U | Art of War: how the nations stand |
-| Z | Art of War: the orders window (the one letter Meitou 0.31.1 leaves unbound in its defaults; Y is its crafting window) |
+| F1 | Art of War: the menu. Kenshi's tutorials are on Ctrl+F1 |
 | G, V | Combat Mode (ours, not on the beta yet). WASD & Controller Support wants V as well |
 
 ## How they get to a player
@@ -122,7 +121,7 @@ With Meitou 0.31.1 on Linux, 2026-12-16, a dedicated server and real joined game
 - **Two clans at once** spar, store and breed side by side, and each reads only its own news. An order for somebody else's character or storehouse is
   refused, and a friend one clan has sent for stays theirs when the other asks for one.
 - **Saving and loading** with all of them: rules, haulers, hitched animals and clans are there. The beta's own save, made without mods, loads with them.
-- **The nations** in a joined game: the same day, nations, armies and wars as the strategic server; seen on the map, in its tooltips and on the U key.
+- **The nations** in a joined game: the same day, nations, armies and wars as the strategic server; seen on the map, in its tooltips and in the report of the version measured (now the menu's Realm page).
 - **Cost**: the server took about 2.2 GB, as without them. The nations are 6 KB to each player once a strategic day, about every ten seconds; the windows'
   contents of a busy base 1 KB, when they change. With everything on, a player's link carried 18 to 48 KB/s.
 - **The mods' calls into Meitou**, followed four calls deep for anything that asks for the first player alone. Two things do, and Together changes both:

@@ -1,7 +1,7 @@
 # Battle Map
 
 The live war map inside Kenshi. `client/rekenshi/battlemap` builds `KenshiAoW.dll`, an Ogre plugin that Kenshi loads next to the
-KenshiMP client. It reads the strategic server's map API, draws over the game, and takes a player who joins a server into the world.
+KenshiMP client. In MeitouClient the same map and orders are a window of the mod ([MEITOU.md](MEITOU.md#the-art-of-war-window)). It reads the strategic server's map API, draws over the game, and takes a player who joins a server into the world.
 
 | Key | What it does |
 |---|---|
@@ -100,7 +100,7 @@ A lost table answers 404 with `code: table_lost`.
 
 **Where it is played.** The desktop client (`client/desktop/`, [CLIENT.md](CLIENT.md)) draws the table on Kenshi's own map
 (`GUI_Map.dds`) and edits it through these requests. In the game, the Meitou mod's **War table** button on a headquarters tent
-(records `aow_hq_tent*`, `src/ArtOfWar.Meitou/WarTable.cs`) opens it. **Still to do:** the tent record in the data mod and the meshes of
+(records `aow_hq_tent*`, `src/ArtOfWar.Meitou/WarTable.cs`) opens the game's Art of War menu on its armies. **Still to do:** the tent record in the data mod and the meshes of
 the tent and the iron figures (FCS and Blender).
 
 ## Discord

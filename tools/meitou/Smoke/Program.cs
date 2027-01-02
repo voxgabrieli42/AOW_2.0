@@ -4,6 +4,7 @@ using Meitou.Simulation;
 
 // The mod's system in a Meitou world, ticked by the engine: days follow the game clock, the view reaches the snapshot the host draws from,
 // the state hash takes the strategic world, a save brings it back, and the map markers are made from the view. Exit code 0 when all hold.
+if (args is ["preview", var to]) return await Preview.Run(to); // pictures of the war window, for tools/meitou/theme/preview.js
 var failures = new List<string>();
 void Check(bool ok, string what)
 {
@@ -59,6 +60,7 @@ Console.WriteLine(StrategicHost.Report(world.Snapshot.Extra<StrategicView>()!));
 
 Network.Run(Check);
 Orders.Run(Check);
+Menu.Run(Check);
 Challenge.Run(Check);
 await Presence.Run(Check);
 return failures.Count == 0 ? 0 : 1;
