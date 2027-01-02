@@ -1,0 +1,12 @@
+// Islands raised out of Kenshi's sea with terrain patches, kept per save. Positions are world x, z (the map spans -147456..147456); radius and
+// peak are units (10 a metre): the radius at the waterline, the peak above the water (Y 100). "beach": width of the flat band at the water;
+// "ragged": 0 a round coast, 1 deeply cut; "shelf": how far the underwater slope reaches past the coast, as a share of the radius.
+// An island only lifts ground, never digs: put it over open water. The examples below are DISABLED: their places are guesses until checked in
+// game (use the depth readout on a boat's panel, or the map), then set "enabled": true.
+{
+  "islands": [
+    { "id": "jade_reef",   "name": "Jade Reef",   "enabled": false, "x": -71000, "z": -131000, "radius": 700,  "peak": 140, "beach": 70, "ragged": 0.4, "seed": 1 },
+    { "id": "turtle_isle", "name": "Turtle Isle", "enabled": false, "x": -66500, "z": -128500, "radius": 450,  "peak": 90,  "beach": 50, "ragged": 0.3, "seed": 2 },
+    { "id": "red_cliffs",  "name": "Red Cliffs",  "enabled": false, "x": -62000, "z": -132500, "radius": 1100, "peak": 380, "beach": 40, "ragged": 0.6, "seed": 3 }
+  ]
+}

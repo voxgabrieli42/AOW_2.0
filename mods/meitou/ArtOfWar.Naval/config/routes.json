@@ -1,0 +1,16 @@
+// Ferry routes: a hull sails its stops in a loop, waits "waitSeconds" at each, and anyone may step aboard (U) while it lies there. Each stop is
+// where the ferry lies (world x, z, in water deep enough for its hull) and the way its bow points there (degrees, the game's yaw); "via" are
+// points it steers through on the way to that stop from the one before. "fare" (cats a passenger a stop) is shown but not yet taken.
+// The example is DISABLED until its islands are placed (config/islands.json).
+{
+  "routes": [
+    {
+      "id": "jade_ferry", "name": "Jade Reef ferry", "hull": "junk_trade", "enabled": false, "waitSeconds": 90, "fare": 40,
+      "stops": [
+        { "name": "Jade Reef landing",  "x": -70150, "z": -130350, "heading": 90 },
+        { "name": "Turtle Isle jetty",  "x": -67050, "z": -128900, "heading": 270, "via": [[-68600, -129900]] },
+        { "name": "Red Cliffs harbour", "x": -63250, "z": -131900, "heading": 0,   "via": [[-65200, -130600]] }
+      ]
+    }
+  ]
+}

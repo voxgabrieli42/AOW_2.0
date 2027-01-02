@@ -2,10 +2,10 @@
 // 沙盘: the war table. Draws the map picture (GUI_Map.dds) and the iron pieces on it, and turns clicks into edits for /v1/table.
 // Positions are map units (0..size) like the rest of the Art of War map; screen = map * scale + offset.
 (function () {
-  const POINT = { squad: 1, vehicle: 1, camp: 1, fort: 1, city: 1, bridge: 1 };
+  const POINT = { squad: 1, vehicle: 1, ship: 1, camp: 1, fort: 1, city: 1, bridge: 1 };
   const AREA = { occupation: 1 };
-  const NAMES = { squad: 'Squad', vehicle: 'Vehicle', camp: 'Camp', fort: 'Fort', city: 'City', bridge: 'Bridge', road: 'Road', march: 'March', front: 'Front line', occupation: 'Occupied ground' };
-  const HAN = { squad: '兵', vehicle: '車', camp: '營', fort: '堡', city: '城', bridge: '橋', road: '道', march: '行', front: '線', occupation: '佔' };
+  const NAMES = { squad: 'Squad', vehicle: 'Vehicle', ship: 'Ship', camp: 'Camp', fort: 'Fort', city: 'City', bridge: 'Bridge', road: 'Road', march: 'March', sealane: 'Sea lane', front: 'Front line', occupation: 'Occupied ground' };
+  const HAN = { squad: '兵', vehicle: '車', ship: '舟', camp: '營', fort: '堡', city: '城', bridge: '橋', road: '道', march: '行', sealane: '航', front: '線', occupation: '佔' };
   const FALLBACK = ['#b8321f', '#2f5d8a', '#4f7f67', '#c9a24a', '#6d3f87', '#a0522d', '#2e7d7a', '#8a8a2e'];
 
   class WarTable {
@@ -211,6 +211,13 @@
       if (m.kind === 'road') {
         ctx.strokeStyle = '#5a3d26'; ctx.lineWidth = 5; poly(ctx, pts); ctx.stroke();
         ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); poly(ctx, pts); ctx.stroke();
+      } else if (m.kind === 'sealane') { // a dashed course over the water, with an arrow at its end
+        ctx.strokeStyle = '#1f3f5c'; ctx.lineWidth = 4; poly(ctx, pts); ctx.stroke();
+        ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.setLineDash([3, 6]); poly(ctx, pts); ctx.stroke(); ctx.setLineDash([]);
+        const [a, b] = pts.slice(-2), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        ctx.strokeStyle = '#1f3f5c'; ctx.lineWidth = 2.5; ctx.beginPath();
+        ctx.moveTo(b[0] + Math.cos(ang + 2.6) * 11, b[1] + Math.sin(ang + 2.6) * 11); ctx.lineTo(b[0], b[1]);
+        ctx.lineTo(b[0] + Math.cos(ang - 2.6) * 11, b[1] + Math.sin(ang - 2.6) * 11); ctx.stroke();
       } else if (m.kind === 'march') {
         ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 6; if (enemy) ctx.setLineDash([10, 6]); poly(ctx, pts); ctx.stroke();
         ctx.strokeStyle = colour; ctx.lineWidth = 3.5; poly(ctx, pts); ctx.stroke(); ctx.setLineDash([]);
@@ -273,6 +280,11 @@
     vehicle(ctx, x, y, r) {
       ctx.beginPath(); ctx.rect(x - r * 0.75, y - r * 0.45, r * 1.5, r * 0.6); ctx.fill(); ctx.stroke();
       for (const dx of [-0.45, 0.45]) { ctx.beginPath(); ctx.arc(x + dx * r, y + r * 0.25, r * 0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    },
+    ship(ctx, x, y, r) { // a junk: a hull and a battened sail
+      ctx.beginPath(); ctx.moveTo(x - r * 0.9, y + r * 0.15); ctx.lineTo(x + r * 0.9, y + r * 0.15); ctx.lineTo(x + r * 0.6, y + r * 0.5); ctx.lineTo(x - r * 0.6, y + r * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - r * 0.05, y + r * 0.1); ctx.lineTo(x - r * 0.05, y - r * 0.95); ctx.lineTo(x + r * 0.55, y - r * 0.7); ctx.lineTo(x + r * 0.5, y - r * 0.05); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.8; for (const k of [-0.7, -0.45, -0.2]) { ctx.beginPath(); ctx.moveTo(x - r * 0.05, y + k * r); ctx.lineTo(x + r * 0.53, y + (k + 0.08) * r); ctx.stroke(); }
     },
     camp(ctx, x, y, r) {
       ctx.beginPath(); ctx.moveTo(x - r * 0.8, y + r * 0.4); ctx.lineTo(x, y - r * 0.85); ctx.lineTo(x + r * 0.8, y + r * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();

@@ -1,0 +1,2444 @@
+// Stand-in materials. Each inherits Kenshi's StaticObject template and only swaps its three textures.
+import StaticObject from "objects.material"
+
+material aow_air_bomber : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_air_glider : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_air_mast : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_air_zeppelin : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_ammo_arrow : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_ammo_bolt : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_ammo_bomb : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_ammo_firepot : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_ammo_iron : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_ammo_stone : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_ammo_stone_heavy : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_ammo_stone_small : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_barge : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_cargo : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_fireship : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_fishing : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_junk_sea : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_junk_trade : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_louchuan : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_mengchong : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_raft : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_sampan : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_boat_transport : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_camp_banner : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_camp_fire : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_camp_forge : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_camp_horselines : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_camp_supply : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_camp_tent_officer : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_camp_tent_row : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_camp_tower : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_castle_armoury : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_castle_barracks : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_castle_granary : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_castle_keep : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_elephant : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_elephant_armour : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_elephant_howdah : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_air : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_archer : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_arrow : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_boat : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_cavalry : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_elephant : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_flag : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_fort : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_infantry : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_siege_ballista : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_siege_cannon : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_siege_catapult : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_siege_cloudladder : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_siege_ladder : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_siege_mantlet : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_siege_ram : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_siege_tower : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_siege_trebuchet : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_fig_siege_trebuchet_traction : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_gate_drawbridge : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_gate_iron : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_gate_iron_door_l : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_gate_iron_door_r : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_gate_palisade : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_gate_palisade_door_l : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_gate_palisade_door_r : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_gate_timber : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_gate_timber_door_l : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_gate_timber_door_r : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_harbour_dock : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_harbour_pier : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_harbour_wall : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_house_courtyard : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_house_earth : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_house_timber : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_hq_props : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_hq_table : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_hq_tent : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_market_props : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_market_stall : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_ox : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_pagoda : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_paifang : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_palace_gate : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_palace_hall : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_siege_ballista : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_siege_cannon : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_siege_catapult : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_siege_cloudladder : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_siege_ladder : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_siege_mantlet : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_siege_ram : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_siege_tower : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_siege_trebuchet : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_siege_trebuchet_traction : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_temple : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_tower_brick : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_tower_stone : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_banded_corner : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_banded_straight : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_brick_corner : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_brick_straight : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_earth_corner : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_earth_straight : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_palace_corner : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_palace_straight : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_palisade_corner : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_palisade_straight : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_stone_corner : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_wall_stone_straight : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_warhorse : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_warhorse_barding : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
+
+material aow_warhorse_saddle : StaticObject
+{
+	technique
+	{
+		pass
+		{
+			texture_unit diffuseMap
+			{
+				texture aow_standin_palette.dds
+			}
+			texture_unit normalMap
+			{
+				texture aow_standin_normal.dds
+			}
+			texture_unit metalnessMap
+			{
+				texture aow_standin_metal.dds
+			}
+		}
+	}
+}
